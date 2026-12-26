@@ -113,16 +113,27 @@ export async function runHtmlValidationTests(repoRoot, distDir) {
     assert.match(indexHtml, /<nav\b[^>]*class="site-nav"/, "index.html: missing primary nav landmark");
     assert.match(indexHtml, /<dialog\b[^>]*id="project-dialog"/, "index.html: missing project dialog");
     assert.match(indexHtml, /<dialog\b[^>]*id="command-palette"/, "index.html: missing command palette dialog");
-    assert.match(indexHtml, /<canvas\b[^>]*id="ambient-canvas"/, "index.html: missing ambient interactive canvas");
-    assert.match(indexHtml, /id="hero-terminal"/, "index.html: missing hero interactive terminal");
+    assert.match(indexHtml, /id="hero-constellation"/, "index.html: missing hero interactive constellation");
+    assert.match(indexHtml, /<canvas\b[^>]*id="constellation-canvas"/, "index.html: missing constellation canvas");
+    assert.match(indexHtml, /id="playgrounds-stack"/, "index.html: missing interactive playgrounds stack");
     assert.match(indexHtml, /id="project-search"/, "index.html: missing project search input");
     assert.match(indexHtml, /id="oss-filters"/, "index.html: missing open-source filter bar");
+    assert.match(indexHtml, /id="oss-wall"/, "index.html: missing open-source impact wall");
     assert.match(indexHtml, /id="a11y-announcer"[^>]*aria-live="polite"/, "index.html: missing polite live region");
     assert.equal(
       /id="projects-filter-status"[^>]*aria-live/.test(indexHtml),
       false,
       "projects-filter-status must not duplicate aria-live announcements"
     );
+
+    // Strictly enforce personal name Ahmed Ammar everywhere in built HTML
+    for (const [label, html] of [
+      ["index.html", indexHtml],
+      ["404.html", notFoundHtml],
+    ]) {
+      assert.ok(html.includes("Ahmed Ammar"), `${label}: must contain Ahmed Ammar`);
+      assert.equal(/hassn|hassan|أحمد حسن/i.test(html), false, `${label}: must not contain old misspelled name`);
+    }
   });
 
   add("Zero duplicate IDs, safe external link rel attributes, explicit button types, and anchored 404.html routes", () => {

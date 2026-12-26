@@ -16,21 +16,21 @@
     root.dir = lang === "ar" ? "rtl" : "ltr";
 
     var storedTheme = window.localStorage.getItem("portfolio:theme");
-    var prefersDark =
-      window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var prefersLight =
+      window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
     var theme =
       storedTheme === "dark" || storedTheme === "light"
         ? storedTheme
-        : prefersDark
-          ? "dark"
-          : "light";
+        : prefersLight
+          ? "light"
+          : "dark";
     root.dataset.theme = theme;
 
     var metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute("content", theme === "dark" ? "#070D19" : "#F8FAFC");
+      metaTheme.setAttribute("content", theme === "dark" ? "#050811" : "#F6F8FB");
     }
   } catch (e) {
-    // Fallback gracefully to default light LTR attributes.
+    // Fallback gracefully to default attributes.
   }
 })();

@@ -54,7 +54,7 @@ export async function runI18nContentTests(repoRoot, distDir) {
     assert.equal(sanitizeMod.safeHttpUrl("data:text/html,<script>"), null);
     assert.equal(sanitizeMod.escapeHtml('<a "x">'), "&lt;a &quot;x&quot;&gt;");
 
-    const arPlain = sanitizeMod.isolateBidiPlainText("© 2026 أحمد حسن (@byahmadammar)", "ar");
+    const arPlain = sanitizeMod.isolateBidiPlainText("© 2026 أحمد عمار (@byahmadammar)", "ar");
     assert.ok(arPlain.includes("\u2066@byahmadammar\u2069"), "Arabic plain text must isolate @handle");
 
     const arHtml = sanitizeMod.renderBidiHtml("عبر --stdin وملف .prproj", "ar");
@@ -84,6 +84,7 @@ export async function runI18nContentTests(repoRoot, distDir) {
       "controls.langLabel",
       "hero.ledgerCode",
       "projects.index",
+      "projects.bentoIndex",
       "oss.index",
       "pillars.index",
       "error404.code",
@@ -104,6 +105,13 @@ export async function runI18nContentTests(repoRoot, distDir) {
         assert.match(arFlat[key], /[\u0600-\u06FF]/, `ar.${key} must contain Arabic text: "${arFlat[key]}"`);
       }
     }
+
+    const serializedI18n = JSON.stringify(i18nMod.TRANSLATIONS);
+    const serializedData = JSON.stringify(dataMod);
+    assert.equal(/hassn|hassan|أحمد حسن/i.test(serializedI18n), false, "i18n.js must not contain old misspelled name");
+    assert.equal(/hassn|hassan|أحمد حسن/i.test(serializedData), false, "site-data.js must not contain old misspelled name");
+    assert.ok(serializedI18n.includes("Ahmed Ammar"), "i18n.js must contain Ahmed Ammar");
+    assert.ok(serializedI18n.includes("أحمد عمار"), "i18n.js must contain أحمد عمار");
   });
 
   add("All 10 curated projects and ALL site-data external URLs are verified HTTPS with matching SVG marks", () => {

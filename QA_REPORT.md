@@ -1,6 +1,6 @@
 # Quality Assurance & Fact-Verification Report
 
-**Project:** `byahmadammar.github.io` — Personal Portfolio for Ahmed Hassn (`@byahmadammar`)  
+**Project:** `byahmadammar.github.io` — Personal Portfolio for Ahmed Ammar (`@byahmadammar`)  
 **Verified Date:** 2026-12-26 (UTC)  
 **Environment:** Local cloud workspace (Node.js v22, headless Google Chrome + Playwright, zero external npm dependencies)  
 **Scope:** Local verification and local git commit only (no `git push`, no remote deploy, no external publishing).
@@ -56,8 +56,8 @@ Ran `npm run build && npm test` (`tests/run-tests.mjs`): **23 passed, 0 failed**
   - Generated `index.html`, `404.html`, `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, `.nojekyll`, and copied `styles/`, `scripts/`, `data/`, `assets/` with relative `./` references.
   - Verified `dist/CNAME` is NOT emitted when `customDomain` is empty.
   - Verified `dist/assets/og-card.png` PNG IHDR header: exact `1200 × 630` pixels (`55,668` bytes).
-- **Custom domain scaling test (`SITE_URL=https://ahmedhassn.dev`, `CUSTOM_DOMAIN=ahmedhassn.dev`):**
-  - Canonical, `hreflang` (`en`, `ar`, `x-default`), `og:url`, `og:image`, Schema.org JSON-LD `@graph`, `sitemap.xml`, `robots.txt`, and `CNAME` all regenerated for `https://ahmedhassn.dev` with zero `byahmadammar.github.io` leaks.
+- **Custom domain scaling test (`SITE_URL=https://ahmedammar.dev`, `CUSTOM_DOMAIN=ahmedammar.dev`):**
+  - Canonical, `hreflang` (`en`, `ar`, `x-default`), `og:url`, `og:image`, Schema.org JSON-LD `@graph`, `sitemap.xml`, `robots.txt`, and `CNAME` all regenerated for `https://ahmedammar.dev` with zero `byahmadammar.github.io` leaks.
 - **Subpath portability test (`BASE_PATH=/preview-site/`):**
   - Canonical resolved to `https://byahmadammar.github.io/preview-site/` while all CSS/JS/asset references stayed relative (`./styles/...`, `./scripts/...`, `./assets/...`).
 - **GitHub Actions CI/CD (`.github/workflows/deploy.yml`):**
@@ -83,7 +83,7 @@ Served built `dist/` locally via `node scripts/preview.mjs --host 127.0.0.1 --po
 
 - **Skip-to-content link:** Clipped to `1 × 1px` unfocused; pressing `Tab` reveals full `178 × 44px` focus-styled pill and focuses `.skip-link`.
 - **Theme toggle:** Switches `[data-theme="light"]` ↔ `[data-theme="dark"]`, computed body canvas `#F7F5F0` ↔ `rgb(17, 17, 16)`, and updates `<meta name="theme-color">`.
-- **Arabic RTL toggle:** Switches `<html lang="ar" dir="rtl">`, updates URL query (`?lang=ar`), switches H1 to `أحمد حسن`, enforces computed `letter-spacing: normal` (0px) on Arabic headlines and eyebrows, keeps `.brand-handle` / `.repo-slug` / code isolated as `direction: ltr`, mirrors `.icon-directional` (`matrix(-1, 0, 0, 1, 0, 0)`), and localizes all sections including OSS headings.
+- **Arabic RTL toggle:** Switches `<html lang="ar" dir="rtl">`, updates URL query (`?lang=ar`), switches H1 to `أحمد عمار`, enforces computed `letter-spacing: normal` (0px) on Arabic headlines and eyebrows, keeps `.brand-handle` / `.repo-slug` / code isolated as `direction: ltr`, mirrors `.icon-directional` (`matrix(-1, 0, 0, 1, 0, 0)`), and localizes all sections including OSS headings.
 - **Category filters:** Clicking Cybersecurity (`#filter-security`) filters `6 → 2` cards with `aria-pressed="true"`; resetting (`#filter-all`) restores all `6` cards.
 - **Native `<dialog>` architecture modal:** Opens via `.showModal()`, displays 4-cell `.dialog-facts` specification grid (`673 × 96px`), closes on `Escape`, and restores keyboard focus to `#inspect-buildreap`. Verified `XPS Command Center` modal renders `0` external repo links.
 - **Mobile navigation drawer (`390px`):** Opens with `aria-expanded="true"`, closes on `Escape`, and restores focus to `#mobile-menu-btn`.
@@ -148,7 +148,7 @@ Visual inspection of full-page Chromium screenshots caught four polish issues th
    - Set workflow-level `permissions: {}`; scoped `verify-and-build` to `contents: read` (removing PR exposure to `pages: write` / `id-token: write`); scoped `pages: write` & `id-token: write` strictly to `deploy`.
    - Pinned all 5 GitHub Actions (`checkout`, `setup-node`, `configure-pages`, `upload-pages-artifact`, `deploy-pages`) to verified 40-character commit SHAs, added `persist-credentials: false`, `timeout-minutes: 10`, `actions/configure-pages`, and separated CI vs production `pages` concurrency groups (`workflow_dispatch` gated on `refs/heads/main`).
 3. **CI Self-Sabotage Under Custom Domain / `BASE_PATH` (`tests/build-domain.test.mjs`, `tests/preview-server.test.mjs`, `tests/links-assets.test.mjs` — Security HIGH):**
-   - Made CNAME and `BASE_PATH` checks config-aware via `resolveConfig()` and isolated unit tests with `env: {}`. Verified `CUSTOM_DOMAIN=ahmedhassn.dev SITE_URL=https://ahmedhassn.dev BASE_PATH=/portfolio npm run check` passes **28/28**.
+   - Made CNAME and `BASE_PATH` checks config-aware via `resolveConfig()` and isolated unit tests with `env: {}`. Verified `CUSTOM_DOMAIN=ahmedammar.dev SITE_URL=https://ahmedammar.dev BASE_PATH=/portfolio npm run check` passes **28/28**.
 4. **Preview Server Symlink Escape & Uncaught `fs` Crash (`scripts/preview.mjs` — Security HIGH/MED):**
    - Enforced `lstatSync` symlink rejection + `realpathSync` containment against `realRoot`, `try/catch` around all I/O (`EACCES`/`TOCTOU` safe), `400` on `//host` and `%00`, `403` on dotfiles, `308` trailing-slash directory redirect, `HEAD` no-body compliance, and `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`.
 5. **Nested-Route `404.html` Failure (`src/404.html` — Security/Fact/A11y CRITICAL/HIGH):**
@@ -176,7 +176,7 @@ Visual inspection of full-page Chromium screenshots caught four polish issues th
 | Check Suite | Result | Exact Verified Numbers |
 | --- | :---: | --- |
 | Default `npm run check` (`tests/run-tests.mjs`) | **PASS** | **28 / 28 passed, 0 failed** (Build/Workflow/Fuzzing `6`, Preview Server Security `2`, HTML/CSP/SEO `4`, CSS/RTL/Anti-Slop `4`, JS/Sanitize/i18n/Data `5`, Links/SVG Security/PNG `5`, WCAG Contrast `2`) |
-| CI Custom-Domain + Subpath Override (`CUSTOM_DOMAIN=ahmedhassn.dev SITE_URL=https://ahmedhassn.dev BASE_PATH=/portfolio npm run check`) | **PASS** | **28 / 28 passed, 0 failed** |
+| CI Custom-Domain + Subpath Override (`CUSTOM_DOMAIN=ahmedammar.dev SITE_URL=https://ahmedammar.dev BASE_PATH=/portfolio npm run check`) | **PASS** | **28 / 28 passed, 0 failed** |
 | Post-Fix Playwright Chromium E2E & Adversarial Re-Verification | **PASS** | **22 / 22 checks passed** (plus **6 / 6** `200%` font-size zoom checks across `1280×720`, `1024×768`, and `390×844` in EN & AR with `scrollWidth === innerWidth` and `0` CSP/console/asset errors) |
 | OG Social Card Regeneration (`node scripts/render-og.mjs`) | **PASS** | `1200 × 630` PNG (`55,678` bytes, aligned chip order, reads `site.config.json`) |
 

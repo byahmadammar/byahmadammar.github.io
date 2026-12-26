@@ -86,7 +86,8 @@ export function createCommandPalette({
     ];
 
     const navItems = [
-      { id: "nav-projects", href: "#projects", title: strings.nav.projects, meta: "#projects" },
+      { id: "nav-playgrounds", href: "#playgrounds", title: strings.nav.playgrounds, meta: "#playgrounds" },
+      { id: "nav-projects", href: "#bento-repos", title: strings.nav.projects, meta: "#bento-repos" },
       { id: "nav-oss", href: "#open-source", title: strings.nav.oss, meta: "#open-source" },
       { id: "nav-engineering", href: "#engineering", title: strings.nav.focus, meta: "#engineering" },
       { id: "nav-contact", href: "#contact", title: strings.nav.contact, meta: "#contact" },
@@ -288,6 +289,9 @@ export function createCommandPalette({
           if (flatItems[selectedIndex]) {
             flatItems[selectedIndex].run();
           }
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          close();
         }
       });
     }

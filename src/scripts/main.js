@@ -1,13 +1,10 @@
 /**
- * Main Portfolio Application Controller
- * - Subtle peripheral ambient canvas (theme-synced & reduced-motion aware).
- * - Compact mobile drawer with integrated project search (preventing mobile header crowding).
- * - Live interactive hero developer terminal & Desktop Ctrl+K Command Palette.
- * - Two-tier Project Presentation:
- *     1) Flagship Showcases (AegisFiles, BuildReap, AgentScrub) with real WebP screenshots,
- *        view switchers (EN/AR, GUI/TUI), and interactive Before/After Log Scrubber demo.
- *     2) Filterable & searchable engineering explorer across all 10 verified tools.
- * - Verified Open-Source Timeline clearly separating Merged & Shipped vs Pending Review.
+ * Main Portfolio Application Controller — Ahmed Ammar (@byahmadammar)
+ * - Interactive 3D-feel Hero Systems Constellation / Topology Graph.
+ * - 3 Real In-Browser Interactive Product Playgrounds (AgentScrub, BuildReap, AegisFiles).
+ * - Asymmetric Spotlight Bento Showcase for remaining repos + Architecture Specs Modal.
+ * - Factual Open-Source Impact Wall (5 Merged vs 3 Pending Review) + Scoop Switcher.
+ * - Desktop Ctrl+K Command Palette + Compact Mobile Drawer with integrated search.
  */
 
 import {
@@ -29,9 +26,13 @@ import {
 } from "./i18n-controller.js";
 import { initThemeControl } from "./theme.js";
 import { createProjectModal } from "./modal.js";
-import { initAmbientCanvas } from "./ambient-canvas.js";
-import { initHeroTerminal } from "./terminal.js";
 import { createCommandPalette } from "./command-palette.js";
+import { initHeroConstellation } from "./constellation.js";
+import {
+  mountAegisFilesPlayground,
+  mountAgentScrubPlayground,
+  mountBuildReapPlayground,
+} from "./playgrounds.js";
 import { escapeHtml, renderBidiHtml, safeHttpUrl } from "./sanitize.js";
 
 function initPortfolio() {
@@ -44,13 +45,6 @@ function initPortfolio() {
   let activeOssFilter = "all";
   let activeScoopId = SCOOP_PACKAGES[0].id;
   let toastTimer = 0;
-
-  // Per-flagship interactive media state (screenshot tab or raw/scrubbed demo)
-  const mediaState = {
-    aegisfiles: "en-workspace",
-    buildreap: "gui",
-    agentscrub: "scrubbed",
-  };
 
   const announcer = document.getElementById("a11y-announcer");
   const announce = (message) => {
@@ -75,7 +69,6 @@ function initPortfolio() {
   const getLang = () => currentLang;
   const getStrings = () => getStringsForLang(currentLang);
 
-  // Copy-to-clipboard helper with button feedback + accessible announcement.
   const copyText = async (text, triggerBtn = null) => {
     const t = getStrings();
     let succeeded = false;
@@ -121,10 +114,21 @@ function initPortfolio() {
     }
   };
 
-  // Start subtle peripheral ambient canvas.
-  initAmbientCanvas(document.getElementById("ambient-canvas"));
+  // Spotlight cursor tracking for Bento cards & Playgrounds (CSSOM custom properties only).
+  const attachSpotlight = (root) => {
+    if (!root) return;
+    root.querySelectorAll(".bento-card, .playground-shell").forEach((card) => {
+      if (card.dataset.spotBound === "1") return;
+      card.dataset.spotBound = "1";
+      card.addEventListener("pointermove", (ev) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${Math.round(ev.clientX - rect.left)}px`);
+        card.style.setProperty("--my", `${Math.round(ev.clientY - rect.top)}px`);
+      });
+    });
+  };
 
-  // Inject crisp original SVG marks into brand slots.
+  // Inject AA monogram SVG into brand slots.
   document.querySelectorAll("[data-monogram-slot]").forEach((slot) => {
     slot.innerHTML = MONOGRAM_SVG;
   });
@@ -144,6 +148,9 @@ function initPortfolio() {
     const el = document.getElementById(id);
     if (el) el.innerHTML = svg;
   }
+
+  // Initialize Hero 3D Systems Constellation centerpiece.
+  initHeroConstellation(document.getElementById("hero-constellation"));
 
   const modal = createProjectModal({
     dialog: document.getElementById("project-dialog"),
@@ -165,26 +172,10 @@ function initPortfolio() {
   const toggleLanguage = () => {
     const nextLang = currentLang === "en" ? "ar" : "en";
     currentLang = applyLanguageAttributes(nextLang, { persist: true, syncUrl: true });
-    // Automatically align AegisFiles screenshot tab with chosen language for delight
-    mediaState.aegisfiles = currentLang === "ar" ? "ar-rtl" : "en-workspace";
     renderAll();
     announce(getStrings().controls.langAnnounce);
     return currentLang;
   };
-
-  // Live Interactive Hero Developer Terminal.
-  const terminal = initHeroTerminal({
-    container: document.getElementById("hero-terminal"),
-    projects: PROJECTS,
-    ossGroups: OSS_GROUPS,
-    profile: SITE_PROFILE,
-    getLang,
-    getStrings,
-    onToggleTheme: () => themeController.toggleTheme(),
-    onToggleLang: () => toggleLanguage(),
-    onOpenProject: (id, trigger) => modal.open(id, trigger),
-    onCopyText: copyText,
-  });
 
   // Desktop Ctrl+K Command Palette.
   const palette = createCommandPalette({
@@ -199,7 +190,10 @@ function initPortfolio() {
     onToggleLang: () => toggleLanguage(),
     onOpenProject: (id, trigger) => modal.open(id, trigger),
     onCopyText: copyText,
-    onFocusTerminal: () => terminal.focus(),
+    onFocusTerminal: () => {
+      const el = document.getElementById("playgrounds");
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    },
   });
 
   const paletteBtn = document.getElementById("palette-toggle");
@@ -207,7 +201,7 @@ function initPortfolio() {
     paletteBtn.addEventListener("click", () => palette.open(paletteBtn));
   }
 
-  // Mobile navigation drawer with integrated search, focus trap & backdrop dismissal.
+  // Mobile navigation drawer with integrated search & focus trap.
   const menuBtn = document.getElementById("mobile-menu-btn");
   const mobileDrawer = document.getElementById("mobile-drawer");
   const drawerBackdrop = document.getElementById("mobile-drawer-backdrop");
@@ -234,8 +228,8 @@ function initPortfolio() {
     menuBtn.innerHTML = open ? UI_ICONS.close : UI_ICONS.menu;
 
     if (open) {
-      const firstLink = mobileDrawer.querySelector("a, input");
-      if (firstLink) firstLink.focus();
+      const firstFocus = mobileDrawer.querySelector("a, input");
+      if (firstFocus) firstFocus.focus();
     } else if (restoreFocus) {
       menuBtn.focus();
     }
@@ -247,8 +241,8 @@ function initPortfolio() {
       projectSearchQuery = mobileSearchInput.value.trim();
       if (searchInput) searchInput.value = projectSearchQuery;
       setDrawerOpen(false);
-      renderProjectsSection({ announceFilter: true });
-      const target = document.getElementById("projects");
+      renderBentoGrid({ announceFilter: true });
+      const target = document.getElementById("bento-repos");
       if (target) target.scrollIntoView({ behavior: "smooth" });
     });
   }
@@ -263,17 +257,13 @@ function initPortfolio() {
 
     if (drawerBackdrop) {
       drawerBackdrop.addEventListener("click", () => {
-        if (!mobileDrawer.hidden) {
-          setDrawerOpen(false, { restoreFocus: true });
-        }
+        if (!mobileDrawer.hidden) setDrawerOpen(false, { restoreFocus: true });
       });
     }
 
     mobileDrawer.addEventListener("click", (event) => {
       const target = event.target;
-      if (target instanceof Element && target.closest("a")) {
-        setDrawerOpen(false);
-      }
+      if (target instanceof Element && target.closest("a")) setDrawerOpen(false);
     });
 
     document.addEventListener("keydown", (event) => {
@@ -281,48 +271,29 @@ function initPortfolio() {
       if (event.key === "Escape") {
         event.preventDefault();
         setDrawerOpen(false, { restoreFocus: true });
-        return;
-      }
-      if (event.key === "Tab") {
-        const focusables = [menuBtn, ...mobileDrawer.querySelectorAll("input, a, button")].filter(
-          (el) => el instanceof HTMLElement && el.offsetParent !== null
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
       }
     });
 
     if (window.matchMedia) {
       const desktopMq = window.matchMedia("(min-width: 900px)");
-      const closeOnDesktop = (ev) => {
-        if (ev.matches && !mobileDrawer.hidden) {
-          setDrawerOpen(false);
-        }
-      };
       if (typeof desktopMq.addEventListener === "function") {
-        desktopMq.addEventListener("change", closeOnDesktop);
+        desktopMq.addEventListener("change", (ev) => {
+          if (ev.matches && !mobileDrawer.hidden) setDrawerOpen(false);
+        });
       }
     }
   }
 
-  // Render hero inline proof strip & brand names.
+  // Render hero telemetry stats & brand name.
   const renderHeroDynamic = () => {
-    const proofEl = document.getElementById("hero-proof");
-    if (proofEl) {
-      proofEl.innerHTML = SITE_PROFILE.proofStrip
+    const statsEl = document.getElementById("hero-telemetry");
+    if (statsEl) {
+      statsEl.innerHTML = SITE_PROFILE.heroStats
         .map(
           (item) => `
-            <a class="hero-proof-link" href="${escapeHtml(item.href)}">
-              <span class="hero-proof-value tabular-nums"><bdi dir="ltr">${escapeHtml(item.value)}</bdi></span>
-              <span>${escapeHtml(item.label[currentLang])}</span>
+            <a class="hero-stat" href="${escapeHtml(item.href)}">
+              <span class="hero-stat-num tabular-nums"><bdi dir="ltr">${escapeHtml(item.value)}</bdi></span>
+              <span class="hero-stat-label">${escapeHtml(item.label[currentLang])}</span>
             </a>
           `
         )
@@ -333,163 +304,6 @@ function initPortfolio() {
     if (brandNameEl) brandNameEl.textContent = SITE_PROFILE.name[currentLang];
     const footerBrandNameEl = document.getElementById("footer-brand-name");
     if (footerBrandNameEl) footerBrandNameEl.textContent = SITE_PROFILE.name[currentLang];
-  };
-
-  // Format AgentScrub log demo lines with subtle semantic highlighting.
-  const formatLogLine = (line, mode) => {
-    const escaped = escapeHtml(line);
-    if (mode === "scrubbed") {
-      if (line.includes("[REDACTED:")) return `<span class="log-line-redacted">${escaped}</span>`;
-      if (line.startsWith("[AgentScrub:")) return `<span class="log-line-summary">${escaped}</span>`;
-      if (line.startsWith("error[")) return `<span class="log-line-error">${escaped}</span>`;
-    } else {
-      if (line.includes("OPENAI_API_KEY") || line.includes("DATABASE_URL")) {
-        return `<span class="log-line-warn">${escaped}</span>`;
-      }
-      if (line.startsWith("error[")) return `<span class="log-line-error">${escaped}</span>`;
-    }
-    return escaped;
-  };
-
-  // Build flagship media panel (real optimized WebP screenshots or interactive log-scrubber demo).
-  const renderFlagshipMediaHtml = (project, index) => {
-    const t = getStrings().projects;
-    const media = project.media;
-    if (!media) return "";
-
-    if (media.type === "screenshots") {
-      const activeId = mediaState[project.id] || media.views[0].id;
-      const activeView = media.views.find((v) => v.id === activeId) || media.views[0];
-      const loadingAttr = index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-      const tabsHtml =
-        media.views.length > 1
-          ? `
-            <div class="media-switcher" role="group" aria-label="${escapeHtml(project.name)} view switcher">
-              ${media.views
-                .map(
-                  (view) => `
-                    <button
-                      type="button"
-                      class="media-tab${view.id === activeView.id ? " is-active" : ""}"
-                      data-media-project="${escapeHtml(project.id)}"
-                      data-media-view="${escapeHtml(view.id)}"
-                      aria-pressed="${view.id === activeView.id ? "true" : "false"}"
-                    >
-                      ${escapeHtml(view.label[currentLang])}
-                    </button>
-                  `
-                )
-                .join("")}
-            </div>
-          `
-          : "";
-
-      return `
-        <div class="flagship-media">
-          <div class="media-frame">
-            <img
-              src="${escapeHtml(activeView.src)}"
-              alt="${escapeHtml(activeView.alt[currentLang])}"
-              width="${activeView.width}"
-              height="${activeView.height}"
-              ${loadingAttr}
-              decoding="async"
-            >
-          </div>
-          ${tabsHtml}
-        </div>
-      `;
-    }
-
-    if (media.type === "log-demo") {
-      const mode = mediaState[project.id] || "scrubbed";
-      const lines = mode === "raw" ? media.rawSample : media.scrubbedSample;
-      const headerTitle = mode === "raw" ? media.rawTitle[currentLang] : media.scrubbedTitle[currentLang];
-
-      return `
-        <div class="flagship-media">
-          <div class="log-demo-box">
-            <div class="log-demo-header">
-              <span>${escapeHtml(headerTitle)}</span>
-              <span>cargo test 2&gt;&amp;1 | agentscrub</span>
-            </div>
-            <pre class="log-demo-pre">${lines.map((l) => formatLogLine(l, mode)).join("\n")}</pre>
-          </div>
-          <div class="media-switcher" role="group" aria-label="AgentScrub output comparison">
-            <button
-              type="button"
-              class="media-tab${mode === "raw" ? " is-active" : ""}"
-              data-media-project="${escapeHtml(project.id)}"
-              data-media-view="raw"
-              aria-pressed="${mode === "raw" ? "true" : "false"}"
-            >
-              ${escapeHtml(t.demoRawBtn)}
-            </button>
-            <button
-              type="button"
-              class="media-tab${mode === "scrubbed" ? " is-active" : ""}"
-              data-media-project="${escapeHtml(project.id)}"
-              data-media-view="scrubbed"
-              aria-pressed="${mode === "scrubbed" ? "true" : "false"}"
-            >
-              ${escapeHtml(t.demoScrubbedBtn)}
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    return "";
-  };
-
-  // Build reusable actions HTML for any project.
-  const buildProjectActionsHtml = (project) => {
-    const t = getStrings().projects;
-    const actions = [
-      `
-        <button
-          type="button"
-          class="btn btn--secondary btn--sm"
-          id="inspect-${escapeHtml(project.id)}"
-          data-project-inspect="${escapeHtml(project.id)}"
-        >
-          ${UI_ICONS.layers}
-          <span>${escapeHtml(t.inspectBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
-        </button>
-      `,
-    ];
-
-    const safeRepoUrl = safeHttpUrl(project.repoUrl);
-    if (safeRepoUrl) {
-      actions.push(`
-        <a
-          class="btn btn--ghost btn--sm"
-          href="${escapeHtml(safeRepoUrl)}"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          ${UI_ICONS.github}
-          <span>${escapeHtml(t.repoBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
-          ${UI_ICONS.arrowUpRight}
-        </a>
-      `);
-    }
-
-    const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
-    if (safeReleasesUrl) {
-      actions.push(`
-        <a
-          class="btn btn--ghost btn--sm"
-          href="${escapeHtml(safeReleasesUrl)}"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span>${escapeHtml(t.releaseBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
-          ${UI_ICONS.external}
-        </a>
-      `);
-    }
-    return actions.join("");
   };
 
   const buildMetaHtml = (project) => {
@@ -537,125 +351,148 @@ function initPortfolio() {
       })
       .join("");
 
-  const wireProjectInteractions = (root) => {
+  const buildActionsHtml = (project) => {
+    const t = getStrings().projects;
+    const actions = [
+      `
+        <button
+          type="button"
+          class="btn btn--secondary btn--sm"
+          id="inspect-${escapeHtml(project.id)}"
+          data-project-inspect="${escapeHtml(project.id)}"
+        >
+          ${UI_ICONS.layers}
+          <span>${escapeHtml(t.inspectBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+        </button>
+      `,
+    ];
+
+    const safeRepoUrl = safeHttpUrl(project.repoUrl);
+    if (safeRepoUrl) {
+      actions.push(`
+        <a class="btn btn--ghost btn--sm" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
+          ${UI_ICONS.github}
+          <span>${escapeHtml(t.repoBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+          ${UI_ICONS.arrowUpRight}
+        </a>
+      `);
+    }
+
+    const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
+    if (safeReleasesUrl) {
+      actions.push(`
+        <a class="btn btn--ghost btn--sm" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
+          <span>${escapeHtml(t.releaseBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+          ${UI_ICONS.external}
+        </a>
+      `);
+    }
+    return actions.join("");
+  };
+
+  const wireCommonButtons = (root) => {
     if (!root) return;
     root.querySelectorAll("[data-project-inspect]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const projectId = btn.getAttribute("data-project-inspect");
-        if (projectId) modal.open(projectId, btn);
+        const id = btn.getAttribute("data-project-inspect");
+        if (id) modal.open(id, btn);
       });
     });
-
     root.querySelectorAll("[data-copy-text]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const text = btn.getAttribute("data-copy-text");
         if (text) copyText(text, btn);
       });
     });
-
-    root.querySelectorAll("[data-media-project]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const pid = btn.getAttribute("data-media-project");
-        const view = btn.getAttribute("data-media-view");
-        if (pid && view && mediaState[pid] !== view) {
-          mediaState[pid] = view;
-          renderFlagshipProjects();
-        }
-      });
-    });
   };
 
-  // Render Tier 1 Flagship Applications (AegisFiles, BuildReap, AgentScrub)
-  const renderFlagshipProjects = () => {
-    const container = document.getElementById("flagship-projects");
-    if (!container) return;
-
-    const isFiltered = activeCategory !== "all" || projectSearchQuery.trim() !== "";
-    if (isFiltered) {
-      container.hidden = true;
-      return;
-    }
-    container.hidden = false;
-
+  // Render the 3 Interactive Live Product Playgrounds (AgentScrub, BuildReap, AegisFiles)
+  const renderPlaygrounds = () => {
+    const stack = document.getElementById("playgrounds-stack");
+    if (!stack) return;
     const t = getStrings().projects;
     const flagships = PROJECTS.filter((p) => p.featured);
 
-    container.innerHTML = flagships
-      .map((project, idx) => {
+    stack.innerHTML = flagships
+      .map((project) => {
         const markSvg = PROJECT_MARKS[project.id] || "";
-        const badgeClass =
-          project.status.tone === "signal" ? "badge badge--signal" : "badge badge--neutral";
-
         return `
-          <article class="flagship-card" data-project-id="${escapeHtml(project.id)}">
-            ${renderFlagshipMediaHtml(project, idx)}
-            <div class="flagship-body">
-              <header class="project-card-header">
-                <div class="project-identity">
+          <article class="playground-shell" id="playground-${escapeHtml(project.id)}">
+            <div class="playground-grid">
+              <div class="playground-info">
+                <div class="playground-kicker">
+                  <span class="playground-num">${escapeHtml(project.index)} / PLAYGROUND</span>
+                  <span class="badge badge--signal">${renderBidiHtml(project.status[currentLang], currentLang)}</span>
+                </div>
+
+                <div class="playground-title-row">
                   <div class="project-mark" aria-hidden="true">${markSvg}</div>
                   <div class="project-heading-group">
                     <h3 class="project-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
                     <div class="project-meta">${buildMetaHtml(project)}</div>
                   </div>
                 </div>
-                <span class="${badgeClass}">${renderBidiHtml(project.status[currentLang], currentLang)}</span>
-              </header>
 
-              <div class="problem-callout">
-                <span class="problem-callout-label">${escapeHtml(t.problemLabel)}</span>
-                ${renderBidiHtml(project.problemSolved[currentLang], currentLang)}
+                <div class="problem-callout">
+                  <span class="problem-callout-label">${escapeHtml(t.problemLabel)}</span>
+                  ${renderBidiHtml(project.problemSolved[currentLang], currentLang)}
+                </div>
+
+                <p class="project-summary">${renderBidiHtml(project.summary[currentLang], currentLang)}</p>
+
+                ${buildSnippetHtml(project)}
+
+                <ul class="project-tags">${buildTagsHtml(project)}</ul>
+
+                <div class="project-actions">${buildActionsHtml(project)}</div>
               </div>
 
-              <p class="project-summary">${renderBidiHtml(project.summary[currentLang], currentLang)}</p>
-
-              ${buildSnippetHtml(project)}
-
-              <ul class="project-tags">${buildTagsHtml(project)}</ul>
-
-              <div class="project-actions">${buildProjectActionsHtml(project)}</div>
+              <div class="playground-stage" id="stage-${escapeHtml(project.id)}"></div>
             </div>
           </article>
         `;
       })
       .join("");
 
-    wireProjectInteractions(container);
+    mountAgentScrubPlayground(document.getElementById("stage-agentscrub"), { onCopyText: copyText });
+    mountBuildReapPlayground(document.getElementById("stage-buildreap"));
+    mountAegisFilesPlayground(document.getElementById("stage-aegisfiles"));
+
+    wireCommonButtons(stack);
+    attachSpotlight(stack);
   };
 
-  // Sync active filter buttons without destroying focus.
+  // Filterable Asymmetric Bento Grid for remaining repos (or all 10 when searching/filtering)
   const syncFilterStates = () => {
-    const filterBar = document.getElementById("project-filters");
-    if (!filterBar) return;
-    filterBar.querySelectorAll(".filter-btn").forEach((btn) => {
+    const bar = document.getElementById("project-filters");
+    if (!bar) return;
+    bar.querySelectorAll(".filter-btn").forEach((btn) => {
       const cat = btn.getAttribute("data-category");
-      const isActive = cat === activeCategory;
-      btn.classList.toggle("is-active", isActive);
-      btn.setAttribute("aria-pressed", String(isActive));
+      const active = cat === activeCategory;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
     });
   };
 
   const renderFilters = () => {
-    const filterBar = document.getElementById("project-filters");
-    if (!filterBar) return;
+    const bar = document.getElementById("project-filters");
+    if (!bar) return;
 
-    const previouslyFocusedId =
-      document.activeElement && filterBar.contains(document.activeElement)
-        ? document.activeElement.id
-        : null;
+    const prevId = document.activeElement && bar.contains(document.activeElement) ? document.activeElement.id : null;
 
-    filterBar.innerHTML = PROJECT_CATEGORIES.map((category) => {
+    bar.innerHTML = PROJECT_CATEGORIES.map((category) => {
       const count =
         category.id === "all"
           ? PROJECTS.length
-          : PROJECTS.filter((project) => project.category === category.id).length;
-      const isActive = activeCategory === category.id;
+          : PROJECTS.filter((p) => p.category === category.id).length;
+      const active = activeCategory === category.id;
       return `
         <button
           type="button"
-          class="filter-btn${isActive ? " is-active" : ""}"
+          class="filter-btn${active ? " is-active" : ""}"
           id="filter-${escapeHtml(category.id)}"
           data-category="${escapeHtml(category.id)}"
-          aria-pressed="${isActive ? "true" : "false"}"
+          aria-pressed="${active ? "true" : "false"}"
         >
           <span>${renderBidiHtml(category[currentLang], currentLang)}</span>
           <span class="filter-count" aria-hidden="true">${count}</span>
@@ -663,18 +500,18 @@ function initPortfolio() {
       `;
     }).join("");
 
-    filterBar.querySelectorAll(".filter-btn").forEach((btn) => {
+    bar.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const nextCategory = btn.getAttribute("data-category") || "all";
-        if (nextCategory === activeCategory) return;
-        activeCategory = nextCategory;
+        const next = btn.getAttribute("data-category") || "all";
+        if (next === activeCategory) return;
+        activeCategory = next;
         syncFilterStates();
-        renderProjectsSection({ announceFilter: true });
+        renderBentoGrid({ announceFilter: true });
       });
     });
 
-    if (previouslyFocusedId) {
-      const restored = document.getElementById(previouslyFocusedId);
+    if (prevId) {
+      const restored = document.getElementById(prevId);
       if (restored) restored.focus();
     }
   };
@@ -683,24 +520,18 @@ function initPortfolio() {
     searchInput.addEventListener("input", () => {
       projectSearchQuery = searchInput.value;
       if (mobileSearchInput) mobileSearchInput.value = projectSearchQuery;
-      renderProjectsSection({ announceFilter: false });
+      renderBentoGrid({ announceFilter: false });
     });
   }
 
-  // Render Tier 2 Project Grid (shows remaining 7 by default, or ALL matching across 10 when filtered/searched)
-  const renderProjectsGrid = ({ announceFilter = false } = {}) => {
+  const renderBentoGrid = ({ announceFilter = false } = {}) => {
     const grid = document.getElementById("projects-grid");
     const statusEl = document.getElementById("projects-filter-status");
-    const moreHeader = document.getElementById("more-projects-header");
     if (!grid) return;
 
     const t = getStrings().projects;
     const q = projectSearchQuery.trim().toLowerCase();
     const isFiltered = activeCategory !== "all" || q !== "";
-
-    if (moreHeader) {
-      moreHeader.hidden = isFiltered;
-    }
 
     const allMatches = PROJECTS.filter((project) => {
       if (activeCategory !== "all" && project.category !== activeCategory) return false;
@@ -750,7 +581,7 @@ function initPortfolio() {
           if (searchInput) searchInput.value = "";
           if (mobileSearchInput) mobileSearchInput.value = "";
           syncFilterStates();
-          renderProjectsSection({ announceFilter: true });
+          renderBentoGrid({ announceFilter: true });
         });
       }
       return;
@@ -758,14 +589,18 @@ function initPortfolio() {
 
     grid.innerHTML = displayed
       .map((project) => {
-        const cardClasses = ["project-card"];
-        if (displayed.length === 1) cardClasses.push("project-card--span");
+        const spanClass =
+          displayed.length === 1
+            ? "bento-span-6"
+            : isFiltered
+              ? "bento-span-3"
+              : project.bentoSpan || "bento-span-3";
         const badgeClass =
           project.status.tone === "signal" ? "badge badge--signal" : "badge badge--neutral";
         const markSvg = PROJECT_MARKS[project.id] || "";
 
         return `
-          <article class="${cardClasses.join(" ")}" data-project-id="${escapeHtml(project.id)}">
+          <article class="bento-card bento-repo-card ${spanClass}" data-project-id="${escapeHtml(project.id)}">
             <header class="project-card-header">
               <div class="project-identity">
                 <div class="project-mark" aria-hidden="true">${markSvg}</div>
@@ -783,21 +618,17 @@ function initPortfolio() {
 
             <ul class="project-tags">${buildTagsHtml(project)}</ul>
 
-            <div class="project-actions">${buildProjectActionsHtml(project)}</div>
+            <div class="project-actions">${buildActionsHtml(project)}</div>
           </article>
         `;
       })
       .join("");
 
-    wireProjectInteractions(grid);
+    wireCommonButtons(grid);
+    attachSpotlight(grid);
   };
 
-  const renderProjectsSection = (opts = {}) => {
-    renderFlagshipProjects();
-    renderProjectsGrid(opts);
-  };
-
-  // Verified Open-Source Timeline
+  // Open-Source Impact Wall
   const allOssEntries = OSS_GROUPS.flatMap((group) =>
     group.entries.map((entry) => ({
       ...entry,
@@ -847,15 +678,15 @@ function initPortfolio() {
         if (next === activeOssFilter) return;
         activeOssFilter = next;
         syncOssFilterStates();
-        renderOssTimeline({ announceFilter: true });
+        renderOssWall({ announceFilter: true });
       });
     });
   };
 
-  const renderOssTimeline = ({ announceFilter = false } = {}) => {
-    const timelineEl = document.getElementById("oss-timeline");
+  const renderOssWall = ({ announceFilter = false } = {}) => {
+    const wallEl = document.getElementById("oss-wall");
     const statusEl = document.getElementById("oss-filter-status");
-    if (!timelineEl) return;
+    if (!wallEl) return;
 
     const t = getStrings().oss;
     const filtered =
@@ -872,10 +703,9 @@ function initPortfolio() {
       if (announceFilter) announce(text);
     }
 
-    timelineEl.innerHTML = filtered
+    wallEl.innerHTML = filtered
       .map((entry) => {
         const isMerged = entry.statusType === "merged";
-        const nodeCls = isMerged ? "timeline-node timeline-node--merged" : "timeline-node timeline-node--open";
         const statusCls = isMerged ? "oss-status oss-status--merged" : "oss-status oss-status--open";
         const statusLabel = isMerged ? t.statusMerged : t.statusOpen;
         const statusIcon = isMerged ? UI_ICONS.gitMerge : UI_ICONS.gitPullRequest;
@@ -891,8 +721,7 @@ function initPortfolio() {
           : "";
 
         return `
-          <article class="timeline-card" data-oss-status="${escapeHtml(entry.statusType)}">
-            <span class="${nodeCls}" aria-hidden="true"></span>
+          <article class="bento-card oss-card" data-oss-status="${escapeHtml(entry.statusType)}">
             <header class="timeline-header">
               <div class="timeline-repo-group">
                 <a class="timeline-repo" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
@@ -914,6 +743,8 @@ function initPortfolio() {
         `;
       })
       .join("");
+
+    attachSpotlight(wallEl);
   };
 
   // Interactive Scoop Bucket switcher panel.
@@ -981,29 +812,28 @@ function initPortfolio() {
 
     const scoopCopy = panel.querySelector("#scoop-copy-btn");
     if (scoopCopy) {
-      scoopCopy.addEventListener("click", () => {
-        copyText(activePkg.command, scoopCopy);
-      });
+      scoopCopy.addEventListener("click", () => copyText(activePkg.command, scoopCopy));
     }
   };
 
-  // Render Engineering Pillars grid.
+  // Engineering Pillars Bento
   const renderPillars = () => {
     const grid = document.getElementById("pillars-grid");
     if (!grid) return;
 
     grid.innerHTML = ENGINEERING_PILLARS.map(
       (pillar) => `
-        <article class="pillar-card">
+        <article class="bento-card pillar-card">
           <span class="pillar-index">${escapeHtml(pillar.index)}</span>
           <h3 class="pillar-title">${renderBidiHtml(pillar.title[currentLang], currentLang)}</h3>
           <p class="pillar-desc">${renderBidiHtml(pillar.desc[currentLang], currentLang)}</p>
         </article>
       `
     ).join("");
+    attachSpotlight(grid);
   };
 
-  // Language switcher button wiring (WCAG 2.5.3 Label-in-Name).
+  // Language switcher button (WCAG 2.5.3 Label-in-Name).
   const langToggle = document.getElementById("lang-toggle");
   const renderLangToggle = () => {
     if (!langToggle) return;
@@ -1015,7 +845,7 @@ function initPortfolio() {
     langToggle.removeAttribute("aria-pressed");
   };
 
-  const refreshSearchAndPaletteLabels = () => {
+  const refreshControls = () => {
     const strings = getStrings();
     if (searchInput) {
       searchInput.setAttribute("placeholder", strings.projects.searchPlaceholder);
@@ -1036,21 +866,20 @@ function initPortfolio() {
   const renderAll = () => {
     updateStaticTranslations(currentLang);
     renderLangToggle();
-    refreshSearchAndPaletteLabels();
+    refreshControls();
     themeController.refreshLabels();
     if (menuBtn && mobileDrawer) {
       const t = getStrings().nav;
-      const isOpen = !mobileDrawer.hidden;
-      menuBtn.setAttribute("aria-label", isOpen ? t.closeMenu : t.openMenu);
+      menuBtn.setAttribute("aria-label", !mobileDrawer.hidden ? t.closeMenu : t.openMenu);
     }
     renderHeroDynamic();
+    renderPlaygrounds();
     renderFilters();
-    renderProjectsSection();
+    renderBentoGrid();
     renderOssFilters();
-    renderOssTimeline();
+    renderOssWall();
     renderScoopPanel();
     renderPillars();
-    terminal.refresh();
     palette.refresh();
     modal.refresh();
   };
@@ -1059,9 +888,9 @@ function initPortfolio() {
     langToggle.addEventListener("click", toggleLanguage);
   }
 
-  // Active nav section spy.
+  // Active nav spy & subtle scroll-linked reveal
   const navLinks = [...document.querySelectorAll(".site-nav .nav-link")];
-  const observedSections = ["projects", "open-source", "engineering", "contact"]
+  const observedSections = ["playgrounds", "bento-repos", "open-source", "engineering", "contact"]
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -1077,7 +906,7 @@ function initPortfolio() {
           }
         }
       },
-      { rootMargin: "-35% 0px -55% 0px" }
+      { rootMargin: "-30% 0px -58% 0px" }
     );
     observedSections.forEach((sec) => navObserver.observe(sec));
   }

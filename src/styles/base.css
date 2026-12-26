@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Base — Reset, Refined Typography, Quiet Atmospheric Depth & Accessibility
+   Base — Editorial Typography, Atmospheric Lighting, Scroll Choreography & A11y
    ========================================================================== */
 
 *,
@@ -23,8 +23,8 @@ body {
   flex-direction: column;
   background-color: var(--canvas);
   background-image:
-    radial-gradient(ellipse 62% 38% at 14% 0%, var(--hero-wash-1), transparent 72%),
-    radial-gradient(ellipse 50% 34% at 88% 8%, var(--hero-wash-2), transparent 70%);
+    radial-gradient(ellipse 64% 40% at 72% 4%, var(--wash-top), transparent 72%),
+    radial-gradient(ellipse 48% 36% at 12% 28%, var(--wash-side), transparent 70%);
   color: var(--ink-primary);
   font-family: var(--font-body);
   font-size: var(--text-md);
@@ -48,27 +48,25 @@ main {
   flex: 1 0 auto;
 }
 
-/* Subtle Peripheral Canvas Layer (attenuated behind text) */
-.ambient-canvas {
-  position: fixed;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  z-index: var(--z-canvas);
-  pointer-events: none;
-  opacity: 0.55;
+h1,
+h2 {
+  margin: 0;
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
-/* Headings & Prose */
-h1,
-h2,
 h3,
 h4,
 h5,
 h6 {
   margin: 0;
   color: var(--ink-primary);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 700;
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-heading);
@@ -105,12 +103,6 @@ strong,
 b {
   font-weight: 600;
   color: var(--ink-primary);
-}
-
-hr {
-  border: 0;
-  border-block-start: 1px solid var(--border-subtle);
-  margin-block: var(--space-8);
 }
 
 ul[class],
@@ -154,7 +146,7 @@ button {
   display: none !important;
 }
 
-/* Monospace & Technical Identifiers */
+/* Technical Monospace Isolation */
 code,
 kbd,
 samp,
@@ -183,7 +175,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 500;
   line-height: 1;
   padding-block: 0.24em;
@@ -195,7 +187,7 @@ kbd {
 }
 
 .repo-slug {
-  font-size: 0.86em;
+  font-size: 0.85em;
   color: var(--ink-secondary);
 }
 
@@ -223,7 +215,6 @@ kbd {
   border-radius: var(--radius-xs);
 }
 
-/* Skip to Content Link */
 .skip-link {
   position: fixed;
   inset-block-start: var(--space-3);
@@ -282,10 +273,21 @@ html:has(dialog[open]) body {
   overflow: hidden;
 }
 
-/* Hide desktop keyboard shortcut chrome on touch-only devices */
+/* Scroll-linked entrance choreography */
+.reveal-item {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity var(--duration-slow) var(--ease-out), transform var(--duration-slow) var(--ease-out);
+}
+
+.reveal-item.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Hide desktop keyboard hints on touch-only devices */
 @media (hover: none), (pointer: coarse) {
-  .kbd-desktop-only,
-  .terminal-footer-hint {
+  .kbd-desktop-only {
     display: none !important;
   }
 }
@@ -305,10 +307,12 @@ html:has(dialog[open]) body {
     scroll-behavior: auto !important;
   }
 
-  .project-card:hover,
-  .flagship-card:hover,
-  .pillar-card:hover,
-  .timeline-card:hover,
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .bento-card:hover,
   .btn:hover,
   .btn:active,
   .btn:hover .icon-directional,
@@ -323,7 +327,6 @@ html:has(dialog[open]) body {
   }
 }
 
-/* Windows High-Contrast / Forced Colors Resilience */
 @media (forced-colors: active) {
   :focus-visible {
     outline: 2px solid Highlight;
@@ -333,9 +336,8 @@ html:has(dialog[open]) body {
   .btn,
   .control-btn,
   .filter-btn,
-  .project-card,
-  .flagship-card,
-  .hero-terminal,
+  .bento-card,
+  .playground-shell,
   .project-dialog,
   .command-dialog {
     border: 1px solid CanvasText;

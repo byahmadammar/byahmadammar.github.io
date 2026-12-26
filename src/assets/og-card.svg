@@ -26,7 +26,7 @@
   <text x="170" y="143" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" letter-spacing="1.6" fill="#9B958B">SYSTEMS PORTFOLIO · EGYPT</text>
 
   <!-- Display Name -->
-  <text x="96" y="256" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="74" font-weight="700" letter-spacing="-2" fill="#F3F0EA">Ahmed Hassn</text>
+  <text x="96" y="256" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="74" font-weight="700" letter-spacing="-2" fill="#F3F0EA">Ahmed Ammar</text>
 
   <!-- Forged Copper Rule + Editorial Hairline -->
   <rect x="96" y="284" width="88" height="3" fill="#E57A54"/>

@@ -1,24 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
   <style>
     :root {
-      --fav-bg: #F8FAFC;
-      --fav-border: #0B1220;
-      --fav-ink: #0B1220;
+      --fav-bg: #F6F8FB;
+      --fav-border: #050811;
+      --fav-ink: #050811;
       --fav-accent: #0052CC;
       --fav-signal: #047857;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --fav-bg: #070D19;
-        --fav-border: #23334F;
+        --fav-bg: #050811;
+        --fav-border: #1E2D45;
         --fav-ink: #F1F5F9;
         --fav-accent: #38BDF8;
         --fav-signal: #34D399;
       }
     }
   </style>
-  <path d="M7.5 1.5H30.5V24.5L24.5 30.5H1.5V7.5Z" fill="var(--fav-bg)" stroke="var(--fav-border)" stroke-width="2" stroke-linejoin="miter"/>
-  <path d="M14.3 7H17.7L25.4 24.5H21.9L16 11.4L10.1 24.5H6.6Z" fill="var(--fav-ink)"/>
-  <path d="M16 17L19.6 24.5H12.4Z" fill="var(--fav-accent)"/>
-  <rect x="23.5" y="5.5" width="2.5" height="2.5" fill="var(--fav-signal)"/>
+  <rect x="1.5" y="1.5" width="29" height="29" rx="6" fill="var(--fav-bg)" stroke="var(--fav-border)" stroke-width="1.8"/>
+  <path d="M5.5 23.5L10.4 8.5H13.1L17.9 23.5H15.1L14 19.8H9.4L8.3 23.5H5.5ZM10.1 17.5H13.3L11.7 12.1L10.1 17.5Z" fill="var(--fav-ink)"/>
+  <path d="M15.4 23.5L20.3 8.5H23L27.8 23.5H25L23.9 19.8H19.3L18.2 23.5H15.4ZM20 17.5H23.2L21.6 12.1L20 17.5Z" fill="var(--fav-accent)"/>
+  <rect x="24.8" y="4.8" width="2.4" height="2.4" rx="0.5" fill="var(--fav-signal)"/>
 </svg>

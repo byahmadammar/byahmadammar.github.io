@@ -1,14 +1,12 @@
 /**
- * Theme Controller — Light (Sunlit Porcelain & Cobalt) & Dark (Abyssal Sapphire & Electric Cyan)
- * Uses W3C APG toggle button semantics: static accessible label
- * ("Dark theme" / "الوضع الداكن") paired with aria-pressed="true"|"false".
- * Dispatches a custom "portfolio:themechange" event so live canvases sync instantly.
+ * Theme Controller — Dark (Obsidian Midnight & Electric Cyan) & Light (Sunlit Porcelain & Cobalt)
+ * Uses W3C APG toggle button semantics: static accessible label paired with aria-pressed.
  */
 
 const THEME_STORAGE_KEY = "portfolio:theme";
 const THEME_COLORS = {
-  light: "#F8FAFC",
-  dark: "#070D19",
+  light: "#F6F8FB",
+  dark: "#050811",
 };
 
 export function getStoredTheme() {
@@ -22,9 +20,9 @@ export function getStoredTheme() {
 
 export function getSystemTheme() {
   if (typeof window !== "undefined" && window.matchMedia) {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
   }
-  return "light";
+  return "dark";
 }
 
 export function getCurrentTheme() {
@@ -34,7 +32,7 @@ export function getCurrentTheme() {
 }
 
 export function applyTheme(theme, { persist = false } = {}) {
-  const normalized = theme === "dark" ? "dark" : "light";
+  const normalized = theme === "light" ? "light" : "dark";
   document.documentElement.dataset.theme = normalized;
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -91,10 +89,10 @@ export function initThemeControl({ button, icons, getStrings, onAnnounce }) {
   }
 
   if (window.matchMedia) {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
     const handleMediaChange = (event) => {
       if (getStoredTheme() === null) {
-        current = applyTheme(event.matches ? "dark" : "light", { persist: false });
+        current = applyTheme(event.matches ? "light" : "dark", { persist: false });
         renderButton();
       }
     };

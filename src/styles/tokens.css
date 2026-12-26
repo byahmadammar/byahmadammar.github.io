@@ -1,102 +1,103 @@
 /* ==========================================================================
-   Design Tokens — Refined Precision Systems Portfolio
-   Author: Ahmed Hassn (@byahmadammar)
-   Light: Sunlit Porcelain + Electric Cobalt + Emerald
-   Dark:  Deep Navy (#070D19) + Electric Cyan (#38BDF8) + Mint Emerald (#34D399)
+   Design Tokens — Studio Editorial + Interactive Bento Architecture
+   Author: Ahmed Ammar (@byahmadammar)
+   Light: Sunlit Ceramic (#F6F8FB) + Architectural Cobalt (#0052CC) + Emerald (#047857)
+   Dark:  Obsidian Midnight (#050811) + Electric Cyan (#38BDF8) + Mint Emerald (#34D399) + Copper (#F97316)
    ========================================================================== */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Surfaces & Tonal Steps */
-  --canvas: #F8FAFC;
+  /* Surfaces */
+  --canvas: #F6F8FB;
   --surface: #FFFFFF;
   --surface-elevated: #FFFFFF;
-  --surface-muted: #F1F5F9;
-  --surface-header: rgba(248, 250, 252, 0.90);
-  --surface-glass: rgba(255, 255, 255, 0.85);
-  --surface-terminal: #0B1220;
-  --surface-terminal-bar: #111B2E;
-  --terminal-border: rgba(148, 163, 184, 0.22);
-  --terminal-ink: #E2E8F0;
-  --terminal-muted: #94A3B8;
-  --terminal-accent: #38BDF8;
-  --terminal-signal: #34D399;
-  --terminal-warm: #FB923C;
+  --surface-muted: #EBEEF5;
+  --surface-console: #0A101F;
+  --surface-console-bar: #111A2E;
+  --surface-header: rgba(246, 248, 251, 0.88);
+  --console-border: rgba(148, 163, 184, 0.22);
+  --console-ink: #E2E8F0;
+  --console-muted: #94A3B8;
+  --console-accent: #38BDF8;
+  --console-signal: #34D399;
+  --console-warm: #FB923C;
+  --console-danger: #F87171;
 
-  /* Crisp Neutral Hairlines */
+  /* Crisp Architectural Hairlines */
   --border: #CBD5E1;
   --border-strong: #94A3B8;
-  --border-subtle: #E2E8F0;
+  --border-subtle: #DFE6F0;
 
-  /* Ink Hierarchy (WCAG AA/AAA verified) */
-  --ink-primary: #0B1220;
-  --ink-secondary: #334155;
+  /* Ink Hierarchy (WCAG AAA primary >= 7:1, AA secondary/tertiary >= 4.5:1) */
+  --ink-primary: #050811;
+  --ink-secondary: #2D3B50;
   --ink-tertiary: #475569;
 
-  /* Primary Accent — Architectural Cobalt */
+  /* Accents (zero purple/violet) */
   --accent: #0052CC;
-  --accent-hover: #003FA3;
+  --accent-hover: #003D99;
   --accent-subtle: rgba(0, 82, 204, 0.08);
-  --accent-border: rgba(0, 82, 204, 0.22);
+  --accent-border: rgba(0, 82, 204, 0.24);
   --ink-on-accent: #FFFFFF;
 
-  /* Secondary Signal — Verified Emerald */
   --signal: #047857;
   --signal-subtle: rgba(4, 120, 87, 0.09);
   --signal-border: rgba(4, 120, 87, 0.24);
 
-  /* Tertiary Warm Spark */
   --warm: #C2410C;
-  --warm-subtle: rgba(194, 65, 12, 0.09);
+  --warm-subtle: rgba(194, 65, 12, 0.10);
 
-  /* Restrained Ambient Depth & Subtle Elevation */
-  --spot-x: 50%;
-  --spot-y: 0%;
-  --card-spotlight: rgba(0, 82, 204, 0.035);
-  --hero-wash-1: rgba(0, 82, 204, 0.045);
-  --hero-wash-2: rgba(4, 120, 87, 0.035);
-  --hero-wash-3: rgba(194, 65, 12, 0.025);
-  --scrim: rgba(11, 18, 32, 0.56);
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 14px -4px rgba(15, 23, 42, 0.06);
-  --shadow-card-hover: 0 3px 8px rgba(15, 23, 42, 0.07), 0 12px 28px -8px rgba(15, 23, 42, 0.11);
-  --shadow-terminal: 0 18px 42px -14px rgba(11, 18, 32, 0.30), 0 3px 10px rgba(11, 18, 32, 0.10);
-  --shadow-dialog: 0 24px 60px -12px rgba(11, 18, 32, 0.28), 0 4px 12px rgba(11, 18, 32, 0.10);
-  --shadow-drawer: 0 14px 32px rgba(11, 18, 32, 0.16);
-  --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --danger: #B91C1C;
+  --danger-subtle: rgba(185, 28, 28, 0.10);
 
-  /* Typography */
-  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-arabic: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
-  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  /* Spotlight & Studio Elevation */
+  --mx: 50%;
+  --my: 0%;
+  --spot-surface: rgba(0, 82, 204, 0.045);
+  --spot-border: rgba(0, 82, 204, 0.34);
+  --wash-top: rgba(0, 82, 204, 0.055);
+  --wash-side: rgba(4, 120, 87, 0.045);
+  --scrim: rgba(5, 8, 17, 0.62);
+  --shadow-bento: 0 1px 2px rgba(5, 8, 17, 0.05), 0 10px 28px -10px rgba(5, 8, 17, 0.08);
+  --shadow-bento-hover: 0 4px 12px rgba(5, 8, 17, 0.08), 0 22px 44px -14px rgba(0, 82, 204, 0.14);
+  --shadow-console: 0 20px 54px -18px rgba(5, 8, 17, 0.34);
+  --shadow-dialog: 0 28px 72px -12px rgba(5, 8, 17, 0.32);
+  --shadow-drawer: 0 16px 36px rgba(5, 8, 17, 0.18);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* Expressive Studio Typography: Syne + Plus Jakarta Sans + Cairo (Arabic) + JetBrains Mono */
+  --font-display: 'Syne', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-arabic: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
   --font-body: var(--font-sans);
 
-  /* Refined Fluid Type Scale */
+  /* Bold Editorial Type Scale */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 0.96875rem;
   --text-md: 1rem;
-  --text-lg: clamp(1.03rem, 0.98rem + 0.25vw, 1.15rem);
-  --text-xl: clamp(1.18rem, 1.1rem + 0.35vw, 1.375rem);
-  --text-2xl: clamp(1.5rem, 1.3rem + 0.9vw, 2.05rem);
-  --text-3xl: clamp(2.15rem, 1.7rem + 2vw, 3.25rem);
+  --text-lg: clamp(1.05rem, 0.98rem + 0.3vw, 1.2rem);
+  --text-xl: clamp(1.22rem, 1.12rem + 0.45vw, 1.48rem);
+  --text-2xl: clamp(1.68rem, 1.35rem + 1.35vw, 2.55rem);
+  --text-hero: clamp(2.6rem, 1.75rem + 3.8vw, 4.75rem);
 
-  /* Line Heights (overridden for Arabic cadence in rtl.css) */
-  --leading-display: 1.06;
-  --leading-heading: 1.22;
-  --leading-snug: 1.44;
-  --leading-body: 1.62;
+  /* Cadence */
+  --leading-display: 0.98;
+  --leading-heading: 1.16;
+  --leading-snug: 1.42;
+  --leading-body: 1.64;
 
-  /* Tight Display Tracking (zeroed for Arabic in rtl.css) */
-  --tracking-display: -0.03em;
-  --tracking-heading: -0.02em;
+  /* Tight Sculptural Tracking (zeroed for Arabic in rtl.css) */
+  --tracking-display: -0.04em;
+  --tracking-heading: -0.025em;
   --tracking-normal: 0;
-  --tracking-eyebrow: 0.08em;
+  --tracking-eyebrow: 0.1em;
   --tracking-mono: 0.01em;
 
-  /* Compact, Balanced Spacing Rhythm */
+  /* Spacing Rhythm */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -107,29 +108,28 @@
   --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
-  --section-gap: clamp(3rem, 2.25rem + 2.5vw, 4.75rem);
+  --section-gap: clamp(3.25rem, 2.5rem + 3vw, 5.5rem);
 
   /* Layout Geometry */
-  --container-max: 76rem;
-  --container-pad: clamp(14px, 3.5vw, 36px);
+  --container-max: 79rem;
+  --container-pad: clamp(14px, 3.5vw, 40px);
   --header-height: 3.5rem;
   --hit-target: 44px;
 
-  /* Architectural Radii (restrained, never bubbly) */
+  /* Crisp Architectural Radii */
   --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
   --radius-pill: 999px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 140ms;
-  --duration-base: 220ms;
-  --duration-slow: 360ms;
+  --duration-fast: 150ms;
+  --duration-base: 260ms;
+  --duration-slow: 520ms;
 
   /* Layer Stack */
-  --z-canvas: 0;
   --z-base: 2;
   --z-header: 40;
   --z-drawer: 60;
@@ -138,110 +138,94 @@
   --z-skip: 100;
 }
 
-/* Dark Theme — Preserved Deep Navy + Electric Cyan + Mint Emerald */
+/* Dark Theme — Obsidian Midnight + Electric Cyan + Mint Emerald + Forged Copper */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --canvas: #070D19;
-  --surface: #0D1627;
-  --surface-elevated: #132038;
-  --surface-muted: #101A2E;
-  --surface-header: rgba(7, 13, 25, 0.88);
-  --surface-glass: rgba(13, 22, 39, 0.86);
-  --surface-terminal: #050A14;
-  --surface-terminal-bar: #0B1424;
-  --terminal-border: rgba(148, 163, 184, 0.17);
-  --terminal-ink: #E2E8F0;
-  --terminal-muted: #94A3B8;
-  --terminal-accent: #38BDF8;
-  --terminal-signal: #34D399;
-  --terminal-warm: #FB923C;
+  --canvas: #050811;
+  --surface: #0A101F;
+  --surface-elevated: #111A2E;
+  --surface-muted: #0F172A;
+  --surface-console: #04070F;
+  --surface-console-bar: #0B1222;
+  --surface-header: rgba(5, 8, 17, 0.86);
+  --console-border: rgba(148, 163, 184, 0.16);
+  --console-ink: #E2E8F0;
+  --console-muted: #94A3B8;
+  --console-accent: #38BDF8;
+  --console-signal: #34D399;
+  --console-warm: #FB923C;
+  --console-danger: #F87171;
 
-  --border: #22324D;
-  --border-strong: #354A6D;
-  --border-subtle: #17233A;
+  --border: #1E2D45;
+  --border-strong: #324768;
+  --border-subtle: #142034;
 
-  --ink-primary: #F1F5F9;
-  --ink-secondary: #B8C7DC;
+  --ink-primary: #F3F6FC;
+  --ink-secondary: #B7C6DC;
   --ink-tertiary: #8FA4C2;
 
   --accent: #38BDF8;
   --accent-hover: #7DD3FC;
   --accent-subtle: rgba(56, 189, 248, 0.12);
-  --accent-border: rgba(56, 189, 248, 0.26);
-  --ink-on-accent: #070D19;
+  --accent-border: rgba(56, 189, 248, 0.28);
+  --ink-on-accent: #050811;
 
   --signal: #34D399;
   --signal-subtle: rgba(52, 211, 153, 0.12);
-  --signal-border: rgba(52, 211, 153, 0.26);
+  --signal-border: rgba(52, 211, 153, 0.28);
 
   --warm: #FB923C;
-  --warm-subtle: rgba(251, 146, 60, 0.12);
+  --warm-subtle: rgba(251, 146, 60, 0.13);
 
-  --card-spotlight: rgba(56, 189, 248, 0.055);
-  --hero-wash-1: rgba(56, 189, 248, 0.055);
-  --hero-wash-2: rgba(52, 211, 153, 0.04);
-  --hero-wash-3: rgba(251, 146, 60, 0.025);
-  --scrim: rgba(2, 6, 15, 0.78);
-  --shadow-card: 0 1px 3px rgba(2, 6, 15, 0.32), 0 8px 20px -8px rgba(2, 6, 15, 0.44);
-  --shadow-card-hover: 0 4px 12px rgba(2, 6, 15, 0.44), 0 16px 32px -10px rgba(0, 0, 0, 0.56);
-  --shadow-terminal: 0 20px 50px -16px rgba(0, 0, 0, 0.62), 0 4px 14px rgba(0, 0, 0, 0.36);
-  --shadow-dialog: 0 26px 68px -12px rgba(0, 0, 0, 0.72), 0 4px 16px rgba(0, 0, 0, 0.45);
-  --shadow-drawer: 0 18px 40px rgba(0, 0, 0, 0.6);
-  --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --danger: #F87171;
+  --danger-subtle: rgba(248, 113, 113, 0.13);
+
+  --spot-surface: rgba(56, 189, 248, 0.065);
+  --spot-border: rgba(56, 189, 248, 0.44);
+  --wash-top: rgba(56, 189, 248, 0.085);
+  --wash-side: rgba(52, 211, 153, 0.055);
+  --scrim: rgba(2, 4, 10, 0.82);
+  --shadow-bento: 0 2px 6px rgba(0, 0, 0, 0.36), 0 14px 32px -12px rgba(0, 0, 0, 0.54);
+  --shadow-bento-hover: 0 6px 16px rgba(0, 0, 0, 0.48), 0 24px 48px -14px rgba(0, 0, 0, 0.68);
+  --shadow-console: 0 24px 60px -18px rgba(0, 0, 0, 0.72);
+  --shadow-dialog: 0 32px 80px -14px rgba(0, 0, 0, 0.78);
+  --shadow-drawer: 0 20px 44px rgba(0, 0, 0, 0.64);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) {
     color-scheme: dark;
-
-    --canvas: #070D19;
-    --surface: #0D1627;
-    --surface-elevated: #132038;
-    --surface-muted: #101A2E;
-    --surface-header: rgba(7, 13, 25, 0.88);
-    --surface-glass: rgba(13, 22, 39, 0.86);
-    --surface-terminal: #050A14;
-    --surface-terminal-bar: #0B1424;
-    --terminal-border: rgba(148, 163, 184, 0.17);
-    --terminal-ink: #E2E8F0;
-    --terminal-muted: #94A3B8;
-    --terminal-accent: #38BDF8;
-    --terminal-signal: #34D399;
-    --terminal-warm: #FB923C;
-
-    --border: #22324D;
-    --border-strong: #354A6D;
-    --border-subtle: #17233A;
-
-    --ink-primary: #F1F5F9;
-    --ink-secondary: #B8C7DC;
+    --canvas: #050811;
+    --surface: #0A101F;
+    --surface-elevated: #111A2E;
+    --surface-muted: #0F172A;
+    --surface-console: #04070F;
+    --surface-console-bar: #0B1222;
+    --surface-header: rgba(5, 8, 17, 0.86);
+    --border: #1E2D45;
+    --border-strong: #324768;
+    --border-subtle: #142034;
+    --ink-primary: #F3F6FC;
+    --ink-secondary: #B7C6DC;
     --ink-tertiary: #8FA4C2;
-
     --accent: #38BDF8;
     --accent-hover: #7DD3FC;
     --accent-subtle: rgba(56, 189, 248, 0.12);
-    --accent-border: rgba(56, 189, 248, 0.26);
-    --ink-on-accent: #070D19;
-
+    --accent-border: rgba(56, 189, 248, 0.28);
+    --ink-on-accent: #050811;
     --signal: #34D399;
     --signal-subtle: rgba(52, 211, 153, 0.12);
-    --signal-border: rgba(52, 211, 153, 0.26);
-
+    --signal-border: rgba(52, 211, 153, 0.28);
     --warm: #FB923C;
-    --warm-subtle: rgba(251, 146, 60, 0.12);
-
-    --card-spotlight: rgba(56, 189, 248, 0.055);
-    --hero-wash-1: rgba(56, 189, 248, 0.055);
-    --hero-wash-2: rgba(52, 211, 153, 0.04);
-    --hero-wash-3: rgba(251, 146, 60, 0.025);
-    --scrim: rgba(2, 6, 15, 0.78);
-    --shadow-card: 0 1px 3px rgba(2, 6, 15, 0.32), 0 8px 20px -8px rgba(2, 6, 15, 0.44);
-    --shadow-card-hover: 0 4px 12px rgba(2, 6, 15, 0.44), 0 16px 32px -10px rgba(0, 0, 0, 0.56);
-    --shadow-terminal: 0 20px 50px -16px rgba(0, 0, 0, 0.62), 0 4px 14px rgba(0, 0, 0, 0.36);
-    --shadow-dialog: 0 26px 68px -12px rgba(0, 0, 0, 0.72), 0 4px 16px rgba(0, 0, 0, 0.45);
-    --shadow-drawer: 0 18px 40px rgba(0, 0, 0, 0.6);
-    --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --warm-subtle: rgba(251, 146, 60, 0.13);
+    --danger: #F87171;
+    --danger-subtle: rgba(248, 113, 113, 0.13);
+    --spot-surface: rgba(56, 189, 248, 0.065);
+    --spot-border: rgba(56, 189, 248, 0.44);
+    --wash-top: rgba(56, 189, 248, 0.085);
+    --wash-side: rgba(52, 211, 153, 0.055);
   }
 }
 

@@ -453,7 +453,7 @@ export function buildJsonLd(config) {
   const personNode = {
     "@type": "Person",
     "@id": personId,
-    name: author.name || "Ahmed Hassn",
+    name: author.name || "Ahmed Ammar",
     ...(alternateNames.length > 0 ? { alternateName: alternateNames } : {}),
     url: rootUrl,
     ...(author.jobTitle ? { jobTitle: author.jobTitle } : {}),
@@ -475,7 +475,7 @@ export function buildJsonLd(config) {
     "@type": "WebSite",
     "@id": websiteId,
     url: rootUrl,
-    name: config.siteName || `${author.name || "Ahmed Hassn"} — Portfolio`,
+    name: config.siteName || `${author.name || "Ahmed Ammar"} — Portfolio`,
     ...(config.description ? { description: config.description } : {}),
     inLanguage: config.supportedLangs,
     author: { "@id": personId },
@@ -566,7 +566,7 @@ export function generateRobotsTxt(config) {
  * Generate manifest.webmanifest with portable relative paths and theme tokens.
  */
 export function generateManifest(config) {
-  const authorName = config.author?.name || "Ahmed Hassn";
+  const authorName = config.author?.name || "Ahmed Ammar";
   const backgroundColor = config.theme?.backgroundColor || "#F7F5F0";
   const themeColor = config.theme?.themeColor || "#F7F5F0";
 

@@ -2,7 +2,7 @@
 
 ## Summary
 
-Refined the existing portfolio in place—preserving Ahmed Hassn's brand identity, monogram logo, deep navy dark theme (`#070D19`), electric cyan accent (`#38BDF8`), sunlit light theme (`#F8FAFC`), and full bilingual EN/AR RTL support—while resolving concrete mobile layout defects, tightening visual hierarchy, embedding real optimized screenshots and interactive product demonstrations, and boosting Lighthouse performance to **100 (Desktop)** and **92 (Mobile)** with **100 Accessibility / Best Practices / SEO**.
+Refined the existing portfolio in place—preserving Ahmed Ammar's brand identity, monogram logo, deep navy dark theme (`#070D19`), electric cyan accent (`#38BDF8`), sunlit light theme (`#F8FAFC`), and full bilingual EN/AR RTL support—while resolving concrete mobile layout defects, tightening visual hierarchy, embedding real optimized screenshots and interactive product demonstrations, and boosting Lighthouse performance to **100 (Desktop)** and **92 (Mobile)** with **100 Accessibility / Best Practices / SEO**.
 
 ---
 

@@ -36,7 +36,7 @@ function escapeXml(value) {
 }
 
 function buildOgCardSvg(config) {
-  const authorName = config.author?.name || "Ahmed Hassn";
+  const authorName = config.author?.name || "Ahmed Ammar";
   const handle = config.author?.handle || "byahmadammar";
   const location = (config.author?.location || "Egypt").toUpperCase();
   const displayDomain = config.siteUrl.replace(/^https?:\/\//i, "");

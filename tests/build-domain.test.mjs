@@ -108,32 +108,32 @@ export async function runBuildDomainTests(repoRoot, distDir) {
       const summary = buildSite({
         repoRoot,
         outDir: tempOut,
-        siteUrl: "https://ahmedhassn.dev/",
+        siteUrl: "https://ahmedammar.dev/",
         basePath: "",
-        customDomain: "ahmedhassn.dev",
+        customDomain: "ahmedammar.dev",
         env: {},
         quiet: true,
       });
 
-      assert.equal(summary.siteUrl, "https://ahmedhassn.dev");
+      assert.equal(summary.siteUrl, "https://ahmedammar.dev");
       assert.equal(summary.cnameWritten, true);
 
       const cname = fs.readFileSync(path.join(tempOut, "CNAME"), "utf8").trim();
-      assert.equal(cname, "ahmedhassn.dev");
+      assert.equal(cname, "ahmedammar.dev");
 
       const html = fs.readFileSync(path.join(tempOut, "index.html"), "utf8");
-      assert.ok(html.includes('<link rel="canonical" href="https://ahmedhassn.dev/">'));
-      assert.ok(html.includes('hreflang="ar" href="https://ahmedhassn.dev/?lang=ar"'));
-      assert.ok(html.includes('property="og:image" content="https://ahmedhassn.dev/assets/og-card.png"'));
-      assert.ok(html.includes('"url":"https://ahmedhassn.dev/"'));
+      assert.ok(html.includes('<link rel="canonical" href="https://ahmedammar.dev/">'));
+      assert.ok(html.includes('hreflang="ar" href="https://ahmedammar.dev/?lang=ar"'));
+      assert.ok(html.includes('property="og:image" content="https://ahmedammar.dev/assets/og-card.png"'));
+      assert.ok(html.includes('"url":"https://ahmedammar.dev/"'));
       assert.ok(!html.includes("byahmadammar.github.io"), "Custom domain HTML must not leak github.io canonicals");
 
       const sitemap = fs.readFileSync(path.join(tempOut, "sitemap.xml"), "utf8");
-      assert.ok(sitemap.includes("<loc>https://ahmedhassn.dev/</loc>"));
-      assert.ok(sitemap.includes("https://ahmedhassn.dev/?lang=ar"));
+      assert.ok(sitemap.includes("<loc>https://ahmedammar.dev/</loc>"));
+      assert.ok(sitemap.includes("https://ahmedammar.dev/?lang=ar"));
 
       const robots = fs.readFileSync(path.join(tempOut, "robots.txt"), "utf8");
-      assert.ok(robots.includes("Sitemap: https://ahmedhassn.dev/sitemap.xml"));
+      assert.ok(robots.includes("Sitemap: https://ahmedammar.dev/sitemap.xml"));
     } finally {
       fs.rmSync(tempOut, { recursive: true, force: true });
     }
