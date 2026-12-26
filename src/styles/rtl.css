@@ -3,7 +3,7 @@
    Critical rules:
    1. Zero letter-spacing on all Arabic script to preserve cursive ligatures.
    2. Comfortable Arabic vertical cadence (1.75 body, 1.32 display headings).
-   3. Strict LTR isolation for code, terminal, repo slugs, versions & technical tokens.
+   3. Strict LTR isolation for code, terminal, log demos, repo slugs & versions.
    4. Clean horizontal mirroring for directional UI icons only.
    ========================================================================== */
 
@@ -19,9 +19,9 @@
 [dir="rtl"] {
   --font-display: var(--font-arabic);
   --font-body: var(--font-arabic);
-  --leading-display: 1.32;
-  --leading-heading: 1.38;
-  --leading-snug: 1.58;
+  --leading-display: 1.28;
+  --leading-heading: 1.36;
+  --leading-snug: 1.56;
   --leading-body: 1.75;
   --tracking-display: 0;
   --tracking-heading: 0;
@@ -36,7 +36,7 @@
   line-height: 1.75;
 }
 
-/* CRITICAL: Zero letter-spacing across all Arabic text to prevent ligature breakage */
+/* CRITICAL: Zero letter-spacing across all Arabic text */
 [dir="rtl"],
 [dir="rtl"] body,
 [dir="rtl"] h1,
@@ -59,16 +59,20 @@
 [dir="rtl"] .hero-eyebrow,
 [dir="rtl"] .hero-title,
 [dir="rtl"] .hero-lead,
-[dir="rtl"] .hero-domain,
-[dir="rtl"] .hero-metric-label,
+[dir="rtl"] .hero-proof-link,
 [dir="rtl"] .section-title,
 [dir="rtl"] .section-subtitle,
+[dir="rtl"] .subsection-title,
+[dir="rtl"] .problem-callout,
+[dir="rtl"] .problem-callout-label,
+[dir="rtl"] .media-tab,
 [dir="rtl"] .filter-btn,
 [dir="rtl"] .project-title,
 [dir="rtl"] .project-summary,
 [dir="rtl"] .project-description,
 [dir="rtl"] .project-highlights li,
 [dir="rtl"] .timeline-desc,
+[dir="rtl"] .oss-stat-pill,
 [dir="rtl"] .scoop-title,
 [dir="rtl"] .pillar-title,
 [dir="rtl"] .pillar-desc,
@@ -98,7 +102,8 @@
 
 /* Route Arabic-labeled UI elements to IBM Plex Sans Arabic */
 [dir="rtl"] .hero-eyebrow,
-[dir="rtl"] .hero-domain,
+[dir="rtl"] .problem-callout-label,
+[dir="rtl"] .media-tab,
 [dir="rtl"] .badge,
 [dir="rtl"] .oss-badge,
 [dir="rtl"] .oss-status,
@@ -121,6 +126,7 @@
 [dir="rtl"] .btn,
 [dir="rtl"] .filter-btn,
 [dir="rtl"] .control-btn,
+[dir="rtl"] .media-tab,
 [dir="rtl"] .badge,
 [dir="rtl"] .oss-badge,
 [dir="rtl"] .oss-status,
@@ -130,7 +136,6 @@
 
 [dir="rtl"] .hero-title {
   line-height: 1.28;
-  max-inline-size: 20ch;
 }
 
 [dir="rtl"] .section-title,
@@ -143,6 +148,7 @@
 [dir="rtl"] .section-subtitle,
 [dir="rtl"] .project-summary,
 [dir="rtl"] .project-description,
+[dir="rtl"] .problem-callout,
 [dir="rtl"] .timeline-desc,
 [dir="rtl"] .pillar-desc,
 [dir="rtl"] .contact-lead,
@@ -155,7 +161,7 @@
   inset-block-start: 0.78em;
 }
 
-/* Strict LTR Isolation for Code, Terminal, Slugs, Handles, Versions & Shortcuts */
+/* Strict LTR Isolation for Code, Terminal, Log Demo, Slugs, Handles & Versions */
 [dir="rtl"] .tech-token,
 [dir="rtl"] code,
 [dir="rtl"] kbd,
@@ -171,6 +177,7 @@
 [dir="rtl"] .timeline-date,
 [dir="rtl"] .snippet-bar,
 [dir="rtl"] .hero-terminal,
+[dir="rtl"] .log-demo-box,
 [dir="rtl"] .error-code {
   direction: ltr;
   unicode-bidi: isolate;

@@ -65,7 +65,7 @@ export function initHeroTerminal({
     const t = getStrings().terminal;
     outputEl.innerHTML = "";
     appendBlock(`<span class="term-signal">●</span> <span class="term-heading">byahmadammar.github.io</span> <span class="term-muted">· Rust · Win32/NTFS · Security · MCP</span>`);
-    appendBlock(`<span class="term-muted">${escapeHtml(t.welcome)}</span>`);
+    appendBlock(`<span class="term-muted" dir="auto">${escapeHtml(t.welcome)}</span>`);
   };
 
   const runHelp = () => {

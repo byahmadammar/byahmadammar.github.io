@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Base — Reset, Modern Typography, Ambient Depth, Accessibility & Motion Safety
+   Base — Reset, Refined Typography, Quiet Atmospheric Depth & Accessibility
    ========================================================================== */
 
 *,
@@ -23,10 +23,8 @@ body {
   flex-direction: column;
   background-color: var(--canvas);
   background-image:
-    radial-gradient(ellipse 68% 48% at 15% 0%, var(--hero-wash-1), transparent 72%),
-    radial-gradient(ellipse 56% 42% at 86% 12%, var(--hero-wash-2), transparent 70%),
-    radial-gradient(ellipse 46% 36% at 52% 96%, var(--hero-wash-3), transparent 72%);
-  background-attachment: fixed;
+    radial-gradient(ellipse 62% 38% at 14% 0%, var(--hero-wash-1), transparent 72%),
+    radial-gradient(ellipse 50% 34% at 88% 8%, var(--hero-wash-2), transparent 70%);
   color: var(--ink-primary);
   font-family: var(--font-body);
   font-size: var(--text-md);
@@ -50,7 +48,7 @@ main {
   flex: 1 0 auto;
 }
 
-/* Interactive Organic Aurora Canvas Layer (no grids, no particle meshes) */
+/* Subtle Peripheral Canvas Layer (attenuated behind text) */
 .ambient-canvas {
   position: fixed;
   inset: 0;
@@ -58,7 +56,7 @@ main {
   block-size: 100%;
   z-index: var(--z-canvas);
   pointer-events: none;
-  opacity: 0.92;
+  opacity: 0.55;
 }
 
 /* Headings & Prose */
@@ -115,7 +113,6 @@ hr {
   margin-block: var(--space-8);
 }
 
-/* Lists */
 ul[class],
 ol[class] {
   list-style: none;
@@ -125,15 +122,11 @@ ol[class] {
 
 dl,
 dt,
-dd {
-  margin: 0;
-}
-
+dd,
 figure {
   margin: 0;
 }
 
-/* Media & Controls */
 img,
 svg,
 picture,
@@ -161,7 +154,7 @@ button {
   display: none !important;
 }
 
-/* Monospace & Technical Identifiers (always LTR-isolated & tabular) */
+/* Monospace & Technical Identifiers */
 code,
 kbd,
 samp,
@@ -177,9 +170,9 @@ pre,
 
 code,
 .tech-token {
-  font-size: 0.86em;
-  padding-block: 0.12em;
-  padding-inline: 0.38em;
+  font-size: 0.85em;
+  padding-block: 0.1em;
+  padding-inline: 0.35em;
   background-color: var(--surface-muted);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xs);
@@ -190,11 +183,11 @@ kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 500;
   line-height: 1;
-  padding-block: 0.28em;
-  padding-inline: 0.45em;
+  padding-block: 0.24em;
+  padding-inline: 0.42em;
   border-radius: var(--radius-xs);
   border: 1px solid var(--border);
   background-color: var(--surface-muted);
@@ -202,7 +195,7 @@ kbd {
 }
 
 .repo-slug {
-  font-size: 0.88em;
+  font-size: 0.86em;
   color: var(--ink-secondary);
 }
 
@@ -211,25 +204,22 @@ kbd {
   font-feature-settings: "tnum" 1;
 }
 
-/* Selection */
 ::selection {
   background-color: var(--accent);
   color: var(--ink-on-accent);
 }
 
-/* Anchor Offset Below Sticky Header */
 [id] {
-  scroll-margin-block-start: calc(var(--header-height) + var(--space-6));
+  scroll-margin-block-start: calc(var(--header-height) + var(--space-5));
 }
 
-/* High-Contrast Keyboard Focus Ring */
 :focus:not(:focus-visible) {
   outline: none;
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
   border-radius: var(--radius-xs);
 }
 
@@ -273,7 +263,6 @@ kbd {
   outline-offset: 2px;
 }
 
-/* Visually Hidden Screen-Reader Utility */
 .sr-only {
   position: absolute;
   inline-size: 1px;
@@ -286,7 +275,6 @@ kbd {
   border: 0;
 }
 
-/* Scroll Lock for Open Modal Dialog or Mobile Drawer */
 html.is-scroll-locked,
 html.is-scroll-locked body,
 html:has(dialog[open]),
@@ -294,16 +282,12 @@ html:has(dialog[open]) body {
   overflow: hidden;
 }
 
-/* Subtle Entrance Reveal */
-.reveal-ready {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity var(--duration-slow) var(--ease-out), transform var(--duration-slow) var(--ease-out);
-}
-
-.reveal-ready.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+/* Hide desktop keyboard shortcut chrome on touch-only devices */
+@media (hover: none), (pointer: coarse) {
+  .kbd-desktop-only,
+  .terminal-footer-hint {
+    display: none !important;
+  }
 }
 
 /* Reduced Motion Accessibility */
@@ -321,12 +305,8 @@ html:has(dialog[open]) body {
     scroll-behavior: auto !important;
   }
 
-  .reveal-ready {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
   .project-card:hover,
+  .flagship-card:hover,
   .pillar-card:hover,
   .timeline-card:hover,
   .btn:hover,
@@ -354,6 +334,7 @@ html:has(dialog[open]) body {
   .control-btn,
   .filter-btn,
   .project-card,
+  .flagship-card,
   .hero-terminal,
   .project-dialog,
   .command-dialog {

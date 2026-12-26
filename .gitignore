@@ -15,6 +15,7 @@ npm-debug.log*
 coverage/
 .tmp/
 tmp/
+qa-artifacts/
 
 # OS & editor files
 .DS_Store
