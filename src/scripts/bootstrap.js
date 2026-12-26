@@ -28,7 +28,7 @@
 
     var metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute("content", theme === "dark" ? "#0B0E14" : "#FAFAF8");
+      metaTheme.setAttribute("content", theme === "dark" ? "#101318" : "#F9F8F4");
     }
   } catch (e) {
     // Fallback gracefully to default attributes.

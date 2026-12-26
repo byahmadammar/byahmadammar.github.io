@@ -53,13 +53,13 @@ export const PROJECTS = [
       ar: "ضاغط ومنقّح أسرار لسجلات الطرفية الموجهة لوكلاء البرمجة بالذكاء الاصطناعي",
     },
     problemSolved: {
-      en: "Coding agents burn context tokens on ANSI progress bars and spinner spam—and risk ingesting API keys or database passwords printed to stdout.",
+      en: "Coding agents burn context tokens on ANSI progress bars and spinner spam, and risk ingesting API keys or database passwords printed to stdout.",
       ar: "تستهلك سجلات ANSI وشرائط التقدم نافذة سياق وكلاء البرمجة وتعرّض مفاتيح API وكلمات المرور للتسرب.",
     },
     caseStudy: {
       evidence: {
-        en: "README log: 248 → 15 lines · ~9,908 → ~290 tokens (-97.1%) · 2 secrets redacted",
-        ar: "سجل README: تقليص 248 → 15 سطرًا · -97.1% توكنات · تنقيح سرّين",
+        en: "README log: 248 to 15 lines, ~9,908 to ~290 tokens (-97.1%), 2 secrets redacted",
+        ar: "سجل README: تقليص 248 إلى 15 سطرًا، -97.1% توكنات، تنقيح سرّين",
       },
       problem: {
         en: "Coding agents running cargo, npm, pytest, or docker ingest huge ANSI spinner/progress floods and risk leaking API keys or database URLs printed to stdout.",
@@ -104,9 +104,9 @@ export const PROJECTS = [
     ],
     mcpTools: ["scrub_log", "scrub_file", "analyze_secrets", "run_and_scrub"],
     facts: {
-      interface: { en: "Cross-Platform CLI · MCP stdio", ar: "سطر أوامر عابر للمنصات · MCP" },
-      distribution: { en: "Open Source · MIT", ar: "مفتوح المصدر · MIT" },
-      safety: { en: "forbid(unsafe_code) · Opt-In Exec", ar: "منع unsafe_code · تنفيذ اختياري" },
+      interface: { en: "Cross-Platform CLI, MCP stdio", ar: "سطر أوامر عابر للمنصات, MCP" },
+      distribution: { en: "Open Source, MIT", ar: "مفتوح المصدر, MIT" },
+      safety: { en: "forbid(unsafe_code), Opt-In Exec", ar: "منع unsafe_code, تنفيذ اختياري" },
     },
   },
   {
@@ -133,13 +133,13 @@ export const PROJECTS = [
       ar: "أداة تنظيف آمنة لمخلفات البناء وذاكرات نماذج الذكاء الاصطناعي المحلية على Windows",
     },
     problemSolved: {
-      en: "Stale target/, node_modules, .venv, and local LLM caches silently exhaust SSDs—while blind cleaners risk breaking active Git work or miscounting NTFS hardlinks.",
+      en: "Stale target/, node_modules, .venv, and local LLM caches silently exhaust SSDs, while blind cleaners risk breaking active Git work or miscounting NTFS hardlinks.",
       ar: "تستهلك مخلفات target/ و node_modules ونماذج الذكاء المحلية القرص بصمت، بينما تخاطر أدوات التنظيف العشوائية بالمشاريع النشطة.",
     },
     caseStudy: {
       evidence: {
-        en: "v1.1.0: 74 verified rules · 56 automated tests · NTFS hardlink dedup",
-        ar: "v1.1.0: 74 قاعدة موثقة · 56 اختبارًا آليًا · إزالة تكرار الروابط الصلبة NTFS",
+        en: "v1.1.0: 74 verified rules, 56 automated tests, NTFS hardlink dedup",
+        ar: "v1.1.0: 74 قاعدة موثقة، 56 اختبارًا آليًا، إزالة تكرار الروابط الصلبة NTFS",
       },
       problem: {
         en: "Stale target/, node_modules, .venv, and local LLM caches silently fill developer SSDs, while naive cleaners risk deleting active Git work or misreporting NTFS hardlinked stores like pnpm.",
@@ -184,9 +184,9 @@ export const PROJECTS = [
     ],
     mcpTools: ["scan_developer_bloat", "preview_cleanup_plan", "reclaim_approved_plan"],
     facts: {
-      interface: { en: "egui GUI · TUI · CLI · MCP", ar: "واجهة egui · TUI · CLI · MCP" },
-      distribution: { en: "Portable .exe · Scoop", ar: "ملف محمول .exe · Scoop" },
-      safety: { en: "56 Tests · SHA-256 & TOCTOU", ar: "56 اختبارًا · SHA-256 و TOCTOU" },
+      interface: { en: "egui GUI, TUI, CLI, MCP", ar: "واجهة egui, TUI, CLI, MCP" },
+      distribution: { en: "Portable .exe, Scoop", ar: "ملف محمول .exe, Scoop" },
+      safety: { en: "56 Tests, SHA-256 & TOCTOU", ar: "56 اختبارًا, SHA-256 و TOCTOU" },
     },
   },
   {
@@ -218,8 +218,8 @@ export const PROJECTS = [
     },
     caseStudy: {
       evidence: {
-        en: "v1.3.2: Static CRT · 0 Registry writes · .rnj v2 recovery · Arabic RTL",
-        ar: "v1.3.2: Static CRT · دون كتابة في السجل · استرداد .rnj v2 · العربية RTL",
+        en: "v1.3.2: Static CRT, 0 Registry writes, .rnj v2 recovery, Arabic RTL",
+        ar: "v1.3.2: Static CRT، دون كتابة في السجل، استرداد .rnj v2، العربية RTL",
       },
       problem: {
         en: "Windows File Explorer struggles with instant drive-wide search, scatters state across the Registry and %APPDATA%, and can leave interrupted batch renames half-applied.",
@@ -246,13 +246,13 @@ export const PROJECTS = [
     },
     highlights: {
       en: [
-        "Built transparently on MIT-licensed gelenmedya/rustyfiles with 11 ported upstream v1.3.2–v1.3.4 security, crash, and RTL fixes",
+        "Built transparently on MIT-licensed gelenmedya/rustyfiles with 11 ported upstream v1.3.2 to v1.3.4 security, crash, and RTL fixes",
         "Portable static-CRT (+crt-static) GPUI + Direct3D 11 binary keeping config and journals beside the executable",
         "Everything WM_COPYDATA IPC search with native fallback, Smart Arabic normalization, and F2 BiDi isolate-mark cleanup",
         "Transactional .rnj v2 batch-rename and .jrn copy/move recovery journals, handle-bound Recycle-Bin Copy Undo, and strictly read-only MCP server (3 tools)",
       ],
       ar: [
-        "مبني بشفافية على مشروع gelenmedya/rustyfiles المرخّص بـ MIT مع دمج 11 إصلاحًا من الإصدارات v1.3.2–v1.3.4 للأمان والاستقرار و RTL",
+        "مبني بشفافية على مشروع gelenmedya/rustyfiles المرخّص بـ MIT مع دمج 11 إصلاحًا من الإصدارات v1.3.2 to v1.3.4 للأمان والاستقرار و RTL",
         "ملف تنفيذي محمول بـ GPUI و Direct3D 11 مترجم بـ Static-CRT يحفظ الإعدادات والسجلات بجانب البرنامج",
         "بحث عبر Everything WM_COPYDATA IPC مع مسار بديل وتطبيع عربي ذكي وتنظيف علامات BiDi عند F2",
         "استرداد معاملاتي ضد الأعطال عبر سجلات .rnj v2 و .jrn وتراجع نسخ مرتبط بمقبض الملف وخادم MCP للقراءة فقط (3 أدوات)",
@@ -270,9 +270,9 @@ export const PROJECTS = [
     ],
     mcpTools: ["search_everything", "ce_doctor", "verify_sha256"],
     facts: {
-      interface: { en: "GPUI Desktop · CLI · MCP", ar: "واجهة GPUI · سطر أوامر · MCP" },
-      distribution: { en: "Portable ZIP · Scoop", ar: "حزمة محمولة ZIP · Scoop" },
-      safety: { en: "Portable Mode · Read-Only MCP", ar: "وضع محمول · MCP للقراءة فقط" },
+      interface: { en: "GPUI Desktop, CLI, MCP", ar: "واجهة GPUI, سطر أوامر, MCP" },
+      distribution: { en: "Portable ZIP, Scoop", ar: "حزمة محمولة ZIP, Scoop" },
+      safety: { en: "Portable Mode, Read-Only MCP", ar: "وضع محمول, MCP للقراءة فقط" },
     },
   },
   {
@@ -327,9 +327,9 @@ export const PROJECTS = [
     ],
     mcpTools: ["list_recent_clips", "search_clips", "get_clip_redacted", "sanitize_text_for_ai", "vault_security_status"],
     facts: {
-      interface: { en: "egui GUI/HUD · CLI · MCP", ar: "واجهة egui · CLI · MCP" },
-      distribution: { en: "Portable .exe · Scoop", ar: "ملف محمول .exe · Scoop" },
-      safety: { en: "78 Tests · DPAPI + AES-256-GCM", ar: "78 اختبارًا · DPAPI + AES-256-GCM" },
+      interface: { en: "egui GUI/HUD, CLI, MCP", ar: "واجهة egui, CLI, MCP" },
+      distribution: { en: "Portable .exe, Scoop", ar: "ملف محمول .exe, Scoop" },
+      safety: { en: "78 Tests, DPAPI + AES-256-GCM", ar: "78 اختبارًا, DPAPI + AES-256-GCM" },
     },
   },
   {
@@ -384,9 +384,9 @@ export const PROJECTS = [
     ],
     mcpTools: [],
     facts: {
-      interface: { en: "CLI · ratatui TUI · HTML/JSON", ar: "سطر أوامر · ratatui TUI · تقارير" },
-      distribution: { en: "Open Source · MIT", ar: "مفتوح المصدر · MIT" },
-      safety: { en: "KEY_READ Only · Zero Execution", ar: "KEY_READ فقط · دون تنفيذ ملفات" },
+      interface: { en: "CLI, ratatui TUI, HTML/JSON", ar: "سطر أوامر, ratatui TUI, تقارير" },
+      distribution: { en: "Open Source, MIT", ar: "مفتوح المصدر, MIT" },
+      safety: { en: "KEY_READ Only, Zero Execution", ar: "KEY_READ فقط, دون تنفيذ ملفات" },
     },
   },
   {
@@ -441,9 +441,9 @@ export const PROJECTS = [
     ],
     mcpTools: [],
     facts: {
-      interface: { en: "CLI · ratatui TUI · CSV/JSON", ar: "سطر أوامر · ratatui TUI · تقارير" },
-      distribution: { en: "Open Source · MIT", ar: "مفتوح المصدر · MIT" },
-      safety: { en: "No Kernel Driver · Read-Only", ar: "دون تعريف نواة · قراءة فقط" },
+      interface: { en: "CLI, ratatui TUI, CSV/JSON", ar: "سطر أوامر, ratatui TUI, تقارير" },
+      distribution: { en: "Open Source, MIT", ar: "مفتوح المصدر, MIT" },
+      safety: { en: "No Kernel Driver, Read-Only", ar: "دون تعريف نواة, قراءة فقط" },
     },
   },
   {
@@ -496,9 +496,9 @@ export const PROJECTS = [
     ],
     mcpTools: [],
     facts: {
-      interface: { en: "Windows x64 CLI · Undo .reg", ar: "سطر أوامر Windows · ملفات .reg" },
-      distribution: { en: "Open Source · MIT", ar: "مفتوح المصدر · MIT" },
-      safety: { en: "Read-Only Snapshots · Reviewable .reg", ar: "لقطات قراءة فقط · تراجع قابل للمراجعة" },
+      interface: { en: "Windows x64 CLI, Undo .reg", ar: "سطر أوامر Windows, ملفات .reg" },
+      distribution: { en: "Open Source, MIT", ar: "مفتوح المصدر, MIT" },
+      safety: { en: "Read-Only Snapshots, Reviewable .reg", ar: "لقطات قراءة فقط, تراجع قابل للمراجعة" },
     },
   },
   {
@@ -551,9 +551,9 @@ export const PROJECTS = [
     ],
     mcpTools: [],
     facts: {
-      interface: { en: "egui GUI (EN/AR) · CLI", ar: "واجهة egui ثنائية اللغة · CLI" },
-      distribution: { en: "Open Source · MIT / Apache-2.0", ar: "مفتوح المصدر · MIT / Apache-2.0" },
-      safety: { en: "forbid(unsafe_code) · BLAKE3 Backups", ar: "منع unsafe_code · نسخ احتياطية BLAKE3" },
+      interface: { en: "egui GUI (EN/AR), CLI", ar: "واجهة egui ثنائية اللغة, CLI" },
+      distribution: { en: "Open Source, MIT / Apache-2.0", ar: "مفتوح المصدر, MIT / Apache-2.0" },
+      safety: { en: "forbid(unsafe_code), BLAKE3 Backups", ar: "منع unsafe_code, نسخ احتياطية BLAKE3" },
     },
   },
   {
@@ -606,8 +606,8 @@ export const PROJECTS = [
     mcpTools: [],
     facts: {
       interface: { en: "Scoop CLI Manifests", ar: "ملفات حزم Scoop CLI" },
-      distribution: { en: "GitHub Scoop Bucket · MIT", ar: "مستودع Scoop · MIT" },
-      safety: { en: "Pinned SHA-256 · Isolated Persist", ar: "SHA-256 مثبّت · بيانات معزولة" },
+      distribution: { en: "GitHub Scoop Bucket, MIT", ar: "مستودع Scoop, MIT" },
+      safety: { en: "Pinned SHA-256, Isolated Persist", ar: "SHA-256 مثبّت, بيانات معزولة" },
     },
   },
   {
@@ -624,7 +624,7 @@ export const PROJECTS = [
     primaryLanguage: "Windows",
     installSnippet: null,
     runSnippet: null,
-    status: { en: "Private · In Development", ar: "خاص · قيد التطوير", tone: "neutral" },
+    status: { en: "Private (In Development)", ar: "خاص (قيد التطوير)", tone: "neutral" },
     tagline: {
       en: "Lightweight Windows thermal & power control utility for Dell XPS laptops",
       ar: "أداة تحكم خفيفة لأنماط التبريد والطاقة لحواسيب Dell XPS على Windows",
@@ -685,8 +685,8 @@ export const OSS_GROUPS = [
     repositoryUrl: "https://github.com/gelenmedya/rustyfiles",
     badge: { en: "3 Shipped in RustyFiles", ar: "3 إصلاحات منشورة في RustyFiles", tone: "signal" },
     summary: {
-      en: "Upstream reliability and FLAC codec fixes merged into gelenmedya/rustyfiles and shipped in public releases v1.3.1–v1.3.3.",
-      ar: "إصلاحات موثوقية وترميز FLAC مدمجة في gelenmedya/rustyfiles ومنشورة ضمن الإصدارات العامة v1.3.1–v1.3.3.",
+      en: "Upstream reliability and FLAC codec fixes merged into gelenmedya/rustyfiles and shipped in public releases v1.3.1 to v1.3.3.",
+      ar: "إصلاحات موثوقية وترميز FLAC مدمجة في gelenmedya/rustyfiles ومنشورة ضمن الإصدارات العامة v1.3.1 to v1.3.3.",
     },
     entries: [
       {
@@ -784,8 +784,8 @@ export const OSS_GROUPS = [
     repositoryUrl: "https://github.com/byahmadammar",
     badge: { en: "3 Open PRs", ar: "3 طلبات مفتوحة", tone: "neutral" },
     summary: {
-      en: "Active upstream pull requests currently open and awaiting maintainer review — not yet merged.",
-      ar: "طلبات دمج نشطة مفتوحة حاليًا وبانتظار مراجعة المشرفين — لم تُدمج بعد.",
+      en: "Active upstream pull requests currently open and awaiting maintainer review (not yet merged).",
+      ar: "طلبات دمج نشطة مفتوحة حاليًا وبانتظار مراجعة المشرفين (لم تُدمج بعد).",
     },
     entries: [
       {
@@ -859,7 +859,7 @@ export const ENGINEERING_PILLARS = [
     index: "01",
     title: { en: "Fail-Closed File & System Safety", ar: "أمان الملفات والأنظمة بمبدأ الفشل المغلق" },
     desc: {
-      en: "Tools that touch user files verify preconditions first—dry-run SHA-256 plans, TOCTOU file-ID checks, junction guards, and atomic writes instead of silent destructive defaults.",
+      en: "Tools that touch user files verify preconditions first: dry-run SHA-256 plans, TOCTOU file-ID checks, junction guards, and atomic writes instead of silent destructive defaults.",
       ar: "الأدوات التي تتعامل مع ملفات المستخدم تتحقق من الشروط أولًا: خطط SHA-256 مسبقة، وفحوصات TOCTOU، وحماية من الوصلات، وحفظ ذري.",
     },
   },
@@ -867,7 +867,7 @@ export const ENGINEERING_PILLARS = [
     index: "02",
     title: { en: "Native Windows & NTFS Craft", ar: "إتقان بنية Windows و NTFS" },
     desc: {
-      en: "Portable static-CRT Rust binaries speaking directly to Win32, DPAPI, WinVerifyTrust, IP Helper, and Everything IPC—keeping configuration portable and easy to inspect.",
+      en: "Portable static-CRT Rust binaries speaking directly to Win32, DPAPI, WinVerifyTrust, IP Helper, and Everything IPC, keeping configuration portable and easy to inspect.",
       ar: "ملفات Rust تنفيذية محمولة بـ Static-CRT تتخاطب مباشرة مع Win32 و DPAPI و WinVerifyTrust و IP Helper مع إبقاء الإعدادات محمولة.",
     },
   },
@@ -883,7 +883,7 @@ export const ENGINEERING_PILLARS = [
     index: "04",
     title: { en: "First-Class Arabic RTL & Accessibility", ar: "دعم أصيل للعربية RTL وإمكانية الوصول" },
     desc: {
-      en: "Arabic is built in from the start—normalized Arabic search, BiDi isolation for paths and commands, logical layout geometry, keyboard navigation, and verified contrast.",
+      en: "Arabic is built in from the start: normalized Arabic search, BiDi isolation for paths and commands, logical layout geometry, keyboard navigation, and verified contrast.",
       ar: "اللغة العربية جزء أصيل منذ البداية: تطبيع ذكي للبحث العربي، وعزل BiDi للمسارات والأوامر، وتخطيط منطقي كامل وتباين محقق.",
     },
   },

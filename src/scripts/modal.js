@@ -97,7 +97,7 @@ export function createProjectModal({
       footerActions.push(`
         <a class="btn btn--primary" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
           ${uiIcons.github}
-          <span>${escapeHtml(t.repoBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+          <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
           ${uiIcons.arrowUpRight}
         </a>
       `);
@@ -105,7 +105,7 @@ export function createProjectModal({
     if (safeReleasesUrl) {
       footerActions.push(`
         <a class="btn btn--secondary" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
-          <span>${escapeHtml(t.releaseBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+          <span>${escapeHtml(t.releaseBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
           ${uiIcons.external}
         </a>
       `);

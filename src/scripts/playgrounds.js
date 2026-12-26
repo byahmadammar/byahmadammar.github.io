@@ -22,7 +22,7 @@ function restoreFocus(root, selector) {
    1. AgentScrub — Sourced README Example + Sample JS Simulator
    ========================================================================== */
 const SOURCED_AGENTSCRUB_BEFORE = [
-  "Input (248 raw lines · 21,524 bytes · ~9,908 tokens):",
+  "Input (248 raw lines, 21,524 bytes, ~9,908 tokens):",
   "  - 100 inline \\r progress frames & 604 ANSI escape codes",
   "  - 40 Braille spinner frames",
   "  - 200 timestamped INFO worker lines",
@@ -427,7 +427,7 @@ const REAP_ITEMS = [
   { id: "hf-llama", eco: "HuggingFace", path: "ai-models/huggingface/Llama-3.3-70B-Instruct", mb: 640, stale: "74d stale", shielded: false, selected: true },
   { id: "rust-target", eco: "Rust", path: "aurora-engine/target", mb: 512, stale: "68d stale", shielded: false, selected: true },
   { id: "lm-gguf", eco: "LM Studio", path: "lmstudio/DeepSeek-R1-14B-GGUF", mb: 384, stale: "63d stale", shielded: false, selected: true },
-  { id: "next-cache", eco: "Next.js", path: "nexus-web/.next", mb: 160, stale: "45d stale", shielded: false, selected: false },
+  { id: "next-cache", eco: "Next.js", path: "docs-site/.next", mb: 160, stale: "45d stale", shielded: false, selected: false },
   { id: "dirty-git", eco: "Rust", path: "active-service/target", mb: 128, stale: "Dirty Git Tree", shielded: true, shieldReason: "Sample rule: Active-Project Shield blocks dirty Git repositories.", selected: false },
   { id: "open-venv", eco: "Python", path: "ml-pipeline/.venv", mb: 192, stale: "Open Win32 Handle", shielded: true, shieldReason: "Sample rule: Active-Project Shield blocks paths with active process handles.", selected: false },
 ];
@@ -493,9 +493,9 @@ export function mountBuildReapArtifact(stageEl, { getStrings, onOpenLightbox }) 
             data-lightbox-src="${src}"
             data-lightbox-alt="${escapeHtml(alt)}"
             data-lightbox-caption="${escapeHtml(caption)}"
-            aria-label="${escapeHtml(p.openFullSize)} — ${escapeHtml(alt)}"
+            aria-label="${escapeHtml(p.openFullSize)}: ${escapeHtml(alt)}"
           >
-            <img src="${src}" alt="${escapeHtml(alt)}" width="${w}" height="${h}" loading="lazy">
+            <img src="${src}" alt="${escapeHtml(alt)}" width="${w}" height="${h}" decoding="async">
           </button>
           <figcaption class="artifact-figcaption">
             <span>${escapeHtml(caption)}</span>
@@ -538,7 +538,7 @@ export function mountBuildReapArtifact(stageEl, { getStrings, onOpenLightbox }) 
                   : "reap-row";
               const icon = item.shielded ? "!" : item.selected ? "✓" : "";
               const badge = item.shielded
-                ? `<span class="reap-shield-tag">${escapeHtml(t.shieldedTag)} · ${escapeHtml(item.stale)}</span>`
+                ? `<span class="reap-shield-tag">${escapeHtml(t.shieldedTag)} (${escapeHtml(item.stale)})</span>`
                 : `<span class="reap-size">${item.mb} MiB</span>`;
               return `
                 <button
@@ -551,7 +551,7 @@ export function mountBuildReapArtifact(stageEl, { getStrings, onOpenLightbox }) 
                     <span class="reap-check" aria-hidden="true">${icon}</span>
                     <span>
                       <span class="reap-path">${escapeHtml(item.path)}</span>
-                      <span class="reap-sub">${escapeHtml(item.eco)} · ${escapeHtml(item.stale)}</span>
+                      <span class="reap-sub">${escapeHtml(item.eco)}, ${escapeHtml(item.stale)}</span>
                     </span>
                   </span>
                   ${badge}
@@ -576,7 +576,7 @@ export function mountBuildReapArtifact(stageEl, { getStrings, onOpenLightbox }) 
 
     stageEl.innerHTML = `
       <div class="stage-header">
-        <span class="stage-title">buildreap v1.1.0 · NTFS accounting</span>
+        <span class="stage-title">buildreap v1.1.0 (NTFS accounting)</span>
         <div class="stage-tabs" role="group" aria-label="BuildReap evidence mode">
           <button type="button" class="stage-tab${mode === "gui" ? " is-active" : ""}" data-reap-mode="gui" aria-pressed="${mode === "gui" ? "true" : "false"}">${escapeHtml(t.tabGui)}</button>
           <button type="button" class="stage-tab${mode === "tui" ? " is-active" : ""}" data-reap-mode="tui" aria-pressed="${mode === "tui" ? "true" : "false"}">${escapeHtml(t.tabTui)}</button>
@@ -658,8 +658,8 @@ export function mountBuildReapArtifact(stageEl, { getStrings, onOpenLightbox }) 
    3. AegisFiles — Versioned Arabic RTL / Win11 Screenshots + Sample Search
    ========================================================================== */
 const INITIAL_AEGIS_FILES = [
-  { id: "f1", name: "أحمد_تقرير_الأمان_2026.txt", size: "59 B", kind: "Arabic · UTF-8", hash: "sha256:9d4a…" },
-  { id: "f2", name: "تقارير_المشروع_النهائية.md", size: "4.2 KB", kind: "Arabic · RTL", hash: "sha256:41bc…" },
+  { id: "f1", name: "أحمد_تقرير_الأمان_2026.txt", size: "59 B", kind: "Arabic (UTF-8)", hash: "sha256:9d4a…" },
+  { id: "f2", name: "تقارير_المشروع_النهائية.md", size: "4.2 KB", kind: "Arabic (RTL)", hash: "sha256:41bc…" },
   { id: "f3", name: "release-v1.3.2-portable.zip.sha256", size: "106 B", kind: "SHA-256 Sidecar", hash: "verified" },
   { id: "f4", name: "Cargo.toml", size: "1.8 KB", kind: "Rust Manifest", hash: "sha256:e812…" },
   { id: "f5", name: "Launch_AegisFiles_Portable.cmd", size: "412 B", kind: "Portable Launcher", hash: "0 reg writes" },
@@ -723,9 +723,9 @@ export function mountAegisFilesArtifact(stageEl, { getStrings, onOpenLightbox })
             data-lightbox-src="${src}"
             data-lightbox-alt="${escapeHtml(alt)}"
             data-lightbox-caption="${escapeHtml(caption)}"
-            aria-label="${escapeHtml(p.openFullSize)} — ${escapeHtml(alt)}"
+            aria-label="${escapeHtml(p.openFullSize)}: ${escapeHtml(alt)}"
           >
-            <img src="${src}" alt="${escapeHtml(alt)}" width="1023" height="607" loading="lazy">
+            <img src="${src}" alt="${escapeHtml(alt)}" width="1023" height="607" decoding="async">
           </button>
           <figcaption class="artifact-figcaption">
             <span>${escapeHtml(caption)}</span>
@@ -758,7 +758,7 @@ export function mountAegisFilesArtifact(stageEl, { getStrings, onOpenLightbox })
         </div>
 
         <div class="stage-tabs" role="group" aria-label="Sample search queries">
-          <button type="button" class="stage-tab" data-aegis-q="احمد">احمد → أحمد</button>
+          <button type="button" class="stage-tab" data-aegis-q="احمد">احمد = أحمد</button>
           <button type="button" class="stage-tab" data-aegis-q="sha256">sha256</button>
           <button type="button" class="stage-tab" data-aegis-q="تقارير">تقارير</button>
           <button type="button" class="stage-tab" data-aegis-q="">${escapeHtml(t.allBtn)}</button>
@@ -773,7 +773,7 @@ export function mountAegisFilesArtifact(stageEl, { getStrings, onOpenLightbox })
                     (f) => `
                       <div class="aegis-file-row">
                         <span class="aegis-file-name" dir="auto">${escapeHtml(f.name)}</span>
-                        <span class="aegis-file-meta">${escapeHtml(f.size)} · ${escapeHtml(f.hash)}</span>
+                        <span class="aegis-file-meta">${escapeHtml(f.size)} (${escapeHtml(f.hash)})</span>
                       </div>
                     `
                   )
@@ -798,7 +798,7 @@ export function mountAegisFilesArtifact(stageEl, { getStrings, onOpenLightbox })
 
     stageEl.innerHTML = `
       <div class="stage-header">
-        <span class="stage-title">aegisfiles v1.3.2 · --portable</span>
+        <span class="stage-title">aegisfiles v1.3.2 (--portable)</span>
         <div class="stage-tabs" role="group" aria-label="AegisFiles evidence mode">
           <button type="button" class="stage-tab${mode === "rtl" ? " is-active" : ""}" data-aegis-mode="rtl" aria-pressed="${mode === "rtl" ? "true" : "false"}">${escapeHtml(t.tabRtl)}</button>
           <button type="button" class="stage-tab${mode === "win11" ? " is-active" : ""}" data-aegis-mode="win11" aria-pressed="${mode === "win11" ? "true" : "false"}">${escapeHtml(t.tabWin11)}</button>

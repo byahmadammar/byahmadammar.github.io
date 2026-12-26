@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>404 — Page Not Found | Ahmed Ammar</title>
+  <title>404: Page Not Found | Ahmed Ammar</title>
   <meta name="description" content="The requested page could not be found on Ahmed Ammar's portfolio.">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -11,7 +11,7 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
   >
-  <meta name="theme-color" content="#0B0E14">
+  <meta name="theme-color" content="#101318">
   <meta name="color-scheme" content="dark light">
   <meta name="build-date" content="{{BUILD_DATE}}">
 
@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Cairo:wght@400;600&family=Host+Grotesk:wght@400;500&display=swap"
   >
 
   <script src="{{BASE_PATH}}/scripts/bootstrap.js"></script>
@@ -42,12 +42,10 @@
     <div class="container site-header-inner">
       <a class="brand-link" href="{{BASE_PATH}}/">
         <span class="brand-mark" data-monogram-slot aria-hidden="true">
-          <img src="{{BASE_PATH}}/assets/svg/monogram.svg" alt="" width="28" height="28">
+          <img src="{{BASE_PATH}}/assets/svg/monogram.svg" alt="" width="24" height="24">
         </span>
-        <span class="brand-text">
-          <span class="brand-name" id="brand-name">Ahmed Ammar</span>
-        </span>
-        <span class="sr-only" data-i18n="nav.portfolioHomeSuffix"> — Return to portfolio home</span>
+        <span class="brand-name" id="brand-name">Ahmed Ammar</span>
+        <span class="sr-only" data-i18n="nav.portfolioHomeSuffix"> return to portfolio home</span>
       </a>
 
       <div class="header-controls">
@@ -55,8 +53,8 @@
           type="button"
           class="control-btn lang-toggle"
           id="lang-toggle"
-          aria-label="العربية — Switch language to Arabic"
-          title="العربية — Switch language to Arabic"
+          aria-label="العربية: switch language to Arabic"
+          title="العربية: switch language to Arabic"
         >
           <span lang="ar">العربية</span>
         </button>
@@ -76,7 +74,7 @@
 
   <main id="main-content" class="error-page" tabindex="-1">
     <section class="error-card" aria-labelledby="error-title">
-      <p class="error-code" data-i18n="error404.code">404</p>
+      <p class="error-code measured" data-i18n="error404.code">404</p>
       <h1 class="error-title" id="error-title" data-i18n="error404.title">Route not found</h1>
       <p class="error-desc" data-i18n="error404.desc">
         The page or resource you requested does not exist at this address. Return to Ahmed Ammar's portfolio to
@@ -102,7 +100,7 @@
           © 2026 Ahmed Ammar (@byahmadammar). Built with vanilla HTML, logical CSS, and zero runtime dependencies.
         </p>
         <p class="footer-note" data-i18n="footer.domainNote">
-          GitHub Pages · Single-config domain architecture
+          GitHub Pages, single-config domain architecture
         </p>
       </div>
     </div>

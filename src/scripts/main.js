@@ -395,18 +395,12 @@ function initPortfolio() {
   };
 
   const buildMetaHtml = (project) => {
-    const parts = [`<span dir="ltr">${escapeHtml(project.primaryLanguage)}</span>`];
+    const parts = [`<span class="project-meta-item" dir="ltr">${escapeHtml(project.primaryLanguage)}</span>`];
     if (project.license) {
-      parts.push(
-        `<span class="project-meta-sep" aria-hidden="true">·</span>`,
-        `<span dir="ltr">${escapeHtml(project.license)}</span>`
-      );
+      parts.push(`<span class="project-meta-item" dir="ltr">${escapeHtml(project.license)}</span>`);
     }
     if (project.releasesUrl) {
-      parts.push(
-        `<span class="project-meta-sep" aria-hidden="true">·</span>`,
-        `<span dir="ltr">${escapeHtml(project.status[currentLang])}</span>`
-      );
+      parts.push(`<span class="project-meta-item measured" dir="ltr">${escapeHtml(project.status[currentLang])}</span>`);
     }
     return parts.join("");
   };
@@ -496,9 +490,9 @@ function initPortfolio() {
       const actionItems = [];
       if (safeRepoUrl) {
         actionItems.push(`
-          <a class="btn btn--primary btn--sm" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn--secondary btn--sm" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
             ${UI_ICONS.github}
-            <span>${escapeHtml(t.repoBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+            <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
             ${UI_ICONS.arrowUpRight}
           </a>
         `);
@@ -506,7 +500,7 @@ function initPortfolio() {
       if (safeReleasesUrl) {
         actionItems.push(`
           <a class="btn btn--secondary btn--sm" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
-            <span>${escapeHtml(t.releaseBtn)} (${escapeHtml(project.status[currentLang])})<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+            <span>${escapeHtml(t.releaseBtn)} (${escapeHtml(project.status[currentLang])})<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
             ${UI_ICONS.external}
           </a>
         `);
@@ -518,7 +512,7 @@ function initPortfolio() {
           data-demo-jump="${escapeHtml(project.id)}"
         >
           ${UI_ICONS.terminal}
-          <span>${escapeHtml(t.demoBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+          <span>${escapeHtml(t.demoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
         </button>
       `);
       actionItems.push(`
@@ -529,7 +523,7 @@ function initPortfolio() {
           data-project-inspect="${escapeHtml(project.id)}"
         >
           ${UI_ICONS.layers}
-          <span>${escapeHtml(t.inspectBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+          <span>${escapeHtml(t.inspectBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
         </button>
       `);
 
@@ -596,7 +590,7 @@ function initPortfolio() {
     wireCommonButtons(stack);
   };
 
-  // Compact Searchable Archive (Strictly the 7 remaining projects; visible count == rendered cards)
+  // Searchable Engineering Index (Strictly the 7 remaining projects; visible count == rendered rows)
   const syncFilterStates = () => {
     const bar = document.getElementById("project-filters");
     if (!bar) return;
@@ -632,7 +626,7 @@ function initPortfolio() {
           aria-pressed="${active ? "true" : "false"}"
         >
           <span>${renderBidiHtml(category[currentLang], currentLang)}</span>
-          <span class="filter-count" aria-hidden="true">${count}</span>
+          <span class="filter-count measured" aria-hidden="true">${count}</span>
         </button>
       `;
     }).join("");
@@ -735,7 +729,7 @@ function initPortfolio() {
           actions.push(`
             <a class="archive-link" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
               ${UI_ICONS.github}
-              <span>${escapeHtml(t.repoBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+              <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
               ${UI_ICONS.arrowUpRight}
             </a>
           `);
@@ -743,7 +737,7 @@ function initPortfolio() {
         if (safeReleasesUrl) {
           actions.push(`
             <a class="archive-link" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
-              <span>${escapeHtml(t.releaseBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+              <span>${escapeHtml(t.releaseBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
               ${UI_ICONS.external}
             </a>
           `);
@@ -756,25 +750,25 @@ function initPortfolio() {
             data-project-inspect="${escapeHtml(project.id)}"
           >
             ${UI_ICONS.layers}
-            <span>${escapeHtml(t.inspectBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+            <span>${escapeHtml(t.inspectBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
           </button>
         `);
 
         return `
-          <article class="archive-card" data-project-id="${escapeHtml(project.id)}">
-            <header class="archive-card-header">
-              <div class="archive-card-title-group">
-                <h3 class="archive-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
-                <div class="project-meta">${buildMetaHtml(project)}</div>
-              </div>
-              <span class="${badgeClass}">${renderBidiHtml(project.status[currentLang], currentLang)}</span>
-            </header>
+          <article class="archive-row" data-project-id="${escapeHtml(project.id)}">
+            <div class="archive-row-identity">
+              <h3 class="archive-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
+              <div class="project-meta">${buildMetaHtml(project)}</div>
+              <div><span class="${badgeClass}">${renderBidiHtml(project.status[currentLang], currentLang)}</span></div>
+            </div>
 
-            <p class="archive-summary">${renderBidiHtml(project.problemSolved[currentLang], currentLang)}</p>
-
-            <div class="archive-card-footer">
-              <div class="archive-actions">${actions.join("")}</div>
+            <div class="archive-row-body">
+              <p class="archive-summary">${renderBidiHtml(project.problemSolved[currentLang], currentLang)}</p>
               ${buildSnippetHtml(project, { collapsible: true })}
+            </div>
+
+            <div class="archive-row-actions">
+              <div class="archive-actions">${actions.join("")}</div>
             </div>
           </article>
         `;
@@ -1082,8 +1076,9 @@ function initPortfolio() {
     langToggle.addEventListener("click", toggleLanguage);
   }
 
-  // Active nav spy
+  // Active nav spy (clears active state when back at the top hero)
   const navLinks = [...document.querySelectorAll(".site-nav .nav-link")];
+  const heroSection = document.querySelector(".hero");
   const observedSections = ["projects", "archive", "open-source", "contact"]
     .map((id) => document.getElementById(id))
     .filter(Boolean);
@@ -1092,16 +1087,20 @@ function initPortfolio() {
     const navObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const activeHref = `#${entry.target.id}`;
-            navLinks.forEach((link) => {
-              link.classList.toggle("is-active", link.getAttribute("href") === activeHref);
-            });
+          if (!entry.isIntersecting) continue;
+          if (entry.target === heroSection) {
+            navLinks.forEach((link) => link.classList.remove("is-active"));
+            continue;
           }
+          const activeHref = `#${entry.target.id}`;
+          navLinks.forEach((link) => {
+            link.classList.toggle("is-active", link.getAttribute("href") === activeHref);
+          });
         }
       },
       { rootMargin: "-25% 0px -60% 0px" }
     );
+    if (heroSection) navObserver.observe(heroSection);
     observedSections.forEach((sec) => navObserver.observe(sec));
   }
 

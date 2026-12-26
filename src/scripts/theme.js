@@ -5,8 +5,8 @@
 
 const THEME_STORAGE_KEY = "portfolio:theme";
 const THEME_COLORS = {
-  light: "#FAFAF8",
-  dark: "#0B0E14",
+  light: "#F9F8F4",
+  dark: "#101318",
 };
 
 export function getStoredTheme() {

@@ -1,220 +1,297 @@
-/* ==========================================================================
-   Design Tokens — Portfolio v2 (Restrained Engineering Editorial System)
-   Author: Ahmed Ammar (@byahmadammar)
-   Light: Warm Architectural Paper (#FAFAF8) + Deep Cobalt (#0F52BA) + Forest (#0F6B4A)
-   Dark:  Calm Graphite (#0B0E14) + Steel Sky (#60A5FA) + Emerald (#34D399)
-   ========================================================================== */
+/* Hallmark · shape: Audit Trail · genre: modern-minimal · theme: Console (deal 2/3, seed systems-rust-engineer-portfolio-0e36·9eef6a2a·2026-12-26·r0) · draw: 69bef0 · redesign: full · modes: light+dark
+ * hero: Stage · nav: hairline-bar · footer: colophon · imagery: the product · signature: AgentScrub sourced diff ledger and release index in Stage hero · console: paper/graphite
+ * axes: dark/grotesk-sans/chromatic-amber · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 · weakest: V, portfolio retains three-case-study order; varied every neighbor seam (Stage hero, hairline Split cases, Index ledger, spine Audit Trail, 2x2 sheet, Band close) */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Surfaces */
-  --canvas: #FAFAF8;
-  --surface: #FFFFFF;
-  --surface-elevated: #FFFFFF;
-  --surface-muted: #F2F3F0;
-  --surface-header: rgba(250, 250, 248, 0.92);
+  /* Console Paper (Light) — Warm Architectural Paper + Deep Amber + Instrument Steel Blue */
+  --canvas: #F9F8F4;
+  --surface: #F2F0EA;
+  --surface-elevated: #FBFBF8;
+  --surface-muted: #EAE7DF;
+  --surface-header: #F9F8F4;
 
-  /* Terminal / Artifact Console Surfaces (used strictly for logs, commands & demos) */
-  --surface-console: #0D1117;
-  --surface-console-bar: #161B22;
-  --console-border: rgba(148, 163, 184, 0.22);
-  --console-ink: #E6EDF3;
-  --console-muted: #9BA7B4;
-  --console-accent: #60A5FA;
-  --console-signal: #34D399;
-  --console-warm: #F59E0B;
-  --console-danger: #F87171;
+  /* Console Instrument Surface (deepest tonal step for logs, commands, and diffs) */
+  --surface-console: #14181F;
+  --surface-console-bar: #1B202A;
+  --console-border: #323A47;
+  --console-fg: #EDF0F5;
+  --console-muted: #A4AEBE;
+  --console-accent: #E5A93B;
+  --console-on-accent: #1A1205;
+  --console-signal: #6DB2F2;
+  --console-ok: #5AD08A;
+  --console-ok-soft: #172B22;
+  --console-bad: #F07C6D;
+  --console-bad-soft: #311B1A;
+  --console-warm: #E5A93B;
+  --console-danger: #F07C6D;
 
-  /* Hairlines */
-  --border: #D5DAE2;
-  --border-strong: #9AA5B4;
-  --border-subtle: #E5E8EE;
+  /* Hairlines & Field Edges (field borders >= 3:1 against canvas & surface) */
+  --border: #D2CEC4;
+  --border-strong: #7A766C;
+  --border-subtle: #E3E0D7;
 
   /* Ink Hierarchy (WCAG AAA primary >= 7:1, AA secondary/tertiary >= 4.5:1) */
-  --ink-primary: #11161F;
-  --ink-secondary: #374151;
-  --ink-tertiary: #525E70;
+  --ink-primary: #191714;
+  --ink-secondary: #3E3B35;
+  --ink-tertiary: #57534B;
 
-  /* Restrained Accents (zero purple/violet) */
-  --accent: #0F52BA;
-  --accent-hover: #0A3D8F;
-  --accent-subtle: rgba(15, 82, 186, 0.08);
-  --accent-border: rgba(15, 82, 186, 0.24);
-  --ink-on-accent: #FFFFFF;
+  /* Console Semantic Signals: Amber = Person/Action, Cool Blue = Instrument, Ok/Bad = Diff & Status */
+  --accent: #8A4E00;
+  --accent-hover: #6E3E00;
+  --accent-subtle: #F3E8D6;
+  --accent-border: #C49752;
+  --ink-on-accent: #FBFBF8;
 
-  --signal: #0F6B4A;
-  --signal-subtle: rgba(15, 107, 74, 0.09);
-  --signal-border: rgba(15, 107, 74, 0.25);
+  --signal: #1B5596;
+  --signal-subtle: #E3ECF6;
+  --signal-border: #8EB2DA;
 
-  --warm: #9A3412;
-  --warm-subtle: rgba(154, 52, 18, 0.09);
-  --warm-border: rgba(154, 52, 18, 0.24);
+  --ok: #16663B;
+  --ok-subtle: #E2F1E8;
+  --ok-border: #82B998;
 
-  --danger: #B91C1C;
-  --danger-subtle: rgba(185, 28, 28, 0.09);
+  --warm: #8A4E00;
+  --warm-subtle: #F3E8D6;
+  --warm-border: #C49752;
 
-  /* Subtle Elevation */
-  --scrim: rgba(11, 14, 20, 0.64);
-  --shadow-card: 0 1px 2px rgba(17, 22, 31, 0.04);
-  --shadow-dialog: 0 24px 60px -12px rgba(17, 22, 31, 0.28);
-  --shadow-drawer: 0 14px 32px rgba(17, 22, 31, 0.14);
+  --danger: #A3261E;
+  --danger-subtle: #F7E4E2;
+  --danger-border: #D8948E;
 
-  /* Typography */
-  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-arabic: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  --selection-bg: #EAD4B3;
+  --scrim: rgba(16, 19, 24, 0.72);
+  --shadow-card: none;
+  --shadow-dialog: 0 18px 44px rgba(16, 19, 24, 0.24);
+  --shadow-drawer: none;
+
+  /* Hallmark Alias Tokens */
+  --color-paper: var(--canvas);
+  --color-paper-2: var(--surface);
+  --color-paper-3: var(--surface-muted);
+  --color-ink: var(--ink-primary);
+  --color-ink-2: var(--ink-secondary);
+  --color-muted: var(--ink-tertiary);
+  --color-rule: var(--border);
+  --color-rule-2: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--ink-on-accent);
+  --color-focus: var(--accent);
+
+  /* Typography — Host Grotesk (400, 500) + Atkinson Hyperlegible Mono (400, 500) + Cairo (AR) */
+  --font-display: "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-arabic: "Cairo", "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --font-body: var(--font-sans);
 
-  /* Consistent Type Scale */
-  --text-xs: 0.75rem;
+  /* Type Scale (16px body, 50px section h2, 76px hero h1 at 1440) */
+  --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
-  --text-base: 0.96875rem;
   --text-md: 1rem;
-  --text-lg: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  --text-xl: clamp(1.15rem, 1.08rem + 0.35vw, 1.375rem);
-  --text-2xl: clamp(1.375rem, 1.2rem + 0.7vw, 1.8rem);
-  --text-hero: clamp(1.85rem, 1.45rem + 1.6vw, 2.75rem);
+  --text-lead: clamp(1.125rem, 0.4vw + 1rem, 1.375rem);
+  --text-title: clamp(1.25rem, 0.65vw + 0.95rem, 1.625rem);
+  --text-section: clamp(2rem, 2.2vw + 0.9rem, 3.125rem);
+  --text-display: clamp(2.625rem, 4.4vw + 0.85rem, 4.75rem);
+  --text-reading: clamp(1.85rem, 2.5vw + 0.5rem, 2.75rem);
+
+  /* Weights (strictly 2 weights in English running use: 400 and 500) */
+  --weight-regular: 400;
+  --weight-medium: 500;
 
   /* Line Heights */
-  --leading-display: 1.12;
-  --leading-heading: 1.22;
-  --leading-snug: 1.45;
-  --leading-body: 1.65;
+  --leading-display: 1.04;
+  --leading-heading: 1.12;
+  --leading-snug: 1.4;
+  --leading-body: 1.58;
 
   /* Tracking (zeroed for Arabic in rtl.css) */
   --tracking-display: -0.03em;
   --tracking-heading: -0.02em;
   --tracking-normal: 0;
-  --tracking-eyebrow: 0.04em;
   --tracking-mono: 0;
 
-  /* 4px / 8px Spacing System */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-  --section-gap: clamp(2.5rem, 2rem + 2vw, 4.25rem);
+  /* Hallmark 4px / 8px Spacing Scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  /* Section Rhythm (varied, >= 120px at 1440) */
+  --section-gap-s: 120px;
+  --section-gap: 144px;
+  --section-gap-l: 168px;
 
   /* Layout Geometry */
-  --container-max: 72rem;
-  --container-pad: clamp(12px, 3vw, 32px);
-  --header-height: 3.5rem;
+  --container-max: 1400px;
+  --container-pad: 64px;
+  --gap-columns: 32px;
+  --header-height: 64px;
   --hit-target: 44px;
 
-  /* Radii */
+  /* Radii (Console sharp architectural discipline: 10px panels, 6px controls, 4px chips) */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-pill: 999px;
+  --rule-hair: 1px;
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 140ms;
-  --duration-base: 220ms;
+  /* Motion (Console: restrained state transitions only, zero overshoot) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
 
-  /* Layer Stack */
-  --z-base: 2;
-  --z-header: 40;
-  --z-drawer: 60;
-  --z-toast: 75;
-  --z-modal: 80;
-  --z-skip: 100;
+  /* Z-Index Stack */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-drawer: 350;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-skip: 600;
 }
 
-/* Dark Theme — Calm Graphite + Steel Sky + Emerald */
+/* Console Graphite (Dark) — Stepped Graphite Ground + Warm Amber + Cool Instrument Blue */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --canvas: #0B0E14;
-  --surface: #111620;
-  --surface-elevated: #171D2A;
-  --surface-muted: #151B26;
-  --surface-header: rgba(11, 14, 20, 0.9);
+  --canvas: #101318;
+  --surface: #181C23;
+  --surface-elevated: #20252E;
+  --surface-muted: #0B0E12;
+  --surface-header: #101318;
 
-  --surface-console: #080B10;
-  --surface-console-bar: #10151F;
-  --console-border: rgba(148, 163, 184, 0.18);
-  --console-ink: #E6EDF3;
-  --console-muted: #94A3B8;
-  --console-accent: #60A5FA;
-  --console-signal: #34D399;
-  --console-warm: #F59E0B;
-  --console-danger: #F87171;
+  --surface-console: #0B0E12;
+  --surface-console-bar: #141820;
+  --console-border: #2E3440;
+  --console-fg: #EDF0F5;
+  --console-muted: #9AA3B2;
+  --console-accent: #E5A93B;
+  --console-on-accent: #1A1205;
+  --console-signal: #6DB2F2;
+  --console-ok: #5AD08A;
+  --console-ok-soft: #152920;
+  --console-bad: #F07C6D;
+  --console-bad-soft: #2E1918;
+  --console-warm: #E5A93B;
+  --console-danger: #F07C6D;
 
-  --border: #253042;
-  --border-strong: #3B4C66;
-  --border-subtle: #1B2331;
+  --border: #2E3440;
+  --border-strong: #687386;
+  --border-subtle: #222732;
 
-  --ink-primary: #F0F3F8;
-  --ink-secondary: #B5C0D0;
-  --ink-tertiary: #8D9BB0;
+  --ink-primary: #EDF0F5;
+  --ink-secondary: #C4CBD6;
+  --ink-tertiary: #9AA3B2;
 
-  --accent: #60A5FA;
-  --accent-hover: #93C5FD;
-  --accent-subtle: rgba(96, 165, 250, 0.12);
-  --accent-border: rgba(96, 165, 250, 0.28);
-  --ink-on-accent: #0B0E14;
+  --accent: #E5A93B;
+  --accent-hover: #F0BD5C;
+  --accent-subtle: #2A2213;
+  --accent-border: #6B5021;
+  --ink-on-accent: #1A1205;
 
-  --signal: #34D399;
-  --signal-subtle: rgba(52, 211, 153, 0.12);
-  --signal-border: rgba(52, 211, 153, 0.28);
+  --signal: #6DB2F2;
+  --signal-subtle: #162436;
+  --signal-border: #2D4E73;
 
-  --warm: #F59E0B;
-  --warm-subtle: rgba(245, 158, 11, 0.13);
-  --warm-border: rgba(245, 158, 11, 0.3);
+  --ok: #5AD08A;
+  --ok-subtle: #152920;
+  --ok-border: #2A5741;
 
-  --danger: #F87171;
-  --danger-subtle: rgba(248, 113, 113, 0.13);
+  --warm: #E5A93B;
+  --warm-subtle: #2A2213;
+  --warm-border: #6B5021;
 
-  --scrim: rgba(4, 6, 10, 0.82);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --shadow-dialog: 0 28px 72px -12px rgba(0, 0, 0, 0.72);
-  --shadow-drawer: 0 16px 36px rgba(0, 0, 0, 0.56);
+  --danger: #F07C6D;
+  --danger-subtle: #2E1918;
+  --danger-border: #693430;
+
+  --selection-bg: #4A3918;
+  --scrim: rgba(7, 9, 12, 0.84);
+  --shadow-card: none;
+  --shadow-dialog: 0 24px 60px rgba(7, 9, 12, 0.68);
+  --shadow-drawer: none;
+
+  --color-paper: var(--canvas);
+  --color-paper-2: var(--surface);
+  --color-paper-3: var(--surface-muted);
+  --color-ink: var(--ink-primary);
+  --color-ink-2: var(--ink-secondary);
+  --color-muted: var(--ink-tertiary);
+  --color-rule: var(--border);
+  --color-rule-2: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--ink-on-accent);
+  --color-focus: var(--accent);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) {
     color-scheme: dark;
-    --canvas: #0B0E14;
-    --surface: #111620;
-    --surface-elevated: #171D2A;
-    --surface-muted: #151B26;
-    --surface-header: rgba(11, 14, 20, 0.9);
-    --surface-console: #080B10;
-    --surface-console-bar: #10151F;
-    --border: #253042;
-    --border-strong: #3B4C66;
-    --border-subtle: #1B2331;
-    --ink-primary: #F0F3F8;
-    --ink-secondary: #B5C0D0;
-    --ink-tertiary: #8D9BB0;
-    --accent: #60A5FA;
-    --accent-hover: #93C5FD;
-    --accent-subtle: rgba(96, 165, 250, 0.12);
-    --accent-border: rgba(96, 165, 250, 0.28);
-    --ink-on-accent: #0B0E14;
-    --signal: #34D399;
-    --signal-subtle: rgba(52, 211, 153, 0.12);
-    --signal-border: rgba(52, 211, 153, 0.28);
-    --warm: #F59E0B;
-    --warm-subtle: rgba(245, 158, 11, 0.13);
-    --warm-border: rgba(245, 158, 11, 0.3);
-    --danger: #F87171;
-    --danger-subtle: rgba(248, 113, 113, 0.13);
+    --canvas: #101318;
+    --surface: #181C23;
+    --surface-elevated: #20252E;
+    --surface-muted: #0B0E12;
+    --surface-header: #101318;
+    --surface-console: #0B0E12;
+    --surface-console-bar: #141820;
+    --console-border: #2E3440;
+    --console-fg: #EDF0F5;
+    --console-muted: #9AA3B2;
+    --console-accent: #E5A93B;
+    --console-on-accent: #1A1205;
+    --border: #2E3440;
+    --border-strong: #687386;
+    --border-subtle: #222732;
+    --ink-primary: #EDF0F5;
+    --ink-secondary: #C4CBD6;
+    --ink-tertiary: #9AA3B2;
+    --accent: #E5A93B;
+    --accent-hover: #F0BD5C;
+    --accent-subtle: #2A2213;
+    --accent-border: #6B5021;
+    --ink-on-accent: #1A1205;
+    --signal: #6DB2F2;
+    --signal-subtle: #162436;
+    --signal-border: #2D4E73;
+    --ok: #5AD08A;
+    --ok-subtle: #152920;
+    --ok-border: #2A5741;
+    --warm: #E5A93B;
+    --warm-subtle: #2A2213;
+    --warm-border: #6B5021;
+    --danger: #F07C6D;
+    --danger-subtle: #2E1918;
+    --danger-border: #693430;
+    --selection-bg: #4A3918;
   }
 }
 
-@media (min-width: 900px) {
+@media (max-width: 1024px) {
   :root {
-    --header-height: 3.75rem;
+    --container-pad: 24px;
+    --section-gap-s: 80px;
+    --section-gap: 96px;
+    --section-gap-l: 120px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --container-pad: 16px;
+    --gap-columns: 16px;
+    --section-gap-s: 56px;
+    --section-gap: 72px;
+    --section-gap-l: 88px;
   }
 }

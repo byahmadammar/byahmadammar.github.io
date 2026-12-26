@@ -1,9 +1,8 @@
 /* ==========================================================================
    RTL & Arabic Localization — Cairo Typography & Bidirectional Precision
-   Critical rules:
    1. Zero letter-spacing on all Arabic script to preserve cursive ligatures.
    2. Comfortable Arabic vertical cadence (1.75 body, 1.24 display headings).
-   3. Strict LTR isolation for code, terminal artifacts, slugs & versions.
+   3. Strict LTR isolation for code, terminal artifacts, slugs, PRs, and versions.
    4. Clean horizontal mirroring for directional UI icons only.
    ========================================================================== */
 
@@ -26,7 +25,6 @@
   --tracking-display: 0;
   --tracking-heading: 0;
   --tracking-normal: 0;
-  --tracking-eyebrow: 0;
   --tracking-mono: 0;
   font-family: var(--font-arabic);
 }
@@ -58,9 +56,10 @@
 [dir="rtl"] .brand-name,
 [dir="rtl"] .nav-link,
 [dir="rtl"] .mobile-drawer-link,
-[dir="rtl"] .hero-eyebrow,
-[dir="rtl"] .hero-title,
-[dir="rtl"] .hero-lead,
+[dir="rtl"] .stage-heading,
+[dir="rtl"] .stage-lead,
+[dir="rtl"] .instrument-location,
+[dir="rtl"] .instrument-role,
 [dir="rtl"] .section-title,
 [dir="rtl"] .section-subtitle,
 [dir="rtl"] .case-fact-label,
@@ -72,7 +71,7 @@
 [dir="rtl"] .archive-title,
 [dir="rtl"] .archive-summary,
 [dir="rtl"] .timeline-desc,
-[dir="rtl"] .oss-stat-pill,
+[dir="rtl"] .oss-stat-item,
 [dir="rtl"] .oss-group-title,
 [dir="rtl"] .oss-group-summary,
 [dir="rtl"] .scoop-title,
@@ -103,23 +102,6 @@
   letter-spacing: 0 !important;
 }
 
-[dir="rtl"] .hero-eyebrow,
-[dir="rtl"] .case-fact-label,
-[dir="rtl"] .install-disclosure-summary,
-[dir="rtl"] .results-count,
-[dir="rtl"] .badge,
-[dir="rtl"] .status-pill,
-[dir="rtl"] .oss-status,
-[dir="rtl"] .footer-heading,
-[dir="rtl"] .dialog-section-title,
-[dir="rtl"] .dialog-fact-label,
-[dir="rtl"] .palette-group-title,
-[dir="rtl"] .project-meta,
-[dir="rtl"] .oss-commit-link {
-  font-family: var(--font-arabic);
-  text-transform: none;
-}
-
 [dir="rtl"] .artifact-caption,
 [dir="rtl"] .sample-disclaimer,
 [dir="rtl"] .artifact-figcaption,
@@ -145,18 +127,7 @@
   font-family: var(--font-arabic);
 }
 
-[dir="rtl"] .brand-name,
-[dir="rtl"] .btn,
-[dir="rtl"] .filter-btn,
-[dir="rtl"] .control-btn,
-[dir="rtl"] .badge,
-[dir="rtl"] .status-pill,
-[dir="rtl"] .oss-status,
-[dir="rtl"] .tag {
-  line-height: 1.45;
-}
-
-[dir="rtl"] .hero-lead,
+[dir="rtl"] .stage-lead,
 [dir="rtl"] .section-subtitle,
 [dir="rtl"] .case-fact-text,
 [dir="rtl"] .archive-summary,
@@ -177,9 +148,9 @@
 [dir="rtl"] kbd,
 [dir="rtl"] samp,
 [dir="rtl"] pre,
+[dir="rtl"] .measured,
 [dir="rtl"] .repo-slug,
 [dir="rtl"] .brand-handle,
-[dir="rtl"] .hero-handle,
 [dir="rtl"] .oss-version,
 [dir="rtl"] .filter-count,
 [dir="rtl"] .timeline-repo,
@@ -190,7 +161,7 @@
   direction: ltr;
   unicode-bidi: isolate;
   font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums slashed-zero;
 }
 
 [dir="rtl"] [lang="en"] {

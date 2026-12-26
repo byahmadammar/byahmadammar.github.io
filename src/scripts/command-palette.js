@@ -72,7 +72,7 @@ export function createCommandPalette({
         id: "action-lang",
         group: p.groupActions,
         title: p.actionLang,
-        meta: lang === "en" ? "AR · RTL" : "EN · LTR",
+        meta: lang === "en" ? "AR / RTL" : "EN / LTR",
         keywords: "language arabic english rtl عربي إنجليزي لغة",
         icon: uiIcons.globe,
         run: () => {
@@ -136,7 +136,7 @@ export function createCommandPalette({
       group.entries.map((entry) => ({
         id: `oss-${entry.repo}-${entry.prLabel}`,
         group: p.groupOss,
-        title: `${entry.repo} · ${entry.prLabel}`,
+        title: `${entry.repo} (${entry.prLabel})`,
         meta: statusMeta(entry, strings),
         keywords: `${entry.repo} ${entry.prLabel} ${entry.desc.en} ${entry.desc.ar} ${entry.statusType}`,
         icon: entry.statusType === "open" ? uiIcons.gitPullRequest : uiIcons.gitMerge,

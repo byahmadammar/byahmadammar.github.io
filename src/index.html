@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ahmed Ammar (@byahmadammar) — Rust, Windows Internals &amp; Local-First Tools</title>
+  <title>Ahmed Ammar (@byahmadammar): Rust, Windows Internals, and Local-First Tools</title>
   <meta
     name="description"
     content="Engineering portfolio of Ahmed Ammar (byahmadammar): local-first Rust tools for Windows internals, developer workflows, security, Arabic RTL, and upstream open-source fixes."
@@ -14,7 +14,7 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
   >
-  <meta name="theme-color" content="#0B0E14">
+  <meta name="theme-color" content="#101318">
   <meta name="color-scheme" content="dark light">
   <meta name="build-date" content="{{BUILD_DATE}}">
 
@@ -26,8 +26,8 @@
 
   <!-- OpenGraph Metadata -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Ahmed Ammar — Portfolio">
-  <meta property="og:title" content="Ahmed Ammar (@byahmadammar) — Rust, Windows Internals &amp; Local-First Tools">
+  <meta property="og:site_name" content="Ahmed Ammar Portfolio">
+  <meta property="og:title" content="Ahmed Ammar (@byahmadammar): Rust, Windows Internals, and Local-First Tools">
   <meta
     property="og:description"
     content="Engineering portfolio of Ahmed Ammar (byahmadammar): local-first Rust tools for Windows internals, developer workflows, security, Arabic RTL, and upstream open-source fixes."
@@ -37,14 +37,14 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ahmed Ammar (@byahmadammar) — Rust, Windows Internals, Local-First Software and Arabic RTL">
+  <meta property="og:image:alt" content="Ahmed Ammar (@byahmadammar): Rust, Windows Internals, Local-First Software, and Arabic RTL">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ar_EG">
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@byahmadammar">
-  <meta name="twitter:title" content="Ahmed Ammar (@byahmadammar) — Rust, Windows Internals &amp; Local-First Tools">
+  <meta name="twitter:title" content="Ahmed Ammar (@byahmadammar): Rust, Windows Internals, and Local-First Tools">
   <meta
     name="twitter:description"
     content="Engineering portfolio of Ahmed Ammar (byahmadammar): local-first Rust tools for Windows internals, developer workflows, security, Arabic RTL, and upstream open-source fixes."
@@ -55,12 +55,12 @@
   <link rel="icon" type="image/svg+xml" href="./assets/svg/favicon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
 
-  <!-- Typography: Plus Jakarta Sans + Cairo (Arabic) + JetBrains Mono -->
+  <!-- Typography: Host Grotesk (Console) + Atkinson Hyperlegible Mono + Cairo (Arabic RTL) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Cairo:wght@400;600&family=Host+Grotesk:wght@400;500&display=swap"
   >
 
   <!-- Anti-FOUC Theme & Language Bootstrap -->
@@ -85,12 +85,10 @@
     <div class="container site-header-inner">
       <a class="brand-link" href="#top">
         <span class="brand-mark" data-monogram-slot aria-hidden="true">
-          <img src="./assets/svg/monogram.svg" alt="" width="28" height="28">
+          <img src="./assets/svg/monogram.svg" alt="" width="24" height="24">
         </span>
-        <span class="brand-text">
-          <span class="brand-name" id="brand-name">Ahmed Ammar</span>
-        </span>
-        <span class="sr-only" data-i18n="nav.homeSuffix"> — Back to top</span>
+        <span class="brand-name" id="brand-name">Ahmed Ammar</span>
+        <span class="sr-only" data-i18n="nav.homeSuffix"> back to top</span>
       </a>
 
       <nav class="site-nav" data-i18n-aria="nav.primaryLabel" aria-label="Primary navigation">
@@ -107,8 +105,8 @@
           type="button"
           class="control-btn palette-trigger"
           id="palette-toggle"
-          aria-label="Jump — Open command palette (Ctrl+K)"
-          title="Jump — Open command palette (Ctrl+K)"
+          aria-label="Jump: open command palette (Ctrl+K)"
+          title="Jump: open command palette (Ctrl+K)"
         >
           <span id="header-palette-icon" aria-hidden="true"></span>
           <span class="palette-trigger-label" data-i18n="controls.paletteLabel">Jump</span>
@@ -118,8 +116,8 @@
           type="button"
           class="control-btn lang-toggle"
           id="lang-toggle"
-          aria-label="العربية — Switch language to Arabic"
-          title="العربية — Switch language to Arabic"
+          aria-label="العربية: switch language to Arabic"
+          title="العربية: switch language to Arabic"
         >
           <span lang="ar">العربية</span>
         </button>
@@ -162,7 +160,7 @@
         type="search"
         id="mobile-project-search"
         class="search-input"
-        placeholder="Search archive projects..."
+        placeholder="Search archive projects…"
         aria-label="Search archive projects from mobile menu"
         autocomplete="off"
       >
@@ -176,21 +174,16 @@
   </nav>
 
   <main id="main-content" tabindex="-1">
-    <!-- Short, Focused Opening -->
+    <!-- Stage Hero: Calm Editorial Copy + Live Sourced Console Instrument Ledger -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="container">
-        <div class="hero-inner">
-          <p class="hero-eyebrow" data-i18n="hero.eyebrow">Cairo, Egypt · Computer Science · Rust &amp; Windows Internals</p>
-          <div class="hero-headline-row">
-            <h1 class="hero-title" id="hero-title" data-i18n="hero.title">Ahmed Ammar</h1>
-            <span class="hero-handle" dir="ltr">@byahmadammar</span>
-          </div>
-          <p class="hero-lead" data-i18n="hero.lead">
-            Building local-first Rust tools for Windows internals, developer workflows, and Arabic RTL interfaces—alongside
-            shipped upstream fixes in RustyFiles.
+      <div class="container stage-grid">
+        <div class="stage-copy">
+          <h1 class="stage-heading" id="hero-title" data-i18n="hero.title">Ahmed Ammar</h1>
+          <p class="stage-lead" data-i18n="hero.lead">
+            Local-first Rust tools for Windows internals, developer workflows, and Arabic RTL.
           </p>
 
-          <div class="hero-actions">
+          <div class="stage-actions">
             <a class="btn btn--primary" href="#projects" id="cta-projects">
               <span data-i18n="hero.ctaProjects">Projects</span>
               <span id="cta-projects-icon" aria-hidden="true"></span>
@@ -205,16 +198,65 @@
               <span id="cta-github-icon" aria-hidden="true"></span>
               <span data-i18n="hero.ctaGithub">GitHub</span>
             </a>
-            <a class="hero-text-link" href="#open-source" data-i18n="hero.ctaOss">Open Source</a>
+            <a class="stage-text-link" href="#open-source" data-i18n="hero.ctaOss">Open Source</a>
           </div>
         </div>
+
+        <aside class="stage-instrument" aria-label="Verified engineering dossier">
+          <div class="instrument-head">
+            <span class="instrument-handle measured" dir="ltr">@byahmadammar</span>
+            <span class="instrument-location" data-i18n="hero.location">Cairo, Egypt</span>
+          </div>
+
+          <div class="instrument-diff">
+            <div class="instrument-diff-meta">
+              <span data-i18n="hero.diffTitle">AgentScrub README capture</span>
+              <span class="measured" dir="ltr">agentscrub --stats</span>
+            </div>
+            <div class="instrument-reading" dir="ltr">
+              <span class="reading-figure measured">248 → 15</span>
+              <span class="reading-delta measured">-97.1% tokens</span>
+            </div>
+            <div class="diff-line diff-line--minus" dir="ltr">
+              <span class="diff-sign" aria-hidden="true">-</span>
+              <span class="diff-text">248 raw lines, ~9,908 tokens, 604 ANSI codes, 2 leaked secrets</span>
+            </div>
+            <div class="diff-line diff-line--plus" dir="ltr">
+              <span class="diff-sign" aria-hidden="true">+</span>
+              <span class="diff-text">15 clean lines, ~290 tokens, 2 secrets redacted, error[E0382] kept</span>
+            </div>
+          </div>
+
+          <div class="instrument-index" role="list">
+            <a class="instrument-row" href="#case-agentscrub" role="listitem">
+              <span class="instrument-name" dir="ltr">AgentScrub</span>
+              <span class="instrument-role" data-i18n="hero.rowScrub">CLI &amp; MCP log redactor</span>
+              <span class="instrument-tag measured" dir="ltr">MIT</span>
+            </a>
+            <a class="instrument-row" href="#case-buildreap" role="listitem">
+              <span class="instrument-name" dir="ltr">BuildReap</span>
+              <span class="instrument-role" data-i18n="hero.rowReap">NTFS build &amp; AI cache cleaner</span>
+              <span class="instrument-tag measured" dir="ltr">v1.1.0</span>
+            </a>
+            <a class="instrument-row" href="#case-aegisfiles" role="listitem">
+              <span class="instrument-name" dir="ltr">AegisFiles</span>
+              <span class="instrument-role" data-i18n="hero.rowAegis">Portable Win11 file manager</span>
+              <span class="instrument-tag measured" dir="ltr">v1.3.2</span>
+            </a>
+            <a class="instrument-row" href="#open-source" role="listitem">
+              <span class="instrument-name" dir="ltr">gelenmedya/rustyfiles</span>
+              <span class="instrument-role" data-i18n="hero.rowOss">Upstream reliability fixes</span>
+              <span class="instrument-tag measured" dir="ltr">3 shipped</span>
+            </a>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <!-- Selected Engineering Work (#projects — Stable Fragment Destination) -->
+    <!-- Selected Engineering Work (#projects: Stable Fragment Destination) -->
     <section class="section section--projects" id="projects" tabindex="-1" aria-labelledby="projects-heading">
       <div class="container">
-        <header class="section-header">
+        <header class="section-header section-header--split">
           <h2 class="section-title" id="projects-heading" data-i18n="projects.title">Selected Engineering Work</h2>
           <p class="section-subtitle" data-i18n="projects.subtitle">
             Three core Rust projects with sourced terminal output, versioned screenshots, and clearly labeled browser samples.
@@ -222,21 +264,33 @@
         </header>
 
         <div class="case-studies-stack" id="case-studies">
-          <!-- Static SEO fallback (hydrated into 3 compact case studies by main.js) -->
-          <article class="case-study">
-            <h3 class="project-title"><bdi dir="ltr">AgentScrub · BuildReap · AegisFiles</bdi></h3>
+          <!-- Static SEO & no-JS fallback (hydrated into 3 interactive case studies by main.js) -->
+          <article class="case-study" id="case-agentscrub">
+            <h3 class="project-title"><bdi dir="ltr">AgentScrub</bdi></h3>
             <p class="project-summary">
-              Local-first Rust tools for coding-agent log redaction, NTFS disk accounting, and portable Windows 11 file management with Arabic RTL.
+              Cross-platform Rust CLI and optional MCP stdio server that strips ANSI spam, collapses repetitive build output, and redacts credentials.
+            </p>
+          </article>
+          <article class="case-study" id="case-buildreap">
+            <h3 class="project-title"><bdi dir="ltr">BuildReap</bdi></h3>
+            <p class="project-summary">
+              Portable Windows Rust binary combining egui GUI, ratatui TUI, CLI, and MCP with 74 verified artifact rules and NTFS hardlink accounting.
+            </p>
+          </article>
+          <article class="case-study" id="case-aegisfiles">
+            <h3 class="project-title"><bdi dir="ltr">AegisFiles</bdi></h3>
+            <p class="project-summary">
+              Portable Windows 11 file manager built on MIT-licensed gelenmedya/rustyfiles with Everything IPC search, Arabic RTL, and crash-recovery journals.
             </p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Compact Searchable Archive (Remaining 7 Projects) -->
+    <!-- Searchable Engineering Index (Remaining 7 Projects) -->
     <section class="section section--surface" id="archive" tabindex="-1" aria-labelledby="archive-heading">
       <div class="container">
-        <header class="section-header">
+        <header class="section-header section-header--split">
           <h2 class="section-title" id="archive-heading" data-i18n="projects.archiveTitle">Project Archive</h2>
           <p class="section-subtitle" data-i18n="projects.archiveSubtitle">
             Additional Rust security utilities, Windows system tools, Scoop distribution, and private work in progress.
@@ -253,7 +307,7 @@
           >
             <button type="button" class="filter-btn is-active" aria-pressed="true">
               <span>All</span>
-              <span class="filter-count" aria-hidden="true">7</span>
+              <span class="filter-count measured" aria-hidden="true">7</span>
             </button>
           </div>
 
@@ -263,7 +317,7 @@
               type="search"
               id="project-search"
               class="search-input"
-              placeholder="Search archive by name, Rust, DPAPI, SQLite, Win32..."
+              placeholder="Search archive by name, Rust, DPAPI, SQLite, Win32…"
               aria-label="Search archive projects by keyword"
               autocomplete="off"
             >
@@ -272,19 +326,19 @@
 
         <p class="results-count" id="projects-filter-status">Showing 7 of 7 archive projects</p>
 
-        <div class="archive-grid" id="projects-grid">
-          <article class="archive-card">
-            <h3 class="project-title"><bdi dir="ltr">ClipAegis</bdi></h3>
-            <p class="project-summary">Encrypted Windows clipboard vault with DPAPI + AES-256-GCM and 65-rule in-memory secret filtering.</p>
+        <div class="archive-index" id="projects-grid">
+          <article class="archive-row">
+            <h3 class="archive-title"><bdi dir="ltr">ClipAegis</bdi></h3>
+            <p class="archive-summary">Encrypted Windows clipboard vault with DPAPI + AES-256-GCM and 65-rule in-memory secret filtering.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Open-Source Contributions (Strictly Separated Categories) -->
-    <section class="section" id="open-source" tabindex="-1" aria-labelledby="oss-heading">
+    <!-- Open-Source Contributions Audit Trail (Strictly Separated Categories) -->
+    <section class="section section--oss" id="open-source" tabindex="-1" aria-labelledby="oss-heading">
       <div class="container">
-        <header class="section-header">
+        <header class="section-header section-header--split">
           <h2 class="section-title" id="oss-heading" data-i18n="oss.title">Open Source Contributions</h2>
           <p class="section-subtitle" data-i18n="oss.subtitle">
             Every public claim linked to its pull request or release tag, separating shipped code fixes, merged
@@ -302,23 +356,20 @@
           >
             <button type="button" class="filter-btn is-active" aria-pressed="true">
               <span>All</span>
-              <span class="filter-count" aria-hidden="true">8</span>
+              <span class="filter-count measured" aria-hidden="true">8</span>
             </button>
           </div>
           <div class="oss-summary-strip" id="oss-summary-strip">
-            <span class="oss-stat-pill">
-              <span class="oss-stat-dot oss-stat-dot--shipped" aria-hidden="true"></span>
-              <span class="tabular-nums"><bdi dir="ltr">3</bdi></span>
+            <span class="oss-stat-item oss-stat-item--shipped">
+              <span class="oss-stat-num measured"><bdi dir="ltr">3</bdi></span>
               <span data-i18n="oss.shippedCountLabel">Shipped Bug Fixes</span>
             </span>
-            <span class="oss-stat-pill">
-              <span class="oss-stat-dot oss-stat-dot--listing" aria-hidden="true"></span>
-              <span class="tabular-nums"><bdi dir="ltr">2</bdi></span>
+            <span class="oss-stat-item oss-stat-item--listing">
+              <span class="oss-stat-num measured"><bdi dir="ltr">2</bdi></span>
               <span data-i18n="oss.listingCountLabel">Merged Listings</span>
             </span>
-            <span class="oss-stat-pill">
-              <span class="oss-stat-dot oss-stat-dot--open" aria-hidden="true"></span>
-              <span class="tabular-nums"><bdi dir="ltr">3</bdi></span>
+            <span class="oss-stat-item oss-stat-item--open">
+              <span class="oss-stat-num measured"><bdi dir="ltr">3</bdi></span>
               <span data-i18n="oss.openCountLabel">Open PRs</span>
             </span>
           </div>
@@ -357,20 +408,20 @@
       </div>
     </section>
 
-    <!-- Engineering Principles (Restrained Typographic Grid) -->
+    <!-- Engineering Principles (Console Hairline Sheet) -->
     <section class="section section--surface" id="engineering" tabindex="-1" aria-labelledby="pillars-heading">
       <div class="container">
-        <header class="section-header">
+        <header class="section-header section-header--split">
           <h2 class="section-title" id="pillars-heading" data-i18n="pillars.title">Engineering Principles</h2>
           <p class="section-subtitle" data-i18n="pillars.subtitle">
             Four practical invariants applied across file managers, disk cleaners, security auditors, and CLI tooling.
           </p>
         </header>
 
-        <div class="pillars-grid" id="pillars-grid">
+        <div class="pillars-sheet" id="pillars-grid">
           <article class="pillar-item">
             <h3 class="pillar-title">Fail-Closed File &amp; System Safety</h3>
-            <p class="pillar-desc">Tools verify preconditions first—dry-run SHA-256 plans, TOCTOU file-ID checks, junction guards, and atomic writes.</p>
+            <p class="pillar-desc">Tools verify preconditions first: dry-run SHA-256 plans, TOCTOU file-ID checks, junction guards, and atomic writes.</p>
           </article>
         </div>
       </div>
@@ -392,7 +443,7 @@
 
           <div class="contact-actions">
             <a
-              class="btn btn--primary"
+              class="btn btn--secondary"
               href="https://github.com/byahmadammar"
               target="_blank"
               rel="noopener noreferrer"
@@ -430,21 +481,21 @@
         <div class="footer-brand">
           <a class="brand-link" href="#top">
             <span class="brand-mark" data-monogram-slot aria-hidden="true">
-              <img src="./assets/svg/monogram.svg" alt="" width="28" height="28">
+              <img src="./assets/svg/monogram.svg" alt="" width="24" height="24">
             </span>
             <span class="brand-text">
               <span class="brand-name" id="footer-brand-name">Ahmed Ammar</span>
-              <span class="brand-handle">@byahmadammar</span>
+              <span class="brand-handle measured" dir="ltr">@byahmadammar</span>
             </span>
-            <span class="sr-only" data-i18n="nav.homeSuffix"> — Back to top</span>
+            <span class="sr-only" data-i18n="nav.homeSuffix"> back to top</span>
           </a>
           <p class="footer-tagline" data-i18n="footer.tagline">
-            Personal engineering portfolio of Ahmed Ammar (@byahmadammar). Static HTML, logical CSS, English LTR
+            Personal engineering portfolio of Ahmed Ammar (@byahmadammar). Static HTML, logical CSS, English LTR,
             and Cairo Arabic RTL.
           </p>
         </div>
 
-        <div>
+        <div class="footer-col">
           <h2 class="footer-heading" data-i18n="footer.navHeading">Sections</h2>
           <ul class="footer-links">
             <li><a class="footer-link" href="#projects" data-i18n="nav.projects">Projects</a></li>
@@ -455,7 +506,7 @@
           </ul>
         </div>
 
-        <div>
+        <div class="footer-col">
           <h2 class="footer-heading" data-i18n="footer.linksHeading">Links</h2>
           <ul class="footer-links">
             <li>
@@ -465,7 +516,7 @@
             </li>
             <li>
               <a class="footer-link" href="https://github.com/byahmadammar/scoop-bucket" target="_blank" rel="noopener noreferrer" dir="ltr">
-                byahmadammar/scoop-bucket
+                scoop-bucket
               </a>
             </li>
             <li>
@@ -482,7 +533,7 @@
           © 2026 Ahmed Ammar (@byahmadammar). Built with vanilla HTML, logical CSS, and zero runtime dependencies.
         </p>
         <p class="footer-note" data-i18n="footer.domainNote">
-          GitHub Pages · Single-config domain architecture
+          GitHub Pages, single-config domain architecture
         </p>
       </div>
     </div>
