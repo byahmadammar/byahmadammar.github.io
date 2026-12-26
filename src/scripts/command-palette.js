@@ -19,6 +19,7 @@ export function createCommandPalette({
   onOpenProject,
   onCopyText,
   onJumpToSection,
+  onFocusConsole,
 }) {
   if (!dialog) {
     return { open: () => {}, close: () => {}, refresh: () => {} };
@@ -56,6 +57,19 @@ export function createCommandPalette({
     const p = strings.palette;
 
     const actions = [
+      {
+        id: "action-console",
+        group: p.groupActions,
+        title: p.actionConsole,
+        meta: "cli",
+        keywords: "terminal console cli prompt shell run command طرفية أوامر",
+        icon: uiIcons.terminal,
+        run: () => {
+          skipRestoreFocus = true;
+          close();
+          if (typeof onFocusConsole === "function") onFocusConsole();
+        },
+      },
       {
         id: "action-theme",
         group: p.groupActions,
@@ -98,7 +112,7 @@ export function createCommandPalette({
         title: p.actionProjects,
         meta: "#projects",
         keywords: "projects case studies agentscrub buildreap aegisfiles مشاريع",
-        icon: uiIcons.terminal,
+        icon: uiIcons.layers,
         run: () => navigateSection("#projects"),
       },
     ];

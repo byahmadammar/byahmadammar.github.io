@@ -104,9 +104,9 @@ export const PROJECTS = [
     ],
     mcpTools: ["scrub_log", "scrub_file", "analyze_secrets", "run_and_scrub"],
     facts: {
-      interface: { en: "Cross-Platform CLI, MCP stdio", ar: "سطر أوامر عابر للمنصات, MCP" },
-      distribution: { en: "Open Source, MIT", ar: "مفتوح المصدر, MIT" },
-      safety: { en: "forbid(unsafe_code), Opt-In Exec", ar: "منع unsafe_code, تنفيذ اختياري" },
+      interface: { en: "Cross-Platform CLI, MCP stdio", ar: "سطر أوامر عابر للمنصات · MCP stdio" },
+      distribution: { en: "Open Source, MIT", ar: "مفتوح المصدر · MIT" },
+      safety: { en: "forbid(unsafe_code), Opt-In Exec", ar: "منع unsafe_code · تنفيذ اختياري" },
     },
   },
   {
@@ -184,9 +184,9 @@ export const PROJECTS = [
     ],
     mcpTools: ["scan_developer_bloat", "preview_cleanup_plan", "reclaim_approved_plan"],
     facts: {
-      interface: { en: "egui GUI, TUI, CLI, MCP", ar: "واجهة egui, TUI, CLI, MCP" },
-      distribution: { en: "Portable .exe, Scoop", ar: "ملف محمول .exe, Scoop" },
-      safety: { en: "56 Tests, SHA-256 & TOCTOU", ar: "56 اختبارًا, SHA-256 و TOCTOU" },
+      interface: { en: "egui GUI, TUI, CLI, MCP", ar: "واجهة egui · TUI · CLI · MCP" },
+      distribution: { en: "Portable .exe, Scoop", ar: "ملف محمول .exe · Scoop" },
+      safety: { en: "56 Tests, SHA-256 & TOCTOU", ar: "56 اختبارًا · SHA-256 و TOCTOU" },
     },
   },
   {
@@ -252,7 +252,7 @@ export const PROJECTS = [
         "Transactional .rnj v2 batch-rename and .jrn copy/move recovery journals, handle-bound Recycle-Bin Copy Undo, and strictly read-only MCP server (3 tools)",
       ],
       ar: [
-        "مبني بشفافية على مشروع gelenmedya/rustyfiles المرخّص بـ MIT مع دمج 11 إصلاحًا من الإصدارات v1.3.2 to v1.3.4 للأمان والاستقرار و RTL",
+        "مبني بشفافية على مشروع gelenmedya/rustyfiles المرخّص بـ MIT مع دمج 11 إصلاحًا من الإصدارات v1.3.2 إلى v1.3.4 للأمان والاستقرار و RTL",
         "ملف تنفيذي محمول بـ GPUI و Direct3D 11 مترجم بـ Static-CRT يحفظ الإعدادات والسجلات بجانب البرنامج",
         "بحث عبر Everything WM_COPYDATA IPC مع مسار بديل وتطبيع عربي ذكي وتنظيف علامات BiDi عند F2",
         "استرداد معاملاتي ضد الأعطال عبر سجلات .rnj v2 و .jrn وتراجع نسخ مرتبط بمقبض الملف وخادم MCP للقراءة فقط (3 أدوات)",
@@ -270,9 +270,9 @@ export const PROJECTS = [
     ],
     mcpTools: ["search_everything", "ce_doctor", "verify_sha256"],
     facts: {
-      interface: { en: "GPUI Desktop, CLI, MCP", ar: "واجهة GPUI, سطر أوامر, MCP" },
-      distribution: { en: "Portable ZIP, Scoop", ar: "حزمة محمولة ZIP, Scoop" },
-      safety: { en: "Portable Mode, Read-Only MCP", ar: "وضع محمول, MCP للقراءة فقط" },
+      interface: { en: "GPUI Desktop, CLI, MCP", ar: "واجهة GPUI · سطر أوامر · MCP" },
+      distribution: { en: "Portable ZIP, Scoop", ar: "حزمة محمولة ZIP · Scoop" },
+      safety: { en: "Portable Mode, Read-Only MCP", ar: "وضع محمول · MCP للقراءة فقط" },
     },
   },
   {
@@ -318,7 +318,7 @@ export const PROJECTS = [
     },
     architectureNote: {
       en: "Honors Windows 11 clipboard exclusion flags and ignores major password managers. Ships as a single portable binary combining Alt+V HUD, EN/AR egui UI, CLI, and MCP server.",
-      ar: "يحترم أعلام استبعاد الحافظة في Windows 11 ويتجاهل مديري كلمات المرور الكبار في ملف تنفيذي محمول واحد.",
+      ar: "يحترم أعلام استبعاد الحافظة في Windows 11 ويتجاهل مديري كلمات المرور الشائعين في ملف تنفيذي محمول واحد.",
     },
     tags: [
       { en: "Rust", ar: "Rust", isTech: true },
@@ -327,9 +327,9 @@ export const PROJECTS = [
     ],
     mcpTools: ["list_recent_clips", "search_clips", "get_clip_redacted", "sanitize_text_for_ai", "vault_security_status"],
     facts: {
-      interface: { en: "egui GUI/HUD, CLI, MCP", ar: "واجهة egui, CLI, MCP" },
-      distribution: { en: "Portable .exe, Scoop", ar: "ملف محمول .exe, Scoop" },
-      safety: { en: "78 Tests, DPAPI + AES-256-GCM", ar: "78 اختبارًا, DPAPI + AES-256-GCM" },
+      interface: { en: "egui GUI/HUD, CLI, MCP", ar: "واجهة egui · CLI · MCP" },
+      distribution: { en: "Portable .exe, Scoop", ar: "ملف محمول .exe · Scoop" },
+      safety: { en: "78 Tests, DPAPI + AES-256-GCM", ar: "78 اختبارًا · DPAPI + AES-256-GCM" },
     },
   },
   {
@@ -345,7 +345,7 @@ export const PROJECTS = [
     license: "MIT",
     primaryLanguage: "Rust",
     installSnippet: "cargo install --git https://github.com/byahmadammar/persistwatch",
-    runSnippet: "persistwatch scan --tui",
+    runSnippet: "persistwatch tui --demo --baseline-demo",
     status: { en: "Public Source", ar: "مفتوح المصدر", tone: "signal" },
     tagline: {
       en: "Read-only Windows persistence & autostart security auditor",
@@ -384,9 +384,9 @@ export const PROJECTS = [
     ],
     mcpTools: [],
     facts: {
-      interface: { en: "CLI, ratatui TUI, HTML/JSON", ar: "سطر أوامر, ratatui TUI, تقارير" },
-      distribution: { en: "Open Source, MIT", ar: "مفتوح المصدر, MIT" },
-      safety: { en: "KEY_READ Only, Zero Execution", ar: "KEY_READ فقط, دون تنفيذ ملفات" },
+      interface: { en: "CLI, ratatui TUI, HTML/JSON", ar: "سطر أوامر · ratatui TUI · تقارير" },
+      distribution: { en: "Open Source, MIT", ar: "مفتوح المصدر · MIT" },
+      safety: { en: "KEY_READ Only, Zero Execution", ar: "KEY_READ فقط · دون تنفيذ ملفات" },
     },
   },
   {
@@ -402,7 +402,7 @@ export const PROJECTS = [
     license: "MIT",
     primaryLanguage: "Rust",
     installSnippet: "cargo install --git https://github.com/byahmadammar/netledger",
-    runSnippet: "netledger watch --tui --no-dns",
+    runSnippet: "netledger --no-dns watch --json",
     status: { en: "Public Source", ar: "مفتوح المصدر", tone: "signal" },
     tagline: {
       en: "Driverless, read-only Windows outbound connection logger & SQLite baseline",
@@ -441,9 +441,9 @@ export const PROJECTS = [
     ],
     mcpTools: [],
     facts: {
-      interface: { en: "CLI, ratatui TUI, CSV/JSON", ar: "سطر أوامر, ratatui TUI, تقارير" },
-      distribution: { en: "Open Source, MIT", ar: "مفتوح المصدر, MIT" },
-      safety: { en: "No Kernel Driver, Read-Only", ar: "دون تعريف نواة, قراءة فقط" },
+      interface: { en: "CLI, ratatui TUI, CSV/JSON", ar: "سطر أوامر · ratatui TUI · تقارير" },
+      distribution: { en: "Open Source, MIT", ar: "مفتوح المصدر · MIT" },
+      safety: { en: "No Kernel Driver, Read-Only", ar: "دون تعريف نواة · قراءة فقط" },
     },
   },
   {
@@ -459,7 +459,7 @@ export const PROJECTS = [
     license: "MIT",
     primaryLanguage: "Rust",
     installSnippet: "cargo install --git https://github.com/byahmadammar/installdiff",
-    runSnippet: "installdiff diff before.json after.json --undo-reg rollback.reg",
+    runSnippet: "installdiff watch -- .\\MyAppSetup.exe /S",
     status: { en: "Public Source", ar: "مفتوح المصدر", tone: "signal" },
     tagline: {
       en: "Before/after Windows installer differ & reviewable rollback .reg generator",
@@ -496,9 +496,9 @@ export const PROJECTS = [
     ],
     mcpTools: [],
     facts: {
-      interface: { en: "Windows x64 CLI, Undo .reg", ar: "سطر أوامر Windows, ملفات .reg" },
-      distribution: { en: "Open Source, MIT", ar: "مفتوح المصدر, MIT" },
-      safety: { en: "Read-Only Snapshots, Reviewable .reg", ar: "لقطات قراءة فقط, تراجع قابل للمراجعة" },
+      interface: { en: "Windows x64 CLI, Undo .reg", ar: "سطر أوامر Windows · ملفات .reg" },
+      distribution: { en: "Open Source, MIT", ar: "مفتوح المصدر · MIT" },
+      safety: { en: "Read-Only Snapshots, Reviewable .reg", ar: "لقطات قراءة فقط · تراجع قابل للمراجعة" },
     },
   },
   {
@@ -514,7 +514,7 @@ export const PROJECTS = [
     license: "MIT OR Apache-2.0",
     primaryLanguage: "Rust",
     installSnippet: "cargo install --git https://github.com/byahmadammar/projmedic",
-    runSnippet: "projmedic inspect timeline.prproj --html audit.html",
+    runSnippet: "projmedic inspect MyEdit.prproj --search-dir /media/raid --lang ar",
     status: { en: "Public Source", ar: "مفتوح المصدر", tone: "signal" },
     tagline: {
       en: "Offline Adobe Premiere Pro (.prproj) inspector, smart relinker & safe repair tool",
@@ -551,9 +551,9 @@ export const PROJECTS = [
     ],
     mcpTools: [],
     facts: {
-      interface: { en: "egui GUI (EN/AR), CLI", ar: "واجهة egui ثنائية اللغة, CLI" },
-      distribution: { en: "Open Source, MIT / Apache-2.0", ar: "مفتوح المصدر, MIT / Apache-2.0" },
-      safety: { en: "forbid(unsafe_code), BLAKE3 Backups", ar: "منع unsafe_code, نسخ احتياطية BLAKE3" },
+      interface: { en: "egui GUI (EN/AR), CLI", ar: "واجهة egui ثنائية اللغة · CLI" },
+      distribution: { en: "Open Source, MIT / Apache-2.0", ar: "مفتوح المصدر · MIT / Apache-2.0" },
+      safety: { en: "forbid(unsafe_code), BLAKE3 Backups", ar: "منع unsafe_code · نسخ احتياطية BLAKE3" },
     },
   },
   {
@@ -606,8 +606,8 @@ export const PROJECTS = [
     mcpTools: [],
     facts: {
       interface: { en: "Scoop CLI Manifests", ar: "ملفات حزم Scoop CLI" },
-      distribution: { en: "GitHub Scoop Bucket, MIT", ar: "مستودع Scoop, MIT" },
-      safety: { en: "Pinned SHA-256, Isolated Persist", ar: "SHA-256 مثبّت, بيانات معزولة" },
+      distribution: { en: "GitHub Scoop Bucket, MIT", ar: "مستودع Scoop · MIT" },
+      safety: { en: "Pinned SHA-256, Isolated Persist", ar: "SHA-256 مثبّت · بيانات معزولة" },
     },
   },
   {
@@ -686,7 +686,7 @@ export const OSS_GROUPS = [
     badge: { en: "3 Shipped in RustyFiles", ar: "3 إصلاحات منشورة في RustyFiles", tone: "signal" },
     summary: {
       en: "Upstream reliability and FLAC codec fixes merged into gelenmedya/rustyfiles and shipped in public releases v1.3.1 to v1.3.3.",
-      ar: "إصلاحات موثوقية وترميز FLAC مدمجة في gelenmedya/rustyfiles ومنشورة ضمن الإصدارات العامة v1.3.1 to v1.3.3.",
+      ar: "إصلاحات موثوقية وترميز FLAC مدمجة في gelenmedya/rustyfiles ومنشورة ضمن الإصدارات العامة v1.3.1 إلى v1.3.3.",
     },
     entries: [
       {
@@ -857,6 +857,7 @@ export const SCOOP_PACKAGES = [
 export const ENGINEERING_PILLARS = [
   {
     index: "01",
+    relatedProjects: ["buildreap", "aegisfiles", "projmedic"],
     title: { en: "Fail-Closed File & System Safety", ar: "أمان الملفات والأنظمة بمبدأ الفشل المغلق" },
     desc: {
       en: "Tools that touch user files verify preconditions first: dry-run SHA-256 plans, TOCTOU file-ID checks, junction guards, and atomic writes instead of silent destructive defaults.",
@@ -865,6 +866,7 @@ export const ENGINEERING_PILLARS = [
   },
   {
     index: "02",
+    relatedProjects: ["aegisfiles", "persistwatch", "netledger", "installdiff"],
     title: { en: "Native Windows & NTFS Craft", ar: "إتقان بنية Windows و NTFS" },
     desc: {
       en: "Portable static-CRT Rust binaries speaking directly to Win32, DPAPI, WinVerifyTrust, IP Helper, and Everything IPC, keeping configuration portable and easy to inspect.",
@@ -873,6 +875,7 @@ export const ENGINEERING_PILLARS = [
   },
   {
     index: "03",
+    relatedProjects: ["agentscrub", "clipaegis", "buildreap"],
     title: { en: "Local-First Privacy & Guarded MCP", ar: "الخصوصية المحلية وتكامل MCP الآمن" },
     desc: {
       en: "Software works offline without cloud accounts. When tools expose MCP servers to coding agents, boundaries stay read-only, hash-approved, or secret-redacted over stdio.",
@@ -881,6 +884,7 @@ export const ENGINEERING_PILLARS = [
   },
   {
     index: "04",
+    relatedProjects: ["aegisfiles", "clipaegis", "buildreap", "projmedic"],
     title: { en: "First-Class Arabic RTL & Accessibility", ar: "دعم أصيل للعربية RTL وإمكانية الوصول" },
     desc: {
       en: "Arabic is built in from the start: normalized Arabic search, BiDi isolation for paths and commands, logical layout geometry, keyboard navigation, and verified contrast.",

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Layout Architecture — Hallmark Console (Stage Hero, Hairline Seams, Varied Rhythm)
+   Layout Architecture — Stage Hero, Hairline Seams, Varied Section Rhythm
    Strict logical CSS properties only; all spacing via --space-* / --section-gap-*.
    ========================================================================== */
 
@@ -124,7 +124,7 @@
 }
 
 .site-header .palette-trigger {
-  display: none;
+  display: inline-flex;
 }
 
 .site-header .mobile-menu-btn {
@@ -156,10 +156,6 @@
 @media (min-width: 900px) {
   .site-nav {
     display: block;
-  }
-
-  .site-header .palette-trigger {
-    display: inline-flex;
   }
 
   .site-header .mobile-menu-btn {

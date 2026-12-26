@@ -186,5 +186,54 @@ export async function runI18nContentTests(repoRoot, distDir) {
     }
   });
 
+  const playgroundsMod = await import(pathToFileURL(path.join(distDir, "scripts/playgrounds.js")).href);
+
+  add("Interactive playgrounds scrub logs accurately, honor stage toggles, and normalize Arabic queries", () => {
+    const dockerRaw = [
+      "\\x1b[36m#4 [stage-1 1/4]\\x1b[0m Pulling fs layer 14%",
+      "\\x1b[36m#4 [stage-1 1/4]\\x1b[0m Pulling fs layer 82%",
+      "\\x1b[36m#4 [stage-1 1/4]\\x1b[0m Pull complete",
+      "GITHUB_TOKEN=ghp_DemoToken1234567890abcdefghijklmnop",
+      "ERROR: build failed",
+    ].join("\n");
+
+    const scrubbed = playgroundsMod.runAgentScrubSample(dockerRaw, {
+      redact: true,
+      collapseProgress: true,
+      dedupInfo: true,
+    });
+    assert.equal(scrubbed.secretsRedacted, 1, "Expected GitHub token redaction");
+    assert.equal(scrubbed.outLines, 3, "Expected Docker layer progress frames to collapse into Pull complete");
+    assert.ok(scrubbed.plainText.includes("[REDACTED:GITHUB_TOKEN]"));
+
+    const unredacted = playgroundsMod.runAgentScrubSample(dockerRaw, {
+      redact: false,
+      collapseProgress: false,
+      dedupInfo: false,
+    });
+    assert.equal(unredacted.secretsRedacted, 0, "Disabling redact toggle must skip secret masking");
+    assert.equal(unredacted.outLines, 5, "Disabling collapseProgress must keep all progress lines");
+
+    assert.equal(
+      playgroundsMod.normalizeArabicSmart("أحمد_التقرير_النهائية"),
+      playgroundsMod.normalizeArabicSmart("احمد_التقرير_النهائيه"),
+      "Arabic smart normalization must unify hamza and ta marbuta"
+    );
+
+    // Ensure dead constellation.js is removed and hero-console.js exists in dist/
+    assert.equal(
+      fs.existsSync(path.join(distDir, "scripts/constellation.js")),
+      false,
+      "Dead constellation.js must not be shipped"
+    );
+    assert.equal(
+      fs.existsSync(path.join(distDir, "scripts/hero-console.js")),
+      true,
+      "Interactive hero-console.js must be built into dist/"
+    );
+    const tokensCss = fs.readFileSync(path.join(distDir, "styles/tokens.css"), "utf8");
+    assert.equal(/pre-emit critique|Hallmark/i.test(tokensCss), false, "tokens.css must not contain generator meta-comments");
+  });
+
   return tests;
 }

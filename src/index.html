@@ -174,7 +174,7 @@
   </nav>
 
   <main id="main-content" tabindex="-1">
-    <!-- Stage Hero: Calm Editorial Copy + Live Sourced Console Instrument Ledger -->
+    <!-- Stage Hero: Editorial Copy + Live Interactive Systems Console -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="container stage-grid">
         <div class="stage-copy">
@@ -185,7 +185,7 @@
 
           <div class="stage-actions">
             <a class="btn btn--primary" href="#projects" id="cta-projects">
-              <span data-i18n="hero.ctaProjects">Projects</span>
+              <span data-i18n="hero.ctaProjects">Interactive Demos</span>
               <span id="cta-projects-icon" aria-hidden="true"></span>
             </a>
             <a
@@ -202,52 +202,19 @@
           </div>
         </div>
 
-        <aside class="stage-instrument" aria-label="Verified engineering dossier">
+        <aside
+          class="stage-instrument"
+          id="hero-console"
+          data-i18n-aria="hero.consoleAria"
+          aria-label="Interactive systems console"
+        >
           <div class="instrument-head">
             <span class="instrument-handle measured" dir="ltr">@byahmadammar</span>
-            <span class="instrument-location" data-i18n="hero.location">Cairo, Egypt</span>
+            <span class="instrument-location" data-i18n="hero.location">Egypt</span>
           </div>
-
-          <div class="instrument-diff">
-            <div class="instrument-diff-meta">
-              <span data-i18n="hero.diffTitle">AgentScrub README capture</span>
-              <span class="measured" dir="ltr">agentscrub --stats</span>
-            </div>
-            <div class="instrument-reading" dir="ltr">
-              <span class="reading-figure measured">248 → 15</span>
-              <span class="reading-delta measured">-97.1% tokens</span>
-            </div>
-            <div class="diff-line diff-line--minus" dir="ltr">
-              <span class="diff-sign" aria-hidden="true">-</span>
-              <span class="diff-text">248 raw lines, ~9,908 tokens, 604 ANSI codes, 2 leaked secrets</span>
-            </div>
-            <div class="diff-line diff-line--plus" dir="ltr">
-              <span class="diff-sign" aria-hidden="true">+</span>
-              <span class="diff-text">15 clean lines, ~290 tokens, 2 secrets redacted, error[E0382] kept</span>
-            </div>
-          </div>
-
-          <div class="instrument-index" role="list">
-            <a class="instrument-row" href="#case-agentscrub" role="listitem">
-              <span class="instrument-name" dir="ltr">AgentScrub</span>
-              <span class="instrument-role" data-i18n="hero.rowScrub">CLI &amp; MCP log redactor</span>
-              <span class="instrument-tag measured" dir="ltr">MIT</span>
-            </a>
-            <a class="instrument-row" href="#case-buildreap" role="listitem">
-              <span class="instrument-name" dir="ltr">BuildReap</span>
-              <span class="instrument-role" data-i18n="hero.rowReap">NTFS build &amp; AI cache cleaner</span>
-              <span class="instrument-tag measured" dir="ltr">v1.1.0</span>
-            </a>
-            <a class="instrument-row" href="#case-aegisfiles" role="listitem">
-              <span class="instrument-name" dir="ltr">AegisFiles</span>
-              <span class="instrument-role" data-i18n="hero.rowAegis">Portable Win11 file manager</span>
-              <span class="instrument-tag measured" dir="ltr">v1.3.2</span>
-            </a>
-            <a class="instrument-row" href="#open-source" role="listitem">
-              <span class="instrument-name" dir="ltr">gelenmedya/rustyfiles</span>
-              <span class="instrument-role" data-i18n="hero.rowOss">Upstream reliability fixes</span>
-              <span class="instrument-tag measured" dir="ltr">3 shipped</span>
-            </a>
+          <div class="hc-output" dir="ltr">
+            <div class="hc-line hc-line--cmd">$ cargo test 2&gt;&amp;1 | agentscrub --stats --summary-footer</div>
+            <div class="hc-line hc-line--ok">  [AgentScrub: 248 -&gt; 15 lines | ~9,908 -&gt; ~290 tokens (-97.1%) | 2 redacted]</div>
           </div>
         </aside>
       </div>
@@ -259,7 +226,7 @@
         <header class="section-header section-header--split">
           <h2 class="section-title" id="projects-heading" data-i18n="projects.title">Selected Engineering Work</h2>
           <p class="section-subtitle" data-i18n="projects.subtitle">
-            Three core Rust projects with sourced terminal output, versioned screenshots, and clearly labeled browser samples.
+            Three core Rust tools you can test directly in the browser, paired with captured outputs and release screenshots.
           </p>
         </header>
 
@@ -293,7 +260,7 @@
         <header class="section-header section-header--split">
           <h2 class="section-title" id="archive-heading" data-i18n="projects.archiveTitle">Project Archive</h2>
           <p class="section-subtitle" data-i18n="projects.archiveSubtitle">
-            Additional Rust security utilities, Windows system tools, Scoop distribution, and private work in progress.
+            More Rust security utilities, Windows system tools, Scoop manifests, and active private work.
           </p>
         </header>
 
@@ -321,6 +288,13 @@
               aria-label="Search archive projects by keyword"
               autocomplete="off"
             >
+            <button
+              type="button"
+              id="project-search-clear"
+              class="search-clear-btn"
+              aria-label="Clear archive search"
+              hidden
+            ></button>
           </div>
         </div>
 
@@ -341,8 +315,7 @@
         <header class="section-header section-header--split">
           <h2 class="section-title" id="oss-heading" data-i18n="oss.title">Open Source Contributions</h2>
           <p class="section-subtitle" data-i18n="oss.subtitle">
-            Every public claim linked to its pull request or release tag, separating shipped code fixes, merged
-            directory listings, and open pull requests.
+            Upstream bug fixes shipped in releases, merged directory listings, and open pull requests — each linked directly to GitHub.
           </p>
         </header>
 
@@ -360,18 +333,18 @@
             </button>
           </div>
           <div class="oss-summary-strip" id="oss-summary-strip">
-            <span class="oss-stat-item oss-stat-item--shipped">
+            <button type="button" class="oss-stat-item oss-stat-item--shipped" data-oss-stat-filter="shipped">
               <span class="oss-stat-num measured"><bdi dir="ltr">3</bdi></span>
               <span data-i18n="oss.shippedCountLabel">Shipped Bug Fixes</span>
-            </span>
-            <span class="oss-stat-item oss-stat-item--listing">
+            </button>
+            <button type="button" class="oss-stat-item oss-stat-item--listing" data-oss-stat-filter="listing">
               <span class="oss-stat-num measured"><bdi dir="ltr">2</bdi></span>
               <span data-i18n="oss.listingCountLabel">Merged Listings</span>
-            </span>
-            <span class="oss-stat-item oss-stat-item--open">
+            </button>
+            <button type="button" class="oss-stat-item oss-stat-item--open" data-oss-stat-filter="open">
               <span class="oss-stat-num measured"><bdi dir="ltr">3</bdi></span>
               <span data-i18n="oss.openCountLabel">Open PRs</span>
-            </span>
+            </button>
           </div>
         </div>
         <p class="results-count" id="oss-filter-status">Showing 8 of 8 contributions</p>
@@ -408,13 +381,13 @@
       </div>
     </section>
 
-    <!-- Engineering Principles (Console Hairline Sheet) -->
+    <!-- Engineering Principles -->
     <section class="section section--surface" id="engineering" tabindex="-1" aria-labelledby="pillars-heading">
       <div class="container">
         <header class="section-header section-header--split">
           <h2 class="section-title" id="pillars-heading" data-i18n="pillars.title">Engineering Principles</h2>
           <p class="section-subtitle" data-i18n="pillars.subtitle">
-            Four practical invariants applied across file managers, disk cleaners, security auditors, and CLI tooling.
+            Four invariants enforced across these file managers, disk cleaners, security auditors, and CLI tools.
           </p>
         </header>
 
@@ -436,8 +409,8 @@
               Inspect the code or open an issue.
             </h2>
             <p class="contact-lead" data-i18n="contact.lead">
-              All public repositories, release checksums, and upstream PR threads are on GitHub. Reach out there
-              to discuss Rust, Windows internals, or Arabic RTL work.
+              All public repositories, release checksums, and upstream PR threads live on GitHub. Reach out there
+              to talk Rust, Windows internals, or Arabic RTL.
             </p>
           </div>
 
@@ -490,8 +463,7 @@
             <span class="sr-only" data-i18n="nav.homeSuffix"> back to top</span>
           </a>
           <p class="footer-tagline" data-i18n="footer.tagline">
-            Personal engineering portfolio of Ahmed Ammar (@byahmadammar). Static HTML, logical CSS, English LTR,
-            and Cairo Arabic RTL.
+            Engineering portfolio of Ahmed Ammar (@byahmadammar) — Rust, Windows systems, security tooling, and Arabic RTL.
           </p>
         </div>
 
@@ -530,10 +502,10 @@
 
       <div class="footer-meta">
         <p class="footer-note" data-i18n="footer.copyright">
-          © 2026 Ahmed Ammar (@byahmadammar). Built with vanilla HTML, logical CSS, and zero runtime dependencies.
+          © 2026 Ahmed Ammar (@byahmadammar).
         </p>
         <p class="footer-note" data-i18n="footer.domainNote">
-          GitHub Pages, single-config domain architecture
+          Zero external runtime dependencies · EN / العربية
         </p>
       </div>
     </div>

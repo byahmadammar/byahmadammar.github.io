@@ -2,7 +2,7 @@
    RTL & Arabic Localization — Cairo Typography & Bidirectional Precision
    1. Zero letter-spacing on all Arabic script to preserve cursive ligatures.
    2. Comfortable Arabic vertical cadence (1.75 body, 1.24 display headings).
-   3. Strict LTR isolation for code, terminal artifacts, slugs, PRs, and versions.
+   3. Strict LTR isolation for code, terminal consoles, slugs, PRs, and versions.
    4. Clean horizontal mirroring for directional UI icons only.
    ========================================================================== */
 
@@ -34,78 +34,17 @@
   line-height: 1.75;
 }
 
-/* CRITICAL: Zero letter-spacing across all Arabic text */
+/* Zero letter-spacing across all Arabic text to preserve cursive ligatures */
 [dir="rtl"],
-[dir="rtl"] body,
-[dir="rtl"] h1,
-[dir="rtl"] h2,
-[dir="rtl"] h3,
-[dir="rtl"] h4,
-[dir="rtl"] h5,
-[dir="rtl"] h6,
-[dir="rtl"] p,
-[dir="rtl"] a,
-[dir="rtl"] button,
-[dir="rtl"] input,
-[dir="rtl"] li,
-[dir="rtl"] span,
-[dir="rtl"] dt,
-[dir="rtl"] dd,
-[dir="rtl"] summary,
-[dir="rtl"] figcaption,
-[dir="rtl"] .brand-name,
-[dir="rtl"] .nav-link,
-[dir="rtl"] .mobile-drawer-link,
-[dir="rtl"] .stage-heading,
-[dir="rtl"] .stage-lead,
-[dir="rtl"] .instrument-location,
-[dir="rtl"] .instrument-role,
-[dir="rtl"] .section-title,
-[dir="rtl"] .section-subtitle,
-[dir="rtl"] .case-fact-label,
-[dir="rtl"] .case-fact-text,
-[dir="rtl"] .upstream-credit,
-[dir="rtl"] .filter-btn,
-[dir="rtl"] .results-count,
-[dir="rtl"] .project-title,
-[dir="rtl"] .archive-title,
-[dir="rtl"] .archive-summary,
-[dir="rtl"] .timeline-desc,
-[dir="rtl"] .oss-stat-item,
-[dir="rtl"] .oss-group-title,
-[dir="rtl"] .oss-group-summary,
-[dir="rtl"] .scoop-title,
-[dir="rtl"] .pillar-title,
-[dir="rtl"] .pillar-desc,
-[dir="rtl"] .contact-title,
-[dir="rtl"] .contact-lead,
-[dir="rtl"] .footer-heading,
-[dir="rtl"] .footer-tagline,
-[dir="rtl"] .footer-link,
-[dir="rtl"] .footer-note,
-[dir="rtl"] .dialog-title,
-[dir="rtl"] .dialog-subtitle,
-[dir="rtl"] .dialog-section-title,
-[dir="rtl"] .dialog-fact-label,
-[dir="rtl"] .dialog-fact-value,
-[dir="rtl"] .lightbox-caption,
-[dir="rtl"] .palette-group-title,
-[dir="rtl"] .palette-item-title,
-[dir="rtl"] .btn,
-[dir="rtl"] .control-btn,
-[dir="rtl"] .tag,
-[dir="rtl"] .badge,
-[dir="rtl"] .status-pill,
-[dir="rtl"] .oss-status,
-[dir="rtl"] .error-title,
-[dir="rtl"] .error-desc {
+[dir="rtl"] * {
   letter-spacing: 0 !important;
 }
 
 [dir="rtl"] .artifact-caption,
 [dir="rtl"] .sample-disclaimer,
 [dir="rtl"] .artifact-figcaption,
-[dir="rtl"] .case-evidence {
+[dir="rtl"] .case-evidence,
+[dir="rtl"] .hc-footer-bar {
   direction: rtl;
   font-family: var(--font-arabic);
 }
@@ -122,8 +61,11 @@
 }
 
 [dir="rtl"] .stage-tab,
+[dir="rtl"] .stage-chip,
 [dir="rtl"] .scrub-action-btn,
-[dir="rtl"] .aegis-search-input {
+[dir="rtl"] .aegis-search-input,
+[dir="rtl"] .hc-foot-btn,
+[dir="rtl"] .hc-run-btn {
   font-family: var(--font-arabic);
 }
 
@@ -142,7 +84,7 @@
   inset-block-start: 0.78em;
 }
 
-/* Strict LTR Isolation for Code, Terminal Artifacts, Slugs & Versions */
+/* Strict LTR Isolation for Code, Terminal Output, Slugs & Versions */
 [dir="rtl"] .tech-token,
 [dir="rtl"] code,
 [dir="rtl"] kbd,
@@ -157,6 +99,9 @@
 [dir="rtl"] .timeline-date,
 [dir="rtl"] .snippet-bar,
 [dir="rtl"] .artifact-stage,
+[dir="rtl"] .hc-output,
+[dir="rtl"] .hc-prompt-bar,
+[dir="rtl"] .hc-tool-pill,
 [dir="rtl"] .error-code {
   direction: ltr;
   unicode-bidi: isolate;

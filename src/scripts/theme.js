@@ -1,5 +1,5 @@
 /**
- * Theme Controller — Dark (Obsidian Midnight & Electric Cyan) & Light (Sunlit Porcelain & Cobalt)
+ * Theme Controller — Console Graphite (Dark) & Console Paper (Light)
  * Uses W3C APG toggle button semantics: static accessible label paired with aria-pressed.
  */
 

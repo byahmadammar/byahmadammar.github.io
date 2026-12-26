@@ -1,11 +1,11 @@
 /**
- * Inspectable Engineering Artifacts & Clearly Labeled Sample Simulations
- * 1. AgentScrub: Sourced README before/after log (248 -> 15 lines) + optional JS sample simulator
- * 2. BuildReap: Versioned v1.1.0 GUI/TUI static screenshots (full-size lightbox) + sample plan simulator
- * 3. AegisFiles: Versioned v1.3.2 Arabic RTL / Win11 static screenshots (full-size lightbox) + sample search/journal
+ * Live Interactive Engineering Sandboxes & Verified Captures
+ * 1. AgentScrub: Live-as-you-type log compressor/redactor with stage toggles + exact README capture
+ * 2. BuildReap: Live NTFS reclaim target picker, Web Crypto SHA-256 plan signer & tamper guard + v1.1.0 screenshots
+ * 3. AegisFiles: IME-safe Arabic normalization search & .rnj v2 rename/undo journal + v1.3.2 screenshots
  *
- * Focus guarantee: Every interactive button/control retains keyboard focus after state updates
- * (never dropping focus to document.body on Enter or Space).
+ * All playgrounds default to interactive mode, patch DOM in place while typing or toggling
+ * (preserving focus, IME composition, and CSS transitions), and keep state across EN/AR switches.
  */
 
 import { escapeHtml } from "./sanitize.js";
@@ -19,15 +19,23 @@ function restoreFocus(root, selector) {
 }
 
 /* ==========================================================================
-   1. AgentScrub — Sourced README Example + Sample JS Simulator
+   1. AgentScrub — Live Browser Sandbox + Exact README Capture
    ========================================================================== */
-const SOURCED_AGENTSCRUB_BEFORE = [
-  "Input (248 raw lines, 21,524 bytes, ~9,908 tokens):",
-  "  - 100 inline \\r progress frames & 604 ANSI escape codes",
-  "  - 40 Braille spinner frames",
-  "  - 200 timestamped INFO worker lines",
-  "  - 1 OpenAI API key + 1 PostgreSQL URL with password",
-  "  - 1 Rust compiler diagnostic (error[E0382])",
+const SOURCED_AGENTSCRUB_RAW_EXCERPT = [
+  "\\x1b[32mDownloading\\x1b[0m registry index [=>        ] 12%",
+  "  ... (98 inline \\r progress redraws, 604 ANSI codes) ...",
+  "\\x1b[32mDownloading\\x1b[0m registry index [==========] 100%",
+  "⠋ Building workspace (0.2s) ... (39 spinner frames) ... ⠏ (7.8s)",
+  "2026-12-25T10:00:01Z INFO worker=1 compiled crate unit in 11ms",
+  "  ... (195 similar timestamped INFO worker lines) ...",
+  "2026-12-25T10:03:20Z INFO worker=200 compiled crate unit in 10ms",
+  "OPENAI_API_KEY=sk-proj-9f8e7d6c5b4a3210fedcba987654",
+  "DATABASE_URL=postgres://admin:s3cr3t_pw@db.internal:5432/prod",
+  "error[E0382]: borrow of moved value: `payload`",
+  "  --> src/worker.rs:42:18",
+  "   |",
+  "42 |     send(payload);",
+  "   |          ^^^^^^^ value used here after move",
 ].join("\n");
 
 const SOURCED_AGENTSCRUB_STDOUT = [
@@ -36,22 +44,26 @@ const SOURCED_AGENTSCRUB_STDOUT = [
   "2026-12-25T10:00:01Z INFO worker=1 compiled crate unit in 11ms",
   "  ... [195 similar lines collapsed]",
   "2026-12-25T10:03:17Z INFO worker=197 compiled crate unit in 57ms",
+  "2026-12-25T10:03:18Z INFO worker=198 compiled crate unit in 58ms",
+  "2026-12-25T10:03:19Z INFO worker=199 compiled crate unit in 59ms",
   "2026-12-25T10:03:20Z INFO worker=200 compiled crate unit in 10ms",
   "OPENAI_API_KEY=[REDACTED:OPENAI_KEY]",
   "DATABASE_URL=postgres://admin:[REDACTED:URL_CREDENTIALS]@db.internal:5432/prod",
   "error[E0382]: borrow of moved value: `payload`",
   "  --> src/worker.rs:42:18",
-  "   |     send(payload); // value used here after move",
+  "   |",
+  "42 |     send(payload);",
+  "   |          ^^^^^^^ value used here after move",
   "[AgentScrub: 248 -> 15 lines | ~9,908 -> ~290 tokens (-97.1%) | 2 secret(s) redacted]",
 ];
 
 const SOURCED_AGENTSCRUB_STDERR = [
   "AgentScrub Report",
-  "  Lines:   248 -> 15 (-233, 94.0%)",
-  "  Bytes:   21,524 -> 701 (-20,823, 96.7%)",
-  "  Tokens~: 9,908 -> 290 (-9,618, 97.1%)",
-  "  Stages:  ANSI=604 | Progress=139 | Dedup=194 | ErrorCtx=10",
-  "  Secrets: 2 redacted (OPENAI_KEY=1, URL_CREDENTIALS=1)",
+  "  Lines:    248 -> 15 (-233, 94.0%)",
+  "  Bytes:    21,524 -> 701 (-20,823, 96.7%)",
+  "  Tokens~:  9,908 -> 290 (-9,618, 97.1%)",
+  "  Stages:   ANSI=604 | Progress=139 | Dedup=194 | ErrorCtx=10",
+  "  Secrets:  2 redacted (OPENAI_KEY=1, URL_CREDENTIALS=1)",
 ].join("\n");
 
 const SCRUB_PRESETS = {
@@ -75,13 +87,16 @@ const SCRUB_PRESETS = {
       "NOTIFY_EMAIL=ops-demo@example.com",
       "error[E0382]: borrow of moved value: `payload`",
       "  --> src/worker.rs:42:18",
-      "   |     send(payload); // value used here after move",
+      "   |",
+      "42 |     send(payload);",
+      "   |          ^^^^^^^ value used here after move",
     ].join("\n"),
   },
   docker: {
     label: "Docker + Tokens",
     raw: [
       "\\x1b[36m#4 [stage-1 1/4]\\x1b[0m Pulling fs layer 14%",
+      "\\x1b[36m#4 [stage-1 1/4]\\x1b[0m Pulling fs layer 54%",
       "\\x1b[36m#4 [stage-1 1/4]\\x1b[0m Pulling fs layer 82%",
       "\\x1b[36m#4 [stage-1 1/4]\\x1b[0m Pull complete",
       "2026-12-26T08:04:10Z INFO layer=a12 verified digest",
@@ -98,6 +113,7 @@ const SCRUB_PRESETS = {
     label: "Pytest + Trace",
     raw: [
       "collecting ... 12 items",
+      "collecting ... 31 items",
       "collecting ... 48 items",
       "2026-12-26T08:10:01Z INFO test_auth passed in 9ms",
       "2026-12-26T08:10:02Z INFO test_cache passed in 11ms",
@@ -112,18 +128,25 @@ const SCRUB_PRESETS = {
   },
 };
 
-function runAgentScrubSample(rawText) {
+export function runAgentScrubSample(rawText, options = {}) {
+  const { redact = true, collapseProgress = true, dedupInfo = true } = options;
   const inputLines = String(rawText || "").split(/\r?\n/);
   const ansiRe = /(?:\x1b|\\x1b)\[[0-9;]*[A-Za-z]/g;
   const spinnerRe = /^[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]\s+/;
-  const progressRe = /\[\s*[=>#\-]+\s*\]\s*\d+%/;
+  const barProgressRe = /\[\s*[=>#\-]+\s*\]\s*\d+%/;
+  const layerProgressRe = /Pulling fs layer\s+\d+%/i;
+  const collectProgressRe = /^collecting\s+\.\.\.\s+\d+\s+items$/i;
   const infoBurstRe = /^\d{4}-\d{2}-\d{2}T\S+\s+INFO\s+/;
 
   let secretsRedacted = 0;
+  let ansiStripped = 0;
+
   const redactLine = (line) => {
+    if (!redact) return line;
     let out = line;
     const rules = [
-      { re: /\bsk-(?:proj-|demo-|test-|live-)?[A-Za-z0-9_-]{16,}\b/g, tag: "[REDACTED:API_KEY]" },
+      { re: /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, tag: "[REDACTED:PRIVATE_KEY]" },
+      { re: /\bsk-(?:proj-|ant-|demo-|test-|live-)?[A-Za-z0-9_-]{16,}\b/g, tag: "[REDACTED:API_KEY]" },
       { re: /\bgh[pousr]_[A-Za-z0-9]{16,}\b/g, tag: "[REDACTED:GITHUB_TOKEN]" },
       { re: /\bAKIA[0-9A-Z]{16}\b/g, tag: "[REDACTED:AWS_KEY]" },
       { re: /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b/g, tag: "[REDACTED:JWT]" },
@@ -144,12 +167,21 @@ function runAgentScrubSample(rawText) {
 
   const outLines = [];
   let infoBuffer = [];
+  let lastSpinnerLine = null;
   let spinnerCount = 0;
   let lastProgressLine = null;
 
+  const flushSpinner = () => {
+    if (lastSpinnerLine) {
+      outLines.push(redactLine(lastSpinnerLine));
+      lastSpinnerLine = null;
+      spinnerCount = 0;
+    }
+  };
+
   const flushInfo = () => {
     if (infoBuffer.length === 0) return;
-    if (infoBuffer.length <= 2) {
+    if (!dedupInfo || infoBuffer.length <= 2) {
       outLines.push(...infoBuffer);
     } else {
       outLines.push(infoBuffer[0]);
@@ -161,29 +193,43 @@ function runAgentScrubSample(rawText) {
 
   const flushProgress = () => {
     if (lastProgressLine) {
-      outLines.push(lastProgressLine);
+      outLines.push(redactLine(lastProgressLine));
       lastProgressLine = null;
     }
   };
 
   for (const rawLine of inputLines) {
-    const clean = rawLine.replace(ansiRe, "").replace(/\r/g, "");
+    const clean = rawLine
+      .replace(ansiRe, () => {
+        ansiStripped += 1;
+        return "";
+      })
+      .replace(/\r/g, "");
     if (!clean.trim()) continue;
 
-    if (spinnerRe.test(clean)) {
+    if (collapseProgress && spinnerRe.test(clean)) {
+      flushProgress();
+      flushInfo();
+      lastSpinnerLine = clean;
       spinnerCount += 1;
       continue;
     }
     if (spinnerCount > 0) {
-      outLines.push(`  ... [${spinnerCount} spinner frames collapsed]`);
-      spinnerCount = 0;
+      flushSpinner();
     }
 
-    if (progressRe.test(clean) && !clean.includes("100%")) {
+    if (
+      collapseProgress &&
+      ((barProgressRe.test(clean) && !clean.includes("100%")) ||
+        layerProgressRe.test(clean) ||
+        collectProgressRe.test(clean))
+    ) {
+      flushInfo();
       lastProgressLine = clean;
       continue;
     }
-    if (clean.includes("100%") || clean.includes("Pull complete")) {
+
+    if (collapseProgress && (clean.includes("100%") || clean.includes("Pull complete"))) {
       lastProgressLine = null;
       flushInfo();
       outLines.push(redactLine(clean));
@@ -201,7 +247,7 @@ function runAgentScrubSample(rawText) {
     outLines.push(redactLine(clean));
   }
 
-  if (spinnerCount > 0) outLines.push(`  ... [${spinnerCount} spinner frames collapsed]`);
+  flushSpinner();
   flushProgress();
   flushInfo();
 
@@ -216,6 +262,7 @@ function runAgentScrubSample(rawText) {
     rawTokens,
     outTokens,
     pctSaved,
+    ansiStripped,
     secretsRedacted,
     lines: outLines,
     plainText: outText,
@@ -233,20 +280,42 @@ function renderScrubFormatted(lines) {
       if (/^(error\[|ERROR:|FAILED|AssertionError)/i.test(line.trim())) {
         return `<span class="tok-error">${html}</span>`;
       }
+      if (/^\s*\d+\s*\|/.test(line) || /^\s*\|\s+\^/.test(line) || /^\s*-->\s+/.test(line)) {
+        return `<span class="tok-code-ctx">${html}</span>`;
+      }
       return html;
     })
     .join("\n");
 }
 
 export function mountAgentScrubArtifact(stageEl, { getStrings, onCopyText }) {
-  if (!stageEl) return;
-  let mode = "sourced"; // sourced | sample
+  if (!stageEl) return { refresh: () => {}, setMode: () => {} };
+  let mode = "sample"; // sample (live by default) | sourced
   let activePreset = "cargo";
   let currentRaw = SCRUB_PRESETS.cargo.raw;
-  let lastResult = runAgentScrubSample(currentRaw);
+  const stages = { redact: true, collapseProgress: true, dedupInfo: true };
+  let lastResult = runAgentScrubSample(currentRaw, stages);
+
+  const patchLiveOutputs = () => {
+    lastResult = runAgentScrubSample(currentRaw, stages);
+    const outEl = stageEl.querySelector("#scrub-output");
+    const linesEl = stageEl.querySelector("#scrub-lines-metric");
+    const tokensEl = stageEl.querySelector("#scrub-tokens-metric");
+    const secretsEl = stageEl.querySelector("#scrub-secrets-metric");
+    const rawTokEl = stageEl.querySelector("#scrub-raw-tok");
+    const outTokEl = stageEl.querySelector("#scrub-out-tok");
+
+    if (outEl) outEl.innerHTML = renderScrubFormatted(lastResult.lines);
+    if (linesEl) linesEl.textContent = `${lastResult.inLines} -> ${lastResult.outLines}`;
+    if (tokensEl) tokensEl.textContent = `-${lastResult.pctSaved}% (~${lastResult.outTokens})`;
+    if (secretsEl) secretsEl.textContent = String(lastResult.secretsRedacted);
+    if (rawTokEl) rawTokEl.textContent = `~${lastResult.rawTokens} tok`;
+    if (outTokEl) outTokEl.textContent = `~${lastResult.outTokens} tok`;
+  };
 
   const render = (focusSelector = null) => {
     const t = getStrings().artifacts.agentscrub;
+    lastResult = runAgentScrubSample(currentRaw, stages);
 
     let bodyHtml = "";
     if (mode === "sourced") {
@@ -258,7 +327,7 @@ export function mountAgentScrubArtifact(stageEl, { getStrings, onCopyText }) {
               <span>${escapeHtml(t.beforeHeading)}</span>
               <span>~9,908 tok</span>
             </div>
-            <pre class="scrub-pre scrub-pre--compact">${escapeHtml(SOURCED_AGENTSCRUB_BEFORE)}</pre>
+            <pre class="scrub-pre scrub-pre--compact">${escapeHtml(SOURCED_AGENTSCRUB_RAW_EXCERPT)}</pre>
           </div>
           <div class="scrub-pane">
             <div class="scrub-pane-head">
@@ -292,24 +361,45 @@ export function mountAgentScrubArtifact(stageEl, { getStrings, onCopyText }) {
         )
         .join("");
 
+      const stageToggles = [
+        { key: "redact", label: t.toggleRedact },
+        { key: "collapseProgress", label: t.toggleProgress },
+        { key: "dedupInfo", label: t.toggleDedup },
+      ]
+        .map(
+          (item) => `
+            <button
+              type="button"
+              class="stage-chip${stages[item.key] ? " is-on" : ""}"
+              data-scrub-stage="${item.key}"
+              aria-pressed="${stages[item.key] ? "true" : "false"}"
+            >
+              <span class="stage-chip-dot" aria-hidden="true"></span>
+              <span>${escapeHtml(item.label)}</span>
+            </button>
+          `
+        )
+        .join("");
+
       bodyHtml = `
         <p class="sample-disclaimer">${escapeHtml(t.sampleNote)}</p>
         <div class="scrub-toolbar">
           <div class="stage-tabs" role="group" aria-label="Sample input presets">${presetButtons}</div>
           <div class="scrub-controls">
-            <button type="button" class="scrub-action-btn" id="scrub-run-btn">
-              ${escapeHtml(t.runBtn)}
-            </button>
-            <button type="button" class="stage-tab" id="scrub-copy-btn">
-              ${escapeHtml(t.copyBtn)}
+            <button type="button" class="stage-tab copy-btn" id="scrub-copy-btn">
+              <span>${escapeHtml(t.copyBtn)}</span>
             </button>
           </div>
+        </div>
+
+        <div class="stage-chip-row" role="group" aria-label="Pipeline stage toggles">
+          ${stageToggles}
         </div>
 
         <div class="scrub-metrics">
           <div class="scrub-metric-box">
             <span class="scrub-metric-label">${escapeHtml(t.metricLines)}</span>
-            <span class="scrub-metric-val" id="scrub-lines-metric">${lastResult.inLines} → ${lastResult.outLines}</span>
+            <span class="scrub-metric-val" id="scrub-lines-metric">${lastResult.inLines} -> ${lastResult.outLines}</span>
           </div>
           <div class="scrub-metric-box">
             <span class="scrub-metric-label">${escapeHtml(t.metricTokens)}</span>
@@ -325,14 +415,14 @@ export function mountAgentScrubArtifact(stageEl, { getStrings, onCopyText }) {
           <div class="scrub-pane">
             <div class="scrub-pane-head">
               <label for="scrub-input">${escapeHtml(t.inputLabel)}</label>
-              <span>~${lastResult.rawTokens} tok</span>
+              <span id="scrub-raw-tok">~${lastResult.rawTokens} tok</span>
             </div>
             <textarea id="scrub-input" class="scrub-textarea" spellcheck="false"></textarea>
           </div>
           <div class="scrub-pane">
             <div class="scrub-pane-head">
               <span>${escapeHtml(t.outputLabel)}</span>
-              <span>~${lastResult.outTokens} tok</span>
+              <span id="scrub-out-tok">~${lastResult.outTokens} tok</span>
             </div>
             <pre id="scrub-output" class="scrub-pre">${renderScrubFormatted(lastResult.lines)}</pre>
           </div>
@@ -343,15 +433,7 @@ export function mountAgentScrubArtifact(stageEl, { getStrings, onCopyText }) {
     stageEl.innerHTML = `
       <div class="stage-header">
         <span class="stage-title">agentscrub --stats --summary-footer</span>
-        <div class="stage-tabs" role="group" aria-label="AgentScrub evidence mode">
-          <button
-            type="button"
-            class="stage-tab${mode === "sourced" ? " is-active" : ""}"
-            data-scrub-mode="sourced"
-            aria-pressed="${mode === "sourced" ? "true" : "false"}"
-          >
-            ${escapeHtml(t.tabSourced)}
-          </button>
+        <div class="stage-tabs" role="group" aria-label="AgentScrub view mode">
           <button
             type="button"
             class="stage-tab${mode === "sample" ? " is-active" : ""}"
@@ -360,6 +442,14 @@ export function mountAgentScrubArtifact(stageEl, { getStrings, onCopyText }) {
           >
             ${escapeHtml(t.tabSample)}
           </button>
+          <button
+            type="button"
+            class="stage-tab${mode === "sourced" ? " is-active" : ""}"
+            data-scrub-mode="sourced"
+            aria-pressed="${mode === "sourced" ? "true" : "false"}"
+          >
+            ${escapeHtml(t.tabSourced)}
+          </button>
         </div>
       </div>
       <div class="stage-body">${bodyHtml}</div>
@@ -367,7 +457,7 @@ export function mountAgentScrubArtifact(stageEl, { getStrings, onCopyText }) {
 
     stageEl.querySelectorAll("[data-scrub-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const nextMode = btn.getAttribute("data-scrub-mode") || "sourced";
+        const nextMode = btn.getAttribute("data-scrub-mode") || "sample";
         if (nextMode !== mode) {
           mode = nextMode;
           render(`[data-scrub-mode="${nextMode}"]`);
@@ -380,6 +470,7 @@ export function mountAgentScrubArtifact(stageEl, { getStrings, onCopyText }) {
       textarea.value = currentRaw;
       textarea.addEventListener("input", () => {
         currentRaw = textarea.value;
+        patchLiveOutputs();
       });
     }
 
@@ -389,20 +480,28 @@ export function mountAgentScrubArtifact(stageEl, { getStrings, onCopyText }) {
         if (key && SCRUB_PRESETS[key]) {
           activePreset = key;
           currentRaw = SCRUB_PRESETS[key].raw;
-          lastResult = runAgentScrubSample(currentRaw);
-          render(`[data-scrub-preset="${key}"]`);
+          stageEl.querySelectorAll("[data-scrub-preset]").forEach((b) => {
+            const on = b.getAttribute("data-scrub-preset") === key;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-pressed", String(on));
+          });
+          if (textarea) textarea.value = currentRaw;
+          patchLiveOutputs();
         }
       });
     });
 
-    const runBtn = stageEl.querySelector("#scrub-run-btn");
-    if (runBtn) {
-      runBtn.addEventListener("click", () => {
-        if (textarea) currentRaw = textarea.value;
-        lastResult = runAgentScrubSample(currentRaw);
-        render("#scrub-run-btn");
+    stageEl.querySelectorAll("[data-scrub-stage]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-scrub-stage");
+        if (key && Object.prototype.hasOwnProperty.call(stages, key)) {
+          stages[key] = !stages[key];
+          btn.classList.toggle("is-on", stages[key]);
+          btn.setAttribute("aria-pressed", String(stages[key]));
+          patchLiveOutputs();
+        }
       });
-    }
+    });
 
     const copyBtn = stageEl.querySelector("#scrub-copy-btn");
     if (copyBtn && onCopyText) {
@@ -412,24 +511,30 @@ export function mountAgentScrubArtifact(stageEl, { getStrings, onCopyText }) {
     restoreFocus(stageEl, focusSelector);
   };
 
-  stageEl.__setArtifactMode = (nextMode, focusTarget = null) => {
+  const setMode = (nextMode, focusTarget = null) => {
     mode = nextMode;
     render(focusTarget || `[data-scrub-mode="${nextMode}"]`);
   };
 
+  stageEl.__setArtifactMode = setMode;
   render();
+
+  return {
+    refresh: () => render(),
+    setMode,
+  };
 }
 
 /* ==========================================================================
-   2. BuildReap — Versioned Static Screenshots + Sample Plan Simulator
+   2. BuildReap — Live Plan Simulator + Versioned v1.1.0 Screenshots
    ========================================================================== */
 const REAP_ITEMS = [
   { id: "hf-llama", eco: "HuggingFace", path: "ai-models/huggingface/Llama-3.3-70B-Instruct", mb: 640, stale: "74d stale", shielded: false, selected: true },
   { id: "rust-target", eco: "Rust", path: "aurora-engine/target", mb: 512, stale: "68d stale", shielded: false, selected: true },
   { id: "lm-gguf", eco: "LM Studio", path: "lmstudio/DeepSeek-R1-14B-GGUF", mb: 384, stale: "63d stale", shielded: false, selected: true },
   { id: "next-cache", eco: "Next.js", path: "docs-site/.next", mb: 160, stale: "45d stale", shielded: false, selected: false },
-  { id: "dirty-git", eco: "Rust", path: "active-service/target", mb: 128, stale: "Dirty Git Tree", shielded: true, shieldReason: "Sample rule: Active-Project Shield blocks dirty Git repositories.", selected: false },
-  { id: "open-venv", eco: "Python", path: "ml-pipeline/.venv", mb: 192, stale: "Open Win32 Handle", shielded: true, shieldReason: "Sample rule: Active-Project Shield blocks paths with active process handles.", selected: false },
+  { id: "dirty-git", eco: "Rust", path: "active-service/target", mb: 128, stale: "Dirty Git Tree", shielded: true, shieldReason: "Active-Project Shield blocked active-service/target (uncommitted Git changes).", selected: false },
+  { id: "open-venv", eco: "Python", path: "ml-pipeline/.venv", mb: 192, stale: "Open Win32 Handle", shielded: true, shieldReason: "Active-Project Shield blocked ml-pipeline/.venv (open process handle via Restart Manager).", selected: false },
 ];
 
 async function computeSha256Hex(payload) {
@@ -440,7 +545,7 @@ async function computeSha256Hex(payload) {
       return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
     }
   } catch {
-    // Fallback deterministic 64-hex hash if crypto.subtle is unavailable
+    // Deterministic fallback if Web Crypto is unavailable
   }
   let h1 = 0x811c9dc5;
   let h2 = 0x1000193;
@@ -452,15 +557,61 @@ async function computeSha256Hex(payload) {
 }
 
 export function mountBuildReapArtifact(stageEl, { getStrings, onOpenLightbox }) {
-  if (!stageEl) return;
-  let mode = "gui"; // gui | tui | sample
+  if (!stageEl) return { refresh: () => {}, setMode: () => {} };
+  let mode = "sample"; // sample (live by default) | gui | tui
   const state = REAP_ITEMS.map((item) => ({ ...item }));
   let shieldNotice = "";
+  let tamperNotice = "";
   let planDigest = null;
+  let planStale = false;
   let planChosenCount = 0;
   let planTotalGiB = "0.00";
 
   const totalMaxMb = state.filter((i) => !i.shielded).reduce((acc, i) => acc + i.mb, 0);
+
+  const patchSampleState = () => {
+    const t = getStrings().artifacts.buildreap;
+    const selectedItems = state.filter((i) => i.selected && !i.shielded);
+    const selectedMb = selectedItems.reduce((acc, i) => acc + i.mb, 0);
+    const selectedGiB = (selectedMb / 1024).toFixed(2);
+    const pct = totalMaxMb > 0 ? Math.round((selectedMb / totalMaxMb) * 100) : 0;
+
+    const gbEl = stageEl.querySelector("#reap-selected-gb");
+    const countEl = stageEl.querySelector("#reap-selected-count");
+    const fillEl = stageEl.querySelector("#reap-bar-fill");
+    const planOutEl = stageEl.querySelector("#reap-plan-output");
+    const tamperBtn = stageEl.querySelector("#reap-tamper-btn");
+
+    if (gbEl) gbEl.textContent = `${selectedGiB} GiB`;
+    if (countEl) countEl.textContent = `${selectedItems.length} ${t.targetsUnit}`;
+    if (fillEl) fillEl.style.inlineSize = `${pct}%`;
+
+    state.forEach((item) => {
+      const btn = stageEl.querySelector(`[data-reap-id="${item.id}"]`);
+      if (!btn) return;
+      btn.classList.toggle("is-selected", item.selected && !item.shielded);
+      btn.setAttribute("aria-pressed", String(item.selected && !item.shielded));
+      const checkEl = btn.querySelector(".reap-check");
+      if (checkEl) checkEl.textContent = item.shielded ? "!" : item.selected ? "✓" : "";
+    });
+
+    if (tamperBtn) {
+      tamperBtn.disabled = !planDigest || planStale;
+    }
+
+    if (planOutEl) {
+      const planLine = planDigest
+        ? planStale
+          ? `${t.planStale}`
+          : `${t.planReadyPrefix} ${planDigest.slice(0, 32)}… | ${planChosenCount} ${t.targetsUnit} | ${planTotalGiB} GiB`
+        : t.planIdle;
+      planOutEl.innerHTML = `
+        ${shieldNotice ? `<div class="tok-error">${escapeHtml(shieldNotice)}</div>` : ""}
+        ${tamperNotice ? `<div class="tok-error">${escapeHtml(tamperNotice)}</div>` : ""}
+        <div class="${planDigest && !planStale ? "tok-ok" : ""}">${escapeHtml(planLine)}</div>
+      `;
+    }
+  };
 
   const render = (focusSelector = null) => {
     const strings = getStrings();
@@ -513,15 +664,11 @@ export function mountBuildReapArtifact(stageEl, { getStrings, onOpenLightbox }) 
         </figure>
       `;
     } else {
-      const planLine = planDigest
-        ? `${t.planReadyPrefix} ${planDigest.slice(0, 32)}… | ${planChosenCount} ${t.targetsUnit} | ${planTotalGiB} GiB`
-        : t.planIdle;
-
       bodyHtml = `
         <p class="sample-disclaimer">${escapeHtml(t.sampleNote)}</p>
         <div class="reap-bar-wrap">
           <div class="reap-bar-top">
-            <span>${escapeHtml(t.selectedLabel)}: <strong id="reap-selected-gb">${selectedGiB} GiB</strong> (${selectedItems.length} ${escapeHtml(t.targetsUnit)})</span>
+            <span>${escapeHtml(t.selectedLabel)}: <strong id="reap-selected-gb">${selectedGiB} GiB</strong> (<span id="reap-selected-count">${selectedItems.length} ${escapeHtml(t.targetsUnit)}</span>)</span>
           </div>
           <div class="reap-bar-track">
             <div class="reap-bar-fill" id="reap-bar-fill"></div>
@@ -565,33 +712,36 @@ export function mountBuildReapArtifact(stageEl, { getStrings, onOpenLightbox }) 
           <button type="button" class="scrub-action-btn" id="reap-plan-btn">
             ${escapeHtml(t.generateBtn)}
           </button>
+          <button type="button" class="stage-tab" id="reap-tamper-btn"${!planDigest || planStale ? " disabled" : ""}>
+            ${escapeHtml(t.tamperBtn)}
+          </button>
         </div>
 
-        <div class="reap-plan-box" id="reap-plan-output">
-          ${shieldNotice ? `<div class="tok-error">${escapeHtml(shieldNotice)}</div>` : ""}
-          <div>${escapeHtml(planLine)}</div>
-        </div>
+        <div class="reap-plan-box" id="reap-plan-output"></div>
       `;
     }
 
     stageEl.innerHTML = `
       <div class="stage-header">
         <span class="stage-title">buildreap v1.1.0 (NTFS accounting)</span>
-        <div class="stage-tabs" role="group" aria-label="BuildReap evidence mode">
+        <div class="stage-tabs" role="group" aria-label="BuildReap view mode">
+          <button type="button" class="stage-tab${mode === "sample" ? " is-active" : ""}" data-reap-mode="sample" aria-pressed="${mode === "sample" ? "true" : "false"}">${escapeHtml(t.tabSample)}</button>
           <button type="button" class="stage-tab${mode === "gui" ? " is-active" : ""}" data-reap-mode="gui" aria-pressed="${mode === "gui" ? "true" : "false"}">${escapeHtml(t.tabGui)}</button>
           <button type="button" class="stage-tab${mode === "tui" ? " is-active" : ""}" data-reap-mode="tui" aria-pressed="${mode === "tui" ? "true" : "false"}">${escapeHtml(t.tabTui)}</button>
-          <button type="button" class="stage-tab${mode === "sample" ? " is-active" : ""}" data-reap-mode="sample" aria-pressed="${mode === "sample" ? "true" : "false"}">${escapeHtml(t.tabSample)}</button>
         </div>
       </div>
       <div class="stage-body">${bodyHtml}</div>
     `;
 
-    const fillEl = stageEl.querySelector("#reap-bar-fill");
-    if (fillEl) fillEl.style.inlineSize = `${pct}%`;
+    if (mode === "sample") {
+      const fillEl = stageEl.querySelector("#reap-bar-fill");
+      if (fillEl) fillEl.style.inlineSize = `${pct}%`;
+      patchSampleState();
+    }
 
     stageEl.querySelectorAll("[data-reap-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const nextMode = btn.getAttribute("data-reap-mode") || "gui";
+        const nextMode = btn.getAttribute("data-reap-mode") || "sample";
         if (nextMode !== mode) {
           mode = nextMode;
           render(`[data-reap-mode="${nextMode}"]`);
@@ -619,13 +769,15 @@ export function mountBuildReapArtifact(stageEl, { getStrings, onOpenLightbox }) 
         const id = btn.getAttribute("data-reap-id");
         const item = state.find((x) => x.id === id);
         if (!item) return;
+        tamperNotice = "";
         if (item.shielded) {
           shieldNotice = item.shieldReason;
         } else {
           shieldNotice = "";
           item.selected = !item.selected;
+          if (planDigest) planStale = true;
         }
-        render(`[data-reap-id="${id}"]`);
+        patchSampleState();
       });
     });
 
@@ -636,26 +788,46 @@ export function mountBuildReapArtifact(stageEl, { getStrings, onOpenLightbox }) 
         const totalMb = chosen.reduce((acc, i) => acc + i.mb, 0);
         const manifest = chosen.map((i) => `${i.path}:${i.mb}MiB`).join("|") || "EMPTY_PLAN";
         planDigest = await computeSha256Hex(manifest);
+        planStale = false;
         planChosenCount = chosen.length;
         planTotalGiB = (totalMb / 1024).toFixed(2);
         shieldNotice = "";
-        render("#reap-plan-btn");
+        tamperNotice = "";
+        patchSampleState();
+      });
+    }
+
+    const tamperBtn = stageEl.querySelector("#reap-tamper-btn");
+    if (tamperBtn) {
+      tamperBtn.addEventListener("click", () => {
+        if (!planDigest || planStale) return;
+        const flippedChar = planDigest[0] === "0" ? "f" : "0";
+        const tampered = `${flippedChar}${planDigest.slice(1, 16)}…`;
+        tamperNotice = `InvalidPlanHash: modified digest ${tampered} rejected before deletion (0 bytes touched).`;
+        shieldNotice = "";
+        patchSampleState();
       });
     }
 
     restoreFocus(stageEl, focusSelector);
   };
 
-  stageEl.__setArtifactMode = (nextMode, focusTarget = null) => {
+  const setMode = (nextMode, focusTarget = null) => {
     mode = nextMode;
     render(focusTarget || `[data-reap-mode="${nextMode}"]`);
   };
 
+  stageEl.__setArtifactMode = setMode;
   render();
+
+  return {
+    refresh: () => render(),
+    setMode,
+  };
 }
 
 /* ==========================================================================
-   3. AegisFiles — Versioned Arabic RTL / Win11 Screenshots + Sample Search
+   3. AegisFiles — Live Arabic Search & .rnj v2 Journal + v1.3.2 Screenshots
    ========================================================================== */
 const INITIAL_AEGIS_FILES = [
   { id: "f1", name: "أحمد_تقرير_الأمان_2026.txt", size: "59 B", kind: "Arabic (UTF-8)", hash: "sha256:9d4a…" },
@@ -665,7 +837,7 @@ const INITIAL_AEGIS_FILES = [
   { id: "f5", name: "Launch_AegisFiles_Portable.cmd", size: "412 B", kind: "Portable Launcher", hash: "0 reg writes" },
 ];
 
-function normalizeArabicSmart(str) {
+export function normalizeArabicSmart(str) {
   return String(str || "")
     .toLowerCase()
     .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
@@ -675,19 +847,17 @@ function normalizeArabicSmart(str) {
 }
 
 export function mountAegisFilesArtifact(stageEl, { getStrings, onOpenLightbox }) {
-  if (!stageEl) return;
-  let mode = "rtl"; // rtl | win11 | sample
+  if (!stageEl) return { refresh: () => {}, setMode: () => {} };
+  let mode = "sample"; // sample (live by default) | rtl | win11
   let query = "";
   let files = INITIAL_AEGIS_FILES.map((f) => ({ ...f }));
   let undoStack = [];
   let journalState = "idle"; // idle | renamed | undone
 
-  const render = (focusSelector = null, cursorPos = null) => {
-    const strings = getStrings();
-    const t = strings.artifacts.aegisfiles;
-    const p = strings.projects;
-
-    const normQ = normalizeArabicSmart(query.trim());
+  const patchSearchAndFiles = () => {
+    const t = getStrings().artifacts.aegisfiles;
+    const rawTrim = query.trim();
+    const normQ = normalizeArabicSmart(rawTrim);
     const matches = normQ
       ? files.filter(
           (f) =>
@@ -696,12 +866,64 @@ export function mountAegisFilesArtifact(stageEl, { getStrings, onOpenLightbox })
         )
       : files;
 
-    const journalText =
-      journalState === "renamed"
-        ? t.journalRenamed
-        : journalState === "undone"
-          ? t.journalUndone
-          : t.journalIdle;
+    const listEl = stageEl.querySelector("#aegis-file-list");
+    const latencyEl = stageEl.querySelector("#aegis-latency");
+    const journalEl = stageEl.querySelector("#aegis-journal-status");
+    const undoBtn = stageEl.querySelector("#aegis-undo-btn");
+
+    if (latencyEl) latencyEl.textContent = `${matches.length}/${files.length}`;
+
+    if (listEl) {
+      if (matches.length === 0) {
+        listEl.innerHTML = `<div class="aegis-file-row"><span class="aegis-file-meta">${escapeHtml(t.noMatches)} "${escapeHtml(query)}".</span></div>`;
+      } else {
+        listEl.innerHTML = matches
+          .map((f) => {
+            const matchedViaNorm =
+              rawTrim.length > 0 &&
+              !f.name.toLowerCase().includes(rawTrim.toLowerCase()) &&
+              normalizeArabicSmart(f.name).includes(normQ);
+            const normTag = matchedViaNorm
+              ? `<span class="aegis-norm-pill" dir="ltr">norm match</span>`
+              : "";
+            return `
+              <div class="aegis-file-row">
+                <span class="aegis-file-name" dir="auto">${escapeHtml(f.name)}</span>
+                <span class="aegis-file-meta">${normTag}${escapeHtml(f.size)} (${escapeHtml(f.hash)})</span>
+              </div>
+            `;
+          })
+          .join("");
+      }
+    }
+
+    if (undoBtn) {
+      undoBtn.disabled = undoStack.length === 0;
+      undoBtn.textContent = `${t.undoBtn} (${undoStack.length})`;
+    }
+
+    if (journalEl) {
+      const journalText =
+        journalState === "renamed"
+          ? t.journalRenamed
+          : journalState === "undone"
+            ? t.journalUndone
+            : t.journalIdle;
+      journalEl.innerHTML = `<span>${escapeHtml(journalText)}</span>`;
+    }
+
+    stageEl.querySelectorAll("[data-aegis-q]").forEach((btn) => {
+      const val = btn.getAttribute("data-aegis-q") || "";
+      const active = val === query;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  };
+
+  const render = (focusSelector = null) => {
+    const strings = getStrings();
+    const t = strings.artifacts.aegisfiles;
+    const p = strings.projects;
 
     let bodyHtml = "";
     if (mode === "rtl" || mode === "win11") {
@@ -754,32 +976,17 @@ export function mountAegisFilesArtifact(stageEl, { getStrings, onOpenLightbox })
             aria-label="${escapeHtml(t.searchAria)}"
             autocomplete="off"
           >
-          <span class="aegis-latency" id="aegis-latency">${matches.length}/${files.length}</span>
+          <span class="aegis-latency" id="aegis-latency">${files.length}/${files.length}</span>
         </div>
 
         <div class="stage-tabs" role="group" aria-label="Sample search queries">
-          <button type="button" class="stage-tab" data-aegis-q="احمد">احمد = أحمد</button>
-          <button type="button" class="stage-tab" data-aegis-q="sha256">sha256</button>
-          <button type="button" class="stage-tab" data-aegis-q="تقارير">تقارير</button>
-          <button type="button" class="stage-tab" data-aegis-q="">${escapeHtml(t.allBtn)}</button>
+          <button type="button" class="stage-tab" data-aegis-q="احمد" aria-pressed="false">احمد = أحمد</button>
+          <button type="button" class="stage-tab" data-aegis-q="النهائيه" aria-pressed="false">النهائيه = النهائية</button>
+          <button type="button" class="stage-tab" data-aegis-q="sha256" aria-pressed="false">sha256</button>
+          <button type="button" class="stage-tab" data-aegis-q="" aria-pressed="true">${escapeHtml(t.allBtn)}</button>
         </div>
 
-        <div class="aegis-file-list" id="aegis-file-list">
-          ${
-            matches.length === 0
-              ? `<div class="aegis-file-row"><span class="aegis-file-meta">${escapeHtml(t.noMatches)} "${escapeHtml(query)}".</span></div>`
-              : matches
-                  .map(
-                    (f) => `
-                      <div class="aegis-file-row">
-                        <span class="aegis-file-name" dir="auto">${escapeHtml(f.name)}</span>
-                        <span class="aegis-file-meta">${escapeHtml(f.size)} (${escapeHtml(f.hash)})</span>
-                      </div>
-                    `
-                  )
-                  .join("")
-          }
-        </div>
+        <div class="aegis-file-list" id="aegis-file-list"></div>
 
         <div class="scrub-controls">
           <button type="button" class="scrub-action-btn" id="aegis-rename-btn">
@@ -790,19 +997,17 @@ export function mountAegisFilesArtifact(stageEl, { getStrings, onOpenLightbox })
           </button>
         </div>
 
-        <div class="aegis-journal-bar" id="aegis-journal-status">
-          <span>${escapeHtml(journalText)}</span>
-        </div>
+        <div class="aegis-journal-bar" id="aegis-journal-status"></div>
       `;
     }
 
     stageEl.innerHTML = `
       <div class="stage-header">
         <span class="stage-title">aegisfiles v1.3.2 (--portable)</span>
-        <div class="stage-tabs" role="group" aria-label="AegisFiles evidence mode">
+        <div class="stage-tabs" role="group" aria-label="AegisFiles view mode">
+          <button type="button" class="stage-tab${mode === "sample" ? " is-active" : ""}" data-aegis-mode="sample" aria-pressed="${mode === "sample" ? "true" : "false"}">${escapeHtml(t.tabSample)}</button>
           <button type="button" class="stage-tab${mode === "rtl" ? " is-active" : ""}" data-aegis-mode="rtl" aria-pressed="${mode === "rtl" ? "true" : "false"}">${escapeHtml(t.tabRtl)}</button>
           <button type="button" class="stage-tab${mode === "win11" ? " is-active" : ""}" data-aegis-mode="win11" aria-pressed="${mode === "win11" ? "true" : "false"}">${escapeHtml(t.tabWin11)}</button>
-          <button type="button" class="stage-tab${mode === "sample" ? " is-active" : ""}" data-aegis-mode="sample" aria-pressed="${mode === "sample" ? "true" : "false"}">${escapeHtml(t.tabSample)}</button>
         </div>
       </div>
       <div class="stage-body">${bodyHtml}</div>
@@ -810,7 +1015,7 @@ export function mountAegisFilesArtifact(stageEl, { getStrings, onOpenLightbox })
 
     stageEl.querySelectorAll("[data-aegis-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const nextMode = btn.getAttribute("data-aegis-mode") || "rtl";
+        const nextMode = btn.getAttribute("data-aegis-mode") || "sample";
         if (nextMode !== mode) {
           mode = nextMode;
           render(`[data-aegis-mode="${nextMode}"]`);
@@ -838,16 +1043,15 @@ export function mountAegisFilesArtifact(stageEl, { getStrings, onOpenLightbox })
       inputEl.value = query;
       inputEl.addEventListener("input", () => {
         query = inputEl.value;
-        const pos = inputEl.selectionStart;
-        render("#aegis-search-input", pos);
+        patchSearchAndFiles();
       });
     }
 
     stageEl.querySelectorAll("[data-aegis-q]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const qVal = btn.getAttribute("data-aegis-q") || "";
-        query = qVal;
-        render(`[data-aegis-q="${qVal.replace(/"/g, '\\"')}"]`);
+        query = btn.getAttribute("data-aegis-q") || "";
+        if (inputEl) inputEl.value = query;
+        patchSearchAndFiles();
       });
     });
 
@@ -860,7 +1064,7 @@ export function mountAegisFilesArtifact(stageEl, { getStrings, onOpenLightbox })
           idx === 0 ? { ...f, name: `أحمد_تقرير_الأمان_v${step}.txt`, hash: "journaled (.rnj)" } : f
         );
         journalState = "renamed";
-        render("#aegis-rename-btn");
+        patchSearchAndFiles();
       });
     }
 
@@ -870,25 +1074,28 @@ export function mountAegisFilesArtifact(stageEl, { getStrings, onOpenLightbox })
         if (undoStack.length === 0) return;
         files = undoStack.pop();
         journalState = "undone";
-        render(undoStack.length > 0 ? "#aegis-undo-btn" : "#aegis-rename-btn");
+        patchSearchAndFiles();
+        if (undoStack.length === 0 && renameBtn) renameBtn.focus({ preventScroll: true });
       });
     }
 
-    if (focusSelector === "#aegis-search-input") {
-      const refocused = stageEl.querySelector("#aegis-search-input");
-      if (refocused) {
-        refocused.focus({ preventScroll: true });
-        if (typeof cursorPos === "number") refocused.setSelectionRange(cursorPos, cursorPos);
-      }
-    } else {
-      restoreFocus(stageEl, focusSelector);
+    if (mode === "sample") {
+      patchSearchAndFiles();
     }
+
+    restoreFocus(stageEl, focusSelector);
   };
 
-  stageEl.__setArtifactMode = (nextMode, focusTarget = null) => {
+  const setMode = (nextMode, focusTarget = null) => {
     mode = nextMode;
     render(focusTarget || `[data-aegis-mode="${nextMode}"]`);
   };
 
+  stageEl.__setArtifactMode = setMode;
   render();
+
+  return {
+    refresh: () => render(),
+    setMode,
+  };
 }

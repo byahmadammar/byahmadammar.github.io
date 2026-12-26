@@ -1,20 +1,19 @@
-/* Hallmark · shape: Audit Trail · genre: modern-minimal · theme: Console (deal 2/3, seed systems-rust-engineer-portfolio-0e36·9eef6a2a·2026-12-26·r0) · draw: 69bef0 · redesign: full · modes: light+dark
- * hero: Stage · nav: hairline-bar · footer: colophon · imagery: the product · signature: AgentScrub sourced diff ledger and release index in Stage hero · console: paper/graphite
- * axes: dark/grotesk-sans/chromatic-amber · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 · weakest: V, portfolio retains three-case-study order; varied every neighbor seam (Stage hero, hairline Split cases, Index ledger, spine Audit Trail, 2x2 sheet, Band close) */
+/* Design Tokens — Console Paper (Light) & Console Graphite (Dark)
+ * WCAG 2.1 AAA primary ink (>= 7:1) and AA secondary/accent ink (>= 4.5:1) in both themes.
+ */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Console Paper (Light) — Warm Architectural Paper + Deep Amber + Instrument Steel Blue */
+  /* Light Surfaces */
   --canvas: #F9F8F4;
   --surface: #F2F0EA;
   --surface-elevated: #FBFBF8;
   --surface-muted: #EAE7DF;
   --surface-header: #F9F8F4;
 
-  /* Console Instrument Surface (deepest tonal step for logs, commands, and diffs) */
+  /* Console Instrument Surface (terminal, logs, commands, and sandboxes) */
   --surface-console: #14181F;
   --surface-console-bar: #1B202A;
   --console-border: #323A47;
@@ -30,17 +29,17 @@
   --console-warm: #E5A93B;
   --console-danger: #F07C6D;
 
-  /* Hairlines & Field Edges (field borders >= 3:1 against canvas & surface) */
+  /* Hairlines & Field Edges */
   --border: #D2CEC4;
   --border-strong: #7A766C;
   --border-subtle: #E3E0D7;
 
-  /* Ink Hierarchy (WCAG AAA primary >= 7:1, AA secondary/tertiary >= 4.5:1) */
+  /* Ink Hierarchy */
   --ink-primary: #191714;
   --ink-secondary: #3E3B35;
   --ink-tertiary: #57534B;
 
-  /* Console Semantic Signals: Amber = Person/Action, Cool Blue = Instrument, Ok/Bad = Diff & Status */
+  /* Semantic Signals */
   --accent: #8A4E00;
   --accent-hover: #6E3E00;
   --accent-subtle: #F3E8D6;
@@ -65,31 +64,15 @@
 
   --selection-bg: #EAD4B3;
   --scrim: rgba(16, 19, 24, 0.72);
-  --shadow-card: none;
-  --shadow-dialog: 0 18px 44px rgba(16, 19, 24, 0.24);
-  --shadow-drawer: none;
 
-  /* Hallmark Alias Tokens */
-  --color-paper: var(--canvas);
-  --color-paper-2: var(--surface);
-  --color-paper-3: var(--surface-muted);
-  --color-ink: var(--ink-primary);
-  --color-ink-2: var(--ink-secondary);
-  --color-muted: var(--ink-tertiary);
-  --color-rule: var(--border);
-  --color-rule-2: var(--border-strong);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--ink-on-accent);
-  --color-focus: var(--accent);
-
-  /* Typography — Host Grotesk (400, 500) + Atkinson Hyperlegible Mono (400, 500) + Cairo (AR) */
+  /* Typography */
   --font-display: "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-sans: "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-arabic: "Cairo", "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --font-body: var(--font-sans);
 
-  /* Type Scale (16px body, 50px section h2, 76px hero h1 at 1440) */
+  /* Type Scale */
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
@@ -97,9 +80,8 @@
   --text-title: clamp(1.25rem, 0.65vw + 0.95rem, 1.625rem);
   --text-section: clamp(2rem, 2.2vw + 0.9rem, 3.125rem);
   --text-display: clamp(2.625rem, 4.4vw + 0.85rem, 4.75rem);
-  --text-reading: clamp(1.85rem, 2.5vw + 0.5rem, 2.75rem);
 
-  /* Weights (strictly 2 weights in English running use: 400 and 500) */
+  /* Weights */
   --weight-regular: 400;
   --weight-medium: 500;
 
@@ -115,7 +97,7 @@
   --tracking-normal: 0;
   --tracking-mono: 0;
 
-  /* Hallmark 4px / 8px Spacing Scale */
+  /* 4px / 8px Spacing Scale */
   --space-3xs: 2px;
   --space-2xs: 4px;
   --space-xs: 8px;
@@ -127,7 +109,7 @@
   --space-3xl: 96px;
   --space-4xl: 144px;
 
-  /* Section Rhythm (varied, >= 120px at 1440) */
+  /* Section Rhythm */
   --section-gap-s: 120px;
   --section-gap: 144px;
   --section-gap-l: 168px;
@@ -139,13 +121,13 @@
   --header-height: 64px;
   --hit-target: 44px;
 
-  /* Radii (Console sharp architectural discipline: 10px panels, 6px controls, 4px chips) */
+  /* Radii & Rules */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --rule-hair: 1px;
 
-  /* Motion (Console: restrained state transitions only, zero overshoot) */
+  /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-micro: 120ms;
   --dur-short: 220ms;
@@ -161,7 +143,7 @@
   --z-skip: 600;
 }
 
-/* Console Graphite (Dark) — Stepped Graphite Ground + Warm Amber + Cool Instrument Blue */
+/* Dark Theme */
 [data-theme="dark"] {
   color-scheme: dark;
 
@@ -218,21 +200,6 @@
 
   --selection-bg: #4A3918;
   --scrim: rgba(7, 9, 12, 0.84);
-  --shadow-card: none;
-  --shadow-dialog: 0 24px 60px rgba(7, 9, 12, 0.68);
-  --shadow-drawer: none;
-
-  --color-paper: var(--canvas);
-  --color-paper-2: var(--surface);
-  --color-paper-3: var(--surface-muted);
-  --color-ink: var(--ink-primary);
-  --color-ink-2: var(--ink-secondary);
-  --color-muted: var(--ink-tertiary);
-  --color-rule: var(--border);
-  --color-rule-2: var(--border-strong);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--ink-on-accent);
-  --color-focus: var(--accent);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -250,6 +217,13 @@
     --console-muted: #9AA3B2;
     --console-accent: #E5A93B;
     --console-on-accent: #1A1205;
+    --console-signal: #6DB2F2;
+    --console-ok: #5AD08A;
+    --console-ok-soft: #152920;
+    --console-bad: #F07C6D;
+    --console-bad-soft: #2E1918;
+    --console-warm: #E5A93B;
+    --console-danger: #F07C6D;
     --border: #2E3440;
     --border-strong: #687386;
     --border-subtle: #222732;
@@ -274,6 +248,7 @@
     --danger-subtle: #2E1918;
     --danger-border: #693430;
     --selection-bg: #4A3918;
+    --scrim: rgba(7, 9, 12, 0.84);
   }
 }
 

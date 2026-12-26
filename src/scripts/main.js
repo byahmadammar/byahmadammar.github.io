@@ -1,10 +1,11 @@
 /**
  * Main Portfolio Application Controller — Ahmed Ammar (@byahmadammar)
- * - Short opening -> 3 compact case studies (#projects) with inspectable artifacts.
- * - Compact searchable archive (#archive) of the 7 remaining projects with exact visible counts.
- * - Separated Open-Source Contributions (#open-source): Shipped Bug Fixes, Merged Listings, Open PRs.
- * - Accessible Screenshot Lightbox (<dialog id="lightbox-dialog">), Architecture Specs Dialog,
- *   Command Palette (Ctrl+K), and focus-safe Mobile Drawer.
+ * - Hero Interactive Systems Console (click tools or type real CLI commands above the fold).
+ * - 3 live interactive Rust sandboxes (#projects) whose state persists across EN/AR switches.
+ * - Searchable archive (#archive) with clear button, clickable rows, and exact counts.
+ * - Separated Open-Source Contributions (#open-source) with interactive stat filter triggers.
+ * - Engineering Principles linked directly to each project's Architecture Spec dialog.
+ * - Native Screenshot Lightbox, Architecture Specs Dialog, Command Palette (Ctrl+K), Mobile Drawer.
  */
 
 import {
@@ -27,6 +28,7 @@ import {
 import { initThemeControl } from "./theme.js";
 import { createProjectModal } from "./modal.js";
 import { createCommandPalette } from "./command-palette.js";
+import { mountHeroConsole } from "./hero-console.js";
 import {
   mountAegisFilesArtifact,
   mountAgentScrubArtifact,
@@ -140,6 +142,10 @@ function initPortfolio() {
   let activeScoopId = SCOOP_PACKAGES[0].id;
   let toastTimer = 0;
 
+  const copyResetTimers = new WeakMap();
+  const stageControllers = new Map();
+  let caseStudiesMounted = false;
+
   const announcer = document.getElementById("a11y-announcer");
   const announce = (message) => {
     if (!announcer || !message) return;
@@ -182,6 +188,21 @@ function initPortfolio() {
     target.focus({ preventScroll: true });
   };
 
+  const jumpToDemo = (id) => {
+    const stage = document.getElementById(`stage-${id}`);
+    if (!stage) return;
+    const focusTarget =
+      id === "agentscrub"
+        ? "#scrub-input"
+        : id === "buildreap"
+          ? "[data-reap-id]"
+          : "#aegis-search-input";
+    if (typeof stage.__setArtifactMode === "function") {
+      stage.__setArtifactMode("sample", focusTarget);
+    }
+    stage.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   const copyText = async (text, triggerBtn = null) => {
     const t = getStrings();
     let succeeded = false;
@@ -213,13 +234,24 @@ function initPortfolio() {
       showToast(t.controls.copiedToast);
       announce(t.controls.copiedToast);
       if (triggerBtn && triggerBtn.classList.contains("copy-btn")) {
-        const originalHtml = triggerBtn.innerHTML;
+        if (!triggerBtn.dataset.idleHtml) {
+          triggerBtn.dataset.idleHtml = triggerBtn.innerHTML;
+        }
+        const prevTimer = copyResetTimers.get(triggerBtn);
+        if (prevTimer) window.clearTimeout(prevTimer);
+
         triggerBtn.classList.add("is-copied");
         triggerBtn.innerHTML = `${UI_ICONS.check}<span>${escapeHtml(t.projects.copiedBtn)}</span>`;
-        window.setTimeout(() => {
+
+        const timer = window.setTimeout(() => {
           triggerBtn.classList.remove("is-copied");
-          triggerBtn.innerHTML = originalHtml;
+          if (triggerBtn.dataset.idleHtml) {
+            triggerBtn.innerHTML = triggerBtn.dataset.idleHtml;
+          }
+          delete triggerBtn.dataset.idleHtml;
+          copyResetTimers.delete(triggerBtn);
         }, 1600);
+        copyResetTimers.set(triggerBtn, timer);
       }
     } else {
       showToast(t.controls.copyFailedToast);
@@ -239,6 +271,7 @@ function initPortfolio() {
     "header-palette-icon": UI_ICONS.search,
     "mobile-search-icon": UI_ICONS.search,
     "project-search-icon": UI_ICONS.search,
+    "project-search-clear": UI_ICONS.close,
     "contact-github-icon": UI_ICONS.github,
     "contact-scoop-icon": UI_ICONS.terminal,
     "contact-x-icon": UI_ICONS.arrowUpRight,
@@ -279,7 +312,21 @@ function initPortfolio() {
     return currentLang;
   };
 
-  // Desktop Ctrl+K Command Palette.
+  // Hero Interactive Systems Console (above the fold).
+  const heroConsole = mountHeroConsole(document.getElementById("hero-console"), {
+    projects: PROJECTS,
+    ossGroups: OSS_GROUPS,
+    profile: SITE_PROFILE,
+    uiIcons: UI_ICONS,
+    getStrings,
+    onOpenProject: (id, trigger) => modal.open(id, trigger),
+    onJumpToDemo: jumpToDemo,
+    onCopyText: copyText,
+    onToggleTheme: () => themeController.toggleTheme(),
+    onToggleLang: () => toggleLanguage(),
+  });
+
+  // Command Palette (Ctrl+K / Cmd+K).
   const palette = createCommandPalette({
     dialog: document.getElementById("command-palette"),
     projects: PROJECTS,
@@ -293,12 +340,39 @@ function initPortfolio() {
     onOpenProject: (id, trigger) => modal.open(id, trigger),
     onCopyText: copyText,
     onJumpToSection: jumpToSection,
+    onFocusConsole: () => {
+      const heroEl = document.getElementById("hero-console");
+      if (heroEl) heroEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      heroConsole.focusInput();
+    },
   });
 
   const paletteBtn = document.getElementById("palette-toggle");
   if (paletteBtn) {
     paletteBtn.addEventListener("click", () => palette.open(paletteBtn));
   }
+
+  // Pressing "/" outside text fields focuses the Hero Console when near the top or opens the Command Palette.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+    const active = document.activeElement;
+    if (
+      active &&
+      (active.tagName === "INPUT" ||
+        active.tagName === "TEXTAREA" ||
+        active.tagName === "SELECT" ||
+        active.isContentEditable)
+    ) {
+      return;
+    }
+    if (document.querySelector("dialog[open]")) return;
+    event.preventDefault();
+    if (window.scrollY < 500) {
+      heroConsole.focusInput();
+    } else {
+      palette.open(active);
+    }
+  });
 
   // Mobile navigation drawer with integrated archive search & destination focus transfer.
   const menuBtn = document.getElementById("mobile-menu-btn");
@@ -307,8 +381,15 @@ function initPortfolio() {
   const mainEl = document.getElementById("main-content");
   const footerEl = document.querySelector(".site-footer");
   const searchInput = document.getElementById("project-search");
+  const searchClearBtn = document.getElementById("project-search-clear");
   const mobileSearchForm = document.getElementById("mobile-search-form");
   const mobileSearchInput = document.getElementById("mobile-project-search");
+
+  const syncSearchClearBtn = () => {
+    if (searchClearBtn) {
+      searchClearBtn.hidden = projectSearchQuery.length === 0;
+    }
+  };
 
   const setBackgroundInert = (inertState) => {
     if (mainEl) mainEl.inert = inertState;
@@ -339,6 +420,7 @@ function initPortfolio() {
       event.preventDefault();
       projectSearchQuery = mobileSearchInput.value.trim();
       if (searchInput) searchInput.value = projectSearchQuery;
+      syncSearchClearBtn();
       setDrawerOpen(false, { restoreFocus: false });
       renderArchiveGrid({ announceFilter: true });
       jumpToSection("#archive");
@@ -448,149 +530,168 @@ function initPortfolio() {
     root.querySelectorAll("[data-demo-jump]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-demo-jump");
-        const stage = document.getElementById(`stage-${id}`);
-        if (stage && typeof stage.__setArtifactMode === "function") {
-          const focusTarget =
-            id === "agentscrub"
-              ? "#scrub-run-btn"
-              : id === "buildreap"
-                ? "[data-reap-id]"
-                : "#aegis-search-input";
-          stage.__setArtifactMode("sample", focusTarget);
-          stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
+        if (id) jumpToDemo(id);
       });
     });
   };
 
-  // Render the 3 Compact Case Studies (AgentScrub, BuildReap, AegisFiles)
+  const buildCaseNarrativeHtml = (project) => {
+    const t = getStrings().projects;
+    const markSvg = PROJECT_MARKS[project.id] || "";
+    const cs = project.caseStudy;
+    const safeRepoUrl = safeHttpUrl(project.repoUrl);
+    const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
+
+    const creditHtml =
+      cs && cs.upstreamCredit
+        ? `
+          <p class="upstream-credit">
+            ${renderBidiHtml(cs.upstreamCredit[currentLang], currentLang)}
+            <a href="${escapeHtml(safeHttpUrl(cs.upstreamCredit.url) || "#")}" target="_blank" rel="noopener noreferrer" dir="ltr">
+              ${escapeHtml(cs.upstreamCredit.repo)}
+            </a>
+          </p>
+        `
+        : "";
+
+    const actionItems = [];
+    if (safeRepoUrl) {
+      actionItems.push(`
+        <a class="btn btn--secondary btn--sm" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
+          ${UI_ICONS.github}
+          <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+          ${UI_ICONS.arrowUpRight}
+        </a>
+      `);
+    }
+    if (safeReleasesUrl) {
+      actionItems.push(`
+        <a class="btn btn--secondary btn--sm" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
+          <span>${escapeHtml(t.releaseBtn)} (${escapeHtml(project.status[currentLang])})<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+          ${UI_ICONS.external}
+        </a>
+      `);
+    }
+    actionItems.push(`
+      <button
+        type="button"
+        class="btn btn--secondary btn--sm"
+        data-demo-jump="${escapeHtml(project.id)}"
+      >
+        ${UI_ICONS.terminal}
+        <span>${escapeHtml(t.demoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+      </button>
+    `);
+    actionItems.push(`
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm"
+        id="inspect-${escapeHtml(project.id)}"
+        data-project-inspect="${escapeHtml(project.id)}"
+      >
+        ${UI_ICONS.layers}
+        <span>${escapeHtml(t.inspectBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+      </button>
+    `);
+
+    const evidenceHtml =
+      cs && cs.evidence
+        ? `<p class="case-evidence">${renderBidiHtml(cs.evidence[currentLang], currentLang)}</p>`
+        : "";
+
+    return `
+      <header class="case-study-header">
+        <div class="project-mark" aria-hidden="true">${markSvg}</div>
+        <div class="project-heading-group">
+          <h3 class="project-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
+          <div class="project-meta">${buildMetaHtml(project)}</div>
+        </div>
+      </header>
+
+      ${evidenceHtml}
+
+      <dl class="case-facts">
+        <div class="case-fact">
+          <dt class="case-fact-label">${escapeHtml(t.labelProblem)}</dt>
+          <dd class="case-fact-text">${renderBidiHtml(cs.problem[currentLang], currentLang)}</dd>
+        </div>
+        <div class="case-fact">
+          <dt class="case-fact-label">${escapeHtml(t.labelBuilt)}</dt>
+          <dd class="case-fact-text">${renderBidiHtml(cs.contribution[currentLang], currentLang)}</dd>
+        </div>
+        <div class="case-fact">
+          <dt class="case-fact-label">${escapeHtml(t.labelDecision)}</dt>
+          <dd class="case-fact-text">${renderBidiHtml(cs.decision[currentLang], currentLang)}</dd>
+        </div>
+      </dl>
+
+      ${creditHtml}
+
+      <div class="project-actions">${actionItems.join("")}</div>
+
+      ${buildSnippetHtml(project, { collapsible: true })}
+    `;
+  };
+
+  // Render the 3 Interactive Case Studies while preserving sandbox state across language switches.
   const renderCaseStudies = () => {
     const stack = document.getElementById("case-studies");
     if (!stack) return;
-    const t = getStrings().projects;
 
-    stack.innerHTML = FEATURED_PROJECTS.map((project) => {
-      const markSvg = PROJECT_MARKS[project.id] || "";
-      const cs = project.caseStudy;
-      const safeRepoUrl = safeHttpUrl(project.repoUrl);
-      const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
-
-      const creditHtml =
-        cs && cs.upstreamCredit
-          ? `
-            <p class="upstream-credit">
-              ${renderBidiHtml(cs.upstreamCredit[currentLang], currentLang)}
-              <a href="${escapeHtml(safeHttpUrl(cs.upstreamCredit.url) || "#")}" target="_blank" rel="noopener noreferrer" dir="ltr">
-                ${escapeHtml(cs.upstreamCredit.repo)}
-              </a>
-            </p>
-          `
-          : "";
-
-      const actionItems = [];
-      if (safeRepoUrl) {
-        actionItems.push(`
-          <a class="btn btn--secondary btn--sm" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
-            ${UI_ICONS.github}
-            <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
-            ${UI_ICONS.arrowUpRight}
-          </a>
-        `);
-      }
-      if (safeReleasesUrl) {
-        actionItems.push(`
-          <a class="btn btn--secondary btn--sm" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
-            <span>${escapeHtml(t.releaseBtn)} (${escapeHtml(project.status[currentLang])})<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
-            ${UI_ICONS.external}
-          </a>
-        `);
-      }
-      actionItems.push(`
-        <button
-          type="button"
-          class="btn btn--secondary btn--sm"
-          data-demo-jump="${escapeHtml(project.id)}"
-        >
-          ${UI_ICONS.terminal}
-          <span>${escapeHtml(t.demoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
-        </button>
-      `);
-      actionItems.push(`
-        <button
-          type="button"
-          class="btn btn--ghost btn--sm"
-          id="inspect-${escapeHtml(project.id)}"
-          data-project-inspect="${escapeHtml(project.id)}"
-        >
-          ${UI_ICONS.layers}
-          <span>${escapeHtml(t.inspectBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
-        </button>
-      `);
-
-      const evidenceHtml =
-        cs && cs.evidence
-          ? `<p class="case-evidence">${renderBidiHtml(cs.evidence[currentLang], currentLang)}</p>`
-          : "";
-
-      return `
-        <article class="case-study" id="case-${escapeHtml(project.id)}">
-          <div class="case-study-grid">
-            <div class="case-study-narrative">
-              <header class="case-study-header">
-                <div class="project-mark" aria-hidden="true">${markSvg}</div>
-                <div class="project-heading-group">
-                  <h3 class="project-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
-                  <div class="project-meta">${buildMetaHtml(project)}</div>
-                </div>
-              </header>
-
-              ${evidenceHtml}
-
-              <dl class="case-facts">
-                <div class="case-fact">
-                  <dt class="case-fact-label">${escapeHtml(t.labelProblem)}</dt>
-                  <dd class="case-fact-text">${renderBidiHtml(cs.problem[currentLang], currentLang)}</dd>
-                </div>
-                <div class="case-fact">
-                  <dt class="case-fact-label">${escapeHtml(t.labelBuilt)}</dt>
-                  <dd class="case-fact-text">${renderBidiHtml(cs.contribution[currentLang], currentLang)}</dd>
-                </div>
-                <div class="case-fact">
-                  <dt class="case-fact-label">${escapeHtml(t.labelDecision)}</dt>
-                  <dd class="case-fact-text">${renderBidiHtml(cs.decision[currentLang], currentLang)}</dd>
-                </div>
-              </dl>
-
-              ${creditHtml}
-
-              <div class="project-actions">${actionItems.join("")}</div>
-
-              ${buildSnippetHtml(project, { collapsible: true })}
+    if (!caseStudiesMounted) {
+      stack.innerHTML = FEATURED_PROJECTS.map(
+        (project) => `
+          <article class="case-study" id="case-${escapeHtml(project.id)}">
+            <div class="case-study-grid">
+              <div class="case-study-narrative" id="narrative-${escapeHtml(project.id)}">
+                ${buildCaseNarrativeHtml(project)}
+              </div>
+              <div class="artifact-stage" id="stage-${escapeHtml(project.id)}"></div>
             </div>
+          </article>
+        `
+      ).join("");
 
-            <div class="artifact-stage" id="stage-${escapeHtml(project.id)}"></div>
-          </div>
-        </article>
-      `;
-    }).join("");
+      stageControllers.set(
+        "agentscrub",
+        mountAgentScrubArtifact(document.getElementById("stage-agentscrub"), {
+          getStrings,
+          onCopyText: copyText,
+        })
+      );
+      stageControllers.set(
+        "buildreap",
+        mountBuildReapArtifact(document.getElementById("stage-buildreap"), {
+          getStrings,
+          onOpenLightbox: (data, trigger) => lightbox.open(data, trigger),
+        })
+      );
+      stageControllers.set(
+        "aegisfiles",
+        mountAegisFilesArtifact(document.getElementById("stage-aegisfiles"), {
+          getStrings,
+          onOpenLightbox: (data, trigger) => lightbox.open(data, trigger),
+        })
+      );
 
-    mountAgentScrubArtifact(document.getElementById("stage-agentscrub"), {
-      getStrings,
-      onCopyText: copyText,
-    });
-    mountBuildReapArtifact(document.getElementById("stage-buildreap"), {
-      getStrings,
-      onOpenLightbox: (data, trigger) => lightbox.open(data, trigger),
-    });
-    mountAegisFilesArtifact(document.getElementById("stage-aegisfiles"), {
-      getStrings,
-      onOpenLightbox: (data, trigger) => lightbox.open(data, trigger),
-    });
+      wireCommonButtons(stack);
+      caseStudiesMounted = true;
+      return;
+    }
 
-    wireCommonButtons(stack);
+    // Update narratives and refresh mounted sandboxes in-place without losing user edits/state.
+    for (const project of FEATURED_PROJECTS) {
+      const narrativeEl = document.getElementById(`narrative-${project.id}`);
+      if (narrativeEl) {
+        narrativeEl.innerHTML = buildCaseNarrativeHtml(project);
+        wireCommonButtons(narrativeEl);
+      }
+      const ctrl = stageControllers.get(project.id);
+      if (ctrl) ctrl.refresh();
+    }
   };
 
-  // Searchable Engineering Index (Strictly the 7 remaining projects; visible count == rendered rows)
+  // Searchable Engineering Index (Remaining 7 projects; visible count == rendered rows)
   const syncFilterStates = () => {
     const bar = document.getElementById("project-filters");
     if (!bar) return;
@@ -651,7 +752,21 @@ function initPortfolio() {
     searchInput.addEventListener("input", () => {
       projectSearchQuery = searchInput.value;
       if (mobileSearchInput) mobileSearchInput.value = projectSearchQuery;
+      syncSearchClearBtn();
       renderArchiveGrid({ announceFilter: false });
+    });
+  }
+
+  if (searchClearBtn) {
+    searchClearBtn.addEventListener("click", () => {
+      projectSearchQuery = "";
+      if (searchInput) {
+        searchInput.value = "";
+        searchInput.focus();
+      }
+      if (mobileSearchInput) mobileSearchInput.value = "";
+      syncSearchClearBtn();
+      renderArchiveGrid({ announceFilter: true });
     });
   }
 
@@ -708,6 +823,7 @@ function initPortfolio() {
           projectSearchQuery = "";
           if (searchInput) searchInput.value = "";
           if (mobileSearchInput) mobileSearchInput.value = "";
+          syncSearchClearBtn();
           syncFilterStates();
           renderArchiveGrid({ announceFilter: true });
           const allBtn = document.getElementById("filter-all");
@@ -757,7 +873,15 @@ function initPortfolio() {
         return `
           <article class="archive-row" data-project-id="${escapeHtml(project.id)}">
             <div class="archive-row-identity">
-              <h3 class="archive-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
+              <h3 class="archive-title">
+                <button
+                  type="button"
+                  class="archive-title-btn"
+                  data-project-inspect="${escapeHtml(project.id)}"
+                >
+                  <bdi dir="ltr">${escapeHtml(project.name)}</bdi>
+                </button>
+              </h3>
               <div class="project-meta">${buildMetaHtml(project)}</div>
               <div><span class="${badgeClass}">${renderBidiHtml(project.status[currentLang], currentLang)}</span></div>
             </div>
@@ -789,14 +913,31 @@ function initPortfolio() {
 
   const syncOssFilterStates = () => {
     const bar = document.getElementById("oss-filters");
-    if (!bar) return;
-    bar.querySelectorAll(".filter-btn").forEach((btn) => {
-      const id = btn.getAttribute("data-oss-filter");
+    if (bar) {
+      bar.querySelectorAll(".filter-btn").forEach((btn) => {
+        const id = btn.getAttribute("data-oss-filter");
+        const active = id === activeOssFilter;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+    }
+    document.querySelectorAll("[data-oss-stat-filter]").forEach((btn) => {
+      const id = btn.getAttribute("data-oss-stat-filter");
       const active = id === activeOssFilter;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", String(active));
     });
   };
+
+  // Wire clickable summary stat buttons to filter the OSS audit trail.
+  document.querySelectorAll("[data-oss-stat-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-oss-stat-filter") || "all";
+      activeOssFilter = activeOssFilter === target ? "all" : target;
+      syncOssFilterStates();
+      renderOssWall({ announceFilter: true });
+    });
+  });
 
   const renderOssFilters = () => {
     const bar = document.getElementById("oss-filters");
@@ -836,6 +977,8 @@ function initPortfolio() {
         renderOssWall({ announceFilter: true });
       });
     });
+
+    syncOssFilterStates();
 
     if (prevId) {
       const restored = document.getElementById(prevId);
@@ -1005,19 +1148,39 @@ function initPortfolio() {
     }
   };
 
-  // Engineering Principles (clean typographic grid, zero decorative section numbering)
+  // Engineering Principles with live spec-inspection chips linking to each implementing tool.
   const renderPillars = () => {
     const grid = document.getElementById("pillars-grid");
     if (!grid) return;
 
-    grid.innerHTML = ENGINEERING_PILLARS.map(
-      (pillar) => `
+    grid.innerHTML = ENGINEERING_PILLARS.map((pillar) => {
+      const chips = (pillar.relatedProjects || [])
+        .map((id) => PROJECTS.find((p) => p.id === id))
+        .filter(Boolean)
+        .map(
+          (proj) => `
+            <button
+              type="button"
+              class="pillar-chip"
+              data-project-inspect="${escapeHtml(proj.id)}"
+              dir="ltr"
+            >
+              ${escapeHtml(proj.name)}
+            </button>
+          `
+        )
+        .join("");
+
+      return `
         <article class="pillar-item">
           <h3 class="pillar-title">${renderBidiHtml(pillar.title[currentLang], currentLang)}</h3>
           <p class="pillar-desc">${renderBidiHtml(pillar.desc[currentLang], currentLang)}</p>
+          ${chips ? `<div class="pillar-links">${chips}</div>` : ""}
         </article>
-      `
-    ).join("");
+      `;
+    }).join("");
+
+    wireCommonButtons(grid);
   };
 
   // Language switcher button (WCAG 2.5.3 Label-in-Name).
@@ -1037,6 +1200,9 @@ function initPortfolio() {
     if (searchInput) {
       searchInput.setAttribute("placeholder", strings.projects.searchPlaceholder);
       searchInput.setAttribute("aria-label", strings.projects.searchLabel);
+    }
+    if (searchClearBtn) {
+      searchClearBtn.setAttribute("aria-label", strings.projects.clearSearchLabel);
     }
     if (mobileSearchInput) {
       mobileSearchInput.setAttribute("placeholder", strings.nav.mobileSearchPlaceholder);
@@ -1060,6 +1226,7 @@ function initPortfolio() {
       menuBtn.setAttribute("aria-label", !mobileDrawer.hidden ? t.closeMenu : t.openMenu);
     }
     renderBrandNames();
+    heroConsole.refresh();
     renderCaseStudies();
     renderFilters();
     renderArchiveGrid();
@@ -1070,6 +1237,7 @@ function initPortfolio() {
     palette.refresh();
     modal.refresh();
     lightbox.refresh();
+    syncSearchClearBtn();
   };
 
   if (langToggle) {

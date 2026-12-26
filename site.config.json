@@ -34,7 +34,7 @@
   "ogImagePath": "assets/og-card.png",
   "iconPath": "assets/svg/favicon.svg",
   "theme": {
-    "backgroundColor": "#F8FAFC",
-    "themeColor": "#F8FAFC"
+    "backgroundColor": "#101318",
+    "themeColor": "#101318"
   }
 }
