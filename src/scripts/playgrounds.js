@@ -1,15 +1,59 @@
 /**
- * Real Interactive In-Browser Product Playgrounds
- * 1. AgentScrub Live Redaction & Log-Compression Playground
- * 2. BuildReap Live Disk-Reclaim & Web-Crypto SHA-256 Plan Simulator
- * 3. AegisFiles Live Instant-Search (EN + Smart Arabic Normalization) & .rnj v2 Recovery Journal
+ * Inspectable Engineering Artifacts & Clearly Labeled Sample Simulations
+ * 1. AgentScrub: Sourced README before/after log (248 -> 15 lines) + optional JS sample simulator
+ * 2. BuildReap: Versioned v1.1.0 GUI/TUI static screenshots (full-size lightbox) + sample plan simulator
+ * 3. AegisFiles: Versioned v1.3.2 Arabic RTL / Win11 static screenshots (full-size lightbox) + sample search/journal
+ *
+ * Focus guarantee: Every interactive button/control retains keyboard focus after state updates
+ * (never dropping focus to document.body on Enter or Space).
  */
 
 import { escapeHtml } from "./sanitize.js";
 
+function restoreFocus(root, selector) {
+  if (!root || !selector) return;
+  const target = root.querySelector(selector);
+  if (target && !target.disabled && typeof target.focus === "function") {
+    target.focus({ preventScroll: true });
+  }
+}
+
 /* ==========================================================================
-   1. AgentScrub Live Redaction & Compression Engine (runs in-browser)
+   1. AgentScrub — Sourced README Example + Sample JS Simulator
    ========================================================================== */
+const SOURCED_AGENTSCRUB_BEFORE = [
+  "Input (248 raw lines · 21,524 bytes · ~9,908 tokens):",
+  "  - 100 inline \\r progress frames & 604 ANSI escape codes",
+  "  - 40 Braille spinner frames",
+  "  - 200 timestamped INFO worker lines",
+  "  - 1 OpenAI API key + 1 PostgreSQL URL with password",
+  "  - 1 Rust compiler diagnostic (error[E0382])",
+].join("\n");
+
+const SOURCED_AGENTSCRUB_STDOUT = [
+  "Downloading registry index [==========] 100%",
+  "⠏ Building workspace (7.8s)",
+  "2026-12-25T10:00:01Z INFO worker=1 compiled crate unit in 11ms",
+  "  ... [195 similar lines collapsed]",
+  "2026-12-25T10:03:17Z INFO worker=197 compiled crate unit in 57ms",
+  "2026-12-25T10:03:20Z INFO worker=200 compiled crate unit in 10ms",
+  "OPENAI_API_KEY=[REDACTED:OPENAI_KEY]",
+  "DATABASE_URL=postgres://admin:[REDACTED:URL_CREDENTIALS]@db.internal:5432/prod",
+  "error[E0382]: borrow of moved value: `payload`",
+  "  --> src/worker.rs:42:18",
+  "   |     send(payload); // value used here after move",
+  "[AgentScrub: 248 -> 15 lines | ~9,908 -> ~290 tokens (-97.1%) | 2 secret(s) redacted]",
+];
+
+const SOURCED_AGENTSCRUB_STDERR = [
+  "AgentScrub Report",
+  "  Lines:   248 -> 15 (-233, 94.0%)",
+  "  Bytes:   21,524 -> 701 (-20,823, 96.7%)",
+  "  Tokens~: 9,908 -> 290 (-9,618, 97.1%)",
+  "  Stages:  ANSI=604 | Progress=139 | Dedup=194 | ErrorCtx=10",
+  "  Secrets: 2 redacted (OPENAI_KEY=1, URL_CREDENTIALS=1)",
+].join("\n");
+
 const SCRUB_PRESETS = {
   cargo: {
     label: "Cargo + Secrets",
@@ -47,7 +91,7 @@ const SCRUB_PRESETS = {
       "GITHUB_TOKEN=ghp_DemoToken1234567890abcdefghijklmnop",
       "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE",
       "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZW1vIn0.sigdemo123",
-      "ERROR: failed to solve: process \"/bin/sh -c cargo test\" exited with code 101",
+      'ERROR: failed to solve: process "/bin/sh -c cargo test" exited with code 101',
     ].join("\n"),
   },
   pytest: {
@@ -68,7 +112,7 @@ const SCRUB_PRESETS = {
   },
 };
 
-function runAgentScrubEngine(rawText) {
+function runAgentScrubSample(rawText) {
   const inputLines = String(rawText || "").split(/\r?\n/);
   const ansiRe = /(?:\x1b|\\x1b)\[[0-9;]*[A-Za-z]/g;
   const spinnerRe = /^[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]\s+/;
@@ -183,7 +227,7 @@ function renderScrubFormatted(lines) {
     .map((line) => {
       let html = escapeHtml(line);
       html = html.replace(/\[REDACTED:[A-Z_]+\]/g, (m) => `<span class="tok-redacted">${m}</span>`);
-      if (line.includes("collapsed]")) {
+      if (line.includes("collapsed]") || line.startsWith("[AgentScrub:")) {
         return `<span class="tok-collapsed">${html}</span>`;
       }
       if (/^(error\[|ERROR:|FAILED|AssertionError)/i.test(line.trim())) {
@@ -194,71 +238,142 @@ function renderScrubFormatted(lines) {
     .join("\n");
 }
 
-export function mountAgentScrubPlayground(stageEl, { onCopyText }) {
+export function mountAgentScrubArtifact(stageEl, { getStrings, onCopyText }) {
   if (!stageEl) return;
+  let mode = "sourced"; // sourced | sample
   let activePreset = "cargo";
   let currentRaw = SCRUB_PRESETS.cargo.raw;
-  let lastResult = runAgentScrubEngine(currentRaw);
+  let lastResult = runAgentScrubSample(currentRaw);
 
-  const render = () => {
-    const presetButtons = Object.entries(SCRUB_PRESETS)
-      .map(
-        ([key, item]) => `
-          <button type="button" class="stage-tab${key === activePreset ? " is-active" : ""}" data-scrub-preset="${key}">
-            ${escapeHtml(item.label)}
-          </button>
-        `
-      )
-      .join("");
+  const render = (focusSelector = null) => {
+    const t = getStrings().artifacts.agentscrub;
 
-    stageEl.innerHTML = `
-      <div class="stage-header">
-        <span class="stage-title">ahmed@ammar:~$ agentscrub --stats</span>
-        <div class="stage-tabs" role="group" aria-label="Select sample agent log">${presetButtons}</div>
-      </div>
-      <div class="stage-body">
-        <div class="scrub-controls">
-          <button type="button" class="scrub-action-btn" id="scrub-run-btn">
-            Scrub &amp; Compress
-          </button>
-          <button type="button" class="stage-tab" id="scrub-copy-btn">
-            Copy Scrubbed Output
-          </button>
+    let bodyHtml = "";
+    if (mode === "sourced") {
+      bodyHtml = `
+        <p class="artifact-caption">${escapeHtml(t.sourcedCaption)}</p>
+        <div class="sourced-log-grid">
+          <div class="scrub-pane">
+            <div class="scrub-pane-head">
+              <span>${escapeHtml(t.beforeHeading)}</span>
+              <span>~9,908 tok</span>
+            </div>
+            <pre class="scrub-pre scrub-pre--compact">${escapeHtml(SOURCED_AGENTSCRUB_BEFORE)}</pre>
+          </div>
+          <div class="scrub-pane">
+            <div class="scrub-pane-head">
+              <span>${escapeHtml(t.stderrHeading)}</span>
+              <span>-97.1%</span>
+            </div>
+            <pre class="scrub-pre scrub-pre--compact">${escapeHtml(SOURCED_AGENTSCRUB_STDERR)}</pre>
+          </div>
+        </div>
+        <div class="scrub-pane">
+          <div class="scrub-pane-head">
+            <span>${escapeHtml(t.afterHeading)}</span>
+            <span>~290 tok</span>
+          </div>
+          <pre class="scrub-pre">${renderScrubFormatted(SOURCED_AGENTSCRUB_STDOUT)}</pre>
+        </div>
+      `;
+    } else {
+      const presetButtons = Object.entries(SCRUB_PRESETS)
+        .map(
+          ([key, item]) => `
+            <button
+              type="button"
+              class="stage-tab${key === activePreset ? " is-active" : ""}"
+              data-scrub-preset="${key}"
+              aria-pressed="${key === activePreset ? "true" : "false"}"
+            >
+              ${escapeHtml(item.label)}
+            </button>
+          `
+        )
+        .join("");
+
+      bodyHtml = `
+        <p class="sample-disclaimer">${escapeHtml(t.sampleNote)}</p>
+        <div class="scrub-toolbar">
+          <div class="stage-tabs" role="group" aria-label="Sample input presets">${presetButtons}</div>
+          <div class="scrub-controls">
+            <button type="button" class="scrub-action-btn" id="scrub-run-btn">
+              ${escapeHtml(t.runBtn)}
+            </button>
+            <button type="button" class="stage-tab" id="scrub-copy-btn">
+              ${escapeHtml(t.copyBtn)}
+            </button>
+          </div>
         </div>
 
         <div class="scrub-metrics">
           <div class="scrub-metric-box">
-            <span class="scrub-metric-label">Lines</span>
+            <span class="scrub-metric-label">${escapeHtml(t.metricLines)}</span>
             <span class="scrub-metric-val" id="scrub-lines-metric">${lastResult.inLines} → ${lastResult.outLines}</span>
           </div>
           <div class="scrub-metric-box">
-            <span class="scrub-metric-label">Token Reduction</span>
-            <span class="scrub-metric-val" id="scrub-tokens-metric">-${lastResult.pctSaved}% (~${lastResult.outTokens} tok)</span>
+            <span class="scrub-metric-label">${escapeHtml(t.metricTokens)}</span>
+            <span class="scrub-metric-val" id="scrub-tokens-metric">-${lastResult.pctSaved}% (~${lastResult.outTokens})</span>
           </div>
           <div class="scrub-metric-box">
-            <span class="scrub-metric-label">Secrets Redacted</span>
-            <span class="scrub-metric-val" id="scrub-secrets-metric">${lastResult.secretsRedacted} blocked</span>
+            <span class="scrub-metric-label">${escapeHtml(t.metricSecrets)}</span>
+            <span class="scrub-metric-val" id="scrub-secrets-metric">${lastResult.secretsRedacted}</span>
           </div>
         </div>
 
         <div class="scrub-panes">
           <div class="scrub-pane">
             <div class="scrub-pane-head">
-              <span>Raw Terminal Input (Editable)</span>
-              <span>${lastResult.rawTokens} tok~</span>
+              <label for="scrub-input">${escapeHtml(t.inputLabel)}</label>
+              <span>~${lastResult.rawTokens} tok</span>
             </div>
-            <textarea id="scrub-input" class="scrub-textarea" spellcheck="false" aria-label="Raw terminal log input"></textarea>
+            <textarea id="scrub-input" class="scrub-textarea" spellcheck="false"></textarea>
           </div>
           <div class="scrub-pane">
             <div class="scrub-pane-head">
-              <span>Scrubbed Output (Agent-Safe)</span>
-              <span>${lastResult.outTokens} tok~</span>
+              <span>${escapeHtml(t.outputLabel)}</span>
+              <span>~${lastResult.outTokens} tok</span>
             </div>
             <pre id="scrub-output" class="scrub-pre">${renderScrubFormatted(lastResult.lines)}</pre>
           </div>
         </div>
+      `;
+    }
+
+    stageEl.innerHTML = `
+      <div class="stage-header">
+        <span class="stage-title">agentscrub --stats --summary-footer</span>
+        <div class="stage-tabs" role="group" aria-label="AgentScrub evidence mode">
+          <button
+            type="button"
+            class="stage-tab${mode === "sourced" ? " is-active" : ""}"
+            data-scrub-mode="sourced"
+            aria-pressed="${mode === "sourced" ? "true" : "false"}"
+          >
+            ${escapeHtml(t.tabSourced)}
+          </button>
+          <button
+            type="button"
+            class="stage-tab${mode === "sample" ? " is-active" : ""}"
+            data-scrub-mode="sample"
+            aria-pressed="${mode === "sample" ? "true" : "false"}"
+          >
+            ${escapeHtml(t.tabSample)}
+          </button>
+        </div>
       </div>
+      <div class="stage-body">${bodyHtml}</div>
     `;
+
+    stageEl.querySelectorAll("[data-scrub-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.getAttribute("data-scrub-mode") || "sourced";
+        if (nextMode !== mode) {
+          mode = nextMode;
+          render(`[data-scrub-mode="${nextMode}"]`);
+        }
+      });
+    });
 
     const textarea = stageEl.querySelector("#scrub-input");
     if (textarea) {
@@ -274,8 +389,8 @@ export function mountAgentScrubPlayground(stageEl, { onCopyText }) {
         if (key && SCRUB_PRESETS[key]) {
           activePreset = key;
           currentRaw = SCRUB_PRESETS[key].raw;
-          lastResult = runAgentScrubEngine(currentRaw);
-          render();
+          lastResult = runAgentScrubSample(currentRaw);
+          render(`[data-scrub-preset="${key}"]`);
         }
       });
     });
@@ -284,8 +399,8 @@ export function mountAgentScrubPlayground(stageEl, { onCopyText }) {
     if (runBtn) {
       runBtn.addEventListener("click", () => {
         if (textarea) currentRaw = textarea.value;
-        lastResult = runAgentScrubEngine(currentRaw);
-        render();
+        lastResult = runAgentScrubSample(currentRaw);
+        render("#scrub-run-btn");
       });
     }
 
@@ -293,21 +408,28 @@ export function mountAgentScrubPlayground(stageEl, { onCopyText }) {
     if (copyBtn && onCopyText) {
       copyBtn.addEventListener("click", () => onCopyText(lastResult.plainText, copyBtn));
     }
+
+    restoreFocus(stageEl, focusSelector);
+  };
+
+  stageEl.__setArtifactMode = (nextMode, focusTarget = null) => {
+    mode = nextMode;
+    render(focusTarget || `[data-scrub-mode="${nextMode}"]`);
   };
 
   render();
 }
 
 /* ==========================================================================
-   2. BuildReap Live Disk-Reclaim & SHA-256 Plan Simulator
+   2. BuildReap — Versioned Static Screenshots + Sample Plan Simulator
    ========================================================================== */
 const REAP_ITEMS = [
   { id: "hf-llama", eco: "HuggingFace", path: "ai-models/huggingface/Llama-3.3-70B-Instruct", mb: 640, stale: "74d stale", shielded: false, selected: true },
   { id: "rust-target", eco: "Rust", path: "aurora-engine/target", mb: 512, stale: "68d stale", shielded: false, selected: true },
   { id: "lm-gguf", eco: "LM Studio", path: "lmstudio/DeepSeek-R1-14B-GGUF", mb: 384, stale: "63d stale", shielded: false, selected: true },
   { id: "next-cache", eco: "Next.js", path: "nexus-web/.next", mb: 160, stale: "45d stale", shielded: false, selected: false },
-  { id: "dirty-git", eco: "Rust", path: "active-service/target", mb: 128, stale: "Dirty Git Tree", shielded: true, shieldReason: "Blocked by Active-Project Shield: uncommitted Git changes detected.", selected: false },
-  { id: "open-venv", eco: "Python", path: "ml-pipeline/.venv", mb: 192, stale: "Open Win32 Handle", shielded: true, shieldReason: "Blocked by Active-Project Shield: Restart Manager detected active python.exe handle.", selected: false },
+  { id: "dirty-git", eco: "Rust", path: "active-service/target", mb: 128, stale: "Dirty Git Tree", shielded: true, shieldReason: "Sample rule: Active-Project Shield blocks dirty Git repositories.", selected: false },
+  { id: "open-venv", eco: "Python", path: "ml-pipeline/.venv", mb: 192, stale: "Open Win32 Handle", shielded: true, shieldReason: "Sample rule: Active-Project Shield blocks paths with active process handles.", selected: false },
 ];
 
 async function computeSha256Hex(payload) {
@@ -329,40 +451,77 @@ async function computeSha256Hex(payload) {
   return `${h1.toString(16).padStart(8, "0")}${h2.toString(16).padStart(8, "0")}`.repeat(4);
 }
 
-export function mountBuildReapPlayground(stageEl) {
+export function mountBuildReapArtifact(stageEl, { getStrings, onOpenLightbox }) {
   if (!stageEl) return;
-  let mode = "simulator"; // simulator | gui | tui
+  let mode = "gui"; // gui | tui | sample
   const state = REAP_ITEMS.map((item) => ({ ...item }));
   let shieldNotice = "";
-  let planSummary = "Click 'Generate SHA-256 Plan' to sign a verified dry-run reclaim plan.";
+  let planDigest = null;
+  let planChosenCount = 0;
+  let planTotalGiB = "0.00";
 
   const totalMaxMb = state.filter((i) => !i.shielded).reduce((acc, i) => acc + i.mb, 0);
 
-  const render = () => {
+  const render = (focusSelector = null) => {
+    const strings = getStrings();
+    const t = strings.artifacts.buildreap;
+    const p = strings.projects;
     const selectedItems = state.filter((i) => i.selected && !i.shielded);
     const selectedMb = selectedItems.reduce((acc, i) => acc + i.mb, 0);
     const selectedGiB = (selectedMb / 1024).toFixed(2);
     const pct = totalMaxMb > 0 ? Math.round((selectedMb / totalMaxMb) * 100) : 0;
 
     let bodyHtml = "";
-    if (mode === "gui") {
+    if (mode === "gui" || mode === "tui") {
+      const isGui = mode === "gui";
+      const src = isGui
+        ? "./assets/screenshots/buildreap-dashboard.webp"
+        : "./assets/screenshots/buildreap-tui.webp";
+      const alt = isGui
+        ? "BuildReap v1.1.0 desktop egui GUI showing NTFS disk accounting"
+        : "BuildReap v1.1.0 ratatui terminal user interface";
+      const caption = isGui ? t.guiCaption : t.tuiCaption;
+      const w = isGui ? 1120 : 992;
+      const h = isGui ? 700 : 574;
+
       bodyHtml = `
-        <div class="stage-screenshot">
-          <img src="./assets/screenshots/buildreap-dashboard.webp" alt="BuildReap v1.1.0 desktop egui GUI showing NTFS disk accounting" width="1120" height="700" loading="lazy">
-        </div>
-      `;
-    } else if (mode === "tui") {
-      bodyHtml = `
-        <div class="stage-screenshot">
-          <img src="./assets/screenshots/buildreap-tui.webp" alt="BuildReap ratatui terminal user interface" width="992" height="574" loading="lazy">
-        </div>
+        <figure class="artifact-figure">
+          <button
+            type="button"
+            class="screenshot-trigger"
+            id="buildreap-img-trigger"
+            data-lightbox-src="${src}"
+            data-lightbox-alt="${escapeHtml(alt)}"
+            data-lightbox-caption="${escapeHtml(caption)}"
+            aria-label="${escapeHtml(p.openFullSize)} — ${escapeHtml(alt)}"
+          >
+            <img src="${src}" alt="${escapeHtml(alt)}" width="${w}" height="${h}" loading="lazy">
+          </button>
+          <figcaption class="artifact-figcaption">
+            <span>${escapeHtml(caption)}</span>
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm screenshot-expand-btn"
+              id="buildreap-fullsize-btn"
+              data-lightbox-src="${src}"
+              data-lightbox-alt="${escapeHtml(alt)}"
+              data-lightbox-caption="${escapeHtml(caption)}"
+            >
+              ${escapeHtml(p.openFullSize)}
+            </button>
+          </figcaption>
+        </figure>
       `;
     } else {
+      const planLine = planDigest
+        ? `${t.planReadyPrefix} ${planDigest.slice(0, 32)}… | ${planChosenCount} ${t.targetsUnit} | ${planTotalGiB} GiB`
+        : t.planIdle;
+
       bodyHtml = `
+        <p class="sample-disclaimer">${escapeHtml(t.sampleNote)}</p>
         <div class="reap-bar-wrap">
           <div class="reap-bar-top">
-            <span>Selected Reclaim: <strong id="reap-selected-gb">${selectedGiB} GiB</strong> (${selectedItems.length} targets)</span>
-            <span>Projected Free: ${(87.5 + selectedMb / 1024).toFixed(2)} GiB</span>
+            <span>${escapeHtml(t.selectedLabel)}: <strong id="reap-selected-gb">${selectedGiB} GiB</strong> (${selectedItems.length} ${escapeHtml(t.targetsUnit)})</span>
           </div>
           <div class="reap-bar-track">
             <div class="reap-bar-fill" id="reap-bar-fill"></div>
@@ -379,10 +538,15 @@ export function mountBuildReapPlayground(stageEl) {
                   : "reap-row";
               const icon = item.shielded ? "!" : item.selected ? "✓" : "";
               const badge = item.shielded
-                ? `<span class="reap-shield-tag">SHIELDED · ${escapeHtml(item.stale)}</span>`
+                ? `<span class="reap-shield-tag">${escapeHtml(t.shieldedTag)} · ${escapeHtml(item.stale)}</span>`
                 : `<span class="reap-size">${item.mb} MiB</span>`;
               return `
-                <button type="button" class="${cls}" data-reap-id="${item.id}" aria-pressed="${item.selected ? "true" : "false"}">
+                <button
+                  type="button"
+                  class="${cls}"
+                  data-reap-id="${item.id}"
+                  aria-pressed="${item.selected ? "true" : "false"}"
+                >
                   <span class="reap-row-left">
                     <span class="reap-check" aria-hidden="true">${icon}</span>
                     <span>
@@ -399,24 +563,24 @@ export function mountBuildReapPlayground(stageEl) {
 
         <div class="scrub-controls">
           <button type="button" class="scrub-action-btn" id="reap-plan-btn">
-            Generate SHA-256 Dry-Run Plan
+            ${escapeHtml(t.generateBtn)}
           </button>
         </div>
 
         <div class="reap-plan-box" id="reap-plan-output">
           ${shieldNotice ? `<div class="tok-error">${escapeHtml(shieldNotice)}</div>` : ""}
-          <div>${escapeHtml(planSummary)}</div>
+          <div>${escapeHtml(planLine)}</div>
         </div>
       `;
     }
 
     stageEl.innerHTML = `
       <div class="stage-header">
-        <span class="stage-title">ahmed@ammar:~$ buildreap plan --ntfs-dedup</span>
-        <div class="stage-tabs" role="group" aria-label="BuildReap preview mode">
-          <button type="button" class="stage-tab${mode === "simulator" ? " is-active" : ""}" data-reap-mode="simulator">Simulator</button>
-          <button type="button" class="stage-tab${mode === "gui" ? " is-active" : ""}" data-reap-mode="gui">Live GUI</button>
-          <button type="button" class="stage-tab${mode === "tui" ? " is-active" : ""}" data-reap-mode="tui">Live TUI</button>
+        <span class="stage-title">buildreap v1.1.0 · NTFS accounting</span>
+        <div class="stage-tabs" role="group" aria-label="BuildReap evidence mode">
+          <button type="button" class="stage-tab${mode === "gui" ? " is-active" : ""}" data-reap-mode="gui" aria-pressed="${mode === "gui" ? "true" : "false"}">${escapeHtml(t.tabGui)}</button>
+          <button type="button" class="stage-tab${mode === "tui" ? " is-active" : ""}" data-reap-mode="tui" aria-pressed="${mode === "tui" ? "true" : "false"}">${escapeHtml(t.tabTui)}</button>
+          <button type="button" class="stage-tab${mode === "sample" ? " is-active" : ""}" data-reap-mode="sample" aria-pressed="${mode === "sample" ? "true" : "false"}">${escapeHtml(t.tabSample)}</button>
         </div>
       </div>
       <div class="stage-body">${bodyHtml}</div>
@@ -427,8 +591,26 @@ export function mountBuildReapPlayground(stageEl) {
 
     stageEl.querySelectorAll("[data-reap-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        mode = btn.getAttribute("data-reap-mode") || "simulator";
-        render();
+        const nextMode = btn.getAttribute("data-reap-mode") || "gui";
+        if (nextMode !== mode) {
+          mode = nextMode;
+          render(`[data-reap-mode="${nextMode}"]`);
+        }
+      });
+    });
+
+    stageEl.querySelectorAll("[data-lightbox-src]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (onOpenLightbox) {
+          onOpenLightbox(
+            {
+              src: btn.getAttribute("data-lightbox-src"),
+              alt: btn.getAttribute("data-lightbox-alt"),
+              caption: btn.getAttribute("data-lightbox-caption"),
+            },
+            btn
+          );
+        }
       });
     });
 
@@ -443,7 +625,7 @@ export function mountBuildReapPlayground(stageEl) {
           shieldNotice = "";
           item.selected = !item.selected;
         }
-        render();
+        render(`[data-reap-id="${id}"]`);
       });
     });
 
@@ -453,19 +635,27 @@ export function mountBuildReapPlayground(stageEl) {
         const chosen = state.filter((i) => i.selected && !i.shielded);
         const totalMb = chosen.reduce((acc, i) => acc + i.mb, 0);
         const manifest = chosen.map((i) => `${i.path}:${i.mb}MiB`).join("|") || "EMPTY_PLAN";
-        const digest = await computeSha256Hex(manifest);
+        planDigest = await computeSha256Hex(manifest);
+        planChosenCount = chosen.length;
+        planTotalGiB = (totalMb / 1024).toFixed(2);
         shieldNotice = "";
-        planSummary = `plan_sha256: ${digest.slice(0, 32)}… | targets: ${chosen.length} | reclaim: ${(totalMb / 1024).toFixed(2)} GiB | TOCTOU locks: ARMED`;
-        render();
+        render("#reap-plan-btn");
       });
     }
+
+    restoreFocus(stageEl, focusSelector);
+  };
+
+  stageEl.__setArtifactMode = (nextMode, focusTarget = null) => {
+    mode = nextMode;
+    render(focusTarget || `[data-reap-mode="${nextMode}"]`);
   };
 
   render();
 }
 
 /* ==========================================================================
-   3. AegisFiles Live Instant-Search (Smart Arabic Normalization) & Journal
+   3. AegisFiles — Versioned Arabic RTL / Win11 Screenshots + Sample Search
    ========================================================================== */
 const INITIAL_AEGIS_FILES = [
   { id: "f1", name: "أحمد_تقرير_الأمان_2026.txt", size: "59 B", kind: "Arabic · UTF-8", hash: "sha256:9d4a…" },
@@ -484,16 +674,19 @@ function normalizeArabicSmart(str) {
     .replace(/ى/g, "ي");
 }
 
-export function mountAegisFilesPlayground(stageEl) {
+export function mountAegisFilesArtifact(stageEl, { getStrings, onOpenLightbox }) {
   if (!stageEl) return;
-  let mode = "explorer"; // explorer | win11 | rtl
+  let mode = "rtl"; // rtl | win11 | sample
   let query = "";
   let files = INITIAL_AEGIS_FILES.map((f) => ({ ...f }));
   let undoStack = [];
-  let journalStatus = "Journal clean (.rnj v2 idle) · Portable mode: 0 Registry writes";
+  let journalState = "idle"; // idle | renamed | undone
 
-  const render = () => {
-    const t0 = performance.now();
+  const render = (focusSelector = null, cursorPos = null) => {
+    const strings = getStrings();
+    const t = strings.artifacts.aegisfiles;
+    const p = strings.projects;
+
     const normQ = normalizeArabicSmart(query.trim());
     const matches = normQ
       ? files.filter(
@@ -502,46 +695,79 @@ export function mountAegisFilesPlayground(stageEl) {
             normalizeArabicSmart(f.kind).includes(normQ)
         )
       : files;
-    const elapsedMs = Math.max(0.1, performance.now() - t0).toFixed(1);
+
+    const journalText =
+      journalState === "renamed"
+        ? t.journalRenamed
+        : journalState === "undone"
+          ? t.journalUndone
+          : t.journalIdle;
 
     let bodyHtml = "";
-    if (mode === "win11") {
+    if (mode === "rtl" || mode === "win11") {
+      const isRtl = mode === "rtl";
+      const src = isRtl
+        ? "./assets/screenshots/aegisfiles-rtl.webp"
+        : "./assets/screenshots/aegisfiles-workspace.webp";
+      const alt = isRtl
+        ? "AegisFiles v1.3.2 native Arabic RTL layout on Windows 11"
+        : "AegisFiles v1.3.2 dark workspace on Windows 11";
+      const caption = isRtl ? t.rtlCaption : t.win11Caption;
+
       bodyHtml = `
-        <div class="stage-screenshot">
-          <img src="./assets/screenshots/aegisfiles-workspace.webp" alt="AegisFiles v1.3.2 dark workspace on Windows 11" width="1023" height="607" loading="lazy">
-        </div>
-      `;
-    } else if (mode === "rtl") {
-      bodyHtml = `
-        <div class="stage-screenshot">
-          <img src="./assets/screenshots/aegisfiles-rtl.webp" alt="AegisFiles v1.3.2 native Arabic RTL layout" width="1023" height="607" loading="lazy">
-        </div>
+        <figure class="artifact-figure">
+          <button
+            type="button"
+            class="screenshot-trigger"
+            id="aegis-img-trigger"
+            data-lightbox-src="${src}"
+            data-lightbox-alt="${escapeHtml(alt)}"
+            data-lightbox-caption="${escapeHtml(caption)}"
+            aria-label="${escapeHtml(p.openFullSize)} — ${escapeHtml(alt)}"
+          >
+            <img src="${src}" alt="${escapeHtml(alt)}" width="1023" height="607" loading="lazy">
+          </button>
+          <figcaption class="artifact-figcaption">
+            <span>${escapeHtml(caption)}</span>
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm screenshot-expand-btn"
+              id="aegis-fullsize-btn"
+              data-lightbox-src="${src}"
+              data-lightbox-alt="${escapeHtml(alt)}"
+              data-lightbox-caption="${escapeHtml(caption)}"
+            >
+              ${escapeHtml(p.openFullSize)}
+            </button>
+          </figcaption>
+        </figure>
       `;
     } else {
       bodyHtml = `
+        <p class="sample-disclaimer">${escapeHtml(t.sampleNote)}</p>
         <div class="aegis-search-row">
           <input
             type="text"
             id="aegis-search-input"
             class="aegis-search-input"
-            placeholder="Try English or Arabic: احمد  or  sha256  or  تقرير"
-            aria-label="Filter portable workspace files"
+            placeholder="${escapeHtml(t.searchPlaceholder)}"
+            aria-label="${escapeHtml(t.searchAria)}"
             autocomplete="off"
           >
-          <span class="aegis-latency" id="aegis-latency">${matches.length}/${files.length} · ${elapsedMs} ms</span>
+          <span class="aegis-latency" id="aegis-latency">${matches.length}/${files.length}</span>
         </div>
 
-        <div class="stage-tabs" role="group" aria-label="Quick search queries">
-          <button type="button" class="stage-tab" data-aegis-q="احمد">احمد (matches أحمد)</button>
+        <div class="stage-tabs" role="group" aria-label="Sample search queries">
+          <button type="button" class="stage-tab" data-aegis-q="احمد">احمد → أحمد</button>
           <button type="button" class="stage-tab" data-aegis-q="sha256">sha256</button>
           <button type="button" class="stage-tab" data-aegis-q="تقارير">تقارير</button>
-          <button type="button" class="stage-tab" data-aegis-q="">All</button>
+          <button type="button" class="stage-tab" data-aegis-q="">${escapeHtml(t.allBtn)}</button>
         </div>
 
         <div class="aegis-file-list" id="aegis-file-list">
           ${
             matches.length === 0
-              ? `<div class="aegis-file-row"><span class="aegis-file-meta">No files match "${escapeHtml(query)}".</span></div>`
+              ? `<div class="aegis-file-row"><span class="aegis-file-meta">${escapeHtml(t.noMatches)} "${escapeHtml(query)}".</span></div>`
               : matches
                   .map(
                     (f) => `
@@ -557,26 +783,26 @@ export function mountAegisFilesPlayground(stageEl) {
 
         <div class="scrub-controls">
           <button type="button" class="scrub-action-btn" id="aegis-rename-btn">
-            Simulate F2 Safe Rename (.rnj v2)
+            ${escapeHtml(t.renameBtn)}
           </button>
           <button type="button" class="stage-tab" id="aegis-undo-btn"${undoStack.length === 0 ? " disabled" : ""}>
-            Undo (Ctrl+Z) · ${undoStack.length}
+            ${escapeHtml(t.undoBtn)} (${undoStack.length})
           </button>
         </div>
 
         <div class="aegis-journal-bar" id="aegis-journal-status">
-          <span>${escapeHtml(journalStatus)}</span>
+          <span>${escapeHtml(journalText)}</span>
         </div>
       `;
     }
 
     stageEl.innerHTML = `
       <div class="stage-header">
-        <span class="stage-title">ahmed@ammar:~$ aegisfiles --portable</span>
-        <div class="stage-tabs" role="group" aria-label="AegisFiles preview mode">
-          <button type="button" class="stage-tab${mode === "explorer" ? " is-active" : ""}" data-aegis-mode="explorer">Live Search</button>
-          <button type="button" class="stage-tab${mode === "win11" ? " is-active" : ""}" data-aegis-mode="win11">Win11 UI</button>
-          <button type="button" class="stage-tab${mode === "rtl" ? " is-active" : ""}" data-aegis-mode="rtl">Arabic RTL</button>
+        <span class="stage-title">aegisfiles v1.3.2 · --portable</span>
+        <div class="stage-tabs" role="group" aria-label="AegisFiles evidence mode">
+          <button type="button" class="stage-tab${mode === "rtl" ? " is-active" : ""}" data-aegis-mode="rtl" aria-pressed="${mode === "rtl" ? "true" : "false"}">${escapeHtml(t.tabRtl)}</button>
+          <button type="button" class="stage-tab${mode === "win11" ? " is-active" : ""}" data-aegis-mode="win11" aria-pressed="${mode === "win11" ? "true" : "false"}">${escapeHtml(t.tabWin11)}</button>
+          <button type="button" class="stage-tab${mode === "sample" ? " is-active" : ""}" data-aegis-mode="sample" aria-pressed="${mode === "sample" ? "true" : "false"}">${escapeHtml(t.tabSample)}</button>
         </div>
       </div>
       <div class="stage-body">${bodyHtml}</div>
@@ -584,8 +810,26 @@ export function mountAegisFilesPlayground(stageEl) {
 
     stageEl.querySelectorAll("[data-aegis-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        mode = btn.getAttribute("data-aegis-mode") || "explorer";
-        render();
+        const nextMode = btn.getAttribute("data-aegis-mode") || "rtl";
+        if (nextMode !== mode) {
+          mode = nextMode;
+          render(`[data-aegis-mode="${nextMode}"]`);
+        }
+      });
+    });
+
+    stageEl.querySelectorAll("[data-lightbox-src]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (onOpenLightbox) {
+          onOpenLightbox(
+            {
+              src: btn.getAttribute("data-lightbox-src"),
+              alt: btn.getAttribute("data-lightbox-alt"),
+              caption: btn.getAttribute("data-lightbox-caption"),
+            },
+            btn
+          );
+        }
       });
     });
 
@@ -595,19 +839,15 @@ export function mountAegisFilesPlayground(stageEl) {
       inputEl.addEventListener("input", () => {
         query = inputEl.value;
         const pos = inputEl.selectionStart;
-        render();
-        const refocused = stageEl.querySelector("#aegis-search-input");
-        if (refocused) {
-          refocused.focus();
-          if (typeof pos === "number") refocused.setSelectionRange(pos, pos);
-        }
+        render("#aegis-search-input", pos);
       });
     }
 
     stageEl.querySelectorAll("[data-aegis-q]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        query = btn.getAttribute("data-aegis-q") || "";
-        render();
+        const qVal = btn.getAttribute("data-aegis-q") || "";
+        query = qVal;
+        render(`[data-aegis-q="${qVal.replace(/"/g, '\\"')}"]`);
       });
     });
 
@@ -619,8 +859,8 @@ export function mountAegisFilesPlayground(stageEl) {
         files = files.map((f, idx) =>
           idx === 0 ? { ...f, name: `أحمد_تقرير_الأمان_v${step}.txt`, hash: "journaled (.rnj)" } : f
         );
-        journalStatus = `.rnj v2 committed: renamed #1 safely (BiDi marks stripped) · Undo ready`;
-        render();
+        journalState = "renamed";
+        render("#aegis-rename-btn");
       });
     }
 
@@ -629,10 +869,25 @@ export function mountAegisFilesPlayground(stageEl) {
       undoBtn.addEventListener("click", () => {
         if (undoStack.length === 0) return;
         files = undoStack.pop();
-        journalStatus = `Handle-bound Undo restored previous filename cleanly (.rnj v2 rolled back)`;
-        render();
+        journalState = "undone";
+        render(undoStack.length > 0 ? "#aegis-undo-btn" : "#aegis-rename-btn");
       });
     }
+
+    if (focusSelector === "#aegis-search-input") {
+      const refocused = stageEl.querySelector("#aegis-search-input");
+      if (refocused) {
+        refocused.focus({ preventScroll: true });
+        if (typeof cursorPos === "number") refocused.setSelectionRange(cursorPos, cursorPos);
+      }
+    } else {
+      restoreFocus(stageEl, focusSelector);
+    }
+  };
+
+  stageEl.__setArtifactMode = (nextMode, focusTarget = null) => {
+    mode = nextMode;
+    render(focusTarget || `[data-aegis-mode="${nextMode}"]`);
   };
 
   render();

@@ -154,9 +154,22 @@ export async function runI18nContentTests(repoRoot, distDir) {
     }
   });
 
-  add("Open-source contributions validate ALL URLs and localize non-semver status badges in Arabic", () => {
+  add("Open-source contributions validate ALL URLs, separate shipped fixes/listings/open PRs, and credit RustyFiles visibly", () => {
     const rusty = dataMod.OSS_GROUPS.find((g) => g.repository === "gelenmedya/rustyfiles");
-    assert.ok(rusty && rusty.entries.length >= 3, "Expected >= 3 merged rustyfiles PRs");
+    assert.ok(rusty && rusty.entries.length === 3, "Expected 3 shipped rustyfiles bug fixes");
+    assert.equal(rusty.statusType, "shipped");
+
+    const listings = dataMod.OSS_GROUPS.find((g) => g.statusType === "listing");
+    assert.ok(listings && listings.entries.length === 2, "Expected 2 separate merged directory listings");
+
+    const openPrs = dataMod.OSS_GROUPS.find((g) => g.statusType === "open");
+    assert.ok(openPrs && openPrs.entries.length === 3, "Expected 3 separate open upstream PRs");
+
+    const aegis = dataMod.PROJECTS.find((p) => p.id === "aegisfiles");
+    assert.ok(
+      aegis && aegis.caseStudy?.contribution?.en.includes("rustyfiles") && aegis.summary.en.includes("rustyfiles"),
+      "AegisFiles must visibly credit RustyFiles in its summary and case study"
+    );
 
     for (const group of dataMod.OSS_GROUPS) {
       assertSafeHttpsUrl(group.repositoryUrl, `${group.id}.repositoryUrl`);

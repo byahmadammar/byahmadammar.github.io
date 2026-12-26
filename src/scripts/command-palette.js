@@ -18,7 +18,7 @@ export function createCommandPalette({
   onToggleLang,
   onOpenProject,
   onCopyText,
-  onFocusTerminal,
+  onJumpToSection,
 }) {
   if (!dialog) {
     return { open: () => {}, close: () => {}, refresh: () => {} };
@@ -28,6 +28,27 @@ export function createCommandPalette({
   let selectedIndex = 0;
   let lastTrigger = null;
   let flatItems = [];
+  let skipRestoreFocus = false;
+
+  const navigateSection = (href) => {
+    skipRestoreFocus = true;
+    close();
+    if (typeof onJumpToSection === "function") {
+      onJumpToSection(href);
+    } else {
+      const el = document.querySelector(href);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+        if (typeof el.focus === "function") el.focus({ preventScroll: true });
+      }
+    }
+  };
+
+  const statusMeta = (entry, strings) => {
+    if (entry.statusType === "shipped") return strings.oss.statusShipped;
+    if (entry.statusType === "listing") return strings.oss.statusListing;
+    return strings.oss.statusOpen;
+  };
 
   const buildItems = () => {
     const lang = getLang();
@@ -72,35 +93,27 @@ export function createCommandPalette({
         },
       },
       {
-        id: "action-terminal",
+        id: "action-projects",
         group: p.groupActions,
-        title: p.actionTerminal,
-        meta: "$ shell",
-        keywords: "terminal shell cli command prompt طرفية أوامر",
+        title: p.actionProjects,
+        meta: "#projects",
+        keywords: "projects case studies agentscrub buildreap aegisfiles مشاريع",
         icon: uiIcons.terminal,
-        run: () => {
-          close();
-          onFocusTerminal();
-        },
+        run: () => navigateSection("#projects"),
       },
     ];
 
     const navItems = [
-      { id: "nav-playgrounds", href: "#playgrounds", title: strings.nav.playgrounds, meta: "#playgrounds" },
-      { id: "nav-projects", href: "#bento-repos", title: strings.nav.projects, meta: "#bento-repos" },
+      { id: "nav-projects", href: "#projects", title: strings.nav.projects, meta: "#projects" },
+      { id: "nav-archive", href: "#archive", title: strings.nav.archive, meta: "#archive" },
       { id: "nav-oss", href: "#open-source", title: strings.nav.oss, meta: "#open-source" },
-      { id: "nav-engineering", href: "#engineering", title: strings.nav.focus, meta: "#engineering" },
       { id: "nav-contact", href: "#contact", title: strings.nav.contact, meta: "#contact" },
     ].map((item) => ({
       ...item,
       group: p.groupNav,
       keywords: `${item.title} ${item.meta}`,
       icon: uiIcons.arrowRight,
-      run: () => {
-        close();
-        const el = document.querySelector(item.href);
-        if (el) el.scrollIntoView({ behavior: "smooth" });
-      },
+      run: () => navigateSection(item.href),
     }));
 
     const projectItems = projects.map((proj) => ({
@@ -113,31 +126,26 @@ export function createCommandPalette({
         .join(" ")}`,
       icon: uiIcons.layers,
       run: () => {
+        skipRestoreFocus = true;
         close();
         onOpenProject(proj.id, lastTrigger);
       },
     }));
 
     const ossItems = ossGroups.flatMap((group) =>
-      group.entries.map((entry) => {
-        const repoBase = entry.repo.split("/").pop() || entry.repo;
-        const cleanTitle = entry.prLabel.toLowerCase().includes(repoBase.toLowerCase())
-          ? `${entry.repo} ${entry.prLabel.match(/#\d+/)?.[0] || ""}`.trim()
-          : `${entry.repo} · ${entry.prLabel}`;
-        return {
-          id: `oss-${entry.prLabel}`,
-          group: p.groupOss,
-          title: cleanTitle,
-          meta: entry.statusType === "merged" ? strings.oss.statusMerged : strings.oss.statusOpen,
-          keywords: `${entry.repo} ${entry.prLabel} ${entry.desc.en} ${entry.desc.ar} ${entry.statusType}`,
-          icon: entry.statusType === "merged" ? uiIcons.gitMerge : uiIcons.gitPullRequest,
-          run: () => {
-            close();
-            const url = safeHttpUrl(entry.prUrl);
-            if (url) window.open(url, "_blank", "noopener,noreferrer");
-          },
-        };
-      })
+      group.entries.map((entry) => ({
+        id: `oss-${entry.repo}-${entry.prLabel}`,
+        group: p.groupOss,
+        title: `${entry.repo} · ${entry.prLabel}`,
+        meta: statusMeta(entry, strings),
+        keywords: `${entry.repo} ${entry.prLabel} ${entry.desc.en} ${entry.desc.ar} ${entry.statusType}`,
+        icon: entry.statusType === "open" ? uiIcons.gitPullRequest : uiIcons.gitMerge,
+        run: () => {
+          close();
+          const url = safeHttpUrl(entry.prUrl);
+          if (url) window.open(url, "_blank", "noopener,noreferrer");
+        },
+      }))
     );
 
     return [...actions, ...projectItems, ...navItems, ...ossItems];
@@ -305,6 +313,7 @@ export function createCommandPalette({
 
   const open = (trigger = null) => {
     lastTrigger = trigger || document.activeElement;
+    skipRestoreFocus = false;
     query = "";
     selectedIndex = 0;
     renderShell();
@@ -328,9 +337,15 @@ export function createCommandPalette({
   };
 
   dialog.addEventListener("close", () => {
-    if (lastTrigger && typeof lastTrigger.focus === "function" && document.contains(lastTrigger)) {
+    if (
+      !skipRestoreFocus &&
+      lastTrigger &&
+      typeof lastTrigger.focus === "function" &&
+      document.contains(lastTrigger)
+    ) {
       lastTrigger.focus();
     }
+    skipRestoreFocus = false;
     lastTrigger = null;
   });
 

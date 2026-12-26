@@ -3,7 +3,7 @@
    Critical rules:
    1. Zero letter-spacing on all Arabic script to preserve cursive ligatures.
    2. Comfortable Arabic vertical cadence (1.75 body, 1.24 display headings).
-   3. Strict LTR isolation for code, playgrounds, constellation, slugs & versions.
+   3. Strict LTR isolation for code, terminal artifacts, slugs & versions.
    4. Clean horizontal mirroring for directional UI icons only.
    ========================================================================== */
 
@@ -19,7 +19,7 @@
 [dir="rtl"] {
   --font-display: var(--font-arabic);
   --font-body: var(--font-arabic);
-  --leading-display: 1.22;
+  --leading-display: 1.24;
   --leading-heading: 1.34;
   --leading-snug: 1.56;
   --leading-body: 1.75;
@@ -53,24 +53,28 @@
 [dir="rtl"] span,
 [dir="rtl"] dt,
 [dir="rtl"] dd,
+[dir="rtl"] summary,
+[dir="rtl"] figcaption,
 [dir="rtl"] .brand-name,
 [dir="rtl"] .nav-link,
 [dir="rtl"] .mobile-drawer-link,
 [dir="rtl"] .hero-eyebrow,
 [dir="rtl"] .hero-title,
 [dir="rtl"] .hero-lead,
-[dir="rtl"] .hero-stat-label,
-[dir="rtl"] .section-kicker,
 [dir="rtl"] .section-title,
 [dir="rtl"] .section-subtitle,
-[dir="rtl"] .problem-callout,
-[dir="rtl"] .problem-callout-label,
+[dir="rtl"] .case-fact-label,
+[dir="rtl"] .case-fact-text,
+[dir="rtl"] .upstream-credit,
 [dir="rtl"] .filter-btn,
+[dir="rtl"] .results-count,
 [dir="rtl"] .project-title,
-[dir="rtl"] .project-summary,
-[dir="rtl"] .project-description,
+[dir="rtl"] .archive-title,
+[dir="rtl"] .archive-summary,
 [dir="rtl"] .timeline-desc,
 [dir="rtl"] .oss-stat-pill,
+[dir="rtl"] .oss-group-title,
+[dir="rtl"] .oss-group-summary,
 [dir="rtl"] .scoop-title,
 [dir="rtl"] .pillar-title,
 [dir="rtl"] .pillar-desc,
@@ -85,34 +89,30 @@
 [dir="rtl"] .dialog-section-title,
 [dir="rtl"] .dialog-fact-label,
 [dir="rtl"] .dialog-fact-value,
+[dir="rtl"] .lightbox-caption,
 [dir="rtl"] .palette-group-title,
 [dir="rtl"] .palette-item-title,
 [dir="rtl"] .btn,
 [dir="rtl"] .control-btn,
 [dir="rtl"] .tag,
 [dir="rtl"] .badge,
-[dir="rtl"] .oss-badge,
+[dir="rtl"] .status-pill,
 [dir="rtl"] .oss-status,
 [dir="rtl"] .error-title,
 [dir="rtl"] .error-desc {
   letter-spacing: 0 !important;
 }
 
-[dir="rtl"] .hero-title {
-  text-transform: none;
-  line-height: 1.22;
-}
-
 [dir="rtl"] .hero-eyebrow,
-[dir="rtl"] .section-kicker,
-[dir="rtl"] .problem-callout-label,
+[dir="rtl"] .case-fact-label,
+[dir="rtl"] .install-disclosure-summary,
+[dir="rtl"] .results-count,
 [dir="rtl"] .badge,
-[dir="rtl"] .oss-badge,
+[dir="rtl"] .status-pill,
 [dir="rtl"] .oss-status,
 [dir="rtl"] .footer-heading,
 [dir="rtl"] .dialog-section-title,
 [dir="rtl"] .dialog-fact-label,
-[dir="rtl"] .dialog-subtitle,
 [dir="rtl"] .palette-group-title,
 [dir="rtl"] .project-meta,
 [dir="rtl"] .oss-commit-link {
@@ -120,8 +120,29 @@
   text-transform: none;
 }
 
-[dir="rtl"] .tag {
-  font-family: 'JetBrains Mono', 'Cairo', ui-monospace, system-ui, sans-serif;
+[dir="rtl"] .artifact-caption,
+[dir="rtl"] .sample-disclaimer,
+[dir="rtl"] .artifact-figcaption,
+[dir="rtl"] .case-evidence {
+  direction: rtl;
+  font-family: var(--font-arabic);
+}
+
+[dir="rtl"] .scrub-pane-head {
+  direction: rtl;
+  font-family: var(--font-arabic);
+}
+
+[dir="rtl"] .scrub-pane-head > span:last-child {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--font-mono);
+}
+
+[dir="rtl"] .stage-tab,
+[dir="rtl"] .scrub-action-btn,
+[dir="rtl"] .aegis-search-input {
+  font-family: var(--font-arabic);
 }
 
 [dir="rtl"] .brand-name,
@@ -129,7 +150,7 @@
 [dir="rtl"] .filter-btn,
 [dir="rtl"] .control-btn,
 [dir="rtl"] .badge,
-[dir="rtl"] .oss-badge,
+[dir="rtl"] .status-pill,
 [dir="rtl"] .oss-status,
 [dir="rtl"] .tag {
   line-height: 1.45;
@@ -137,9 +158,8 @@
 
 [dir="rtl"] .hero-lead,
 [dir="rtl"] .section-subtitle,
-[dir="rtl"] .project-summary,
-[dir="rtl"] .project-description,
-[dir="rtl"] .problem-callout,
+[dir="rtl"] .case-fact-text,
+[dir="rtl"] .archive-summary,
 [dir="rtl"] .timeline-desc,
 [dir="rtl"] .pillar-desc,
 [dir="rtl"] .contact-lead,
@@ -151,7 +171,7 @@
   inset-block-start: 0.78em;
 }
 
-/* Strict LTR Isolation for Code, Playgrounds, Constellation, Slugs & Versions */
+/* Strict LTR Isolation for Code, Terminal Artifacts, Slugs & Versions */
 [dir="rtl"] .tech-token,
 [dir="rtl"] code,
 [dir="rtl"] kbd,
@@ -159,15 +179,13 @@
 [dir="rtl"] pre,
 [dir="rtl"] .repo-slug,
 [dir="rtl"] .brand-handle,
+[dir="rtl"] .hero-handle,
 [dir="rtl"] .oss-version,
-[dir="rtl"] .playground-num,
-[dir="rtl"] .pillar-index,
 [dir="rtl"] .filter-count,
 [dir="rtl"] .timeline-repo,
 [dir="rtl"] .timeline-date,
 [dir="rtl"] .snippet-bar,
-[dir="rtl"] .constellation-stage,
-[dir="rtl"] .playground-stage,
+[dir="rtl"] .artifact-stage,
 [dir="rtl"] .error-code {
   direction: ltr;
   unicode-bidi: isolate;

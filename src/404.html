@@ -11,7 +11,7 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
   >
-  <meta name="theme-color" content="#050811">
+  <meta name="theme-color" content="#0B0E14">
   <meta name="color-scheme" content="dark light">
   <meta name="build-date" content="{{BUILD_DATE}}">
 
@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
   >
 
   <script src="{{BASE_PATH}}/scripts/bootstrap.js"></script>
@@ -42,11 +42,10 @@
     <div class="container site-header-inner">
       <a class="brand-link" href="{{BASE_PATH}}/">
         <span class="brand-mark" data-monogram-slot aria-hidden="true">
-          <img src="{{BASE_PATH}}/assets/svg/monogram.svg" alt="" width="32" height="32">
+          <img src="{{BASE_PATH}}/assets/svg/monogram.svg" alt="" width="28" height="28">
         </span>
         <span class="brand-text">
           <span class="brand-name" id="brand-name">Ahmed Ammar</span>
-          <span class="brand-handle">@byahmadammar</span>
         </span>
         <span class="sr-only" data-i18n="nav.portfolioHomeSuffix"> — Return to portfolio home</span>
       </a>
@@ -80,8 +79,8 @@
       <p class="error-code" data-i18n="error404.code">404</p>
       <h1 class="error-title" id="error-title" data-i18n="error404.title">Route not found</h1>
       <p class="error-desc" data-i18n="error404.desc">
-        The page or resource you requested does not exist at this address. Return to the main portfolio index
-        to browse featured projects and open-source work.
+        The page or resource you requested does not exist at this address. Return to Ahmed Ammar's portfolio to
+        inspect projects and open-source work.
       </p>
       <div class="error-actions">
         <a class="btn btn--primary" href="{{BASE_PATH}}/">
@@ -100,10 +99,10 @@
     <div class="container">
       <div class="footer-meta">
         <p class="footer-note" data-i18n="footer.copyright">
-          © 2026 Ahmed Ammar (@byahmadammar). Built with vanilla HTML, logical CSS, and zero runtime bloat.
+          © 2026 Ahmed Ammar (@byahmadammar). Built with vanilla HTML, logical CSS, and zero runtime dependencies.
         </p>
         <p class="footer-note" data-i18n="footer.domainNote">
-          GitHub Pages ready · Single-config domain architecture
+          GitHub Pages · Single-config domain architecture
         </p>
       </div>
     </div>

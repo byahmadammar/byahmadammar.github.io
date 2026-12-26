@@ -1,10 +1,10 @@
 /**
  * Main Portfolio Application Controller — Ahmed Ammar (@byahmadammar)
- * - Interactive 3D-feel Hero Systems Constellation / Topology Graph.
- * - 3 Real In-Browser Interactive Product Playgrounds (AgentScrub, BuildReap, AegisFiles).
- * - Asymmetric Spotlight Bento Showcase for remaining repos + Architecture Specs Modal.
- * - Factual Open-Source Impact Wall (5 Merged vs 3 Pending Review) + Scoop Switcher.
- * - Desktop Ctrl+K Command Palette + Compact Mobile Drawer with integrated search.
+ * - Short opening -> 3 compact case studies (#projects) with inspectable artifacts.
+ * - Compact searchable archive (#archive) of the 7 remaining projects with exact visible counts.
+ * - Separated Open-Source Contributions (#open-source): Shipped Bug Fixes, Merged Listings, Open PRs.
+ * - Accessible Screenshot Lightbox (<dialog id="lightbox-dialog">), Architecture Specs Dialog,
+ *   Command Palette (Ctrl+K), and focus-safe Mobile Drawer.
  */
 
 import {
@@ -27,13 +27,107 @@ import {
 import { initThemeControl } from "./theme.js";
 import { createProjectModal } from "./modal.js";
 import { createCommandPalette } from "./command-palette.js";
-import { initHeroConstellation } from "./constellation.js";
 import {
-  mountAegisFilesPlayground,
-  mountAgentScrubPlayground,
-  mountBuildReapPlayground,
+  mountAegisFilesArtifact,
+  mountAgentScrubArtifact,
+  mountBuildReapArtifact,
 } from "./playgrounds.js";
 import { escapeHtml, renderBidiHtml, safeHttpUrl } from "./sanitize.js";
+
+const FEATURED_PROJECTS = PROJECTS.filter((p) => p.featured);
+const ARCHIVE_PROJECTS = PROJECTS.filter((p) => !p.featured);
+
+function createLightbox({ dialog, uiIcons, getStrings }) {
+  if (!dialog) return { open: () => {}, close: () => {}, refresh: () => {} };
+  let activeData = null;
+  let lastTrigger = null;
+
+  const render = () => {
+    if (!activeData) return;
+    const p = getStrings().projects;
+    const safeSrc = escapeHtml(activeData.src || "");
+    const safeAlt = escapeHtml(activeData.alt || "");
+    const safeCaption = escapeHtml(activeData.caption || "");
+
+    dialog.setAttribute("aria-label", p.lightboxLabel);
+    dialog.innerHTML = `
+      <div class="lightbox-surface">
+        <header class="lightbox-header">
+          <p class="lightbox-caption" id="lightbox-caption">${safeCaption}</p>
+          <div class="lightbox-header-actions">
+            <a class="btn btn--secondary btn--sm" href="${safeSrc}" target="_blank" rel="noopener noreferrer">
+              <span>${escapeHtml(p.lightboxOpenRaw)}</span>
+              ${uiIcons.external}
+            </a>
+            <button
+              type="button"
+              class="dialog-close"
+              id="lightbox-close"
+              aria-label="${escapeHtml(p.lightboxClose)}"
+            >
+              ${uiIcons.close}
+            </button>
+          </div>
+        </header>
+        <div class="lightbox-viewport">
+          <img class="lightbox-image" src="${safeSrc}" alt="${safeAlt}">
+        </div>
+      </div>
+    `;
+
+    const closeBtn = dialog.querySelector("#lightbox-close");
+    if (closeBtn) closeBtn.addEventListener("click", () => close());
+  };
+
+  const open = (data, trigger = null) => {
+    if (!data || !data.src) return;
+    activeData = data;
+    lastTrigger = trigger || document.activeElement;
+    render();
+    dialog.setAttribute("aria-labelledby", "lightbox-caption");
+    dialog.removeAttribute("aria-label");
+
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+
+    const closeBtn = dialog.querySelector("#lightbox-close");
+    if (closeBtn) closeBtn.focus();
+  };
+
+  const close = () => {
+    if (typeof dialog.close === "function" && dialog.open) {
+      dialog.close();
+    } else {
+      dialog.removeAttribute("open");
+    }
+  };
+
+  dialog.addEventListener("close", () => {
+    activeData = null;
+    dialog.removeAttribute("aria-labelledby");
+    dialog.setAttribute("aria-label", getStrings().projects.lightboxLabel);
+    if (lastTrigger && typeof lastTrigger.focus === "function" && document.contains(lastTrigger)) {
+      lastTrigger.focus();
+    }
+    lastTrigger = null;
+  });
+
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) close();
+  });
+
+  return {
+    open,
+    close,
+    refresh: () => {
+      if (dialog.open && activeData) render();
+      else dialog.setAttribute("aria-label", getStrings().projects.lightboxLabel);
+    },
+  };
+}
 
 function initPortfolio() {
   let currentLang = applyLanguageAttributes(resolveInitialLang(), {
@@ -68,6 +162,25 @@ function initPortfolio() {
 
   const getLang = () => currentLang;
   const getStrings = () => getStringsForLang(currentLang);
+
+  const jumpToSection = (href) => {
+    if (!href || !href.startsWith("#")) return;
+    const id = href.slice(1);
+    const target = document.getElementById(id);
+    if (!target) return;
+    if (window.history && typeof window.history.pushState === "function") {
+      try {
+        window.history.pushState(null, "", href);
+      } catch {
+        // Ignore non-HTTP history errors
+      }
+    }
+    if (!target.hasAttribute("tabindex")) {
+      target.setAttribute("tabindex", "-1");
+    }
+    target.scrollIntoView({ behavior: "smooth" });
+    target.focus({ preventScroll: true });
+  };
 
   const copyText = async (text, triggerBtn = null) => {
     const t = getStrings();
@@ -114,20 +227,6 @@ function initPortfolio() {
     }
   };
 
-  // Spotlight cursor tracking for Bento cards & Playgrounds (CSSOM custom properties only).
-  const attachSpotlight = (root) => {
-    if (!root) return;
-    root.querySelectorAll(".bento-card, .playground-shell").forEach((card) => {
-      if (card.dataset.spotBound === "1") return;
-      card.dataset.spotBound = "1";
-      card.addEventListener("pointermove", (ev) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${Math.round(ev.clientX - rect.left)}px`);
-        card.style.setProperty("--my", `${Math.round(ev.clientY - rect.top)}px`);
-      });
-    });
-  };
-
   // Inject AA monogram SVG into brand slots.
   document.querySelectorAll("[data-monogram-slot]").forEach((slot) => {
     slot.innerHTML = MONOGRAM_SVG;
@@ -149,9 +248,6 @@ function initPortfolio() {
     if (el) el.innerHTML = svg;
   }
 
-  // Initialize Hero 3D Systems Constellation centerpiece.
-  initHeroConstellation(document.getElementById("hero-constellation"));
-
   const modal = createProjectModal({
     dialog: document.getElementById("project-dialog"),
     projects: PROJECTS,
@@ -160,6 +256,12 @@ function initPortfolio() {
     getLang,
     getStrings,
     onCopyText: copyText,
+  });
+
+  const lightbox = createLightbox({
+    dialog: document.getElementById("lightbox-dialog"),
+    uiIcons: UI_ICONS,
+    getStrings,
   });
 
   const themeController = initThemeControl({
@@ -190,10 +292,7 @@ function initPortfolio() {
     onToggleLang: () => toggleLanguage(),
     onOpenProject: (id, trigger) => modal.open(id, trigger),
     onCopyText: copyText,
-    onFocusTerminal: () => {
-      const el = document.getElementById("playgrounds");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    },
+    onJumpToSection: jumpToSection,
   });
 
   const paletteBtn = document.getElementById("palette-toggle");
@@ -201,7 +300,7 @@ function initPortfolio() {
     paletteBtn.addEventListener("click", () => palette.open(paletteBtn));
   }
 
-  // Mobile navigation drawer with integrated search & focus trap.
+  // Mobile navigation drawer with integrated archive search & destination focus transfer.
   const menuBtn = document.getElementById("mobile-menu-btn");
   const mobileDrawer = document.getElementById("mobile-drawer");
   const drawerBackdrop = document.getElementById("mobile-drawer-backdrop");
@@ -240,10 +339,9 @@ function initPortfolio() {
       event.preventDefault();
       projectSearchQuery = mobileSearchInput.value.trim();
       if (searchInput) searchInput.value = projectSearchQuery;
-      setDrawerOpen(false);
-      renderBentoGrid({ announceFilter: true });
-      const target = document.getElementById("bento-repos");
-      if (target) target.scrollIntoView({ behavior: "smooth" });
+      setDrawerOpen(false, { restoreFocus: false });
+      renderArchiveGrid({ announceFilter: true });
+      jumpToSection("#archive");
     });
   }
 
@@ -263,7 +361,12 @@ function initPortfolio() {
 
     mobileDrawer.addEventListener("click", (event) => {
       const target = event.target;
-      if (target instanceof Element && target.closest("a")) setDrawerOpen(false);
+      const link = target instanceof Element ? target.closest("a[href^='#']") : null;
+      if (!link) return;
+      event.preventDefault();
+      const href = link.getAttribute("href");
+      setDrawerOpen(false, { restoreFocus: false });
+      jumpToSection(href);
     });
 
     document.addEventListener("keydown", (event) => {
@@ -284,22 +387,7 @@ function initPortfolio() {
     }
   }
 
-  // Render hero telemetry stats & brand name.
-  const renderHeroDynamic = () => {
-    const statsEl = document.getElementById("hero-telemetry");
-    if (statsEl) {
-      statsEl.innerHTML = SITE_PROFILE.heroStats
-        .map(
-          (item) => `
-            <a class="hero-stat" href="${escapeHtml(item.href)}">
-              <span class="hero-stat-num tabular-nums"><bdi dir="ltr">${escapeHtml(item.value)}</bdi></span>
-              <span class="hero-stat-label">${escapeHtml(item.label[currentLang])}</span>
-            </a>
-          `
-        )
-        .join("");
-    }
-
+  const renderBrandNames = () => {
     const brandNameEl = document.getElementById("brand-name");
     if (brandNameEl) brandNameEl.textContent = SITE_PROFILE.name[currentLang];
     const footerBrandNameEl = document.getElementById("footer-brand-name");
@@ -307,24 +395,26 @@ function initPortfolio() {
   };
 
   const buildMetaHtml = (project) => {
-    const parts = [
-      `<span class="tabular-nums" dir="ltr">${escapeHtml(project.index)}</span>`,
-      `<span class="project-meta-sep" aria-hidden="true">/</span>`,
-      `<span dir="ltr">${escapeHtml(project.primaryLanguage)}</span>`,
-    ];
+    const parts = [`<span dir="ltr">${escapeHtml(project.primaryLanguage)}</span>`];
     if (project.license) {
       parts.push(
         `<span class="project-meta-sep" aria-hidden="true">·</span>`,
         `<span dir="ltr">${escapeHtml(project.license)}</span>`
       );
     }
+    if (project.releasesUrl) {
+      parts.push(
+        `<span class="project-meta-sep" aria-hidden="true">·</span>`,
+        `<span dir="ltr">${escapeHtml(project.status[currentLang])}</span>`
+      );
+    }
     return parts.join("");
   };
 
-  const buildSnippetHtml = (project) => {
+  const buildSnippetHtml = (project, { collapsible = false } = {}) => {
     const t = getStrings().projects;
     if (!project.installSnippet) return "";
-    return `
+    const bar = `
       <div class="snippet-bar">
         <code class="snippet-code">${escapeHtml(project.installSnippet)}</code>
         <button
@@ -338,56 +428,13 @@ function initPortfolio() {
         </button>
       </div>
     `;
-  };
-
-  const buildTagsHtml = (project) =>
-    project.tags
-      .slice(0, 4)
-      .map((tag) => {
-        const label = typeof tag === "string" ? tag : tag[currentLang];
-        const isTech = typeof tag === "string" ? true : Boolean(tag.isTech);
-        const dirAttr = isTech ? ' dir="ltr"' : "";
-        return `<li class="tag"${dirAttr}>${renderBidiHtml(label, isTech ? "en" : currentLang)}</li>`;
-      })
-      .join("");
-
-  const buildActionsHtml = (project) => {
-    const t = getStrings().projects;
-    const actions = [
-      `
-        <button
-          type="button"
-          class="btn btn--secondary btn--sm"
-          id="inspect-${escapeHtml(project.id)}"
-          data-project-inspect="${escapeHtml(project.id)}"
-        >
-          ${UI_ICONS.layers}
-          <span>${escapeHtml(t.inspectBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
-        </button>
-      `,
-    ];
-
-    const safeRepoUrl = safeHttpUrl(project.repoUrl);
-    if (safeRepoUrl) {
-      actions.push(`
-        <a class="btn btn--ghost btn--sm" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
-          ${UI_ICONS.github}
-          <span>${escapeHtml(t.repoBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
-          ${UI_ICONS.arrowUpRight}
-        </a>
-      `);
-    }
-
-    const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
-    if (safeReleasesUrl) {
-      actions.push(`
-        <a class="btn btn--ghost btn--sm" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
-          <span>${escapeHtml(t.releaseBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
-          ${UI_ICONS.external}
-        </a>
-      `);
-    }
-    return actions.join("");
+    if (!collapsible) return bar;
+    return `
+      <details class="install-disclosure">
+        <summary class="install-disclosure-summary">${escapeHtml(t.labelInstall)}</summary>
+        <div class="install-disclosure-body">${bar}</div>
+      </details>
+    `;
   };
 
   const wireCommonButtons = (root) => {
@@ -404,65 +451,152 @@ function initPortfolio() {
         if (text) copyText(text, btn);
       });
     });
+    root.querySelectorAll("[data-demo-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-demo-jump");
+        const stage = document.getElementById(`stage-${id}`);
+        if (stage && typeof stage.__setArtifactMode === "function") {
+          const focusTarget =
+            id === "agentscrub"
+              ? "#scrub-run-btn"
+              : id === "buildreap"
+                ? "[data-reap-id]"
+                : "#aegis-search-input";
+          stage.__setArtifactMode("sample", focusTarget);
+          stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    });
   };
 
-  // Render the 3 Interactive Live Product Playgrounds (AgentScrub, BuildReap, AegisFiles)
-  const renderPlaygrounds = () => {
-    const stack = document.getElementById("playgrounds-stack");
+  // Render the 3 Compact Case Studies (AgentScrub, BuildReap, AegisFiles)
+  const renderCaseStudies = () => {
+    const stack = document.getElementById("case-studies");
     if (!stack) return;
     const t = getStrings().projects;
-    const flagships = PROJECTS.filter((p) => p.featured);
 
-    stack.innerHTML = flagships
-      .map((project) => {
-        const markSvg = PROJECT_MARKS[project.id] || "";
-        return `
-          <article class="playground-shell" id="playground-${escapeHtml(project.id)}">
-            <div class="playground-grid">
-              <div class="playground-info">
-                <div class="playground-kicker">
-                  <span class="playground-num">${escapeHtml(project.index)} / PLAYGROUND</span>
-                  <span class="badge badge--signal">${renderBidiHtml(project.status[currentLang], currentLang)}</span>
+    stack.innerHTML = FEATURED_PROJECTS.map((project) => {
+      const markSvg = PROJECT_MARKS[project.id] || "";
+      const cs = project.caseStudy;
+      const safeRepoUrl = safeHttpUrl(project.repoUrl);
+      const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
+
+      const creditHtml =
+        cs && cs.upstreamCredit
+          ? `
+            <p class="upstream-credit">
+              ${renderBidiHtml(cs.upstreamCredit[currentLang], currentLang)}
+              <a href="${escapeHtml(safeHttpUrl(cs.upstreamCredit.url) || "#")}" target="_blank" rel="noopener noreferrer" dir="ltr">
+                ${escapeHtml(cs.upstreamCredit.repo)}
+              </a>
+            </p>
+          `
+          : "";
+
+      const actionItems = [];
+      if (safeRepoUrl) {
+        actionItems.push(`
+          <a class="btn btn--primary btn--sm" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
+            ${UI_ICONS.github}
+            <span>${escapeHtml(t.repoBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+            ${UI_ICONS.arrowUpRight}
+          </a>
+        `);
+      }
+      if (safeReleasesUrl) {
+        actionItems.push(`
+          <a class="btn btn--secondary btn--sm" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
+            <span>${escapeHtml(t.releaseBtn)} (${escapeHtml(project.status[currentLang])})<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+            ${UI_ICONS.external}
+          </a>
+        `);
+      }
+      actionItems.push(`
+        <button
+          type="button"
+          class="btn btn--secondary btn--sm"
+          data-demo-jump="${escapeHtml(project.id)}"
+        >
+          ${UI_ICONS.terminal}
+          <span>${escapeHtml(t.demoBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+        </button>
+      `);
+      actionItems.push(`
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          id="inspect-${escapeHtml(project.id)}"
+          data-project-inspect="${escapeHtml(project.id)}"
+        >
+          ${UI_ICONS.layers}
+          <span>${escapeHtml(t.inspectBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+        </button>
+      `);
+
+      const evidenceHtml =
+        cs && cs.evidence
+          ? `<p class="case-evidence">${renderBidiHtml(cs.evidence[currentLang], currentLang)}</p>`
+          : "";
+
+      return `
+        <article class="case-study" id="case-${escapeHtml(project.id)}">
+          <div class="case-study-grid">
+            <div class="case-study-narrative">
+              <header class="case-study-header">
+                <div class="project-mark" aria-hidden="true">${markSvg}</div>
+                <div class="project-heading-group">
+                  <h3 class="project-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
+                  <div class="project-meta">${buildMetaHtml(project)}</div>
                 </div>
+              </header>
 
-                <div class="playground-title-row">
-                  <div class="project-mark" aria-hidden="true">${markSvg}</div>
-                  <div class="project-heading-group">
-                    <h3 class="project-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
-                    <div class="project-meta">${buildMetaHtml(project)}</div>
-                  </div>
+              ${evidenceHtml}
+
+              <dl class="case-facts">
+                <div class="case-fact">
+                  <dt class="case-fact-label">${escapeHtml(t.labelProblem)}</dt>
+                  <dd class="case-fact-text">${renderBidiHtml(cs.problem[currentLang], currentLang)}</dd>
                 </div>
-
-                <div class="problem-callout">
-                  <span class="problem-callout-label">${escapeHtml(t.problemLabel)}</span>
-                  ${renderBidiHtml(project.problemSolved[currentLang], currentLang)}
+                <div class="case-fact">
+                  <dt class="case-fact-label">${escapeHtml(t.labelBuilt)}</dt>
+                  <dd class="case-fact-text">${renderBidiHtml(cs.contribution[currentLang], currentLang)}</dd>
                 </div>
+                <div class="case-fact">
+                  <dt class="case-fact-label">${escapeHtml(t.labelDecision)}</dt>
+                  <dd class="case-fact-text">${renderBidiHtml(cs.decision[currentLang], currentLang)}</dd>
+                </div>
+              </dl>
 
-                <p class="project-summary">${renderBidiHtml(project.summary[currentLang], currentLang)}</p>
+              ${creditHtml}
 
-                ${buildSnippetHtml(project)}
+              <div class="project-actions">${actionItems.join("")}</div>
 
-                <ul class="project-tags">${buildTagsHtml(project)}</ul>
-
-                <div class="project-actions">${buildActionsHtml(project)}</div>
-              </div>
-
-              <div class="playground-stage" id="stage-${escapeHtml(project.id)}"></div>
+              ${buildSnippetHtml(project, { collapsible: true })}
             </div>
-          </article>
-        `;
-      })
-      .join("");
 
-    mountAgentScrubPlayground(document.getElementById("stage-agentscrub"), { onCopyText: copyText });
-    mountBuildReapPlayground(document.getElementById("stage-buildreap"));
-    mountAegisFilesPlayground(document.getElementById("stage-aegisfiles"));
+            <div class="artifact-stage" id="stage-${escapeHtml(project.id)}"></div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    mountAgentScrubArtifact(document.getElementById("stage-agentscrub"), {
+      getStrings,
+      onCopyText: copyText,
+    });
+    mountBuildReapArtifact(document.getElementById("stage-buildreap"), {
+      getStrings,
+      onOpenLightbox: (data, trigger) => lightbox.open(data, trigger),
+    });
+    mountAegisFilesArtifact(document.getElementById("stage-aegisfiles"), {
+      getStrings,
+      onOpenLightbox: (data, trigger) => lightbox.open(data, trigger),
+    });
 
     wireCommonButtons(stack);
-    attachSpotlight(stack);
   };
 
-  // Filterable Asymmetric Bento Grid for remaining repos (or all 10 when searching/filtering)
+  // Compact Searchable Archive (Strictly the 7 remaining projects; visible count == rendered cards)
   const syncFilterStates = () => {
     const bar = document.getElementById("project-filters");
     if (!bar) return;
@@ -478,13 +612,16 @@ function initPortfolio() {
     const bar = document.getElementById("project-filters");
     if (!bar) return;
 
-    const prevId = document.activeElement && bar.contains(document.activeElement) ? document.activeElement.id : null;
+    const prevId =
+      document.activeElement && bar.contains(document.activeElement)
+        ? document.activeElement.id
+        : null;
 
     bar.innerHTML = PROJECT_CATEGORIES.map((category) => {
       const count =
         category.id === "all"
-          ? PROJECTS.length
-          : PROJECTS.filter((p) => p.category === category.id).length;
+          ? ARCHIVE_PROJECTS.length
+          : ARCHIVE_PROJECTS.filter((p) => p.category === category.id).length;
       const active = activeCategory === category.id;
       return `
         <button
@@ -506,7 +643,7 @@ function initPortfolio() {
         if (next === activeCategory) return;
         activeCategory = next;
         syncFilterStates();
-        renderBentoGrid({ announceFilter: true });
+        renderArchiveGrid({ announceFilter: true });
       });
     });
 
@@ -520,20 +657,19 @@ function initPortfolio() {
     searchInput.addEventListener("input", () => {
       projectSearchQuery = searchInput.value;
       if (mobileSearchInput) mobileSearchInput.value = projectSearchQuery;
-      renderBentoGrid({ announceFilter: false });
+      renderArchiveGrid({ announceFilter: false });
     });
   }
 
-  const renderBentoGrid = ({ announceFilter = false } = {}) => {
+  const renderArchiveGrid = ({ announceFilter = false } = {}) => {
     const grid = document.getElementById("projects-grid");
     const statusEl = document.getElementById("projects-filter-status");
     if (!grid) return;
 
     const t = getStrings().projects;
     const q = projectSearchQuery.trim().toLowerCase();
-    const isFiltered = activeCategory !== "all" || q !== "";
 
-    const allMatches = PROJECTS.filter((project) => {
+    const displayed = ARCHIVE_PROJECTS.filter((project) => {
       if (activeCategory !== "all" && project.category !== activeCategory) return false;
       if (!q) return true;
       const hay = [
@@ -553,12 +689,10 @@ function initPortfolio() {
       return hay.includes(q);
     });
 
-    const displayed = isFiltered ? allMatches : allMatches.filter((p) => !p.featured);
-
     if (statusEl) {
       const statusText = getTranslation(currentLang, "projects.filterStatus", {
-        count: allMatches.length,
-        total: PROJECTS.length,
+        count: displayed.length,
+        total: ARCHIVE_PROJECTS.length,
       });
       statusEl.textContent = statusText;
       if (announceFilter) announce(statusText);
@@ -581,7 +715,9 @@ function initPortfolio() {
           if (searchInput) searchInput.value = "";
           if (mobileSearchInput) mobileSearchInput.value = "";
           syncFilterStates();
-          renderBentoGrid({ announceFilter: true });
+          renderArchiveGrid({ announceFilter: true });
+          const allBtn = document.getElementById("filter-all");
+          if (allBtn) allBtn.focus();
         });
       }
       return;
@@ -589,51 +725,71 @@ function initPortfolio() {
 
     grid.innerHTML = displayed
       .map((project) => {
-        const spanClass =
-          displayed.length === 1
-            ? "bento-span-6"
-            : isFiltered
-              ? "bento-span-3"
-              : project.bentoSpan || "bento-span-3";
         const badgeClass =
-          project.status.tone === "signal" ? "badge badge--signal" : "badge badge--neutral";
-        const markSvg = PROJECT_MARKS[project.id] || "";
+          project.publiclyIndexed ? "status-pill status-pill--public" : "status-pill status-pill--private";
+        const safeRepoUrl = safeHttpUrl(project.repoUrl);
+        const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
+
+        const actions = [];
+        if (safeRepoUrl) {
+          actions.push(`
+            <a class="archive-link" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
+              ${UI_ICONS.github}
+              <span>${escapeHtml(t.repoBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+              ${UI_ICONS.arrowUpRight}
+            </a>
+          `);
+        }
+        if (safeReleasesUrl) {
+          actions.push(`
+            <a class="archive-link" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
+              <span>${escapeHtml(t.releaseBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+              ${UI_ICONS.external}
+            </a>
+          `);
+        }
+        actions.push(`
+          <button
+            type="button"
+            class="archive-link archive-link--btn"
+            id="inspect-${escapeHtml(project.id)}"
+            data-project-inspect="${escapeHtml(project.id)}"
+          >
+            ${UI_ICONS.layers}
+            <span>${escapeHtml(t.inspectBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
+          </button>
+        `);
 
         return `
-          <article class="bento-card bento-repo-card ${spanClass}" data-project-id="${escapeHtml(project.id)}">
-            <header class="project-card-header">
-              <div class="project-identity">
-                <div class="project-mark" aria-hidden="true">${markSvg}</div>
-                <div class="project-heading-group">
-                  <h3 class="project-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
-                  <div class="project-meta">${buildMetaHtml(project)}</div>
-                </div>
+          <article class="archive-card" data-project-id="${escapeHtml(project.id)}">
+            <header class="archive-card-header">
+              <div class="archive-card-title-group">
+                <h3 class="archive-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
+                <div class="project-meta">${buildMetaHtml(project)}</div>
               </div>
               <span class="${badgeClass}">${renderBidiHtml(project.status[currentLang], currentLang)}</span>
             </header>
 
-            <p class="project-summary">${renderBidiHtml(project.problemSolved[currentLang], currentLang)}</p>
+            <p class="archive-summary">${renderBidiHtml(project.problemSolved[currentLang], currentLang)}</p>
 
-            ${buildSnippetHtml(project)}
-
-            <ul class="project-tags">${buildTagsHtml(project)}</ul>
-
-            <div class="project-actions">${buildActionsHtml(project)}</div>
+            <div class="archive-card-footer">
+              <div class="archive-actions">${actions.join("")}</div>
+              ${buildSnippetHtml(project, { collapsible: true })}
+            </div>
           </article>
         `;
       })
       .join("");
 
     wireCommonButtons(grid);
-    attachSpotlight(grid);
   };
 
-  // Open-Source Impact Wall
+  // Open-Source Contributions — Strictly Separated: Shipped Bug Fixes, Merged Listings, Open PRs
   const allOssEntries = OSS_GROUPS.flatMap((group) =>
     group.entries.map((entry) => ({
       ...entry,
-      groupRepo: group.repository,
-      groupUrl: group.repositoryUrl,
+      groupId: group.id,
+      groupTitle: group.title,
     }))
   );
 
@@ -651,6 +807,11 @@ function initPortfolio() {
   const renderOssFilters = () => {
     const bar = document.getElementById("oss-filters");
     if (!bar) return;
+
+    const prevId =
+      document.activeElement && bar.contains(document.activeElement)
+        ? document.activeElement.id
+        : null;
 
     bar.innerHTML = OSS_FILTERS.map((f) => {
       const count =
@@ -681,6 +842,59 @@ function initPortfolio() {
         renderOssWall({ announceFilter: true });
       });
     });
+
+    if (prevId) {
+      const restored = document.getElementById(prevId);
+      if (restored) restored.focus();
+    }
+  };
+
+  const renderOssEntry = (entry, t) => {
+    const statusCls =
+      entry.statusType === "shipped"
+        ? "oss-status oss-status--shipped"
+        : entry.statusType === "listing"
+          ? "oss-status oss-status--listing"
+          : "oss-status oss-status--open";
+    const statusLabel =
+      entry.statusType === "shipped"
+        ? t.statusShipped
+        : entry.statusType === "listing"
+          ? t.statusListing
+          : t.statusOpen;
+    const statusIcon = entry.statusType === "open" ? UI_ICONS.gitPullRequest : UI_ICONS.gitMerge;
+
+    const versionLabel =
+      typeof entry.version === "string" ? entry.version : entry.version[currentLang];
+    const safePrUrl = safeHttpUrl(entry.prUrl) || "#";
+    const safeReleaseUrl = safeHttpUrl(entry.releaseUrl);
+    const safeRepoUrl = safeHttpUrl(`https://github.com/${entry.repo}`) || "#";
+
+    const releasePill = safeReleaseUrl
+      ? `<a class="oss-version oss-version-link" href="${escapeHtml(safeReleaseUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(t.releaseNotesPrefix)} ${escapeHtml(versionLabel)}">${escapeHtml(versionLabel)}</a>`
+      : "";
+
+    return `
+      <article class="oss-entry" data-oss-status="${escapeHtml(entry.statusType)}">
+        <header class="timeline-header">
+          <div class="timeline-repo-group">
+            <a class="timeline-repo" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
+              <bdi dir="ltr">${escapeHtml(entry.repo)}</bdi>
+            </a>
+            <span class="${statusCls}">${statusIcon}<span>${escapeHtml(statusLabel)}</span></span>
+          </div>
+          <time class="timeline-date" datetime="${escapeHtml(entry.date)}">${escapeHtml(entry.date)}</time>
+        </header>
+        <p class="timeline-desc">${renderBidiHtml(entry.desc[currentLang], currentLang)}</p>
+        <div class="timeline-footer">
+          ${releasePill}
+          <a class="oss-commit-link" href="${escapeHtml(safePrUrl)}" target="_blank" rel="noopener noreferrer">
+            <span class="repo-slug">${escapeHtml(entry.prLabel)}</span>
+            ${UI_ICONS.arrowUpRight}
+          </a>
+        </div>
+      </article>
+    `;
   };
 
   const renderOssWall = ({ announceFilter = false } = {}) => {
@@ -689,66 +903,42 @@ function initPortfolio() {
     if (!wallEl) return;
 
     const t = getStrings().oss;
-    const filtered =
+    const groupsToShow =
       activeOssFilter === "all"
-        ? allOssEntries
-        : allOssEntries.filter((e) => e.statusType === activeOssFilter);
+        ? OSS_GROUPS
+        : OSS_GROUPS.filter((g) => g.statusType === activeOssFilter);
+
+    const visibleCount = groupsToShow.reduce((acc, g) => acc + g.entries.length, 0);
 
     if (statusEl) {
       const text = getTranslation(currentLang, "oss.filterStatus", {
-        count: filtered.length,
+        count: visibleCount,
         total: allOssEntries.length,
       });
       statusEl.textContent = text;
       if (announceFilter) announce(text);
     }
 
-    wallEl.innerHTML = filtered
-      .map((entry) => {
-        const isMerged = entry.statusType === "merged";
-        const statusCls = isMerged ? "oss-status oss-status--merged" : "oss-status oss-status--open";
-        const statusLabel = isMerged ? t.statusMerged : t.statusOpen;
-        const statusIcon = isMerged ? UI_ICONS.gitMerge : UI_ICONS.gitPullRequest;
-
-        const versionLabel =
-          typeof entry.version === "string" ? entry.version : entry.version[currentLang];
-        const safePrUrl = safeHttpUrl(entry.prUrl) || "#";
-        const safeReleaseUrl = safeHttpUrl(entry.releaseUrl);
-        const safeRepoUrl = safeHttpUrl(`https://github.com/${entry.repo}`) || "#";
-
-        const releasePill = safeReleaseUrl
-          ? `<a class="oss-version oss-version-link" href="${escapeHtml(safeReleaseUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(t.releaseNotesPrefix)} ${escapeHtml(versionLabel)}">${escapeHtml(versionLabel)}</a>`
-          : "";
-
-        return `
-          <article class="bento-card oss-card" data-oss-status="${escapeHtml(entry.statusType)}">
-            <header class="timeline-header">
-              <div class="timeline-repo-group">
-                <a class="timeline-repo" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
-                  <bdi dir="ltr">${escapeHtml(entry.repo)}</bdi>
-                </a>
-                <span class="${statusCls}">${statusIcon}<span>${escapeHtml(statusLabel)}</span></span>
-              </div>
-              <time class="timeline-date" datetime="${escapeHtml(entry.date)}">${escapeHtml(entry.date)}</time>
-            </header>
-            <p class="timeline-desc">${renderBidiHtml(entry.desc[currentLang], currentLang)}</p>
-            <div class="timeline-footer">
-              ${releasePill}
-              <a class="oss-commit-link" href="${escapeHtml(safePrUrl)}" target="_blank" rel="noopener noreferrer">
-                <span class="repo-slug">${escapeHtml(entry.prLabel)}</span>
-                ${UI_ICONS.arrowUpRight}
-              </a>
+    wallEl.innerHTML = groupsToShow
+      .map(
+        (group) => `
+          <div class="oss-group" data-oss-group="${escapeHtml(group.id)}">
+            <div class="oss-group-head">
+              <h3 class="oss-group-title">${renderBidiHtml(group.title[currentLang], currentLang)}</h3>
+              <span class="oss-group-count tabular-nums"><bdi dir="ltr">${group.entries.length}</bdi></span>
             </div>
-          </article>
-        `;
-      })
+            <p class="oss-group-summary">${renderBidiHtml(group.summary[currentLang], currentLang)}</p>
+            <div class="oss-group-list">
+              ${group.entries.map((entry) => renderOssEntry(entry, t)).join("")}
+            </div>
+          </div>
+        `
+      )
       .join("");
-
-    attachSpotlight(wallEl);
   };
 
-  // Interactive Scoop Bucket switcher panel.
-  const renderScoopPanel = () => {
+  // Portable Scoop Bucket switcher panel (focus-preserving).
+  const renderScoopPanel = (focusScoopId = null) => {
     const panel = document.getElementById("scoop-panel");
     if (!panel) return;
     const t = getStrings();
@@ -805,7 +995,7 @@ function initPortfolio() {
         const nextId = btn.getAttribute("data-scoop-tab");
         if (nextId && nextId !== activeScoopId) {
           activeScoopId = nextId;
-          renderScoopPanel();
+          renderScoopPanel(nextId);
         }
       });
     });
@@ -814,23 +1004,26 @@ function initPortfolio() {
     if (scoopCopy) {
       scoopCopy.addEventListener("click", () => copyText(activePkg.command, scoopCopy));
     }
+
+    if (focusScoopId) {
+      const targetBtn = panel.querySelector(`[data-scoop-tab="${focusScoopId}"]`);
+      if (targetBtn) targetBtn.focus({ preventScroll: true });
+    }
   };
 
-  // Engineering Pillars Bento
+  // Engineering Principles (clean typographic grid, zero decorative section numbering)
   const renderPillars = () => {
     const grid = document.getElementById("pillars-grid");
     if (!grid) return;
 
     grid.innerHTML = ENGINEERING_PILLARS.map(
       (pillar) => `
-        <article class="bento-card pillar-card">
-          <span class="pillar-index">${escapeHtml(pillar.index)}</span>
+        <article class="pillar-item">
           <h3 class="pillar-title">${renderBidiHtml(pillar.title[currentLang], currentLang)}</h3>
           <p class="pillar-desc">${renderBidiHtml(pillar.desc[currentLang], currentLang)}</p>
         </article>
       `
     ).join("");
-    attachSpotlight(grid);
   };
 
   // Language switcher button (WCAG 2.5.3 Label-in-Name).
@@ -872,25 +1065,26 @@ function initPortfolio() {
       const t = getStrings().nav;
       menuBtn.setAttribute("aria-label", !mobileDrawer.hidden ? t.closeMenu : t.openMenu);
     }
-    renderHeroDynamic();
-    renderPlaygrounds();
+    renderBrandNames();
+    renderCaseStudies();
     renderFilters();
-    renderBentoGrid();
+    renderArchiveGrid();
     renderOssFilters();
     renderOssWall();
     renderScoopPanel();
     renderPillars();
     palette.refresh();
     modal.refresh();
+    lightbox.refresh();
   };
 
   if (langToggle) {
     langToggle.addEventListener("click", toggleLanguage);
   }
 
-  // Active nav spy & subtle scroll-linked reveal
+  // Active nav spy
   const navLinks = [...document.querySelectorAll(".site-nav .nav-link")];
-  const observedSections = ["playgrounds", "bento-repos", "open-source", "engineering", "contact"]
+  const observedSections = ["projects", "archive", "open-source", "contact"]
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -906,7 +1100,7 @@ function initPortfolio() {
           }
         }
       },
-      { rootMargin: "-30% 0px -58% 0px" }
+      { rootMargin: "-25% 0px -60% 0px" }
     );
     observedSections.forEach((sec) => navObserver.observe(sec));
   }

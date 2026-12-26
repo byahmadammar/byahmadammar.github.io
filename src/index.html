@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ahmed Ammar (@byahmadammar) — Rust, Windows Systems &amp; Security</title>
+  <title>Ahmed Ammar (@byahmadammar) — Rust, Windows Internals &amp; Local-First Tools</title>
   <meta
     name="description"
-    content="Portfolio of Ahmed Ammar (byahmadammar), a Computer Science student in Egypt building local-first Rust tools for Windows systems, developer workflows, and security."
+    content="Engineering portfolio of Ahmed Ammar (byahmadammar): local-first Rust tools for Windows internals, developer workflows, security, Arabic RTL, and upstream open-source fixes."
   >
   <meta name="author" content="Ahmed Ammar (@byahmadammar)">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -14,7 +14,7 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
   >
-  <meta name="theme-color" content="#050811">
+  <meta name="theme-color" content="#0B0E14">
   <meta name="color-scheme" content="dark light">
   <meta name="build-date" content="{{BUILD_DATE}}">
 
@@ -27,27 +27,27 @@
   <!-- OpenGraph Metadata -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ahmed Ammar — Portfolio">
-  <meta property="og:title" content="Ahmed Ammar (@byahmadammar) — Rust, Windows Systems &amp; Security">
+  <meta property="og:title" content="Ahmed Ammar (@byahmadammar) — Rust, Windows Internals &amp; Local-First Tools">
   <meta
     property="og:description"
-    content="Portfolio of Ahmed Ammar (byahmadammar), a Computer Science student in Egypt building local-first Rust tools for Windows systems, developer workflows, and security."
+    content="Engineering portfolio of Ahmed Ammar (byahmadammar): local-first Rust tools for Windows internals, developer workflows, security, Arabic RTL, and upstream open-source fixes."
   >
   <meta property="og:url" content="{{CANONICAL_URL}}">
   <meta property="og:image" content="{{OG_IMAGE_URL}}">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ahmed Ammar (@byahmadammar) — Rust, Windows Systems, Cybersecurity and Developer Tools">
+  <meta property="og:image:alt" content="Ahmed Ammar (@byahmadammar) — Rust, Windows Internals, Local-First Software and Arabic RTL">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ar_EG">
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@byahmadammar">
-  <meta name="twitter:title" content="Ahmed Ammar (@byahmadammar) — Rust, Windows Systems &amp; Security">
+  <meta name="twitter:title" content="Ahmed Ammar (@byahmadammar) — Rust, Windows Internals &amp; Local-First Tools">
   <meta
     name="twitter:description"
-    content="Portfolio of Ahmed Ammar (byahmadammar), a Computer Science student in Egypt building local-first Rust tools for Windows systems, developer workflows, and security."
+    content="Engineering portfolio of Ahmed Ammar (byahmadammar): local-first Rust tools for Windows internals, developer workflows, security, Arabic RTL, and upstream open-source fixes."
   >
   <meta name="twitter:image" content="{{OG_IMAGE_URL}}">
 
@@ -55,12 +55,12 @@
   <link rel="icon" type="image/svg+xml" href="./assets/svg/favicon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
 
-  <!-- Studio Typography: Syne + Plus Jakarta Sans + Cairo (Arabic) + JetBrains Mono -->
+  <!-- Typography: Plus Jakarta Sans + Cairo (Arabic) + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
   >
 
   <!-- Anti-FOUC Theme & Language Bootstrap -->
@@ -85,21 +85,19 @@
     <div class="container site-header-inner">
       <a class="brand-link" href="#top">
         <span class="brand-mark" data-monogram-slot aria-hidden="true">
-          <img src="./assets/svg/monogram.svg" alt="" width="32" height="32">
+          <img src="./assets/svg/monogram.svg" alt="" width="28" height="28">
         </span>
         <span class="brand-text">
           <span class="brand-name" id="brand-name">Ahmed Ammar</span>
-          <span class="brand-handle">@byahmadammar</span>
         </span>
         <span class="sr-only" data-i18n="nav.homeSuffix"> — Back to top</span>
       </a>
 
       <nav class="site-nav" data-i18n-aria="nav.primaryLabel" aria-label="Primary navigation">
         <ul class="nav-list">
-          <li><a class="nav-link" href="#playgrounds" data-i18n="nav.playgrounds">Playgrounds</a></li>
-          <li><a class="nav-link" href="#bento-repos" data-i18n="nav.projects">Projects</a></li>
+          <li><a class="nav-link" href="#projects" data-i18n="nav.projects">Projects</a></li>
+          <li><a class="nav-link" href="#archive" data-i18n="nav.archive">Archive</a></li>
           <li><a class="nav-link" href="#open-source" data-i18n="nav.oss">Open Source</a></li>
-          <li><a class="nav-link" href="#engineering" data-i18n="nav.focus">Engineering</a></li>
           <li><a class="nav-link" href="#contact" data-i18n="nav.contact">Contact</a></li>
         </ul>
       </nav>
@@ -164,36 +162,37 @@
         type="search"
         id="mobile-project-search"
         class="search-input"
-        placeholder="Search projects or tools..."
-        aria-label="Search projects from mobile menu"
+        placeholder="Search archive projects..."
+        aria-label="Search archive projects from mobile menu"
         autocomplete="off"
       >
     </form>
     <ul class="mobile-drawer-list">
-      <li><a class="mobile-drawer-link" href="#playgrounds" data-i18n="nav.playgrounds">Playgrounds</a></li>
-      <li><a class="mobile-drawer-link" href="#bento-repos" data-i18n="nav.projects">Projects</a></li>
+      <li><a class="mobile-drawer-link" href="#projects" data-i18n="nav.projects">Projects</a></li>
+      <li><a class="mobile-drawer-link" href="#archive" data-i18n="nav.archive">Archive</a></li>
       <li><a class="mobile-drawer-link" href="#open-source" data-i18n="nav.oss">Open Source</a></li>
-      <li><a class="mobile-drawer-link" href="#engineering" data-i18n="nav.focus">Engineering</a></li>
       <li><a class="mobile-drawer-link" href="#contact" data-i18n="nav.contact">Contact</a></li>
     </ul>
   </nav>
 
   <main id="main-content" tabindex="-1">
-    <!-- Oversized Editorial Hero + Interactive 3D Systems Constellation -->
+    <!-- Short, Focused Opening -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero-grid">
-        <div class="hero-content">
-          <p class="hero-eyebrow" data-i18n="hero.eyebrow">Cairo, Egypt · Systems &amp; Security Engineer</p>
-          <h1 class="hero-title" id="hero-title" data-i18n="hero.title">Ahmed Ammar</h1>
+      <div class="container">
+        <div class="hero-inner">
+          <p class="hero-eyebrow" data-i18n="hero.eyebrow">Cairo, Egypt · Computer Science · Rust &amp; Windows Internals</p>
+          <div class="hero-headline-row">
+            <h1 class="hero-title" id="hero-title" data-i18n="hero.title">Ahmed Ammar</h1>
+            <span class="hero-handle" dir="ltr">@byahmadammar</span>
+          </div>
           <p class="hero-lead" data-i18n="hero.lead">
-            Computer Science student in Egypt engineering fast, local-first Rust tools for Windows systems,
-            developer workflows, and security—plus verified upstream fixes in RustyFiles, Jujutsu,
-            osquery, and OSV-SCALIBR.
+            Building local-first Rust tools for Windows internals, developer workflows, and Arabic RTL interfaces—alongside
+            shipped upstream fixes in RustyFiles.
           </p>
 
           <div class="hero-actions">
-            <a class="btn btn--primary" href="#playgrounds" id="cta-projects">
-              <span data-i18n="hero.ctaProjects">Explore Projects</span>
+            <a class="btn btn--primary" href="#projects" id="cta-projects">
+              <span data-i18n="hero.ctaProjects">Projects</span>
               <span id="cta-projects-icon" aria-hidden="true"></span>
             </a>
             <a
@@ -206,81 +205,41 @@
               <span id="cta-github-icon" aria-hidden="true"></span>
               <span data-i18n="hero.ctaGithub">GitHub</span>
             </a>
-          </div>
-
-          <div class="hero-telemetry" id="hero-telemetry">
-            <a class="hero-stat" href="#open-source">
-              <span class="hero-stat-num tabular-nums"><bdi dir="ltr">5</bdi></span>
-              <span class="hero-stat-label">Merged Upstream PRs</span>
-            </a>
-            <a class="hero-stat" href="#open-source">
-              <span class="hero-stat-num tabular-nums"><bdi dir="ltr">3</bdi></span>
-              <span class="hero-stat-label">Open Upstream PRs</span>
-            </a>
-            <a class="hero-stat" href="#bento-repos">
-              <span class="hero-stat-num tabular-nums"><bdi dir="ltr">9</bdi></span>
-              <span class="hero-stat-label">Public Rust &amp; Scoop Repos</span>
-            </a>
+            <a class="hero-text-link" href="#open-source" data-i18n="hero.ctaOss">Open Source</a>
           </div>
         </div>
-
-        <aside class="hero-visual" data-i18n-aria="hero.constellationLabel" aria-label="Interactive systems topology constellation">
-          <div class="constellation-stage" id="hero-constellation">
-            <div class="constellation-topbar">
-              <span class="constellation-prompt">ahmed@ammar:~$ topology --live</span>
-              <span data-i18n="hero.constellationHint">Hover or click any node to inspect &amp; jump</span>
-            </div>
-            <div class="constellation-viewport">
-              <canvas id="constellation-canvas" class="constellation-canvas" aria-hidden="true"></canvas>
-              <div id="constellation-nodes" class="constellation-nodes"></div>
-            </div>
-            <div class="constellation-readout">
-              <span class="constellation-cmd" id="constellation-cmd">ahmed@ammar:~$ status --stack rust,win32,security</span>
-              <span class="constellation-meta" id="constellation-meta">Rust · Win32/NTFS · Cairo</span>
-            </div>
-          </div>
-        </aside>
       </div>
     </section>
 
-    <!-- Section 01: Interactive In-Browser Product Playgrounds -->
-    <section class="section section--playgrounds" id="playgrounds" aria-labelledby="playgrounds-heading">
+    <!-- Selected Engineering Work (#projects — Stable Fragment Destination) -->
+    <section class="section section--projects" id="projects" tabindex="-1" aria-labelledby="projects-heading">
       <div class="container">
         <header class="section-header">
-          <div class="section-kicker">
-            <span data-i18n="projects.index">01</span>
-            <span data-i18n="projects.kickerLabel">// LIVE DEMOS</span>
-          </div>
-          <h2 class="section-title" id="playgrounds-heading" data-i18n="projects.title">Interactive Product Playgrounds</h2>
+          <h2 class="section-title" id="projects-heading" data-i18n="projects.title">Selected Engineering Work</h2>
           <p class="section-subtitle" data-i18n="projects.subtitle">
-            Don't just read descriptions—test live in-browser simulations of AgentScrub, BuildReap, and AegisFiles
-            alongside real application screenshots.
+            Three core Rust projects with sourced terminal output, versioned screenshots, and clearly labeled browser samples.
           </p>
         </header>
 
-        <div class="playgrounds-stack" id="playgrounds-stack">
-          <!-- Static SEO fallback (hydrated into 3 live interactive playgrounds by main.js) -->
-          <article class="playground-shell">
+        <div class="case-studies-stack" id="case-studies">
+          <!-- Static SEO fallback (hydrated into 3 compact case studies by main.js) -->
+          <article class="case-study">
             <h3 class="project-title"><bdi dir="ltr">AgentScrub · BuildReap · AegisFiles</bdi></h3>
             <p class="project-summary">
-              Interactive in-browser log redaction, NTFS disk reclaim SHA-256 simulation, and instant EN/AR file search.
+              Local-first Rust tools for coding-agent log redaction, NTFS disk accounting, and portable Windows 11 file management with Arabic RTL.
             </p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Section 02: Asymmetric Bento Showcase for Remaining Repos -->
-    <section class="section" id="bento-repos" aria-labelledby="bento-heading">
+    <!-- Compact Searchable Archive (Remaining 7 Projects) -->
+    <section class="section section--surface" id="archive" tabindex="-1" aria-labelledby="archive-heading">
       <div class="container">
         <header class="section-header">
-          <div class="section-kicker">
-            <span data-i18n="projects.bentoIndex">02</span>
-            <span data-i18n="projects.bentoKickerLabel">// BENTO ARCHIVE</span>
-          </div>
-          <h2 class="section-title" id="bento-heading" data-i18n="projects.bentoTitle">Full Security &amp; Systems Bento</h2>
-          <p class="section-subtitle" data-i18n="projects.bentoSubtitle">
-            Filter all remaining Rust utilities, Windows auditors, and Scoop packages by domain or keyword.
+          <h2 class="section-title" id="archive-heading" data-i18n="projects.archiveTitle">Project Archive</h2>
+          <p class="section-subtitle" data-i18n="projects.archiveSubtitle">
+            Additional Rust security utilities, Windows system tools, Scoop distribution, and private work in progress.
           </p>
         </header>
 
@@ -290,11 +249,11 @@
             id="project-filters"
             role="group"
             data-i18n-aria="projects.filterLabel"
-            aria-label="Filter projects by engineering domain"
+            aria-label="Filter archive projects by domain"
           >
             <button type="button" class="filter-btn is-active" aria-pressed="true">
               <span>All</span>
-              <span class="filter-count" aria-hidden="true">10</span>
+              <span class="filter-count" aria-hidden="true">7</span>
             </button>
           </div>
 
@@ -304,16 +263,17 @@
               type="search"
               id="project-search"
               class="search-input"
-              placeholder="Filter by name, Rust, MCP, NTFS, DPAPI..."
-              aria-label="Search projects by keyword"
+              placeholder="Search archive by name, Rust, DPAPI, SQLite, Win32..."
+              aria-label="Search archive projects by keyword"
               autocomplete="off"
             >
           </div>
         </div>
-        <p class="sr-only" id="projects-filter-status">10 of 10 projects shown</p>
 
-        <div class="bento-grid" id="projects-grid">
-          <article class="bento-card bento-repo-card bento-span-3">
+        <p class="results-count" id="projects-filter-status">Showing 7 of 7 archive projects</p>
+
+        <div class="archive-grid" id="projects-grid">
+          <article class="archive-card">
             <h3 class="project-title"><bdi dir="ltr">ClipAegis</bdi></h3>
             <p class="project-summary">Encrypted Windows clipboard vault with DPAPI + AES-256-GCM and 65-rule in-memory secret filtering.</p>
           </article>
@@ -321,18 +281,14 @@
       </div>
     </section>
 
-    <!-- Section 03: Factual Open-Source Impact Wall -->
-    <section class="section section--surface" id="open-source" aria-labelledby="oss-heading">
+    <!-- Open-Source Contributions (Strictly Separated Categories) -->
+    <section class="section" id="open-source" tabindex="-1" aria-labelledby="oss-heading">
       <div class="container">
         <header class="section-header">
-          <div class="section-kicker">
-            <span data-i18n="oss.index">03</span>
-            <span data-i18n="oss.kickerLabel">// VERIFIED UPSTREAM</span>
-          </div>
-          <h2 class="section-title" id="oss-heading" data-i18n="oss.title">Open-Source Impact Wall</h2>
+          <h2 class="section-title" id="oss-heading" data-i18n="oss.title">Open Source Contributions</h2>
           <p class="section-subtitle" data-i18n="oss.subtitle">
-            Verified upstream bugfixes, ecosystem listings, and active pull requests—strictly separating merged
-            contributions from pending reviews.
+            Every public claim linked to its pull request or release tag, separating shipped code fixes, merged
+            directory listings, and open pull requests.
           </p>
         </header>
 
@@ -342,7 +298,7 @@
             id="oss-filters"
             role="group"
             data-i18n-aria="oss.filterLabel"
-            aria-label="Filter open-source contributions by status"
+            aria-label="Filter open-source contributions by category"
           >
             <button type="button" class="filter-btn is-active" aria-pressed="true">
               <span>All</span>
@@ -351,22 +307,27 @@
           </div>
           <div class="oss-summary-strip" id="oss-summary-strip">
             <span class="oss-stat-pill">
-              <span class="oss-stat-dot oss-stat-dot--merged" aria-hidden="true"></span>
-              <span class="tabular-nums"><bdi dir="ltr">5</bdi></span>
-              <span data-i18n="oss.mergedCountLabel">Merged &amp; Shipped</span>
+              <span class="oss-stat-dot oss-stat-dot--shipped" aria-hidden="true"></span>
+              <span class="tabular-nums"><bdi dir="ltr">3</bdi></span>
+              <span data-i18n="oss.shippedCountLabel">Shipped Bug Fixes</span>
+            </span>
+            <span class="oss-stat-pill">
+              <span class="oss-stat-dot oss-stat-dot--listing" aria-hidden="true"></span>
+              <span class="tabular-nums"><bdi dir="ltr">2</bdi></span>
+              <span data-i18n="oss.listingCountLabel">Merged Listings</span>
             </span>
             <span class="oss-stat-pill">
               <span class="oss-stat-dot oss-stat-dot--open" aria-hidden="true"></span>
               <span class="tabular-nums"><bdi dir="ltr">3</bdi></span>
-              <span data-i18n="oss.pendingCountLabel">Pending Review</span>
+              <span data-i18n="oss.openCountLabel">Open PRs</span>
             </span>
           </div>
-          <p class="sr-only" id="oss-filter-status">8 of 8 contributions shown</p>
         </div>
+        <p class="results-count" id="oss-filter-status">Showing 8 of 8 contributions</p>
 
         <div class="oss-layout">
           <div class="oss-wall" id="oss-wall">
-            <article class="bento-card oss-card" data-oss-status="merged">
+            <article class="oss-entry">
               <header class="timeline-header">
                 <a class="timeline-repo" href="https://github.com/gelenmedya/rustyfiles" target="_blank" rel="noopener noreferrer">gelenmedya/rustyfiles</a>
                 <time class="timeline-date" datetime="2026-12-22">2026-12-22</time>
@@ -379,7 +340,7 @@
             </article>
           </div>
 
-          <aside class="bento-card scoop-card" id="scoop-panel" aria-label="Portable Scoop Distribution">
+          <aside class="scoop-panel" id="scoop-panel" aria-label="Portable Scoop Distribution">
             <h3 class="scoop-title" data-i18n="oss.scoopNoteTitle">Portable Scoop Distribution</h3>
             <p class="timeline-desc" data-i18n="oss.scoopNoteDesc">
               Install AegisFiles, BuildReap, and ClipAegis on Windows with pinned SHA-256 verification and
@@ -396,14 +357,10 @@
       </div>
     </section>
 
-    <!-- Section 04: Engineering Principles -->
-    <section class="section" id="engineering" aria-labelledby="pillars-heading">
+    <!-- Engineering Principles (Restrained Typographic Grid) -->
+    <section class="section section--surface" id="engineering" tabindex="-1" aria-labelledby="pillars-heading">
       <div class="container">
         <header class="section-header">
-          <div class="section-kicker">
-            <span data-i18n="pillars.index">04</span>
-            <span data-i18n="pillars.kickerLabel">// INVARIANTS</span>
-          </div>
           <h2 class="section-title" id="pillars-heading" data-i18n="pillars.title">Engineering Principles</h2>
           <p class="section-subtitle" data-i18n="pillars.subtitle">
             Four practical invariants applied across file managers, disk cleaners, security auditors, and CLI tooling.
@@ -411,8 +368,7 @@
         </header>
 
         <div class="pillars-grid" id="pillars-grid">
-          <article class="bento-card pillar-card">
-            <span class="pillar-index">01</span>
+          <article class="pillar-item">
             <h3 class="pillar-title">Fail-Closed File &amp; System Safety</h3>
             <p class="pillar-desc">Tools verify preconditions first—dry-run SHA-256 plans, TOCTOU file-ID checks, junction guards, and atomic writes.</p>
           </article>
@@ -421,17 +377,16 @@
     </section>
 
     <!-- Contact Band -->
-    <section class="contact-band" id="contact" aria-labelledby="contact-heading">
+    <section class="contact-band" id="contact" tabindex="-1" aria-labelledby="contact-heading">
       <div class="container">
         <div class="contact-band-inner">
           <div class="contact-copy">
-            <p class="hero-eyebrow" data-i18n="contact.eyebrow">Connect &amp; Collaborate</p>
             <h2 class="contact-title" id="contact-heading" data-i18n="contact.title">
-              Building practical open-source software in the open.
+              Inspect the code or open an issue.
             </h2>
             <p class="contact-lead" data-i18n="contact.lead">
-              Inspect repositories and test suites, follow upstream PRs, or open an issue on GitHub to collaborate
-              on Rust, Windows tooling, or Arabic RTL interfaces.
+              All public repositories, release checksums, and upstream PR threads are on GitHub. Reach out there
+              to discuss Rust, Windows internals, or Arabic RTL work.
             </p>
           </div>
 
@@ -475,7 +430,7 @@
         <div class="footer-brand">
           <a class="brand-link" href="#top">
             <span class="brand-mark" data-monogram-slot aria-hidden="true">
-              <img src="./assets/svg/monogram.svg" alt="" width="32" height="32">
+              <img src="./assets/svg/monogram.svg" alt="" width="28" height="28">
             </span>
             <span class="brand-text">
               <span class="brand-name" id="footer-brand-name">Ahmed Ammar</span>
@@ -484,24 +439,24 @@
             <span class="sr-only" data-i18n="nav.homeSuffix"> — Back to top</span>
           </a>
           <p class="footer-tagline" data-i18n="footer.tagline">
-            Personal engineering portfolio of Ahmed Ammar (@byahmadammar). Zero-framework static architecture with
-            live in-browser playgrounds and Cairo Arabic RTL support.
+            Personal engineering portfolio of Ahmed Ammar (@byahmadammar). Static HTML, logical CSS, English LTR
+            and Cairo Arabic RTL.
           </p>
         </div>
 
         <div>
-          <h2 class="footer-heading" data-i18n="footer.navHeading">Navigation</h2>
+          <h2 class="footer-heading" data-i18n="footer.navHeading">Sections</h2>
           <ul class="footer-links">
-            <li><a class="footer-link" href="#playgrounds" data-i18n="nav.playgrounds">Playgrounds</a></li>
-            <li><a class="footer-link" href="#bento-repos" data-i18n="nav.projects">Projects</a></li>
+            <li><a class="footer-link" href="#projects" data-i18n="nav.projects">Projects</a></li>
+            <li><a class="footer-link" href="#archive" data-i18n="nav.archive">Archive</a></li>
             <li><a class="footer-link" href="#open-source" data-i18n="nav.oss">Open Source</a></li>
-            <li><a class="footer-link" href="#engineering" data-i18n="nav.focus">Engineering</a></li>
+            <li><a class="footer-link" href="#contact" data-i18n="nav.contact">Contact</a></li>
             <li><a class="footer-link" href="#top" data-i18n="footer.backToTop">Back to top</a></li>
           </ul>
         </div>
 
         <div>
-          <h2 class="footer-heading" data-i18n="footer.linksHeading">Profiles &amp; Packages</h2>
+          <h2 class="footer-heading" data-i18n="footer.linksHeading">Links</h2>
           <ul class="footer-links">
             <li>
               <a class="footer-link" href="https://github.com/byahmadammar" target="_blank" rel="noopener noreferrer" dir="ltr">
@@ -524,7 +479,7 @@
 
       <div class="footer-meta">
         <p class="footer-note" data-i18n="footer.copyright">
-          © 2026 Ahmed Ammar (@byahmadammar). Vanilla HTML, logical CSS, and zero runtime bloat.
+          © 2026 Ahmed Ammar (@byahmadammar). Built with vanilla HTML, logical CSS, and zero runtime dependencies.
         </p>
         <p class="footer-note" data-i18n="footer.domainNote">
           GitHub Pages · Single-config domain architecture
@@ -540,11 +495,18 @@
     aria-label="Project architecture specification"
   ></dialog>
 
+  <!-- Accessible Full-Size Screenshot Lightbox Dialog -->
+  <dialog
+    id="lightbox-dialog"
+    class="lightbox-dialog"
+    aria-label="Full-size screenshot preview"
+  ></dialog>
+
   <!-- Accessible Native Command Palette Dialog (Desktop Ctrl+K) -->
   <dialog
     id="command-palette"
     class="command-dialog"
-    aria-label="Interactive command palette"
+    aria-label="Quick jump command palette"
   ></dialog>
 
   <script type="module" src="./scripts/main.js"></script>
