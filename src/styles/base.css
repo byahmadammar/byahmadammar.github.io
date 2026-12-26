@@ -48,12 +48,20 @@ h6 {
   font-weight: 600;
   line-height: var(--leading-heading);
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 p {
   margin: 0;
   color: var(--ink-secondary);
   text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+li,
+dt,
+dd {
+  overflow-wrap: break-word;
 }
 
 a {
@@ -236,6 +244,14 @@ code,
   border: 0;
 }
 
+/* Scroll Lock for Open Modal Dialog or Mobile Drawer */
+html.is-scroll-locked,
+html.is-scroll-locked body,
+html:has(dialog[open]),
+html:has(dialog[open]) body {
+  overflow: hidden;
+}
+
 /* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -249,6 +265,19 @@ code,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .project-card:hover,
+  .btn:active,
+  .btn:hover .icon-directional,
+  a:hover .icon-directional {
+    transform: none !important;
+  }
+
+  [dir="rtl"] .icon-directional,
+  [dir="rtl"] .btn:hover .icon-directional,
+  [dir="rtl"] a:hover .icon-directional {
+    transform: scaleX(-1) !important;
   }
 }
 

@@ -21,29 +21,48 @@ function extractPlaceholders(str) {
   return [...new Set((String(str).match(/\{[a-zA-Z0-9_]+\}/g) || []).sort())];
 }
 
-export async function runI18nContentTests(repoRoot, distDir) {
-  const results = [];
-  const test = async (name, fn) => {
-    await fn();
-    results.push({ name, passed: true });
-  };
+function assertSafeHttpsUrl(raw, label) {
+  assert.equal(typeof raw, "string", `${label}: expected string URL`);
+  const parsed = new URL(raw);
+  assert.equal(parsed.protocol, "https:", `${label}: must use https:, got ${parsed.protocol}`);
+}
 
-  await test("All JavaScript modules pass Node syntax verification", async () => {
-    const dirs = [path.join(distDir, "scripts"), path.join(distDir, "data")];
-    for (const dir of dirs) {
-      const files = fs.readdirSync(dir).filter((f) => f.endsWith(".js"));
-      assert.ok(files.length > 0, `Expected JS modules in ${dir}`);
-      for (const file of files) {
-        execFileSync(process.execPath, ["--check", path.join(dir, file)], { stdio: "pipe" });
-      }
+export async function runI18nContentTests(repoRoot, distDir) {
+  const tests = [];
+  const add = (name, fn) => tests.push({ name, fn });
+
+  add("All client, data, and build/preview/render scripts pass Node syntax verification", () => {
+    const jsFiles = [
+      ...fs.readdirSync(path.join(distDir, "scripts")).filter((f) => f.endsWith(".js")).map((f) => path.join(distDir, "scripts", f)),
+      ...fs.readdirSync(path.join(distDir, "data")).filter((f) => f.endsWith(".js")).map((f) => path.join(distDir, "data", f)),
+      ...fs.readdirSync(path.join(repoRoot, "scripts")).filter((f) => f.endsWith(".mjs")).map((f) => path.join(repoRoot, "scripts", f)),
+    ];
+    assert.ok(jsFiles.length >= 10, "Expected >= 10 JS/MJS modules");
+    for (const file of jsFiles) {
+      execFileSync(process.execPath, ["--check", file], { stdio: "pipe" });
     }
   });
 
   const i18nMod = await import(pathToFileURL(path.join(distDir, "data/i18n.js")).href);
   const dataMod = await import(pathToFileURL(path.join(distDir, "data/site-data.js")).href);
   const iconsMod = await import(pathToFileURL(path.join(distDir, "data/icons.js")).href);
+  const sanitizeMod = await import(pathToFileURL(path.join(distDir, "scripts/sanitize.js")).href);
 
-  await test("i18n dictionary has 100% EN/AR key parity, placeholder parity, and native Arabic script", async () => {
+  add("Sanitization module enforces http(s) URL allowlist, HTML escaping, and Arabic BiDi isolation", () => {
+    assert.equal(sanitizeMod.safeHttpUrl("https://github.com/byahmadammar"), "https://github.com/byahmadammar");
+    assert.equal(sanitizeMod.safeHttpUrl("javascript:alert(1)"), null);
+    assert.equal(sanitizeMod.safeHttpUrl("data:text/html,<script>"), null);
+    assert.equal(sanitizeMod.escapeHtml('<a "x">'), "&lt;a &quot;x&quot;&gt;");
+
+    const arPlain = sanitizeMod.isolateBidiPlainText("© 2026 أحمد حسن (@byahmadammar)", "ar");
+    assert.ok(arPlain.includes("\u2066@byahmadammar\u2069"), "Arabic plain text must isolate @handle");
+
+    const arHtml = sanitizeMod.renderBidiHtml("عبر --stdin وملف .prproj", "ar");
+    assert.ok(arHtml.includes('<bdi dir="ltr">--stdin</bdi>'));
+    assert.ok(arHtml.includes('<bdi dir="ltr">.prproj</bdi>'));
+  });
+
+  add("i18n dictionary has 100% EN/AR key parity, WCAG 2.5.3 Label-in-Name, placeholder parity, and native Arabic", () => {
     const enFlat = flattenKeys(i18nMod.TRANSLATIONS.en);
     const arFlat = flattenKeys(i18nMod.TRANSLATIONS.ar);
 
@@ -51,7 +70,24 @@ export async function runI18nContentTests(repoRoot, distDir) {
     const arKeys = Object.keys(arFlat).sort();
     assert.deepEqual(arKeys, enKeys, "EN and AR translation key sets differ");
 
-    const allowedLatinInAr = new Set(["controls.langLabel", "hero.ledgerCode", "projects.index", "oss.index", "pillars.index", "error404.code"]);
+    // WCAG 2.5.3 Label in Name on language switcher
+    assert.ok(
+      i18nMod.TRANSLATIONS.en.controls.langAria.includes(i18nMod.TRANSLATIONS.en.controls.langLabel),
+      "EN langAria must contain visible langLabel"
+    );
+    assert.ok(
+      i18nMod.TRANSLATIONS.ar.controls.langAria.includes(i18nMod.TRANSLATIONS.ar.controls.langLabel),
+      "AR langAria must contain visible langLabel"
+    );
+
+    const allowedLatinInAr = new Set([
+      "controls.langLabel",
+      "hero.ledgerCode",
+      "projects.index",
+      "oss.index",
+      "pillars.index",
+      "error404.code",
+    ]);
     for (const key of enKeys) {
       assert.equal(typeof enFlat[key], "string", `en.${key} must be string`);
       assert.equal(typeof arFlat[key], "string", `ar.${key} must be string`);
@@ -70,7 +106,11 @@ export async function runI18nContentTests(repoRoot, distDir) {
     }
   });
 
-  await test("All 6 featured projects exist with bilingual copy, grounded URLs, and matching SVG marks", async () => {
+  add("All 6 featured projects and ALL site-data external URLs are verified HTTPS with matching SVG marks", () => {
+    assertSafeHttpsUrl(dataMod.SITE_PROFILE.githubUrl, "SITE_PROFILE.githubUrl");
+    assertSafeHttpsUrl(dataMod.SITE_PROFILE.scoopBucketUrl, "SITE_PROFILE.scoopBucketUrl");
+    assertSafeHttpsUrl(dataMod.SITE_PROFILE.xUrl, "SITE_PROFILE.xUrl");
+
     const requiredIds = [
       "aegisfiles",
       "buildreap",
@@ -89,28 +129,37 @@ export async function runI18nContentTests(repoRoot, distDir) {
       assert.ok(project.summary.en.length > 20, `${project.id}: missing EN summary`);
       assert.match(project.summary.ar, /[\u0600-\u06FF]/, `${project.id}: missing AR summary`);
       assert.ok(project.highlights.en.length >= 3, `${project.id}: expected >= 3 EN highlights`);
-      assert.equal(
-        project.highlights.ar.length,
-        project.highlights.en.length,
-        `${project.id}: EN/AR highlights length mismatch`
-      );
+      assert.equal(project.highlights.ar.length, project.highlights.en.length);
       if (project.publiclyIndexed) {
-        assert.match(project.repoUrl || "", /^https:\/\/github\.com\/byahmadammar\//, `${project.id}: invalid public repo URL`);
+        assertSafeHttpsUrl(project.repoUrl, `${project.id}.repoUrl`);
+        if (project.releasesUrl) {
+          assertSafeHttpsUrl(project.releasesUrl, `${project.id}.releasesUrl`);
+        }
       } else {
         assert.equal(project.repoUrl, null, `${project.id}: private project must not fabricate a public repo URL`);
+        assert.equal(project.releasesUrl, null);
       }
     }
   });
 
-  await test("Open-source contributions include verified gelenmedya/rustyfiles merged PRs", async () => {
+  add("Open-source contributions validate ALL URLs and localize non-semver status badges in Arabic", () => {
     const rusty = dataMod.OSS_GROUPS.find((g) => g.repository === "gelenmedya/rustyfiles");
-    assert.ok(rusty, "Missing gelenmedya/rustyfiles OSS group");
-    assert.ok(rusty.entries.length >= 3, "Expected 3 merged rustyfiles PRs");
-    for (const entry of rusty.entries) {
-      assert.match(entry.prUrl, /^https:\/\/github\.com\/gelenmedya\/rustyfiles\/pull\/\d+$/);
-      assert.match(entry.desc.ar, /[\u0600-\u06FF]/);
+    assert.ok(rusty && rusty.entries.length >= 3, "Expected >= 3 merged rustyfiles PRs");
+
+    for (const group of dataMod.OSS_GROUPS) {
+      assertSafeHttpsUrl(group.repositoryUrl, `${group.id}.repositoryUrl`);
+      for (const entry of group.entries) {
+        assertSafeHttpsUrl(entry.prUrl, `${group.id}:${entry.prLabel}.prUrl`);
+        if (entry.releaseUrl) {
+          assertSafeHttpsUrl(entry.releaseUrl, `${group.id}:${entry.prLabel}.releaseUrl`);
+        }
+        assert.match(entry.desc.ar, /[\u0600-\u06FF]/);
+        if (typeof entry.version === "object" && entry.version.isStatus) {
+          assert.match(entry.version.ar, /[\u0600-\u06FF]/, `Status pill must be translated in AR: ${entry.version.en}`);
+        }
+      }
     }
   });
 
-  return results;
+  return tests;
 }

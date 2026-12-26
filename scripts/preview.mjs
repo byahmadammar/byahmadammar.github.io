@@ -2,10 +2,12 @@
 /**
  * Zero-dependency offline static preview server for dist/ using Node built-in http.
  *
- * Defaults:
- *   host: 127.0.0.1 (override via HOST or --host)
- *   port: 4173      (override via PORT or --port)
- *   dir:  ./dist    (override via PREVIEW_DIR or --dir)
+ * Security & correctness hardening:
+ * - Resolves realpathSync on root and served files (blocks symlink escape).
+ * - Rejects protocol-relative URLs (//host), null bytes, and hidden dotfiles.
+ * - Issues 308 redirect for directory requests lacking a trailing slash.
+ * - Wraps all filesystem I/O in try/catch (never crashes on EACCES/TOCTOU).
+ * - Emits baseline security headers and complies with HEAD no-body semantics.
  */
 
 import fs from "node:fs";
@@ -16,6 +18,13 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DEFAULT_DIST_DIR = path.resolve(__dirname, "..", "dist");
+
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+  "Cache-Control": "no-cache",
+};
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -37,10 +46,22 @@ const MIME_TYPES = {
   ".map": "application/json; charset=utf-8",
 };
 
-function parseArgs(argv) {
+function parsePort(raw) {
+  const str = String(raw).trim();
+  if (!/^\d+$/.test(str)) {
+    throw new Error(`Invalid port: "${raw}"`);
+  }
+  const num = Number(str);
+  if (!Number.isInteger(num) || num < 0 || num > 65535) {
+    throw new Error(`Out-of-range port: "${raw}"`);
+  }
+  return num;
+}
+
+export function parseArgs(argv) {
   const options = {
     host: process.env.HOST || "127.0.0.1",
-    port: Number.parseInt(process.env.PORT || "4173", 10),
+    port: parsePort(process.env.PORT || "4173"),
     dir: process.env.PREVIEW_DIR || DEFAULT_DIST_DIR,
   };
 
@@ -51,18 +72,16 @@ function parseArgs(argv) {
     } else if (arg.startsWith("--host=")) {
       options.host = arg.slice("--host=".length);
     } else if (arg === "--port" && argv[i + 1]) {
-      options.port = Number.parseInt(argv[++i], 10);
+      options.port = parsePort(argv[++i]);
     } else if (arg.startsWith("--port=")) {
-      options.port = Number.parseInt(arg.slice("--port=".length), 10);
+      options.port = parsePort(arg.slice("--port=".length));
     } else if (arg === "--dir" && argv[i + 1]) {
       options.dir = path.resolve(argv[++i]);
     } else if (arg.startsWith("--dir=")) {
       options.dir = path.resolve(arg.slice("--dir=".length));
+    } else {
+      throw new Error(`Unknown CLI argument: ${arg}`);
     }
-  }
-
-  if (!Number.isInteger(options.port) || options.port < 0 || options.port > 65535) {
-    throw new Error(`Invalid port: ${options.port}`);
   }
 
   return options;
@@ -73,82 +92,186 @@ function getContentType(filePath) {
   return MIME_TYPES[ext] || "application/octet-stream";
 }
 
-function send404(res, rootDir, isHead) {
-  const custom404 = path.join(rootDir, "404.html");
-  if (fs.existsSync(custom404) && fs.statSync(custom404).isFile()) {
-    const body = fs.readFileSync(custom404);
-    res.writeHead(404, {
-      "Content-Type": "text/html; charset=utf-8",
-      "Content-Length": body.length,
-      "Cache-Control": "no-cache",
-    });
-    res.end(isHead ? undefined : body);
-    return;
+function sendText(res, statusCode, text, isHead, extraHeaders = {}) {
+  const body = Buffer.from(text, "utf8");
+  res.writeHead(statusCode, {
+    ...SECURITY_HEADERS,
+    "Content-Type": "text/plain; charset=utf-8",
+    "Content-Length": body.length,
+    ...extraHeaders,
+  });
+  res.end(isHead ? undefined : body);
+}
+
+function isInsideRealRoot(candidatePath, realRoot) {
+  return candidatePath === realRoot || candidatePath.startsWith(`${realRoot}${path.sep}`);
+}
+
+function resolveRealContainedFile(filePath, realRoot) {
+  try {
+    const lstat = fs.lstatSync(filePath);
+    if (lstat.isSymbolicLink()) return null;
+    const realPath = fs.realpathSync(filePath);
+    if (!isInsideRealRoot(realPath, realRoot)) return null;
+    const stat = fs.statSync(realPath);
+    if (!stat.isFile()) return null;
+    return realPath;
+  } catch {
+    return null;
+  }
+}
+
+function send404(res, realRoot, isHead) {
+  const custom404 = resolveRealContainedFile(path.join(realRoot, "404.html"), realRoot);
+  if (custom404) {
+    try {
+      const body = fs.readFileSync(custom404);
+      res.writeHead(404, {
+        ...SECURITY_HEADERS,
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Length": body.length,
+      });
+      res.end(isHead ? undefined : body);
+      return;
+    } catch {
+      // Fall through cleanly to plain text 404 on unreadable custom 404.html.
+    }
   }
 
-  const fallback = Buffer.from("404 Not Found\n", "utf8");
-  res.writeHead(404, {
-    "Content-Type": "text/plain; charset=utf-8",
-    "Content-Length": fallback.length,
-    "Cache-Control": "no-cache",
-  });
-  res.end(isHead ? undefined : fallback);
+  sendText(res, 404, "404 Not Found\n", isHead);
 }
 
 /**
- * Create a static HTTP server for the built output directory.
+ * Create a hardened static HTTP server for the built output directory.
  */
 export function createPreviewServer(rootDir = DEFAULT_DIST_DIR) {
-  const resolvedRoot = path.resolve(rootDir);
+  const realRoot = fs.realpathSync(path.resolve(rootDir));
 
   return http.createServer((req, res) => {
     const method = req.method || "GET";
+    const isHead = method === "HEAD";
+
     if (method !== "GET" && method !== "HEAD") {
-      res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8", Allow: "GET, HEAD" });
-      res.end("405 Method Not Allowed\n");
+      sendText(res, 405, "405 Method Not Allowed\n", isHead, { Allow: "GET, HEAD" });
       return;
     }
 
-    const isHead = method === "HEAD";
+    const rawUrl = req.url || "/";
+    if (!rawUrl.startsWith("/") || rawUrl.startsWith("//") || rawUrl.includes("\\")) {
+      sendText(res, 400, "400 Bad Request\n", isHead);
+      return;
+    }
+
+    let parsedUrl;
     let decodedPath;
     try {
-      const url = new URL(req.url || "/", "http://127.0.0.1");
-      decodedPath = decodeURIComponent(url.pathname);
+      parsedUrl = new URL(rawUrl, "http://127.0.0.1");
+      if (parsedUrl.origin !== "http://127.0.0.1") {
+        sendText(res, 400, "400 Bad Request\n", isHead);
+        return;
+      }
+      decodedPath = decodeURIComponent(parsedUrl.pathname);
     } catch {
-      res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("400 Bad Request\n");
+      sendText(res, 400, "400 Bad Request\n", isHead);
       return;
     }
 
-    // Prevent path traversal outside resolvedRoot.
-    const normalizedRel = path.posix.normalize(decodedPath).replace(/^\/+/, "");
-    const candidate = path.resolve(resolvedRoot, normalizedRel);
-    const isInsideRoot =
-      candidate === resolvedRoot || candidate.startsWith(`${resolvedRoot}${path.sep}`);
+    if (decodedPath.includes("\0") || decodedPath.includes("\\")) {
+      sendText(res, 400, "400 Bad Request\n", isHead);
+      return;
+    }
 
-    if (!isInsideRoot) {
-      res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("403 Forbidden\n");
+    // Reject hidden dotfiles/dotdirs (e.g. .git, .env, .nojekyll).
+    const rawSegments = decodedPath.split("/").filter(Boolean);
+    if (rawSegments.some((seg) => seg === "." || seg === ".." || seg.startsWith("."))) {
+      sendText(res, 403, "403 Forbidden\n", isHead);
+      return;
+    }
+
+    const normalizedRel = path.posix.normalize(decodedPath).replace(/^\/+/, "");
+    const candidate = path.resolve(realRoot, normalizedRel);
+    if (!isInsideRealRoot(candidate, realRoot)) {
+      sendText(res, 403, "403 Forbidden\n", isHead);
+      return;
+    }
+
+    let candidateLstat;
+    try {
+      candidateLstat = fs.lstatSync(candidate);
+    } catch (err) {
+      if (err && (err.code === "ENOENT" || err.code === "ENOTDIR")) {
+        send404(res, realRoot, isHead);
+      } else {
+        sendText(res, 500, "500 Internal Server Error\n", isHead);
+      }
+      return;
+    }
+
+    if (candidateLstat.isSymbolicLink()) {
+      sendText(res, 403, "403 Forbidden\n", isHead);
       return;
     }
 
     let targetPath = candidate;
-    if (fs.existsSync(targetPath) && fs.statSync(targetPath).isDirectory()) {
-      targetPath = path.join(targetPath, "index.html");
+    if (candidateLstat.isDirectory()) {
+      // Redirect directory paths lacking a trailing slash so relative ./ assets resolve cleanly.
+      if (!parsedUrl.pathname.endsWith("/")) {
+        const cleanRedirect = `/${rawSegments.map(encodeURIComponent).join("/")}/${parsedUrl.search}`;
+        res.writeHead(308, {
+          ...SECURITY_HEADERS,
+          Location: cleanRedirect,
+          "Content-Length": 0,
+        });
+        res.end();
+        return;
+      }
+      targetPath = path.join(candidate, "index.html");
     }
 
-    if (!fs.existsSync(targetPath) || !fs.statSync(targetPath).isFile()) {
-      send404(res, resolvedRoot, isHead);
+    let realTarget;
+    try {
+      const targetLstat = fs.lstatSync(targetPath);
+      if (targetLstat.isSymbolicLink()) {
+        sendText(res, 403, "403 Forbidden\n", isHead);
+        return;
+      }
+      realTarget = fs.realpathSync(targetPath);
+      if (!isInsideRealRoot(realTarget, realRoot)) {
+        sendText(res, 403, "403 Forbidden\n", isHead);
+        return;
+      }
+      if (!fs.statSync(realTarget).isFile()) {
+        send404(res, realRoot, isHead);
+        return;
+      }
+    } catch (err) {
+      if (err && (err.code === "ENOENT" || err.code === "ENOTDIR")) {
+        send404(res, realRoot, isHead);
+      } else if (err && err.code === "EACCES") {
+        sendText(res, 403, "403 Forbidden\n", isHead);
+      } else {
+        sendText(res, 500, "500 Internal Server Error\n", isHead);
+      }
       return;
     }
 
-    const body = fs.readFileSync(targetPath);
-    res.writeHead(200, {
-      "Content-Type": getContentType(targetPath),
-      "Content-Length": body.length,
-      "Cache-Control": "no-cache",
-    });
-    res.end(isHead ? undefined : body);
+    try {
+      const body = fs.readFileSync(realTarget);
+      res.writeHead(200, {
+        ...SECURITY_HEADERS,
+        "Content-Type": getContentType(realTarget),
+        "Content-Length": body.length,
+      });
+      res.end(isHead ? undefined : body);
+    } catch (err) {
+      if (err && err.code === "EACCES") {
+        sendText(res, 403, "403 Forbidden\n", isHead);
+      } else if (err && err.code === "ENOENT") {
+        send404(res, realRoot, isHead);
+      } else {
+        sendText(res, 500, "500 Internal Server Error\n", isHead);
+      }
+    }
   });
 }
 
@@ -165,6 +288,10 @@ if (isMain) {
     }
 
     const server = createPreviewServer(dir);
+    server.on("error", (err) => {
+      console.error(`[preview] Server error: ${err instanceof Error ? err.message : String(err)}`);
+      process.exit(1);
+    });
     server.listen(port, host, () => {
       const address = server.address();
       const boundPort = typeof address === "object" && address ? address.port : port;

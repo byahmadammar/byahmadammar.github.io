@@ -110,11 +110,13 @@
 [dir="rtl"] .system-ledger-label,
 [dir="rtl"] .badge,
 [dir="rtl"] .oss-badge,
+[dir="rtl"] .oss-status,
 [dir="rtl"] .footer-heading,
 [dir="rtl"] .dialog-section-title,
 [dir="rtl"] .dialog-fact-label,
 [dir="rtl"] .dialog-subtitle,
 [dir="rtl"] .project-meta,
+[dir="rtl"] .project-meta-note,
 [dir="rtl"] .oss-commit-link {
   font-family: var(--font-arabic);
   text-transform: none;
@@ -125,7 +127,18 @@
   font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, system-ui, sans-serif;
 }
 
-/* Comfortable Arabic Reading Cadence */
+/* Comfortable Arabic Reading & Control Cadence (prevents vertical diacritic/ascender clipping) */
+[dir="rtl"] .brand-name,
+[dir="rtl"] .btn,
+[dir="rtl"] .filter-btn,
+[dir="rtl"] .control-btn,
+[dir="rtl"] .badge,
+[dir="rtl"] .oss-badge,
+[dir="rtl"] .oss-status,
+[dir="rtl"] .tag {
+  line-height: 1.45;
+}
+
 [dir="rtl"] .hero-title {
   line-height: 1.32;
   max-inline-size: 21ch;
@@ -165,7 +178,7 @@
   inset-block-start: 0.78em;
 }
 
-/* Strict LTR Isolation for Code, Slugs, Handles, Versions & Technical Tokens */
+/* Strict LTR Isolation for Code, Slugs, Handles, Versions & Technical SVGs */
 [dir="rtl"] .tech-token,
 [dir="rtl"] code,
 [dir="rtl"] kbd,
@@ -184,6 +197,11 @@
   unicode-bidi: isolate;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Preserve exact coordinate anchor geometry inside the 4-layer drafting schematic SVG */
+[dir="rtl"] .hero-blueprint-svg {
+  direction: ltr;
 }
 
 [dir="rtl"] [lang="en"] {

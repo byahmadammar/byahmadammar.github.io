@@ -12,15 +12,18 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  max-inline-size: 100%;
   min-block-size: var(--hit-target);
   padding-block: 0.625rem;
   padding-inline: 1.125rem;
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
+  text-align: center;
   text-decoration: none;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   transition:
@@ -124,6 +127,7 @@ a:hover .icon-directional {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
+  max-inline-size: 100%;
   padding-block: 0.25rem;
   padding-inline: 0.625rem;
   font-family: var(--font-mono);
@@ -135,7 +139,8 @@ a:hover .icon-directional {
   background-color: var(--accent-subtle);
   border: 1px solid var(--accent-border);
   border-radius: var(--radius-xs);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .badge--signal {
@@ -189,6 +194,7 @@ a:hover .icon-directional {
   gap: 0.0625rem;
   line-height: 1.15;
   min-inline-size: 0;
+  overflow: hidden;
 }
 
 .brand-name {
@@ -197,6 +203,8 @@ a:hover .icon-directional {
   color: var(--ink-primary);
   letter-spacing: var(--tracking-heading);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand-handle {
@@ -206,17 +214,43 @@ a:hover .icon-directional {
   direction: ltr;
   unicode-bidi: isolate;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-@media (max-width: 379px) {
+@media (max-width: 420px) {
+  .brand-link {
+    gap: var(--space-2);
+  }
+
+  .brand-mark {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+  }
+
+  .brand-name {
+    font-size: 0.9375rem;
+  }
+
   .brand-handle {
     display: none;
+  }
+
+  .header-controls {
+    gap: var(--space-1);
+  }
+
+  .lang-toggle {
+    padding-inline: var(--space-2);
+    gap: var(--space-1);
+    font-size: var(--text-xs);
   }
 }
 
 .site-nav .nav-list,
 .site-nav ul {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
   list-style: none;
@@ -258,15 +292,15 @@ a:hover .icon-directional {
 
 .site-nav a:hover,
 .nav-link:hover,
-.site-nav a[aria-current="page"],
-.nav-link[aria-current="page"] {
+.site-nav a[aria-current="location"],
+.nav-link[aria-current="location"] {
   color: var(--ink-primary);
 }
 
 .site-nav a:hover::after,
 .nav-link:hover::after,
-.site-nav a[aria-current="page"]::after,
-.nav-link[aria-current="page"]::after {
+.site-nav a[aria-current="location"]::after,
+.nav-link[aria-current="location"]::after {
   transform: scaleX(1);
 }
 
@@ -837,15 +871,24 @@ a:hover .icon-directional {
   gap: var(--space-3);
 }
 
+.oss-title {
+  margin: 0;
+  min-inline-size: 0;
+}
+
 .oss-repo {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+  max-inline-size: 100%;
+  min-block-size: var(--hit-target);
+  padding-block: var(--space-1);
   font-size: var(--text-xl);
   font-weight: 600;
   color: var(--ink-primary);
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .oss-repo:hover {
@@ -856,6 +899,7 @@ a:hover .icon-directional {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
+  max-inline-size: 100%;
   padding-block: 0.25rem;
   padding-inline: 0.625rem;
   font-family: var(--font-mono);
@@ -866,7 +910,8 @@ a:hover .icon-directional {
   background-color: var(--signal-subtle);
   border: 1px solid var(--signal-border);
   border-radius: var(--radius-xs);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .oss-summary {
@@ -893,7 +938,7 @@ a:hover .icon-directional {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
-  align-items: baseline;
+  align-items: center;
   padding-block: var(--space-4);
   padding-inline: var(--space-5);
   border-block-end: 1px solid var(--border-subtle);
@@ -924,6 +969,30 @@ a:hover .icon-directional {
   white-space: nowrap;
 }
 
+.oss-status {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.oss-version-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--hit-target);
+  text-decoration: none;
+}
+
+.oss-version-link:hover {
+  text-decoration: underline;
+}
+
+.project-meta-note {
+  font-size: var(--text-xs);
+  color: var(--ink-tertiary);
+}
+
 .oss-commit-desc {
   font-size: var(--text-sm);
   line-height: 1.6;
@@ -938,13 +1007,15 @@ a:hover .icon-directional {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  max-inline-size: 100%;
   min-block-size: var(--hit-target);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 500;
   color: var(--ink-secondary);
   text-decoration: none;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .oss-commit-link:hover {
@@ -1056,9 +1127,11 @@ a:hover .icon-directional {
   align-items: center;
   gap: var(--space-2);
   min-block-size: var(--hit-target);
+  max-inline-size: 100%;
   font-size: var(--text-sm);
   color: var(--ink-secondary);
   text-decoration: none;
+  overflow-wrap: anywhere;
   transition: color var(--duration-fast) var(--ease-out);
 }
 
@@ -1094,7 +1167,7 @@ a:hover .icon-directional {
   padding: 0;
   inline-size: min(calc(100vw - 1.5rem), 46rem);
   max-inline-size: 46rem;
-  max-block-size: min(88dvh, 52rem);
+  max-block-size: min(92dvh, 52rem);
   background-color: var(--surface-elevated);
   color: var(--ink-primary);
   border: 1px solid var(--border-strong);
@@ -1120,17 +1193,18 @@ a:hover .icon-directional {
   flex-direction: column;
   flex: 1 1 auto;
   min-block-size: 0;
-  max-block-size: min(88dvh, 52rem);
-  overflow: hidden;
+  max-block-size: min(92dvh, 52rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .dialog-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-4);
-  padding-block: var(--space-5);
-  padding-inline: clamp(1.25rem, 1rem + 1vw, 2rem);
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  padding-inline: clamp(1rem, 0.85rem + 1vw, 2rem);
   background-color: var(--surface);
   border-block-end: 1px solid var(--border);
   flex-shrink: 0;
@@ -1139,8 +1213,14 @@ a:hover .icon-directional {
 .dialog-title-group {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  flex: 1 1 auto;
   min-inline-size: 0;
+}
+
+.dialog-title-group > div:not(.project-mark) {
+  min-inline-size: 0;
+  flex: 1 1 auto;
 }
 
 .dialog-title {
@@ -1149,6 +1229,7 @@ a:hover .icon-directional {
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-heading);
   color: var(--ink-primary);
+  overflow-wrap: anywhere;
 }
 
 .dialog-subtitle {
@@ -1156,6 +1237,7 @@ a:hover .icon-directional {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--ink-tertiary);
+  overflow-wrap: break-word;
 }
 
 .dialog-close {
@@ -1188,17 +1270,27 @@ a:hover .icon-directional {
 .dialog-body {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
-  min-block-size: 0;
+  flex: 1 0 auto;
   gap: var(--space-6);
-  padding-block: var(--space-6);
-  padding-inline: clamp(1.25rem, 1rem + 1vw, 2rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  padding-block: var(--space-5);
+  padding-inline: clamp(1rem, 0.85rem + 1vw, 2rem);
 }
 
 .dialog-body > * {
   flex-shrink: 0;
+}
+
+@media (min-height: 620px) and (min-width: 640px) {
+  .dialog-surface {
+    overflow: hidden;
+  }
+
+  .dialog-body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }
 
 .dialog-section {
@@ -1293,7 +1385,7 @@ a:hover .icon-directional {
   justify-content: flex-end;
   gap: var(--space-3);
   padding-block: var(--space-4);
-  padding-inline: clamp(1.25rem, 1rem + 1vw, 2rem);
+  padding-inline: clamp(1rem, 0.85rem + 1vw, 2rem);
   background-color: var(--surface);
   border-block-start: 1px solid var(--border);
   flex-shrink: 0;

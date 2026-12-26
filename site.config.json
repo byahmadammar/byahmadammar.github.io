@@ -4,14 +4,17 @@
   "customDomain": "",
   "siteName": "Ahmed Hassn — Portfolio",
   "shortName": "Ahmed Hassn",
-  "description": "Portfolio of Ahmed Hassn (byahmadammar) — Aspiring CS student in Egypt focusing on Rust, Windows Systems, Cybersecurity, and Creator Tools.",
-  "descriptionAr": "الموقع الشخصي لأحمد حسن (byahmadammar) — طالب علوم حاسب في مصر يركز على Rust وأنظمة Windows والأمن السيبراني وأدوات المبدعين.",
+  "description": "Portfolio of Ahmed Hassn (byahmadammar), an aspiring Computer Science student in Egypt building memory-safe Rust utilities, Windows systems software, defensive cybersecurity tools, and creator workflows.",
+  "descriptionAr": "الموقع الشخصي لأحمد حسن (byahmadammar)، طالب علوم حاسب في مصر يطوّر أدوات Rust آمنة للذاكرة، وبرمجيات أنظمة Windows وNTFS، وأدوات الأمن السيبراني الدفاعي، وأدوات المبدعين.",
   "author": {
     "name": "Ahmed Hassn",
     "nameAr": "أحمد حسن",
+    "githubName": "Ahmed Ammar",
     "handle": "byahmadammar",
-    "jobTitle": "Aspiring CS Student & Systems Developer",
+    "jobTitle": "Aspiring CS Student · Systems & Security",
     "githubUrl": "https://github.com/byahmadammar",
+    "xUrl": "https://x.com/byahmadammar",
+    "scoopBucketUrl": "https://github.com/byahmadammar/scoop-bucket",
     "location": "Egypt",
     "locationAr": "مصر",
     "knowsAbout": [
@@ -32,6 +35,6 @@
   "iconPath": "assets/svg/favicon.svg",
   "theme": {
     "backgroundColor": "#F7F5F0",
-    "themeColor": "#111110"
+    "themeColor": "#F7F5F0"
   }
 }

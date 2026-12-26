@@ -1,21 +1,16 @@
 /**
  * Accessible Project Architecture Specification Modal (<dialog class="project-dialog">)
- * Supports native showModal(), backdrop click dismissal, Escape handling,
- * reliable focus restoration to the triggering control, and live language updates.
+ * - Dynamically attaches aria-labelledby only while open (zero dangling IDREF on initial load).
+ * - Uses <bdi dir="ltr"> for Latin titles inside RTL headings so alignment stays right-aligned.
+ * - Keeps Arabic fallback metadata in Arabic font/RTL (never forces .repo-slug / dir="ltr").
+ * - Enforces safeHttpUrl() allowlist on all outbound links.
  */
 
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
+import { escapeHtml, renderBidiHtml, safeHttpUrl } from "./sanitize.js";
 
 export function createProjectModal({ dialog, projects, marks, uiIcons, getLang, getStrings }) {
   if (!dialog) {
-    return { open: () => {}, refresh: () => {}, isOpen: () => false };
+    return { open: () => {}, close: () => {}, refresh: () => {}, isOpen: () => false };
   }
 
   let activeProjectId = null;
@@ -25,16 +20,23 @@ export function createProjectModal({ dialog, projects, marks, uiIcons, getLang, 
     const lang = getLang();
     const t = getStrings().projects;
     const markSvg = marks[project.id] || "";
+    const hasLicense = Boolean(project.license);
     const licenseValue = project.license || t.dialogUnavailable;
     const statusText = project.status[lang];
-    const badgeClass = project.status.tone === "signal" ? "badge badge--signal" : "badge badge--neutral";
+    const badgeClass =
+      project.status.tone === "signal" ? "badge badge--signal" : "badge badge--neutral";
 
     const highlightsMarkup = project.highlights[lang]
-      .map((item) => `<li>${escapeHtml(item)}</li>`)
+      .map((item) => `<li>${renderBidiHtml(item, lang)}</li>`)
       .join("");
 
     const stackMarkup = project.tags
-      .map((tag) => `<li class="tag" dir="ltr">${escapeHtml(tag)}</li>`)
+      .map((tag) => {
+        const label = typeof tag === "string" ? tag : tag[lang];
+        const isTech = typeof tag === "string" ? true : Boolean(tag.isTech);
+        const dirAttr = isTech ? ' dir="ltr"' : "";
+        return `<li class="tag"${dirAttr}>${renderBidiHtml(label, isTech ? "en" : lang)}</li>`;
+      })
       .join("");
 
     const mcpSectionMarkup =
@@ -51,29 +53,36 @@ export function createProjectModal({ dialog, projects, marks, uiIcons, getLang, 
         `
         : "";
 
+    const safeRepoUrl = safeHttpUrl(project.repoUrl);
+    const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
     const footerActions = [];
-    if (project.repoUrl) {
+
+    if (safeRepoUrl) {
       footerActions.push(`
-        <a class="btn btn--primary" href="${escapeHtml(project.repoUrl)}" target="_blank" rel="noopener noreferrer">
+        <a class="btn btn--primary" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
           ${uiIcons.github}
-          <span>${escapeHtml(t.repoBtn)}</span>
+          <span>${escapeHtml(t.repoBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
           ${uiIcons.arrowUpRight}
         </a>
       `);
     }
-    if (project.releasesUrl) {
+    if (safeReleasesUrl) {
       footerActions.push(`
-        <a class="btn btn--secondary" href="${escapeHtml(project.releasesUrl)}" target="_blank" rel="noopener noreferrer">
-          <span>${escapeHtml(t.releaseBtn)}</span>
+        <a class="btn btn--secondary" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
+          <span>${escapeHtml(t.releaseBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
           ${uiIcons.external}
         </a>
       `);
     }
-    if (!project.repoUrl) {
+    if (!safeRepoUrl) {
       footerActions.push(`
         <span class="badge badge--neutral">${escapeHtml(t.privateBadgeNote)}</span>
       `);
     }
+
+    const metaSecondary = project.repoSlug
+      ? `<span class="repo-slug">${escapeHtml(project.repoSlug)}</span>`
+      : `<span class="project-meta-note">${escapeHtml(t.privateBadgeNote)}</span>`;
 
     dialog.innerHTML = `
       <div class="dialog-surface">
@@ -81,8 +90,8 @@ export function createProjectModal({ dialog, projects, marks, uiIcons, getLang, 
           <div class="dialog-title-group">
             <div class="project-mark" aria-hidden="true">${markSvg}</div>
             <div>
-              <h2 class="dialog-title" id="project-dialog-title" dir="ltr">${escapeHtml(project.name)}</h2>
-              <p class="dialog-subtitle">${escapeHtml(project.tagline[lang])}</p>
+              <h2 class="dialog-title" id="project-dialog-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h2>
+              <p class="dialog-subtitle">${renderBidiHtml(project.tagline[lang], lang)}</p>
             </div>
           </div>
           <button
@@ -97,32 +106,28 @@ export function createProjectModal({ dialog, projects, marks, uiIcons, getLang, 
 
         <div class="dialog-body">
           <div class="project-meta">
-            <span class="${badgeClass}">${escapeHtml(statusText)}</span>
-            ${
-              project.repoSlug
-                ? `<span class="repo-slug">${escapeHtml(project.repoSlug)}</span>`
-                : `<span class="repo-slug">${escapeHtml(t.privateBadgeNote)}</span>`
-            }
+            <span class="${badgeClass}">${renderBidiHtml(statusText, lang)}</span>
+            ${metaSecondary}
           </div>
 
-          <p class="project-summary">${escapeHtml(project.summary[lang])}</p>
+          <p class="project-summary">${renderBidiHtml(project.summary[lang], lang)}</p>
 
           <dl class="dialog-facts">
             <div class="dialog-fact">
               <dt class="dialog-fact-label">${escapeHtml(t.dialogFactLicense)}</dt>
-              <dd class="dialog-fact-value" dir="ltr">${escapeHtml(licenseValue)}</dd>
+              <dd class="dialog-fact-value"${hasLicense ? ' dir="ltr"' : ""}>${renderBidiHtml(licenseValue, hasLicense ? "en" : lang)}</dd>
             </div>
             <div class="dialog-fact">
               <dt class="dialog-fact-label">${escapeHtml(t.dialogFactInterface)}</dt>
-              <dd class="dialog-fact-value">${escapeHtml(project.facts.interface[lang])}</dd>
+              <dd class="dialog-fact-value">${renderBidiHtml(project.facts.interface[lang], lang)}</dd>
             </div>
             <div class="dialog-fact">
               <dt class="dialog-fact-label">${escapeHtml(t.dialogFactDistribution)}</dt>
-              <dd class="dialog-fact-value">${escapeHtml(project.facts.distribution[lang])}</dd>
+              <dd class="dialog-fact-value">${renderBidiHtml(project.facts.distribution[lang], lang)}</dd>
             </div>
             <div class="dialog-fact">
               <dt class="dialog-fact-label">${escapeHtml(t.dialogFactSafety)}</dt>
-              <dd class="dialog-fact-value">${escapeHtml(project.facts.safety[lang])}</dd>
+              <dd class="dialog-fact-value">${renderBidiHtml(project.facts.safety[lang], lang)}</dd>
             </div>
           </dl>
 
@@ -133,7 +138,7 @@ export function createProjectModal({ dialog, projects, marks, uiIcons, getLang, 
 
           <section class="dialog-section">
             <h3 class="dialog-section-title">${escapeHtml(t.dialogArchitectureTitle)}</h3>
-            <p class="project-description">${escapeHtml(project.architectureNote[lang])}</p>
+            <p class="project-description">${renderBidiHtml(project.architectureNote[lang], lang)}</p>
           </section>
 
           ${mcpSectionMarkup}
@@ -163,6 +168,8 @@ export function createProjectModal({ dialog, projects, marks, uiIcons, getLang, 
     activeProjectId = project.id;
     lastTrigger = triggerElement || document.activeElement;
     renderContent(project);
+    dialog.setAttribute("aria-labelledby", "project-dialog-title");
+    dialog.removeAttribute("aria-label");
 
     if (typeof dialog.showModal === "function") {
       if (!dialog.open) {
@@ -188,13 +195,14 @@ export function createProjectModal({ dialog, projects, marks, uiIcons, getLang, 
 
   dialog.addEventListener("close", () => {
     activeProjectId = null;
+    dialog.removeAttribute("aria-labelledby");
+    dialog.setAttribute("aria-label", getStrings().projects.dialogLabel);
     if (lastTrigger && typeof lastTrigger.focus === "function" && document.contains(lastTrigger)) {
       lastTrigger.focus();
     }
     lastTrigger = null;
   });
 
-  // Dismiss when clicking directly on the dialog backdrop outside .dialog-surface.
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) {
       close();
@@ -202,7 +210,10 @@ export function createProjectModal({ dialog, projects, marks, uiIcons, getLang, 
   });
 
   const refresh = () => {
-    if (!activeProjectId || !dialog.open) return;
+    if (!activeProjectId || !dialog.open) {
+      dialog.setAttribute("aria-label", getStrings().projects.dialogLabel);
+      return;
+    }
     const project = projects.find((item) => item.id === activeProjectId);
     if (project) {
       renderContent(project);

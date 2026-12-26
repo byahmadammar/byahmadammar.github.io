@@ -91,9 +91,9 @@
   /* Layout & Precision Geometry */
   --container-max: 75rem;
   --container-narrow: 48rem;
-  --container-pad: clamp(1.125rem, 0.75rem + 2vw, 2.5rem);
+  --container-pad: clamp(16px, 4vw, 40px);
   --header-height: 4.5rem;
-  --hit-target: 2.75rem;
+  --hit-target: 44px;
 
   /* Machined Radii */
   --radius-xs: 2px;

@@ -23,16 +23,13 @@ function extractHeadings(html) {
 }
 
 export async function runHtmlValidationTests(repoRoot, distDir) {
-  const results = [];
-  const test = (name, fn) => {
-    fn();
-    results.push({ name, passed: true });
-  };
+  const tests = [];
+  const add = (name, fn) => tests.push({ name, fn });
 
   const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
   const notFoundHtml = fs.readFileSync(path.join(distDir, "404.html"), "utf8");
 
-  test("HTML documents have DOCTYPE, charset, viewport, lang, dir, and zero unreplaced tokens", () => {
+  add("HTML documents have DOCTYPE, charset, viewport, lang, dir, referrer, strict CSP, and zero inline executable scripts", () => {
     for (const [label, html] of [
       ["index.html", indexHtml],
       ["404.html", notFoundHtml],
@@ -41,15 +38,26 @@ export async function runHtmlValidationTests(repoRoot, distDir) {
       assert.match(html, /<html\b[^>]*\blang="en"[^>]*\bdir="ltr"/i, `${label}: missing initial lang/dir`);
       assert.match(html, /<meta\s+charset="UTF-8"/i, `${label}: missing UTF-8 charset`);
       assert.match(html, /<meta\s+name="viewport"/i, `${label}: missing viewport meta`);
+      assert.match(html, /<meta\s+name="referrer"\s+content="strict-origin-when-cross-origin"/i, `${label}: missing referrer meta`);
+      assert.match(html, /http-equiv="Content-Security-Policy"[\s\S]*?script-src 'self'/i, `${label}: missing strict CSP`);
+      assert.equal(html.includes("'unsafe-inline'"), false, `${label}: CSP must not allow 'unsafe-inline'`);
       assert.equal(
         html.match(/\{\{[A-Z][A-Z0-9_]*\}\}/g),
         null,
         `${label}: contains unreplaced build template tokens`
       );
+
+      // Verify zero executable inline <script> blocks (JSON-LD and src=... scripts allowed).
+      const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+      for (const [, attrs, body] of scripts) {
+        const isJsonLd = /type="application\/ld\+json"/i.test(attrs);
+        const hasSrc = /\bsrc="/i.test(attrs);
+        assert.ok(isJsonLd || hasSrc, `${label}: unexpected inline executable <script>: ${body.slice(0, 60)}`);
+      }
     }
   });
 
-  test("index.html includes complete SEO, hreflang, OpenGraph, Twitter Card, and valid JSON-LD", () => {
+  add("index.html includes complete SEO, hreflang, OpenGraph, Twitter Card, and valid JSON-LD", () => {
     assert.match(indexHtml, /<title>[^<]+<\/title>/, "Missing <title>");
     assert.match(indexHtml, /<meta\s+name="description"[\s\S]*?content="[^"]+"/i, "Missing meta description");
     assert.match(indexHtml, /<link\s+rel="canonical"\s+href="https?:\/\/[^"]+"/i, "Missing canonical link");
@@ -71,7 +79,7 @@ export async function runHtmlValidationTests(repoRoot, distDir) {
     assert.ok(parsed["@graph"].some((node) => node["@type"] === "WebSite"), "JSON-LD missing WebSite node");
   });
 
-  test("Semantic landmarks, skip link, single H1, and non-skipping heading hierarchy", () => {
+  add("Semantic landmarks, skip link, single H1, non-skipping headings, and zero dangling aria-labelledby IDREFs", () => {
     for (const [label, html] of [
       ["index.html", indexHtml],
       ["404.html", notFoundHtml],
@@ -90,15 +98,29 @@ export async function runHtmlValidationTests(repoRoot, distDir) {
       assert.match(html, /class="skip-link"\s+href="#main-content"/, `${label}: missing skip link`);
       assert.match(html, /<header\b[^>]*class="site-header"/, `${label}: missing header landmark`);
       assert.match(html, /<main\b[^>]*id="main-content"/, `${label}: missing main landmark`);
+      assert.match(html, /<footer\b[^>]*class="site-footer"/, `${label}: missing footer landmark`);
+
+      // Verify every aria-labelledby and aria-controls references an existing ID.
+      const idSet = new Set(extractIds(html));
+      const refMatches = [...html.matchAll(/\b(?:aria-labelledby|aria-controls)="([^"]+)"/g)];
+      for (const [, refList] of refMatches) {
+        for (const refId of refList.trim().split(/\s+/)) {
+          assert.ok(idSet.has(refId), `${label}: dangling IDREF "${refId}"`);
+        }
+      }
     }
 
     assert.match(indexHtml, /<nav\b[^>]*class="site-nav"/, "index.html: missing primary nav landmark");
-    assert.match(indexHtml, /<footer\b[^>]*class="site-footer"/, "index.html: missing footer landmark");
     assert.match(indexHtml, /<dialog\b[^>]*id="project-dialog"/, "index.html: missing project dialog");
     assert.match(indexHtml, /id="a11y-announcer"[^>]*aria-live="polite"/, "index.html: missing polite live region");
+    assert.equal(
+      /id="projects-filter-status"[^>]*aria-live/.test(indexHtml),
+      false,
+      "projects-filter-status must not duplicate aria-live announcements"
+    );
   });
 
-  test("Zero duplicate IDs, safe external link rel attributes, and explicit button types", () => {
+  add("Zero duplicate IDs, safe external link rel attributes, explicit button types, and anchored 404.html routes", () => {
     for (const [label, html] of [
       ["index.html", indexHtml],
       ["404.html", notFoundHtml],
@@ -116,7 +138,7 @@ export async function runHtmlValidationTests(repoRoot, distDir) {
       for (const linkTag of blankLinks) {
         assert.match(
           linkTag,
-          /\brel="[^"]*noopener[^"]*noreferrer[^"]*"/i,
+          /\brel="[^"]*(?:noopener[^"]*noreferrer|noreferrer[^"]*noopener)[^"]*"/i,
           `${label}: target="_blank" link missing rel="noopener noreferrer": ${linkTag}`
         );
       }
@@ -126,7 +148,10 @@ export async function runHtmlValidationTests(repoRoot, distDir) {
         assert.match(btnTag, /\btype="button"/i, `${label}: button missing explicit type="button": ${btnTag}`);
       }
     }
+
+    // 404.html must NOT use directory-relative ./ paths that break on nested routes (/a/b).
+    assert.equal(/\b(?:href|src)="\.\//.test(notFoundHtml), false, "404.html must use root/BASE_PATH-anchored URLs, not ./");
   });
 
-  return results;
+  return tests;
 }

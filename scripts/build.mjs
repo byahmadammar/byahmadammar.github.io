@@ -2,20 +2,21 @@
 /**
  * Zero-dependency static site builder for byahmadammar.github.io.
  *
- * Single-config domain architecture:
+ * Security-hardened single-config domain architecture:
  * - Reads site.config.json and applies optional CLI / environment overrides:
  *     SITE_URL / --site-url
  *     BASE_PATH / --base-path
  *     CUSTOM_DOMAIN / --custom-domain
- * - Copies src/{styles,scripts,data,assets} into <outDir>/ preserving relative paths.
- * - Renders deterministic template tokens in src/index.html, src/404.html, and any
- *   top-level src/*.html templates.
+ * - Strictly validates URLs, base paths, hostnames, asset paths, build dates,
+ *   and destructive output directories.
+ * - Uses single-pass HTML-attribute-escaped template substitution so token
+ *   values can never break out of attributes or re-expand other tokens.
  * - Generates sitemap.xml, robots.txt, manifest.webmanifest, .nojekyll, and optional CNAME.
  */
 
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { domainToASCII, fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,6 +24,11 @@ const DEFAULT_REPO_ROOT = path.resolve(__dirname, "..");
 
 const STATIC_DIRS = ["styles", "scripts", "data", "assets"];
 const IGNORED_FILES = new Set([".DS_Store", "Thumbs.db"]);
+const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/;
+const SAFE_PATH_SEGMENT_RE = /^[A-Za-z0-9._~-]+$/;
+const STRICT_DOMAIN_RE =
+  /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/;
+const MAX_EPOCH_SECONDS = 8_640_000_000; // Well within JS Date range (year ~275,760)
 
 /**
  * Parse CLI arguments for scripts/build.mjs.
@@ -112,26 +118,73 @@ export function parseArgs(argv) {
 }
 
 /**
- * Normalize a basePath into "" (root) or "/subpath" (leading slash, no trailing slash).
+ * Validate and normalize a relative asset path (e.g. "assets/og-card.png").
+ */
+export function normalizeRelativeAssetPath(raw, fieldName = "assetPath") {
+  const str = String(raw || "").trim();
+  if (!str) {
+    throw new Error(`${fieldName} must be a non-empty relative path`);
+  }
+  if (CONTROL_CHARS_RE.test(str) || str.includes("\\") || /[?#"'<>]/.test(str)) {
+    throw new Error(`Unsafe characters in ${fieldName}: "${raw}"`);
+  }
+  const stripped = str.replace(/^\.?\/+/, "").replace(/\/+$/, "");
+  if (!stripped) {
+    throw new Error(`${fieldName} must not resolve to empty path`);
+  }
+  const segments = stripped.split("/");
+  for (const segment of segments) {
+    if (!segment || segment === "." || segment === ".." || !SAFE_PATH_SEGMENT_RE.test(segment)) {
+      throw new Error(`Invalid segment "${segment}" in ${fieldName}: "${raw}"`);
+    }
+  }
+  return segments.join("/");
+}
+
+/**
+ * Normalize and strictly validate a basePath into "" (root) or "/subpath".
+ * Rejects control characters, quotes, angle brackets, whitespace, query/hash,
+ * backslashes, and dot-segments ("." / "..").
  * @param {string | undefined} raw
  * @returns {string}
  */
 export function normalizeBasePath(raw) {
-  if (!raw) return "";
-  const trimmed = String(raw).trim();
-  if (!trimmed) return "";
+  if (raw === undefined || raw === null) return "";
+  const str = String(raw);
+  if (CONTROL_CHARS_RE.test(str)) {
+    throw new Error(`basePath contains control characters`);
+  }
+  const trimmed = str.trim();
+  if (!trimmed || trimmed === "/") return "";
+  if (trimmed.includes("\\") || /[\s"'<>?#]/.test(trimmed)) {
+    throw new Error(`Invalid characters in basePath: "${raw}"`);
+  }
+
   const stripped = trimmed.replace(/^\/+|\/+$/g, "");
   if (!stripped) return "";
-  return `/${stripped.replace(/\/+/g, "/")}`;
+
+  const segments = stripped.split("/").filter((seg) => seg.length > 0);
+  for (const segment of segments) {
+    if (segment === "." || segment === ".." || !SAFE_PATH_SEGMENT_RE.test(segment)) {
+      throw new Error(`Invalid segment "${segment}" in basePath: "${raw}"`);
+    }
+  }
+
+  return `/${segments.join("/")}`;
 }
 
 /**
- * Normalize siteUrl + basePath into a canonical root URL without a trailing slash.
+ * Normalize and strictly validate siteUrl + basePath into a canonical root URL
+ * with no trailing slash, no embedded credentials, and no query/hash.
  * @param {string} rawSiteUrl
  * @param {string} [rawBasePath]
  */
 export function normalizeSiteUrl(rawSiteUrl, rawBasePath = "") {
-  const trimmed = String(rawSiteUrl || "").trim();
+  const rawStr = String(rawSiteUrl || "");
+  if (CONTROL_CHARS_RE.test(rawStr)) {
+    throw new Error("siteUrl must not contain control characters");
+  }
+  const trimmed = rawStr.trim();
   if (!trimmed) {
     throw new Error("siteUrl must be a non-empty http(s) URL");
   }
@@ -146,30 +199,50 @@ export function normalizeSiteUrl(rawSiteUrl, rawBasePath = "") {
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     throw new Error(`Unsupported protocol in siteUrl: "${parsed.protocol}" (expected http: or https:)`);
   }
+  if (parsed.username || parsed.password) {
+    throw new Error("siteUrl must not contain embedded credentials");
+  }
+  if (parsed.search || parsed.hash) {
+    throw new Error("siteUrl must not contain a query string or fragment");
+  }
 
   const basePath = normalizeBasePath(rawBasePath);
-  const existingPath = parsed.pathname.replace(/\/+$/, "");
+  const rawExistingPath = parsed.pathname.replace(/\/+$/, "");
+  const existingPath = rawExistingPath ? normalizeBasePath(rawExistingPath) : "";
 
   let finalPath = existingPath;
-  if (basePath && !existingPath.endsWith(basePath)) {
-    finalPath = `${existingPath}${basePath}`;
+  if (basePath) {
+    const alreadyHasBase =
+      existingPath === basePath || existingPath.endsWith(`${basePath}`);
+    const matchesSegmentBoundary =
+      existingPath === basePath ||
+      (existingPath.endsWith(basePath) && existingPath.slice(0, -basePath.length).endsWith("/"));
+
+    if (!(alreadyHasBase && matchesSegmentBoundary)) {
+      finalPath = `${existingPath}${basePath}`;
+    }
   }
 
   return {
     origin: parsed.origin,
-    basePath,
+    basePath: finalPath,
     siteUrl: `${parsed.origin}${finalPath}`,
   };
 }
 
 /**
- * Normalize and validate a bare GitHub Pages CNAME domain.
+ * Normalize and strictly validate a bare GitHub Pages CNAME hostname (RFC 1123).
+ * Rejects control characters, ports, paths, quotes, trailing dots, and raw IPs.
  * @param {string | undefined} raw
  * @returns {string}
  */
 export function normalizeCustomDomain(raw) {
-  if (!raw) return "";
-  const cleaned = String(raw)
+  if (raw === undefined || raw === null) return "";
+  const str = String(raw);
+  if (CONTROL_CHARS_RE.test(str)) {
+    throw new Error("customDomain must not contain control characters");
+  }
+  const cleaned = str
     .trim()
     .replace(/^https?:\/\//i, "")
     .replace(/\/+$/, "")
@@ -177,29 +250,57 @@ export function normalizeCustomDomain(raw) {
 
   if (!cleaned) return "";
 
-  if (/[\s/?#]/.test(cleaned) || !cleaned.includes(".")) {
+  if (/[\s/?#:@"'<>\\]/.test(cleaned) || cleaned.endsWith(".") || cleaned.includes("..")) {
     throw new Error(
       `Invalid customDomain "${raw}": expected a bare hostname such as "yourdomain.dev"`
     );
   }
 
-  return cleaned;
+  const ascii = domainToASCII(cleaned);
+  if (!ascii || !STRICT_DOMAIN_RE.test(ascii)) {
+    throw new Error(
+      `Invalid customDomain "${raw}": expected a valid RFC 1123 domain name`
+    );
+  }
+
+  return ascii;
 }
 
 /**
- * Resolve build date as an ISO 8601 date string (YYYY-MM-DD).
+ * Resolve build date as a verified ISO 8601 calendar date string (YYYY-MM-DD).
  * Supports optional BUILD_DATE or SOURCE_DATE_EPOCH for reproducible builds.
  * @param {NodeJS.ProcessEnv} env
  * @returns {string}
  */
 export function resolveBuildDate(env = process.env) {
-  if (env.BUILD_DATE && /^\d{4}-\d{2}-\d{2}/.test(env.BUILD_DATE.trim())) {
-    return env.BUILD_DATE.trim().slice(0, 10);
+  if (env.BUILD_DATE !== undefined && String(env.BUILD_DATE).trim() !== "") {
+    const rawDate = String(env.BUILD_DATE).trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+      throw new Error(`Invalid BUILD_DATE "${rawDate}": expected YYYY-MM-DD`);
+    }
+    const parsed = new Date(`${rawDate}T00:00:00.000Z`);
+    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== rawDate) {
+      throw new Error(`Invalid calendar BUILD_DATE "${rawDate}"`);
+    }
+    return rawDate;
   }
-  if (env.SOURCE_DATE_EPOCH && /^\d+$/.test(env.SOURCE_DATE_EPOCH.trim())) {
-    const ms = Number.parseInt(env.SOURCE_DATE_EPOCH.trim(), 10) * 1000;
-    return new Date(ms).toISOString().slice(0, 10);
+
+  if (env.SOURCE_DATE_EPOCH !== undefined && String(env.SOURCE_DATE_EPOCH).trim() !== "") {
+    const rawEpoch = String(env.SOURCE_DATE_EPOCH).trim();
+    if (!/^\d+$/.test(rawEpoch)) {
+      throw new Error(`Invalid SOURCE_DATE_EPOCH "${rawEpoch}"`);
+    }
+    const seconds = Number(rawEpoch);
+    if (!Number.isSafeInteger(seconds) || seconds < 0 || seconds > MAX_EPOCH_SECONDS) {
+      throw new Error(`Out-of-range SOURCE_DATE_EPOCH "${rawEpoch}"`);
+    }
+    const parsed = new Date(seconds * 1000);
+    if (Number.isNaN(parsed.getTime())) {
+      throw new Error(`Invalid SOURCE_DATE_EPOCH "${rawEpoch}"`);
+    }
+    return parsed.toISOString().slice(0, 10);
   }
+
   return new Date().toISOString().slice(0, 10);
 }
 
@@ -209,7 +310,7 @@ export function resolveBuildDate(env = process.env) {
 function resolveCustomDomain({ cliDomain, envDomain, configDomain, repoRoot }) {
   const candidates = [cliDomain, envDomain, configDomain];
   for (const candidate of candidates) {
-    if (candidate && String(candidate).trim() !== "") {
+    if (candidate !== undefined && candidate !== null && String(candidate).trim() !== "") {
       return normalizeCustomDomain(candidate);
     }
   }
@@ -270,8 +371,14 @@ export function resolveConfig({
     repoRoot,
   });
 
-  const ogImagePath = String(rawConfig.ogImagePath || "assets/og-card.png").replace(/^\.?\/+/, "");
-  const iconPath = String(rawConfig.iconPath || "assets/svg/favicon.svg").replace(/^\.?\/+/, "");
+  const ogImagePath = normalizeRelativeAssetPath(
+    rawConfig.ogImagePath || "assets/og-card.png",
+    "ogImagePath"
+  );
+  const iconPath = normalizeRelativeAssetPath(
+    rawConfig.iconPath || "assets/svg/favicon.svg",
+    "iconPath"
+  );
   const defaultLang = rawConfig.defaultLang || "en";
   const supportedLangs =
     Array.isArray(rawConfig.supportedLangs) && rawConfig.supportedLangs.length > 0
@@ -294,11 +401,28 @@ export function resolveConfig({
 }
 
 /**
- * Escape text safely for XML attribute / element content.
+ * Escape text safely for HTML double-quoted attribute contexts.
+ * @param {string} value
+ */
+export function escapeHtmlAttr(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+/**
+ * Escape text safely for XML 1.0 attribute / element content and reject illegal C0 controls.
  * @param {string} value
  */
 function escapeXml(value) {
-  return String(value)
+  const str = String(value);
+  if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(str)) {
+    throw new Error("Illegal XML 1.0 control character in sitemap value");
+  }
+  return str
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -315,7 +439,16 @@ export function buildJsonLd(config) {
   const personId = `${config.siteUrl}/#person`;
   const websiteId = `${config.siteUrl}/#website`;
 
-  const alternateNames = [author.nameAr, author.handle].filter(Boolean);
+  const alternateNames = [author.nameAr, author.githubName, author.handle].filter(Boolean);
+  const sameAs = [author.githubUrl, author.xUrl, author.scoopBucketUrl].filter((u) => {
+    if (!u) return false;
+    try {
+      const parsed = new URL(String(u));
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch {
+      return false;
+    }
+  });
 
   const personNode = {
     "@type": "Person",
@@ -332,7 +465,7 @@ export function buildJsonLd(config) {
           },
         }
       : {}),
-    ...(author.githubUrl ? { sameAs: [author.githubUrl] } : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
     ...(Array.isArray(author.knowsAbout) && author.knowsAbout.length > 0
       ? { knowsAbout: author.knowsAbout }
       : {}),
@@ -354,23 +487,31 @@ export function buildJsonLd(config) {
     "@graph": [personNode, websiteNode],
   };
 
-  // Escape "<" so embedded JSON-LD can never terminate a <script> tag prematurely.
-  return JSON.stringify(payload).replaceAll("<", "\\u003c");
+  // Escape HTML/script-closing and JS line-separator characters safely inside <script>.
+  return JSON.stringify(payload)
+    .replaceAll("<", "\\u003c")
+    .replaceAll(">", "\\u003e")
+    .replaceAll("&", "\\u0026")
+    .replaceAll("\u2028", "\\u2028")
+    .replaceAll("\u2029", "\\u2029");
 }
 
 /**
- * Replace deterministic template tokens in HTML content and fail on unknown/unreplaced tokens.
+ * Single-pass template token replacement. Prevents multi-pass token re-expansion
+ * and fails fast on any unknown or unreplaced {{UPPER_SNAKE}} token.
  */
 export function renderHtmlTemplate(template, tokens, fileLabel) {
-  let rendered = template;
-  for (const [token, value] of Object.entries(tokens)) {
-    rendered = rendered.replaceAll(`{{${token}}}`, value);
-  }
+  const unknown = new Set();
+  const rendered = template.replace(/\{\{([A-Z][A-Z0-9_]*)\}\}/g, (match, key) => {
+    if (Object.prototype.hasOwnProperty.call(tokens, key)) {
+      return tokens[key];
+    }
+    unknown.add(match);
+    return match;
+  });
 
-  const unreplaced = rendered.match(/\{\{[A-Z][A-Z0-9_]*\}\}/g);
-  if (unreplaced && unreplaced.length > 0) {
-    const unique = [...new Set(unreplaced)].join(", ");
-    throw new Error(`Unreplaced template token(s) in ${fileLabel}: ${unique}`);
+  if (unknown.size > 0) {
+    throw new Error(`Unreplaced template token(s) in ${fileLabel}: ${[...unknown].join(", ")}`);
   }
 
   return rendered;
@@ -409,6 +550,9 @@ export function generateSitemapXml(config) {
  * Generate robots.txt pointing crawlers to the dynamic sitemap URL.
  */
 export function generateRobotsTxt(config) {
+  if (CONTROL_CHARS_RE.test(config.siteUrl)) {
+    throw new Error("Refusing to write control characters into robots.txt");
+  }
   return [
     "User-agent: *",
     "Allow: /",
@@ -424,7 +568,7 @@ export function generateRobotsTxt(config) {
 export function generateManifest(config) {
   const authorName = config.author?.name || "Ahmed Hassn";
   const backgroundColor = config.theme?.backgroundColor || "#F7F5F0";
-  const themeColor = config.theme?.themeColor || "#111110";
+  const themeColor = config.theme?.themeColor || "#F7F5F0";
 
   const manifest = {
     name: config.siteName || `${authorName} — Portfolio`,
@@ -453,7 +597,33 @@ export function generateManifest(config) {
 }
 
 /**
- * Recursively copy a directory while excluding OS junk files.
+ * Check whether targetPath is equal to or inside parentPath.
+ */
+function isSameOrInside(targetPath, parentPath) {
+  const rel = path.relative(parentPath, targetPath);
+  return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+}
+
+/**
+ * Assert that outDir is safe to clean destructively (rejects filesystem root,
+ * repoRoot, any ancestor of repoRoot, .git, and srcDir or any descendant).
+ */
+function assertSafeOutDir(outDir, repoRoot, srcDir) {
+  const fsRoot = path.parse(outDir).root;
+  const gitDir = path.join(repoRoot, ".git");
+
+  if (
+    outDir === fsRoot ||
+    isSameOrInside(repoRoot, outDir) ||
+    isSameOrInside(outDir, srcDir) ||
+    isSameOrInside(outDir, gitDir)
+  ) {
+    throw new Error(`Refusing to clean unsafe output directory: ${outDir}`);
+  }
+}
+
+/**
+ * Recursively copy a directory while excluding OS junk files and symlinks.
  */
 function copyDirRecursive(srcDir, destDir) {
   fs.mkdirSync(destDir, { recursive: true });
@@ -479,11 +649,7 @@ export function buildSite(options = {}) {
   const outDir = options.outDir ? path.resolve(options.outDir) : path.join(repoRoot, "dist");
   const quiet = Boolean(options.quiet);
 
-  // Guard against accidental destructive output paths.
-  const fsRoot = path.parse(outDir).root;
-  if (outDir === fsRoot || outDir === repoRoot || outDir === srcDir) {
-    throw new Error(`Refusing to clean unsafe output directory: ${outDir}`);
-  }
+  assertSafeOutDir(outDir, repoRoot, srcDir);
 
   if (!fs.existsSync(srcDir)) {
     throw new Error(`Source directory not found: ${srcDir}`);
@@ -532,12 +698,12 @@ export function buildSite(options = {}) {
       fileName === "index.html" ? `${config.siteUrl}/` : `${config.siteUrl}/${fileName}`;
 
     const tokens = {
-      SITE_URL: config.siteUrl,
-      BASE_PATH: config.basePath,
-      CANONICAL_URL: canonicalUrl,
-      OG_IMAGE_URL: config.ogImageUrl,
+      SITE_URL: escapeHtmlAttr(config.siteUrl),
+      BASE_PATH: escapeHtmlAttr(config.basePath),
+      CANONICAL_URL: escapeHtmlAttr(canonicalUrl),
+      OG_IMAGE_URL: escapeHtmlAttr(config.ogImageUrl),
       JSON_LD: jsonLd,
-      BUILD_DATE: config.buildDate,
+      BUILD_DATE: escapeHtmlAttr(config.buildDate),
     };
 
     const rendered = renderHtmlTemplate(rawHtml, tokens, fileName);

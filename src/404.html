@@ -6,13 +6,18 @@
   <title>404 — Page Not Found | Ahmed Hassn</title>
   <meta name="description" content="The requested page could not be found on Ahmed Hassn's portfolio.">
   <meta name="robots" content="noindex">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
+  >
   <meta name="theme-color" content="#F7F5F0">
   <meta name="color-scheme" content="light dark">
   <meta name="build-date" content="{{BUILD_DATE}}">
 
   <link rel="canonical" href="{{CANONICAL_URL}}">
-  <link rel="icon" type="image/svg+xml" href="./assets/svg/favicon.svg">
-  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="{{BASE_PATH}}/assets/svg/favicon.svg">
+  <link rel="manifest" href="{{BASE_PATH}}/manifest.webmanifest">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,36 +26,13 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
   >
 
-  <script>
-    (function () {
-      try {
-        var root = document.documentElement;
-        var params = new URLSearchParams(window.location.search);
-        var urlLang = params.get("lang");
-        var storedLang = window.localStorage.getItem("portfolio:lang");
-        var lang = urlLang === "ar" || urlLang === "en"
-          ? urlLang
-          : (storedLang === "ar" || storedLang === "en" ? storedLang : "en");
-        root.lang = lang;
-        root.dir = lang === "ar" ? "rtl" : "ltr";
+  <script src="{{BASE_PATH}}/scripts/bootstrap.js"></script>
 
-        var storedTheme = window.localStorage.getItem("portfolio:theme");
-        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        var theme = storedTheme === "dark" || storedTheme === "light"
-          ? storedTheme
-          : (prefersDark ? "dark" : "light");
-        root.dataset.theme = theme;
-      } catch (e) {
-        // Fallback gracefully.
-      }
-    })();
-  </script>
-
-  <link rel="stylesheet" href="./styles/tokens.css">
-  <link rel="stylesheet" href="./styles/base.css">
-  <link rel="stylesheet" href="./styles/layout.css">
-  <link rel="stylesheet" href="./styles/components.css">
-  <link rel="stylesheet" href="./styles/rtl.css">
+  <link rel="stylesheet" href="{{BASE_PATH}}/styles/tokens.css">
+  <link rel="stylesheet" href="{{BASE_PATH}}/styles/base.css">
+  <link rel="stylesheet" href="{{BASE_PATH}}/styles/layout.css">
+  <link rel="stylesheet" href="{{BASE_PATH}}/styles/components.css">
+  <link rel="stylesheet" href="{{BASE_PATH}}/styles/rtl.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipLink">Skip to main content</a>
@@ -58,14 +40,15 @@
 
   <header class="site-header">
     <div class="container site-header-inner">
-      <a class="brand-link" href="./" data-i18n-aria="nav.homeLabel" aria-label="Ahmed Hassn — Back to top">
+      <a class="brand-link" href="{{BASE_PATH}}/">
         <span class="brand-mark" data-monogram-slot aria-hidden="true">
-          <img src="./assets/svg/monogram.svg" alt="" width="32" height="32">
+          <img src="{{BASE_PATH}}/assets/svg/monogram.svg" alt="" width="32" height="32">
         </span>
         <span class="brand-text">
           <span class="brand-name" id="brand-name">Ahmed Hassn</span>
           <span class="brand-handle">@byahmadammar</span>
         </span>
+        <span class="sr-only" data-i18n="nav.portfolioHomeSuffix"> — Return to portfolio home</span>
       </a>
 
       <div class="header-controls">
@@ -73,8 +56,8 @@
           type="button"
           class="control-btn lang-toggle"
           id="lang-toggle"
-          aria-label="Switch language to Arabic"
-          aria-pressed="false"
+          aria-label="العربية — Switch language to Arabic"
+          title="العربية — Switch language to Arabic"
         >
           <span lang="ar">العربية</span>
         </button>
@@ -82,10 +65,11 @@
           type="button"
           class="control-btn theme-toggle"
           id="theme-toggle"
-          aria-label="Switch to dark theme"
+          aria-label="Dark theme"
+          title="Dark theme"
           aria-pressed="false"
         >
-          <span class="sr-only">Toggle theme</span>
+          <span class="sr-only">Dark theme</span>
         </button>
       </div>
     </div>
@@ -100,7 +84,7 @@
         to browse featured projects and open-source work.
       </p>
       <div class="error-actions">
-        <a class="btn btn--primary" href="./">
+        <a class="btn btn--primary" href="{{BASE_PATH}}/">
           <span data-i18n="error404.homeBtn">Return to Portfolio</span>
           <span id="error-home-icon" aria-hidden="true"></span>
         </a>
@@ -112,6 +96,19 @@
     </section>
   </main>
 
-  <script type="module" src="./scripts/not-found.js"></script>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-meta">
+        <p class="footer-note" data-i18n="footer.copyright">
+          © 2026 Ahmed Hassn (@byahmadammar). Built with vanilla HTML, logical CSS, and zero runtime bloat.
+        </p>
+        <p class="footer-note" data-i18n="footer.domainNote">
+          GitHub Pages ready · Single-config domain architecture
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="{{BASE_PATH}}/scripts/not-found.js"></script>
 </body>
 </html>

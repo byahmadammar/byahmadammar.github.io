@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
  * Zero-dependency automated test runner for byahmadammar.github.io.
- * Executes build/domain scaling, HTML/SEO, CSS/RTL/anti-slop, JS/i18n parity,
- * links/assets/SVG/PNG, and WCAG 2.1 contrast verification suites.
+ * Always rebuilds dist/ fresh (preventing stale-artifact false positives) and
+ * executes every individual test with isolated pass/fail accounting.
  */
 
-import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSite } from "../scripts/build.mjs";
 import { runBuildDomainTests } from "./build-domain.test.mjs";
+import { runPreviewServerTests } from "./preview-server.test.mjs";
 import { runHtmlValidationTests } from "./html-validate.test.mjs";
 import { runCssRtlTests } from "./css-rtl.test.mjs";
 import { runI18nContentTests } from "./i18n-content.test.mjs";
@@ -21,16 +21,17 @@ const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, "..");
 const distDir = path.join(repoRoot, "dist");
 
-if (!fs.existsSync(path.join(distDir, "index.html"))) {
+if (!process.argv.includes("--skip-build")) {
   buildSite({ repoRoot, outDir: distDir, quiet: true });
 }
 
 const suites = [
-  ["Build & Custom-Domain Scaling", runBuildDomainTests],
-  ["HTML Semantics, SEO & JSON-LD", runHtmlValidationTests],
+  ["Build, Workflow & Security Fuzzing", runBuildDomainTests],
+  ["Preview Server Security & Routing", runPreviewServerTests],
+  ["HTML Semantics, CSP, SEO & JSON-LD", runHtmlValidationTests],
   ["CSS Logical Properties, RTL & Anti-Slop", runCssRtlTests],
-  ["JS Syntax, i18n Parity & Grounded Data", runI18nContentTests],
-  ["Internal Links, Assets, SVGs & OG PNG", runLinksAssetsTests],
+  ["JS Syntax, Sanitization, i18n Parity & Grounded Data", runI18nContentTests],
+  ["Internal Links, Assets, SVG Security & OG PNG", runLinksAssetsTests],
   ["WCAG 2.1 Contrast Ratios (Light & Dark)", runA11yContrastTests],
 ];
 
@@ -39,15 +40,32 @@ let totalFailed = 0;
 
 for (const [suiteName, runner] of suites) {
   console.log(`\n=== ${suiteName} ===`);
+  let entries;
   try {
-    const results = await runner(repoRoot, distDir);
-    for (const item of results) {
-      totalPassed += 1;
-      console.log(`  [PASS] ${item.name}`);
-    }
+    entries = await runner(repoRoot, distDir);
   } catch (err) {
     totalFailed += 1;
-    console.error(`  [FAIL] ${suiteName}: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`  [FAIL] Suite setup error: ${err instanceof Error ? err.message : String(err)}`);
+    continue;
+  }
+
+  for (const item of entries) {
+    if (typeof item.fn === "function") {
+      try {
+        await item.fn();
+        totalPassed += 1;
+        console.log(`  [PASS] ${item.name}`);
+      } catch (err) {
+        totalFailed += 1;
+        console.error(`  [FAIL] ${item.name}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    } else if (item.passed) {
+      totalPassed += 1;
+      console.log(`  [PASS] ${item.name}`);
+    } else {
+      totalFailed += 1;
+      console.error(`  [FAIL] ${item.name}`);
+    }
   }
 }
 

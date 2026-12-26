@@ -1,6 +1,7 @@
 /**
  * Bilingual UI Translation Dictionary (English LTR + Native Technical Arabic RTL)
  * Guaranteed 100% key parity between `en` and `ar` (verified by automated tests).
+ * All visible control accessible names satisfy WCAG 2.5.3 (Label in Name).
  */
 
 export const TRANSLATIONS = {
@@ -23,21 +24,21 @@ export const TRANSLATIONS = {
       contact: "Contact",
       openMenu: "Open navigation menu",
       closeMenu: "Close navigation menu",
-      homeLabel: "Ahmed Hassn — Back to top",
+      homeSuffix: " — Back to top",
+      portfolioHomeSuffix: " — Return to portfolio home",
     },
     controls: {
       langLabel: "العربية",
-      langAria: "Switch language to Arabic",
+      langAria: "العربية — Switch language to Arabic",
       langAnnounce: "Language switched to English",
-      themeToDark: "Switch to dark theme",
-      themeToLight: "Switch to light theme",
+      themeLabel: "Dark theme",
       themeAnnounceDark: "Dark theme enabled",
       themeAnnounceLight: "Light theme enabled",
     },
     hero: {
       eyebrow: "Egypt · Computer Science · Systems & Security",
       title: "Ahmed Hassn",
-      lead: "Aspiring Computer Science student in Egypt engineering local-first Rust utilities, Windows & NTFS systems tools, defensive cybersecurity auditors, and post-production creator software — zero telemetry, single portable binaries.",
+      lead: "Aspiring Computer Science student in Egypt engineering local-first Rust utilities, Windows & NTFS systems tools, defensive cybersecurity auditors, and post-production creator software — zero telemetry, portable native binaries.",
       domainsLabel: "Core engineering focus areas",
       ctaProjects: "Explore Projects",
       ctaGithub: "GitHub Profile",
@@ -57,8 +58,8 @@ export const TRANSLATIONS = {
       repoBtn: "Source Code",
       releaseBtn: "Latest Release",
       privateBadgeNote: "Private repository",
-      featuredTag: "Flagship",
       mcpHeading: "Guarded MCP Tools",
+      dialogLabel: "Project architecture specification",
       dialogClose: "Close architecture specification",
       dialogHighlightsTitle: "Key Engineering Highlights",
       dialogArchitectureTitle: "Architecture & Verification Notes",
@@ -74,9 +75,7 @@ export const TRANSLATIONS = {
       title: "Open-Source Contributions",
       subtitle:
         "Upstream reliability fixes, security hardening PRs, and ecosystem packages shipped to real Rust and systems repositories.",
-      viewPr: "Inspect PR",
-      viewRelease: "Release Notes",
-      viewRepo: "Open Repository",
+      releaseNotesPrefix: "Release notes for",
       scoopNoteTitle: "Portable Scoop Distribution",
       scoopNoteDesc:
         "Install AegisFiles, BuildReap, and ClipAegis directly on Windows with pinned SHA-256 verification and isolated portable data folders:",
@@ -117,7 +116,7 @@ export const TRANSLATIONS = {
     meta: {
       title: "أحمد حسن (@byahmadammar) — Rust وأنظمة Windows والأمن السيبراني",
       description:
-        "الموقع الشخصي لأحمد حسن (byahmadammar)، طالب علوم حاسب في مصر يطوّر أدوات Rust آمنة للذاكرة، وبرمجيات أنظمة Windows وNTFS، وأدوات الأمن السيبراني الدفاعي، وأدوات المبدعين.",
+        "الموقع الشخصي لأحمد حسن (byahmadammar)، طالب علوم حاسب في مصر يطوّر أدوات Rust آمنة للذاكرة، وبرمجيات أنظمة Windows و NTFS، وأدوات الأمن السيبراني الدفاعي، وأدوات المبدعين.",
       notFoundTitle: "404 — الصفحة غير موجودة | أحمد حسن",
       notFoundDescription: "تعذر العثور على الصفحة المطلوبة في الموقع الشخصي لأحمد حسن.",
     },
@@ -131,21 +130,21 @@ export const TRANSLATIONS = {
       contact: "التواصل",
       openMenu: "فتح قائمة التنقل",
       closeMenu: "إغلاق قائمة التنقل",
-      homeLabel: "أحمد حسن — العودة للأعلى",
+      homeSuffix: " — العودة للأعلى",
+      portfolioHomeSuffix: " — العودة للصفحة الرئيسية",
     },
     controls: {
       langLabel: "EN",
-      langAria: "التبديل إلى اللغة الإنجليزية",
+      langAria: "EN — التبديل إلى اللغة الإنجليزية",
       langAnnounce: "تم التبديل إلى اللغة العربية",
-      themeToDark: "التبديل إلى الوضع الداكن",
-      themeToLight: "التبديل إلى الوضع الفاتح",
+      themeLabel: "الوضع الداكن",
       themeAnnounceDark: "تم تفعيل الوضع الداكن",
       themeAnnounceLight: "تم تفعيل الوضع الفاتح",
     },
     hero: {
       eyebrow: "مصر · علوم الحاسب · هندسة الأنظمة والأمن السيبراني",
       title: "أحمد حسن",
-      lead: "طالب علوم حاسب طموح في مصر، أطور أدوات محلية أولًا بلغة Rust، وبرمجيات أنظمة Windows وNTFS، ومدققات الأمن السيبراني الدفاعي، وأدوات المبدعين في المونتاج — بلا تتبع، وبملفات تنفيذية محمولة مستقلة.",
+      lead: "طالب علوم حاسب طموح في مصر، أطور أدوات محلية أولًا بلغة Rust، وبرمجيات أنظمة Windows و NTFS، ومدققات الأمن السيبراني الدفاعي، وأدوات المبدعين في المونتاج — بلا تتبع، وبملفات تنفيذية محمولة أصيلة.",
       domainsLabel: "مجالات التركيز الهندسي",
       ctaProjects: "استعرض المشاريع",
       ctaGithub: "حساب GitHub",
@@ -165,8 +164,8 @@ export const TRANSLATIONS = {
       repoBtn: "الشيفرة المصدرية",
       releaseBtn: "أحدث إصدار",
       privateBadgeNote: "مستودع خاص",
-      featuredTag: "مشروع رئيسي",
       mcpHeading: "أدوات MCP المحمية",
+      dialogLabel: "التفاصيل المعمارية للمشروع",
       dialogClose: "إغلاق نافذة التفاصيل المعمارية",
       dialogHighlightsTitle: "أبرز الخصائص الهندسية",
       dialogArchitectureTitle: "ملاحظات المعمارية والتحقق",
@@ -182,12 +181,10 @@ export const TRANSLATIONS = {
       title: "مساهمات المصدر المفتوح",
       subtitle:
         "إصلاحات موثوقية وتحصين أمني وحزم مفتوحة المصدر مدمجة أو قيد المراجعة في مستودعات Rust وهندسة الأنظمة.",
-      viewPr: "عرض طلب الدمج",
-      viewRelease: "ملاحظات الإصدار",
-      viewRepo: "فتح المستودع",
+      releaseNotesPrefix: "ملاحظات إصدار",
       scoopNoteTitle: "التثبيت المحمول عبر Scoop",
       scoopNoteDesc:
-        "ثبّت AegisFiles وBuildReap وClipAegis مباشرة على Windows بتحقق SHA-256 مثبّت ومجلدات بيانات محمولة معزولة:",
+        "ثبّت AegisFiles و BuildReap و ClipAegis مباشرة على Windows بتحقق SHA-256 مثبّت ومجلدات بيانات محمولة معزولة:",
       scoopCta: "مستودع Scoop Bucket",
     },
     pillars: {
@@ -210,7 +207,7 @@ export const TRANSLATIONS = {
       navHeading: "التنقل",
       linksHeading: "الحسابات والحزم",
       backToTop: "العودة للأعلى",
-      copyright: "© {year} أحمد حسن (@byahmadammar). مبني بـ HTML دلالي وCSS منطقي بلا أعباء تشغيل إضافية.",
+      copyright: "© {year} أحمد حسن (@byahmadammar). مبني بـ HTML دلالي و CSS منطقي بلا أعباء تشغيل إضافية.",
       domainNote: "جاهز لـ GitHub Pages · معمارية نطاق مخصص بإعداد واحد",
     },
     error404: {

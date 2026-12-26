@@ -1,7 +1,7 @@
 /**
  * Theme Controller — Light (Archival Paper) & Dark (Machined Obsidian)
- * Syncs with `prefers-color-scheme`, persists to localStorage, updates meta theme-color,
- * and emits accessible live announcements without visual flash.
+ * Uses textbook W3C APG toggle button semantics: static accessible label
+ * ("Dark theme" / "الوضع الداكن") paired with aria-pressed="true"|"false".
  */
 
 const THEME_STORAGE_KEY = "portfolio:theme";
@@ -60,8 +60,8 @@ export function initThemeControl({ button, icons, getStrings, onAnnounce }) {
     const strings = getStrings();
     const isDark = current === "dark";
     button.innerHTML = isDark ? icons.sun : icons.moon;
-    button.setAttribute("aria-label", isDark ? strings.controls.themeToLight : strings.controls.themeToDark);
-    button.setAttribute("title", isDark ? strings.controls.themeToLight : strings.controls.themeToDark);
+    button.setAttribute("aria-label", strings.controls.themeLabel);
+    button.setAttribute("title", strings.controls.themeLabel);
     button.setAttribute("aria-pressed", String(isDark));
   };
 
@@ -73,7 +73,9 @@ export function initThemeControl({ button, icons, getStrings, onAnnounce }) {
       renderButton();
       const strings = getStrings();
       if (onAnnounce) {
-        onAnnounce(current === "dark" ? strings.controls.themeAnnounceDark : strings.controls.themeAnnounceLight);
+        onAnnounce(
+          current === "dark" ? strings.controls.themeAnnounceDark : strings.controls.themeAnnounceLight
+        );
       }
     });
   }

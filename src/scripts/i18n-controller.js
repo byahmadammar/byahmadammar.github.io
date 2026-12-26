@@ -1,38 +1,40 @@
 /**
  * Bilingual i18n & True RTL Direction Controller (English LTR <-> Arabic RTL)
- * Persists preference, syncs `?lang=` query parameter cleanly, updates document
- * language/direction/meta tags, and supports template token interpolation.
+ * Precedence: ?lang= query (case-insensitive) -> localStorage -> documentElement.lang -> "en".
+ * Syncs lang/dir, document title, description, OpenGraph/Twitter locale & metadata,
+ * URL parameter, and Unicode LRI/PDI BiDi isolation on static text nodes.
  */
 
 import { TRANSLATIONS } from "../data/i18n.js";
+import { isolateBidiPlainText } from "./sanitize.js";
 
 const LANG_STORAGE_KEY = "portfolio:lang";
 const SUPPORTED_LANGS = new Set(["en", "ar"]);
 
+function normalizeLang(raw) {
+  if (!raw || typeof raw !== "string") return null;
+  const lower = raw.trim().toLowerCase();
+  return SUPPORTED_LANGS.has(lower) ? lower : null;
+}
+
 export function resolveInitialLang() {
   try {
     const params = new URLSearchParams(window.location.search);
-    const paramLang = params.get("lang");
-    if (paramLang && SUPPORTED_LANGS.has(paramLang)) {
-      return paramLang;
-    }
+    const paramLang = normalizeLang(params.get("lang"));
+    if (paramLang) return paramLang;
   } catch {
     // Fall back safely if URL parsing is unavailable.
   }
 
-  const htmlLang = document.documentElement.lang;
-  if (htmlLang && SUPPORTED_LANGS.has(htmlLang)) {
-    return htmlLang;
-  }
-
   try {
-    const stored = window.localStorage.getItem(LANG_STORAGE_KEY);
-    if (stored && SUPPORTED_LANGS.has(stored)) {
-      return stored;
-    }
+    const stored = normalizeLang(window.localStorage.getItem(LANG_STORAGE_KEY));
+    if (stored) return stored;
   } catch {
     // Ignore private-mode storage errors.
   }
+
+  const htmlLang = normalizeLang(document.documentElement.lang);
+  if (htmlLang) return htmlLang;
 
   return "en";
 }
@@ -59,22 +61,37 @@ export function getTranslation(lang, keyPath, vars = {}) {
   );
 }
 
-export function applyLanguageAttributes(lang, { persist = false, syncUrl = false, isNotFound = false } = {}) {
-  const normalized = SUPPORTED_LANGS.has(lang) ? lang : "en";
+function setMetaContent(selector, value) {
+  const node = document.querySelector(selector);
+  if (node && value) {
+    node.setAttribute("content", value);
+  }
+}
+
+export function applyLanguageAttributes(
+  lang,
+  { persist = false, syncUrl = false, isNotFound = false } = {}
+) {
+  const normalized = normalizeLang(lang) || "en";
   const dir = normalized === "ar" ? "rtl" : "ltr";
 
   document.documentElement.lang = normalized;
   document.documentElement.dir = dir;
 
   const strings = TRANSLATIONS[normalized];
-  document.title = isNotFound ? strings.meta.notFoundTitle : strings.meta.title;
+  const title = isNotFound ? strings.meta.notFoundTitle : strings.meta.title;
+  const desc = isNotFound ? strings.meta.notFoundDescription : strings.meta.description;
 
-  const metaDesc = document.querySelector('meta[name="description"]');
-  if (metaDesc) {
-    metaDesc.setAttribute(
-      "content",
-      isNotFound ? strings.meta.notFoundDescription : strings.meta.description
-    );
+  document.title = title;
+  setMetaContent('meta[name="description"]', desc);
+
+  if (!isNotFound) {
+    setMetaContent('meta[property="og:title"]', title);
+    setMetaContent('meta[property="og:description"]', desc);
+    setMetaContent('meta[property="og:locale"]', normalized === "ar" ? "ar_EG" : "en_US");
+    setMetaContent('meta[property="og:locale:alternate"]', normalized === "ar" ? "en_US" : "ar_EG");
+    setMetaContent('meta[name="twitter:title"]', title);
+    setMetaContent('meta[name="twitter:description"]', desc);
   }
 
   if (persist) {
@@ -108,7 +125,8 @@ export function updateStaticTranslations(lang) {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
     if (!key) return;
-    el.textContent = getTranslation(lang, key, { year });
+    const raw = getTranslation(lang, key, { year });
+    el.textContent = isolateBidiPlainText(raw, lang);
   });
 
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => {

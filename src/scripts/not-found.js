@@ -11,6 +11,7 @@ import {
   updateStaticTranslations,
 } from "./i18n-controller.js";
 import { initThemeControl } from "./theme.js";
+import { escapeHtml } from "./sanitize.js";
 
 function initNotFound() {
   let currentLang = applyLanguageAttributes(resolveInitialLang(), {
@@ -55,9 +56,10 @@ function initNotFound() {
     if (langToggle) {
       const t = getStrings().controls;
       const targetLang = currentLang === "en" ? "ar" : "en";
-      langToggle.innerHTML = `${UI_ICONS.globe}<span lang="${targetLang}">${t.langLabel}</span>`;
+      langToggle.innerHTML = `${UI_ICONS.globe}<span lang="${targetLang}">${escapeHtml(t.langLabel)}</span>`;
       langToggle.setAttribute("aria-label", t.langAria);
-      langToggle.setAttribute("aria-pressed", String(currentLang === "ar"));
+      langToggle.setAttribute("title", t.langAria);
+      langToggle.removeAttribute("aria-pressed");
     }
     themeController.refreshLabels();
   };

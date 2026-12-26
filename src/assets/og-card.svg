@@ -35,15 +35,16 @@
   <!-- Core Disciplines -->
   <text x="96" y="338" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="23" font-weight="400" fill="#D4CFC5">Rust · Windows Systems · Cybersecurity · Creator Tools</text>
 
-  <!-- Featured Software Ledger Chips (Row 1) -->
+  <!-- Featured Software Ledger Chips (Aligned with Portfolio Order 01-06) -->
   <g font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500">
-    <rect x="96" y="378" width="114" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
-    <rect x="108" y="391" width="6" height="6" fill="#E57A54"/>
-    <text x="122" y="399" fill="#F3F0EA">BuildReap</text>
+    <!-- Row 1 -->
+    <rect x="96" y="378" width="122" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
+    <rect x="108" y="391" width="6" height="6" fill="#57C4AE"/>
+    <text x="122" y="399" fill="#F3F0EA">AegisFiles</text>
 
-    <rect x="222" y="378" width="122" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
-    <rect x="234" y="391" width="6" height="6" fill="#57C4AE"/>
-    <text x="248" y="399" fill="#F3F0EA">AegisFiles</text>
+    <rect x="230" y="378" width="114" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
+    <rect x="242" y="391" width="6" height="6" fill="#E57A54"/>
+    <text x="256" y="399" fill="#F3F0EA">BuildReap</text>
 
     <rect x="356" y="378" width="114" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
     <rect x="368" y="391" width="6" height="6" fill="#57C4AE"/>
@@ -54,13 +55,13 @@
     <text x="508" y="399" fill="#F3F0EA">PersistWatch</text>
 
     <!-- Row 2 -->
-    <rect x="96" y="422" width="194" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
-    <rect x="108" y="435" width="6" height="6" fill="#9B958B"/>
-    <text x="122" y="443" fill="#B5B0A6">XPS Command Center</text>
+    <rect x="96" y="422" width="116" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
+    <rect x="108" y="435" width="6" height="6" fill="#57C4AE"/>
+    <text x="122" y="443" fill="#B5B0A6">ProjMedic</text>
 
-    <rect x="302" y="422" width="116" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
-    <rect x="314" y="435" width="6" height="6" fill="#57C4AE"/>
-    <text x="328" y="443" fill="#B5B0A6">ProjMedic</text>
+    <rect x="224" y="422" width="194" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
+    <rect x="236" y="435" width="6" height="6" fill="#9B958B"/>
+    <text x="250" y="443" fill="#B5B0A6">XPS Command Center</text>
 
     <rect x="430" y="422" width="194" height="32" rx="2" fill="#1C2422" stroke="#2B4942" stroke-width="1"/>
     <text x="527" y="443" text-anchor="middle" fill="#57C4AE">BILINGUAL · EN / AR</text>

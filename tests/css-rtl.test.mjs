@@ -59,7 +59,7 @@ export async function runCssRtlTests(repoRoot, distDir) {
     assert.match(base, /:focus-visible\s*\{[\s\S]*?outline:/, "Missing :focus-visible outline rule");
     assert.match(base, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, "Missing prefers-reduced-motion rule");
     assert.match(base, /@media\s*\(forced-colors:\s*active\)/, "Missing forced-colors support");
-    assert.match(tokens, /--hit-target:\s*2\.75rem/, "Minimum 44px (--hit-target: 2.75rem) token missing");
+    assert.match(tokens, /--hit-target:\s*(?:44px|2\.75rem)/, "Minimum 44px (--hit-target) token missing");
   });
 
   test("Anti-slop design discipline: zero headline gradient text, zero purple/violet accents, all tokens defined", () => {

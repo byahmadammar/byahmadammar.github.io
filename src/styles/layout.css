@@ -29,10 +29,12 @@
 .site-header > .container,
 .site-header-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-2) var(--space-4);
   min-block-size: var(--header-height);
+  padding-block: var(--space-2);
 }
 
 .site-nav {
@@ -43,8 +45,10 @@
 
 .header-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  max-inline-size: 100%;
   flex-shrink: 0;
 }
 
@@ -52,7 +56,16 @@
   display: inline-flex;
 }
 
-/* Mobile Navigation Drawer Structure */
+/* Mobile Navigation Drawer & Backdrop Scrim */
+.mobile-drawer-backdrop {
+  position: fixed;
+  inset-block-start: var(--header-height);
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: calc(var(--z-drawer) - 1);
+  background-color: var(--scrim);
+}
+
 .mobile-drawer {
   position: fixed;
   inset-block-start: var(--header-height);
@@ -196,7 +209,8 @@
   }
 
   .mobile-menu-btn,
-  .mobile-drawer {
+  .mobile-drawer,
+  .mobile-drawer-backdrop {
     display: none !important;
   }
 

@@ -121,3 +121,66 @@ Visual inspection of full-page Chromium screenshots caught four polish issues th
 2. **`.skip-link` visibility on scrolled full-page captures (`src/styles/base.css`):** Replaced `translateY(-220%)` with accessible `clip-path: inset(50%)` + `1×1px` clipping when unfocused and full visible pill styling on `:focus` / `:focus-visible`.
 3. **Mobile `390px` card header squeeze on `XPS Command Center` (`src/styles/components.css`):** Added `flex-wrap: wrap` to `.project-card-header` so long status badges wrap cleanly underneath without crushing multi-word project titles.
 4. **Arabic RTL copy & OSS heading localization (`src/data/site-data.js`, `src/scripts/main.js`, `src/styles/components.css`):** Localized the second OSS group header (`مساهمات في أنظمة ومشاريع أمنية كبرى`), refined Arabic Engineering Principle #2 (`إتقان بنية أنظمة Windows وNTFS`) and ProjMedic Arabic phrasing, and added `overflow-wrap: anywhere` on `.oss-commit-desc code` for `320px` viewports.
+
+---
+
+## 6. Independent Adversarial Review of Commit `e3304be` & Remediation Results
+
+**Review Method:** Three fresh, independent, read-only adversarial review subagents (that did not author commit `e3304be`) audited:
+1. **Fact & Live-Link Accuracy** (against live `github.com`, `raw.githubusercontent.com` Rust crate sources/`Cargo.toml`/`rules.rs`/`detectors.rs`/`README.md`, `x.com` oEmbed, and `scoop-bucket`)
+2. **RTL, Responsive & WCAG 2.2 Accessibility** (live headless Google Chrome + Playwright across `320px`–`1440px`, `667×375` landscape, `200%` font-size zoom, `prefers-reduced-motion: reduce`, keyboard navigation, and UAX #9 BiDi `Range.getClientRects()`)
+3. **Security, Build Pipeline, Preview Server & Deploy Workflow** (input fuzzing on `scripts/build.mjs` and `scripts/preview.mjs`, CI supply-chain & least-privilege audit on `.github/workflows/deploy.yml`, client CSP/XSS review, and test-suite blind spots)
+
+### Findings Summary & Remediation Status
+
+| Domain | Initial Findings (CRIT / HIGH / MED / LOW) | Status After Remediation |
+| --- | :---: | --- |
+| Security, Build, Preview & CI Workflow | `1` / `5` / `8` / `4` | **All Critical & High resolved; 7/8 Medium & 4/4 Low resolved** *(see note on Google Fonts below)* |
+| Fact & Live-Link Accuracy | `0` / `4` / `6` / `4` | **All High, Medium & Low resolved** (`21/21` GitHub URLs + `x.com` oEmbed verified live `200 OK`) |
+| RTL, Responsive & Accessibility | `3` / `8` / `8` / `4` | **All Critical, High & Medium resolved; Low resolved** *(WCAG 1.4.11 subtle hairline border nuance documented)* |
+
+### Key Critical & High Defects Found and Fixed
+
+1. **Build Template & `BASE_PATH` Injection (`scripts/build.mjs` — Security CRITICAL):**
+   - Strictly validated `normalizeBasePath()` (rejecting quotes, `<`/`>`, control chars, `?`, `#`, `\`, `.`/`..`), `normalizeSiteUrl()` (rejecting credentials, query/hash, control chars), `normalizeCustomDomain()` (`domainToASCII` + strict RFC 1123 regex rejecting ports, trailing dots, IPs, null bytes), `resolveBuildDate()` (strict calendar round-trip & safe epoch bounds), and destructive `outDir` cleanup guard (blocking `repoRoot` ancestors, `.git`, and `src/` descendants).
+   - Replaced multi-pass `.replaceAll()` with single-pass token substitution + `escapeHtmlAttr()` + XML 1.0 C0 control rejection + expanded JSON-LD escaping (`<`, `>`, `&`, `\u2028`, `\u2029`) and full `sameAs` (`githubUrl`, `xUrl`, `scoopBucketUrl`) + `alternateName` (`Ahmed Ammar`).
+2. **Deploy Workflow Hardening (`.github/workflows/deploy.yml` — Security HIGH/MED):**
+   - Set workflow-level `permissions: {}`; scoped `verify-and-build` to `contents: read` (removing PR exposure to `pages: write` / `id-token: write`); scoped `pages: write` & `id-token: write` strictly to `deploy`.
+   - Pinned all 5 GitHub Actions (`checkout`, `setup-node`, `configure-pages`, `upload-pages-artifact`, `deploy-pages`) to verified 40-character commit SHAs, added `persist-credentials: false`, `timeout-minutes: 10`, `actions/configure-pages`, and separated CI vs production `pages` concurrency groups (`workflow_dispatch` gated on `refs/heads/main`).
+3. **CI Self-Sabotage Under Custom Domain / `BASE_PATH` (`tests/build-domain.test.mjs`, `tests/preview-server.test.mjs`, `tests/links-assets.test.mjs` — Security HIGH):**
+   - Made CNAME and `BASE_PATH` checks config-aware via `resolveConfig()` and isolated unit tests with `env: {}`. Verified `CUSTOM_DOMAIN=ahmedhassn.dev SITE_URL=https://ahmedhassn.dev BASE_PATH=/portfolio npm run check` passes **28/28**.
+4. **Preview Server Symlink Escape & Uncaught `fs` Crash (`scripts/preview.mjs` — Security HIGH/MED):**
+   - Enforced `lstatSync` symlink rejection + `realpathSync` containment against `realRoot`, `try/catch` around all I/O (`EACCES`/`TOCTOU` safe), `400` on `//host` and `%00`, `403` on dotfiles, `308` trailing-slash directory redirect, `HEAD` no-body compliance, and `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`.
+5. **Nested-Route `404.html` Failure (`src/404.html` — Security/Fact/A11y CRITICAL/HIGH):**
+   - Anchored all CSS, JS, SVG, manifest, and Home links to `{{BASE_PATH}}/`, added `<footer>` landmark, externalized `bootstrap.js` with `theme-color` sync, and verified `GET /projects/does-not-exist` loads `0` failing sub-resources and links cleanly back to `/`.
+6. **Strict CSP, Sanitization & `localStorage` Fix (`src/scripts/bootstrap.js`, `src/scripts/sanitize.js`, `src/scripts/i18n-controller.js` — Security MED):**
+   - Externalized anti-FOUC bootstrap into `src/scripts/bootstrap.js` and added strict `<meta http-equiv="Content-Security-Policy">` (`script-src 'self'`, zero `'unsafe-inline'`) plus `<meta name="referrer" content="strict-origin-when-cross-origin">`.
+   - Centralized `escapeHtml()`, `safeHttpUrl()` (`http:`/`https:` allowlist), and UAX #9 BiDi isolation in `src/scripts/sanitize.js`.
+   - Fixed `resolveInitialLang()` precedence (`?lang=` case-insensitive -> `localStorage` -> `documentElement.lang` -> `"en"`) and synced `og:locale`/`og:title`/`og:description`/`twitter:*` in Arabic mode.
+7. **Live Repository Factual Corrections (`src/data/site-data.js`, `src/index.html`, `scripts/render-og.mjs` — Fact HIGH/MED):**
+   - **ClipAegis:** Removed unverified `"Tray"` / `"شريط النظام"` interface (0 occurrences in live crate source); added real `clap` CLI (`egui GUI/HUD · CLI · MCP`).
+   - **AegisFiles:** Corrected singular `"Portable .exe"` to `"Portable ZIP · Scoop"` (live release ships 6 PE binaries in a portable ZIP); updated Hero lead to `"portable native binaries"`.
+   - **BuildReap:** Updated rule wording to `"74+ verified rules"` (reconciling `v1.1.0` README `74` with live `rules.rs` `77`).
+   - **ProjMedic:** Fixed invalid Rust lint tag `#![forbid(unsafe)]` to valid `forbid(unsafe_code)` and referenced `Cargo.toml` `unsafe_code = "forbid"`.
+   - **XPS Command Center:** Removed unverified `primaryLanguage: "Rust"` (set to `"Windows"`).
+   - **Timeless Ledger & Static Parity:** Replaced volatile `"18 Public Repos"` with `"Public Rust Repos · Upstream PRs"`, replaced DST-seasonal `UTC+2` with `Egypt · Africa/Cairo`, synced `src/index.html` static no-JS fallback with all 3 release links, 2nd OSS group, and Scoop block, rendered clickable RustyFiles `v1.3.1`–`v1.3.3` release links, and updated `scripts/render-og.mjs` to read `site.config.json` dynamically with aligned project chip order and atomic PNG replacement.
+8. **Accessibility, Responsive & Arabic RTL Fixes (`src/scripts/main.js`, `src/scripts/modal.js`, `src/scripts/theme.js`, `src/styles/*.css` — A11y CRITICAL/HIGH/MED):**
+   - **Filter Focus Preservation (C1):** Updated filter buttons in-place via `syncFilterStates()` so `Enter`/`Space` keeps focus on `#filter-<category>` instead of dropping to `<body>`; eliminated duplicate live-region announcements (`1` announcement per filter change).
+   - **Mobile `320px`–`360px` & `200%` Font-Size Zoom Reflow (C3):** Eliminated header text collisions at `320px`/`360px`/`390px` (EN & AR), enabled clean header/button/badge/footer/prose wrapping, capped `--hit-target: 44px` and `--container-pad: clamp(16px, 4vw, 40px)`, and switched `<dialog>` to unified `.dialog-surface` scrolling on short landscape (`667×375`) viewports.
+   - **WCAG 2.4.4 / 2.5.3 / APG Semantics (H1, H2, H7):** Added `.sr-only` project suffixes to all card actions (`0` duplicate accessible names), made `#lang-toggle` & `.brand-link` compliant with Label-in-Name, gave `#theme-toggle` static `"Dark theme"` / `"الوضع الداكن"` + `aria-pressed`, and attached `aria-labelledby` to `<dialog>` only when open (`0` dangling initial IDREFs).
+   - **Focus Trap & Scroll Lock (H3, H6):** Added `<main>`/`<footer>` `inert`, backdrop click-outside scrim, Tab trap, and `html`+`body` scroll lock for both `#mobile-drawer` and `<dialog>`.
+   - **Arabic RTL & BiDi Precision (H4, H5, H8, M2, M3, M4, M5, M8):** Localized `Merged`/`Open` OSS pills (`مدمج`/`مفتوح`) and descriptive project tags, wrapped Arabic prose technical tokens with `<bdi dir="ltr">` / Unicode LRI-PDI (`@byahmadammar`, `--stdin`, `.prproj` verified left-to-right via `Range.getClientRects()`), switched project/dialog headings to `<bdi dir="ltr">` for flush-right RTL alignment (`0px` delta), fixed `XPS Command Center` Arabic modal typography & square `48×48` mark, locked `.hero-blueprint-svg` to `direction: ltr` (`svgTextXMax: 46.6 < 50`), wrapped OSS titles in `<h3>` with `>= 44px` links, raised Arabic control `line-height: 1.45`, and disabled hover transform jumps under `prefers-reduced-motion: reduce`.
+
+### Post-Remediation Verification Results
+
+| Check Suite | Result | Exact Verified Numbers |
+| --- | :---: | --- |
+| Default `npm run check` (`tests/run-tests.mjs`) | **PASS** | **28 / 28 passed, 0 failed** (Build/Workflow/Fuzzing `6`, Preview Server Security `2`, HTML/CSP/SEO `4`, CSS/RTL/Anti-Slop `4`, JS/Sanitize/i18n/Data `5`, Links/SVG Security/PNG `5`, WCAG Contrast `2`) |
+| CI Custom-Domain + Subpath Override (`CUSTOM_DOMAIN=ahmedhassn.dev SITE_URL=https://ahmedhassn.dev BASE_PATH=/portfolio npm run check`) | **PASS** | **28 / 28 passed, 0 failed** |
+| Post-Fix Playwright Chromium E2E & Adversarial Re-Verification | **PASS** | **22 / 22 checks passed** (plus **6 / 6** `200%` font-size zoom checks across `1280×720`, `1024×768`, and `390×844` in EN & AR with `scrollWidth === innerWidth` and `0` CSP/console/asset errors) |
+| OG Social Card Regeneration (`node scripts/render-og.mjs`) | **PASS** | `1200 × 630` PNG (`55,678` bytes, aligned chip order, reads `site.config.json`) |
+
+### Residual Accepted Notes
+
+- **Google Fonts (`fonts.googleapis.com` / `fonts.gstatic.com`):** Retained as progressive enhancement under explicit CSP (`style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com`) with `strict-origin-when-cross-origin` referrer policy and clean offline system font fallbacks; can be swapped to self-hosted SIL OFL `.woff2` files in `src/assets/fonts/` if strict zero-third-party-request hosting is ever required.
+- **Control Hairline Borders (WCAG 1.4.11 nuance):** Subtle architectural button hairlines (`1.36:1`–`1.87:1`) intentionally complement `>15:1` inner button text/icons and crisp `forced-colors` borders.

@@ -1,12 +1,9 @@
 /**
  * Main Portfolio Application Controller
- * Hydrates and keeps in sync:
- * - Bilingual English (LTR) & Arabic (RTL) switching
- * - Light & Dark theme toggle
- * - Mobile navigation drawer with Escape & focus return
- * - Domain-based project category filtering
- * - Accessible project architecture specification modal
- * - Open-source contributions ledger & Scoop copy helper
+ * - Preserves keyboard focus across category filter activations (no DOM destruction of focused button).
+ * - Implements full mobile drawer focus trap, background inertness, backdrop outside-click & scroll lock.
+ * - Enforces WCAG 2.4.4 distinct link/button names, WCAG 2.5.3 Label-in-Name, and single polite live announcements.
+ * - Isolates LTR technical tokens inside Arabic RTL prose via renderBidiHtml() & <bdi dir="ltr">.
  */
 
 import {
@@ -26,15 +23,7 @@ import {
 } from "./i18n-controller.js";
 import { initThemeControl } from "./theme.js";
 import { createProjectModal } from "./modal.js";
-
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
+import { escapeHtml, renderBidiHtml, safeHttpUrl } from "./sanitize.js";
 
 function initPortfolio() {
   let currentLang = applyLanguageAttributes(resolveInitialLang(), {
@@ -94,14 +83,25 @@ function initPortfolio() {
     onAnnounce: announce,
   });
 
-  // Mobile navigation drawer with Escape + focus return + viewport cleanup.
+  // Mobile navigation drawer with inert background, focus trap, scroll lock & backdrop dismissal.
   const menuBtn = document.getElementById("mobile-menu-btn");
   const mobileDrawer = document.getElementById("mobile-drawer");
+  const drawerBackdrop = document.getElementById("mobile-drawer-backdrop");
+  const mainEl = document.getElementById("main-content");
+  const footerEl = document.querySelector(".site-footer");
+
+  const setBackgroundInert = (inertState) => {
+    if (mainEl) mainEl.inert = inertState;
+    if (footerEl) footerEl.inert = inertState;
+    document.documentElement.classList.toggle("is-scroll-locked", inertState);
+  };
 
   const setDrawerOpen = (open, { restoreFocus = false } = {}) => {
     if (!menuBtn || !mobileDrawer) return;
     const t = getStrings().nav;
     mobileDrawer.hidden = !open;
+    if (drawerBackdrop) drawerBackdrop.hidden = !open;
+    setBackgroundInert(open);
     menuBtn.setAttribute("aria-expanded", String(open));
     menuBtn.setAttribute("aria-label", open ? t.closeMenu : t.openMenu);
     menuBtn.innerHTML = open ? UI_ICONS.close : UI_ICONS.menu;
@@ -116,10 +116,19 @@ function initPortfolio() {
 
   if (menuBtn && mobileDrawer) {
     setDrawerOpen(false);
+
     menuBtn.addEventListener("click", () => {
       const isOpen = !mobileDrawer.hidden;
       setDrawerOpen(!isOpen, { restoreFocus: isOpen });
     });
+
+    if (drawerBackdrop) {
+      drawerBackdrop.addEventListener("click", () => {
+        if (!mobileDrawer.hidden) {
+          setDrawerOpen(false, { restoreFocus: true });
+        }
+      });
+    }
 
     mobileDrawer.addEventListener("click", (event) => {
       const target = event.target;
@@ -129,9 +138,28 @@ function initPortfolio() {
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !mobileDrawer.hidden) {
+      if (mobileDrawer.hidden) return;
+
+      if (event.key === "Escape") {
         event.preventDefault();
         setDrawerOpen(false, { restoreFocus: true });
+        return;
+      }
+
+      if (event.key === "Tab") {
+        const focusables = [menuBtn, ...mobileDrawer.querySelectorAll("a, button")].filter(
+          (el) => el instanceof HTMLElement && el.offsetParent !== null
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     });
 
@@ -155,7 +183,7 @@ function initPortfolio() {
       domainsList.innerHTML = SITE_PROFILE.domains
         .map((domain) => {
           const dirAttr = domain.isTech ? ' dir="ltr"' : "";
-          return `<li class="hero-domain"${dirAttr}>${escapeHtml(domain[currentLang])}</li>`;
+          return `<li class="hero-domain"${dirAttr}>${renderBidiHtml(domain[currentLang], domain.isTech ? "en" : currentLang)}</li>`;
         })
         .join("");
     }
@@ -169,7 +197,7 @@ function initPortfolio() {
           return `
             <div class="system-ledger-row">
               <dt class="system-ledger-label">${escapeHtml(row.label[currentLang])}</dt>
-              <dd class="${valClass}"${dirAttr}>${escapeHtml(row.value[currentLang])}</dd>
+              <dd class="${valClass}"${dirAttr}>${renderBidiHtml(row.value[currentLang], row.isCode ? "en" : currentLang)}</dd>
             </div>
           `;
         })
@@ -186,10 +214,27 @@ function initPortfolio() {
     }
   };
 
-  // Render category filter bar.
+  // Sync active filter state in-place so focused filter buttons are never destroyed.
+  const syncFilterStates = () => {
+    const filterBar = document.getElementById("project-filters");
+    if (!filterBar) return;
+    filterBar.querySelectorAll(".filter-btn").forEach((btn) => {
+      const cat = btn.getAttribute("data-category");
+      const isActive = cat === activeCategory;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+  };
+
+  // Render category filter bar (only rebuilt on initial load or language change).
   const renderFilters = () => {
     const filterBar = document.getElementById("project-filters");
     if (!filterBar) return;
+
+    const previouslyFocusedId =
+      document.activeElement && filterBar.contains(document.activeElement)
+        ? document.activeElement.id
+        : null;
 
     filterBar.innerHTML = PROJECT_CATEGORIES.map((category) => {
       const count =
@@ -205,7 +250,7 @@ function initPortfolio() {
           data-category="${escapeHtml(category.id)}"
           aria-pressed="${isActive ? "true" : "false"}"
         >
-          <span>${escapeHtml(category[currentLang])}</span>
+          <span>${renderBidiHtml(category[currentLang], currentLang)}</span>
           <span class="filter-count" aria-hidden="true">${count}</span>
         </button>
       `;
@@ -216,10 +261,15 @@ function initPortfolio() {
         const nextCategory = btn.getAttribute("data-category") || "all";
         if (nextCategory === activeCategory) return;
         activeCategory = nextCategory;
-        renderFilters();
+        syncFilterStates();
         renderProjects({ announceFilter: true });
       });
     });
+
+    if (previouslyFocusedId) {
+      const restored = document.getElementById(previouslyFocusedId);
+      if (restored) restored.focus();
+    }
   };
 
   // Render project monograph cards.
@@ -273,11 +323,16 @@ function initPortfolio() {
 
         const highlights = project.highlights[currentLang]
           .slice(0, 3)
-          .map((bullet) => `<li>${escapeHtml(bullet)}</li>`)
+          .map((bullet) => `<li>${renderBidiHtml(bullet, currentLang)}</li>`)
           .join("");
 
         const tags = project.tags
-          .map((tag) => `<li class="tag" dir="ltr">${escapeHtml(tag)}</li>`)
+          .map((tag) => {
+            const label = typeof tag === "string" ? tag : tag[currentLang];
+            const isTech = typeof tag === "string" ? true : Boolean(tag.isTech);
+            const dirAttr = isTech ? ' dir="ltr"' : "";
+            return `<li class="tag"${dirAttr}>${renderBidiHtml(label, isTech ? "en" : currentLang)}</li>`;
+          })
           .join("");
 
         const actions = [
@@ -289,35 +344,37 @@ function initPortfolio() {
               data-project-inspect="${escapeHtml(project.id)}"
             >
               ${UI_ICONS.layers}
-              <span>${escapeHtml(t.inspectBtn)}</span>
+              <span>${escapeHtml(t.inspectBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
             </button>
           `,
         ];
 
-        if (project.repoUrl) {
+        const safeRepoUrl = safeHttpUrl(project.repoUrl);
+        if (safeRepoUrl) {
           actions.push(`
             <a
               class="btn btn--ghost btn--sm"
-              href="${escapeHtml(project.repoUrl)}"
+              href="${escapeHtml(safeRepoUrl)}"
               target="_blank"
               rel="noopener noreferrer"
             >
               ${UI_ICONS.github}
-              <span>${escapeHtml(t.repoBtn)}</span>
+              <span>${escapeHtml(t.repoBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
               ${UI_ICONS.arrowUpRight}
             </a>
           `);
         }
 
-        if (project.releasesUrl) {
+        const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
+        if (safeReleasesUrl) {
           actions.push(`
             <a
               class="btn btn--ghost btn--sm"
-              href="${escapeHtml(project.releasesUrl)}"
+              href="${escapeHtml(safeReleasesUrl)}"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span>${escapeHtml(t.releaseBtn)}</span>
+              <span>${escapeHtml(t.releaseBtn)}<span class="sr-only"> — ${escapeHtml(project.name)}</span></span>
               ${UI_ICONS.external}
             </a>
           `);
@@ -329,14 +386,14 @@ function initPortfolio() {
               <div class="project-identity">
                 <div class="project-mark" aria-hidden="true">${markSvg}</div>
                 <div class="project-heading-group">
-                  <h3 class="project-title" dir="ltr">${escapeHtml(project.name)}</h3>
+                  <h3 class="project-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
                   <div class="project-meta">${metaParts.join("")}</div>
                 </div>
               </div>
-              <span class="${badgeClass}">${escapeHtml(project.status[currentLang])}</span>
+              <span class="${badgeClass}">${renderBidiHtml(project.status[currentLang], currentLang)}</span>
             </header>
 
-            <p class="project-summary">${escapeHtml(project.summary[currentLang])}</p>
+            <p class="project-summary">${renderBidiHtml(project.summary[currentLang], currentLang)}</p>
 
             <ul class="project-highlights">${highlights}</ul>
 
@@ -367,16 +424,28 @@ function initPortfolio() {
 
     const groupsHtml = OSS_GROUPS.map((group) => {
       const badgeClass = group.badge.tone === "signal" ? "oss-badge" : "badge badge--neutral";
+      const safeGroupUrl = safeHttpUrl(group.repositoryUrl) || "#";
+
       const rowsHtml = group.entries
         .map((entry) => {
-          const linkTarget = entry.prUrl;
+          const safePrUrl = safeHttpUrl(entry.prUrl) || "#";
+          const safeReleaseUrl = safeHttpUrl(entry.releaseUrl);
+          const versionLabel =
+            typeof entry.version === "string" ? entry.version : entry.version[currentLang];
+          const isStatus = typeof entry.version === "object" && Boolean(entry.version.isStatus);
+          const versionClass = isStatus ? "oss-status" : "oss-version";
+
+          const versionEl = safeReleaseUrl
+            ? `<a class="${versionClass} oss-version-link" href="${escapeHtml(safeReleaseUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(t.releaseNotesPrefix)} ${escapeHtml(versionLabel)}">${escapeHtml(versionLabel)}</a>`
+            : `<span class="${versionClass}">${escapeHtml(versionLabel)}</span>`;
+
           return `
             <li class="oss-commit">
-              <span class="oss-version">${escapeHtml(entry.version)}</span>
-              <span class="oss-commit-desc">${escapeHtml(entry.desc[currentLang])}</span>
+              ${versionEl}
+              <span class="oss-commit-desc">${renderBidiHtml(entry.desc[currentLang], currentLang)}</span>
               <a
                 class="oss-commit-link"
-                href="${escapeHtml(linkTarget)}"
+                href="${escapeHtml(safePrUrl)}"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -389,45 +458,52 @@ function initPortfolio() {
         .join("");
 
       const headingLabel = group.title ? group.title[currentLang] : group.repository;
-      const headingDirAttr = group.title ? "" : ' dir="ltr"';
+      const headingContent = group.title
+        ? renderBidiHtml(headingLabel, currentLang)
+        : `<bdi dir="ltr">${escapeHtml(headingLabel)}</bdi>`;
 
       return `
         <article class="oss-item">
           <header class="oss-header">
-            <a
-              class="oss-repo"
-              href="${escapeHtml(group.repositoryUrl)}"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              ${UI_ICONS.gitPullRequest}
-              <span${headingDirAttr}>${escapeHtml(headingLabel)}</span>
-              ${UI_ICONS.arrowUpRight}
-            </a>
-            <span class="${badgeClass}">${escapeHtml(group.badge[currentLang])}</span>
+            <h3 class="oss-title">
+              <a
+                class="oss-repo"
+                href="${escapeHtml(safeGroupUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                ${UI_ICONS.gitPullRequest}
+                <span>${headingContent}</span>
+                ${UI_ICONS.arrowUpRight}
+              </a>
+            </h3>
+            <span class="${badgeClass}">${renderBidiHtml(group.badge[currentLang], currentLang)}</span>
           </header>
-          <p class="oss-summary">${escapeHtml(group.summary[currentLang])}</p>
+          <p class="oss-summary">${renderBidiHtml(group.summary[currentLang], currentLang)}</p>
           <ul class="oss-commits">${rowsHtml}</ul>
         </article>
       `;
     }).join("");
 
+    const safeScoopUrl = safeHttpUrl(SITE_PROFILE.scoopBucketUrl) || "#";
     const scoopHtml = `
       <article class="oss-item">
         <header class="oss-header">
-          <a
-            class="oss-repo"
-            href="${escapeHtml(SITE_PROFILE.scoopBucketUrl)}"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            ${UI_ICONS.terminal}
-            <span>${escapeHtml(t.scoopNoteTitle)}</span>
-            ${UI_ICONS.arrowUpRight}
-          </a>
+          <h3 class="oss-title">
+            <a
+              class="oss-repo"
+              href="${escapeHtml(safeScoopUrl)}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ${UI_ICONS.terminal}
+              <span>${renderBidiHtml(t.scoopNoteTitle, currentLang)}</span>
+              ${UI_ICONS.arrowUpRight}
+            </a>
+          </h3>
           <span class="oss-badge" dir="ltr">byahmadammar/scoop-bucket</span>
         </header>
-        <p class="oss-summary">${escapeHtml(t.scoopNoteDesc)}</p>
+        <p class="oss-summary">${renderBidiHtml(t.scoopNoteDesc, currentLang)}</p>
         <ul class="oss-commits">
           <li class="oss-commit">
             <span class="oss-version">Scoop</span>
@@ -436,11 +512,11 @@ function initPortfolio() {
             </span>
             <a
               class="oss-commit-link"
-              href="${escapeHtml(SITE_PROFILE.scoopBucketUrl)}"
+              href="${escapeHtml(safeScoopUrl)}"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span>${escapeHtml(t.scoopCta)}</span>
+              <span>${renderBidiHtml(t.scoopCta, currentLang)}</span>
               ${UI_ICONS.external}
             </a>
           </li>
@@ -460,14 +536,14 @@ function initPortfolio() {
       (pillar) => `
         <article class="pillar-card">
           <span class="pillar-index">${escapeHtml(pillar.index)}</span>
-          <h3 class="pillar-title">${escapeHtml(pillar.title[currentLang])}</h3>
-          <p class="pillar-desc">${escapeHtml(pillar.desc[currentLang])}</p>
+          <h3 class="pillar-title">${renderBidiHtml(pillar.title[currentLang], currentLang)}</h3>
+          <p class="pillar-desc">${renderBidiHtml(pillar.desc[currentLang], currentLang)}</p>
         </article>
       `
     ).join("");
   };
 
-  // Language toggle button wiring.
+  // Language switcher button wiring (WCAG 2.5.3 Label-in-Name, no contradictory aria-pressed).
   const langToggle = document.getElementById("lang-toggle");
   const renderLangToggle = () => {
     if (!langToggle) return;
@@ -476,7 +552,7 @@ function initPortfolio() {
     langToggle.innerHTML = `${UI_ICONS.globe}<span lang="${targetLang}">${escapeHtml(t.langLabel)}</span>`;
     langToggle.setAttribute("aria-label", t.langAria);
     langToggle.setAttribute("title", t.langAria);
-    langToggle.setAttribute("aria-pressed", String(currentLang === "ar"));
+    langToggle.removeAttribute("aria-pressed");
   };
 
   const renderAll = () => {

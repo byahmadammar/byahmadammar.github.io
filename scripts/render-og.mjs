@@ -4,25 +4,47 @@
  *   - src/assets/og-card.svg (1200x630 standalone vector)
  *   - src/assets/og-card.png (1200x630 rasterized PNG)
  *
- * Zero runtime npm dependencies. Uses `rsvg-convert` if available, falling back
- * to headless Google Chrome / Chromium for pixel-exact 1200x630 rasterization.
+ * Reads display domain & author metadata dynamically from site.config.json
+ * (with optional --site-url / SITE_URL override), uses atomic temp-file output
+ * verified via PNG IHDR before replacing src/assets/og-card.png, and uses
+ * pathToFileURL + command timeouts for safe cross-platform execution.
  */
 
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, renameSync, copyFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { resolveConfig } from "./build.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(__dirname, '..');
-const SVG_OUT = join(ROOT, 'src', 'assets', 'og-card.svg');
-const PNG_OUT = join(ROOT, 'src', 'assets', 'og-card.png');
+const ROOT = resolve(__dirname, "..");
+const SVG_OUT = join(ROOT, "src", "assets", "og-card.svg");
+const PNG_OUT = join(ROOT, "src", "assets", "og-card.png");
 
 const WIDTH = 1200;
 const HEIGHT = 630;
+const RASTER_TIMEOUT_MS = 30_000;
 
-function buildOgCardSvg() {
+function escapeXml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+}
+
+function buildOgCardSvg(config) {
+  const authorName = config.author?.name || "Ahmed Hassn";
+  const handle = config.author?.handle || "byahmadammar";
+  const location = (config.author?.location || "Egypt").toUpperCase();
+  const displayDomain = config.siteUrl.replace(/^https?:\/\//i, "");
+  const displayGithub = (config.author?.githubUrl || `https://github.com/${handle}`).replace(
+    /^https?:\/\//i,
+    ""
+  );
+
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" fill="none">
   <!-- Machined Obsidian Canvas -->
   <rect width="${WIDTH}" height="${HEIGHT}" fill="#111110"/>
@@ -47,11 +69,11 @@ function buildOgCardSvg() {
   </g>
 
   <!-- Handle & Portfolio Classification -->
-  <text x="170" y="119" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="22" font-weight="600" fill="#E57A54">@byahmadammar</text>
-  <text x="170" y="143" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" letter-spacing="1.6" fill="#9B958B">SYSTEMS PORTFOLIO · EGYPT</text>
+  <text x="170" y="119" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="22" font-weight="600" fill="#E57A54">@${escapeXml(handle)}</text>
+  <text x="170" y="143" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" letter-spacing="1.6" fill="#9B958B">SYSTEMS PORTFOLIO · ${escapeXml(location)}</text>
 
   <!-- Display Name -->
-  <text x="96" y="256" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="74" font-weight="700" letter-spacing="-2" fill="#F3F0EA">Ahmed Hassn</text>
+  <text x="96" y="256" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="74" font-weight="700" letter-spacing="-2" fill="#F3F0EA">${escapeXml(authorName)}</text>
 
   <!-- Forged Copper Rule + Editorial Hairline -->
   <rect x="96" y="284" width="88" height="3" fill="#E57A54"/>
@@ -60,15 +82,16 @@ function buildOgCardSvg() {
   <!-- Core Disciplines -->
   <text x="96" y="338" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="23" font-weight="400" fill="#D4CFC5">Rust · Windows Systems · Cybersecurity · Creator Tools</text>
 
-  <!-- Featured Software Ledger Chips (Row 1) -->
+  <!-- Featured Software Ledger Chips (Aligned with Portfolio Order 01-06) -->
   <g font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500">
-    <rect x="96" y="378" width="114" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
-    <rect x="108" y="391" width="6" height="6" fill="#E57A54"/>
-    <text x="122" y="399" fill="#F3F0EA">BuildReap</text>
+    <!-- Row 1 -->
+    <rect x="96" y="378" width="122" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
+    <rect x="108" y="391" width="6" height="6" fill="#57C4AE"/>
+    <text x="122" y="399" fill="#F3F0EA">AegisFiles</text>
 
-    <rect x="222" y="378" width="122" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
-    <rect x="234" y="391" width="6" height="6" fill="#57C4AE"/>
-    <text x="248" y="399" fill="#F3F0EA">AegisFiles</text>
+    <rect x="230" y="378" width="114" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
+    <rect x="242" y="391" width="6" height="6" fill="#E57A54"/>
+    <text x="256" y="399" fill="#F3F0EA">BuildReap</text>
 
     <rect x="356" y="378" width="114" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
     <rect x="368" y="391" width="6" height="6" fill="#57C4AE"/>
@@ -79,13 +102,13 @@ function buildOgCardSvg() {
     <text x="508" y="399" fill="#F3F0EA">PersistWatch</text>
 
     <!-- Row 2 -->
-    <rect x="96" y="422" width="194" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
-    <rect x="108" y="435" width="6" height="6" fill="#9B958B"/>
-    <text x="122" y="443" fill="#B5B0A6">XPS Command Center</text>
+    <rect x="96" y="422" width="116" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
+    <rect x="108" y="435" width="6" height="6" fill="#57C4AE"/>
+    <text x="122" y="443" fill="#B5B0A6">ProjMedic</text>
 
-    <rect x="302" y="422" width="116" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
-    <rect x="314" y="435" width="6" height="6" fill="#57C4AE"/>
-    <text x="328" y="443" fill="#B5B0A6">ProjMedic</text>
+    <rect x="224" y="422" width="194" height="32" rx="2" fill="#22211E" stroke="#35332E" stroke-width="1"/>
+    <rect x="236" y="435" width="6" height="6" fill="#9B958B"/>
+    <text x="250" y="443" fill="#B5B0A6">XPS Command Center</text>
 
     <rect x="430" y="422" width="194" height="32" rx="2" fill="#1C2422" stroke="#2B4942" stroke-width="1"/>
     <text x="527" y="443" text-anchor="middle" fill="#57C4AE">BILINGUAL · EN / AR</text>
@@ -172,15 +195,15 @@ function buildOgCardSvg() {
   <!-- Footer Strip -->
   <line x1="44" y1="494" x2="1156" y2="494" stroke="#2E2C28" stroke-width="1"/>
   <rect x="96" y="534" width="8" height="8" fill="#57C4AE"/>
-  <text x="116" y="544" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="20" font-weight="500" fill="#F3F0EA">byahmadammar.github.io</text>
-  <text x="1108" y="544" text-anchor="end" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#9B958B">github.com/byahmadammar</text>
+  <text x="116" y="544" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="20" font-weight="500" fill="#F3F0EA">${escapeXml(displayDomain)}</text>
+  <text x="1108" y="544" text-anchor="end" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#9B958B">${escapeXml(displayGithub)}</text>
 </svg>
 `;
 }
 
 function commandExists(cmd) {
   try {
-    execFileSync('which', [cmd], { stdio: 'ignore' });
+    execFileSync(cmd, ["--version"], { stdio: "ignore", timeout: 5000 });
     return true;
   } catch {
     return false;
@@ -188,16 +211,15 @@ function commandExists(cmd) {
 }
 
 function rasterizeWithRsvg(svgPath, pngPath) {
-  execFileSync('rsvg-convert', ['-w', String(WIDTH), '-h', String(HEIGHT), '-o', pngPath, svgPath], {
-    stdio: 'pipe',
+  execFileSync("rsvg-convert", ["-w", String(WIDTH), "-h", String(HEIGHT), "-o", pngPath, svgPath], {
+    stdio: "pipe",
+    timeout: RASTER_TIMEOUT_MS,
   });
 }
 
-function rasterizeWithChrome(chromeBin, svgContent, pngPath) {
-  const workDir = mkdtempSync(join(tmpdir(), 'og-render-'));
-  try {
-    const htmlPath = join(workDir, 'og-card.html');
-    const html = `<!doctype html>
+function rasterizeWithChrome(chromeBin, svgContent, pngPath, workDir) {
+  const htmlPath = join(workDir, "og-card.html");
+  const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -214,24 +236,25 @@ function rasterizeWithChrome(chromeBin, svgContent, pngPath) {
 </head>
 <body>${svgContent}</body>
 </html>`;
-    writeFileSync(htmlPath, html, 'utf8');
-    execFileSync(
-      chromeBin,
-      [
-        '--headless=new',
-        '--no-sandbox',
-        '--disable-gpu',
-        '--disable-dev-shm-usage',
-        '--hide-scrollbars',
-        '--force-device-scale-factor=1',
-        `--window-size=${WIDTH},${HEIGHT}`,
-        `--screenshot=${pngPath}`,
-        `file://${htmlPath}`,
-      ],
-      { stdio: 'pipe' }
-    );
-  } finally {
-    rmSync(workDir, { recursive: true, force: true });
+  writeFileSync(htmlPath, html, "utf8");
+  const baseArgs = [
+    "--headless=new",
+    "--disable-gpu",
+    "--disable-dev-shm-usage",
+    "--hide-scrollbars",
+    "--force-device-scale-factor=1",
+    `--window-size=${WIDTH},${HEIGHT}`,
+    `--screenshot=${pngPath}`,
+    pathToFileURL(htmlPath).href,
+  ];
+  try {
+    execFileSync(chromeBin, baseArgs, { stdio: "pipe", timeout: RASTER_TIMEOUT_MS });
+  } catch {
+    // Fallback for unprivileged container environments lacking userns sandbox.
+    execFileSync(chromeBin, ["--no-sandbox", ...baseArgs], {
+      stdio: "pipe",
+      timeout: RASTER_TIMEOUT_MS,
+    });
   }
 }
 
@@ -249,31 +272,52 @@ function verifyPng(pngPath) {
   return { width: w, height: h, bytes: buf.length };
 }
 
-function main() {
-  const svgContent = buildOgCardSvg();
-  writeFileSync(SVG_OUT, svgContent, 'utf8');
-
-  let renderer = null;
-  if (commandExists('rsvg-convert')) {
-    rasterizeWithRsvg(SVG_OUT, PNG_OUT);
-    renderer = 'rsvg-convert';
-  } else if (commandExists('google-chrome')) {
-    rasterizeWithChrome('google-chrome', svgContent, PNG_OUT);
-    renderer = 'google-chrome';
-  } else if (commandExists('chromium')) {
-    rasterizeWithChrome('chromium', svgContent, PNG_OUT);
-    renderer = 'chromium';
-  } else if (commandExists('chromium-browser')) {
-    rasterizeWithChrome('chromium-browser', svgContent, PNG_OUT);
-    renderer = 'chromium-browser';
-  } else {
-    throw new Error('No SVG rasterizer found (need rsvg-convert, google-chrome, or chromium).');
+function atomicReplace(tempPath, destPath) {
+  try {
+    renameSync(tempPath, destPath);
+  } catch {
+    copyFileSync(tempPath, destPath);
   }
+}
 
-  const info = verifyPng(PNG_OUT);
-  console.log(
-    `Rendered OG social card via ${renderer}: ${SVG_OUT} & ${PNG_OUT} (${info.width}x${info.height}, ${info.bytes} bytes)`
-  );
+function main() {
+  const siteUrlFlagIdx = process.argv.indexOf("--site-url");
+  const cliSiteUrl = siteUrlFlagIdx !== -1 ? process.argv[siteUrlFlagIdx + 1] : undefined;
+  const config = resolveConfig({ repoRoot: ROOT, cliSiteUrl });
+
+  const workDir = mkdtempSync(join(tmpdir(), "og-render-"));
+  try {
+    const tempSvg = join(workDir, "og-card.svg");
+    const tempPng = join(workDir, "og-card.png");
+    const svgContent = buildOgCardSvg(config);
+    writeFileSync(tempSvg, svgContent, "utf8");
+
+    let renderer = null;
+    if (commandExists("rsvg-convert")) {
+      rasterizeWithRsvg(tempSvg, tempPng);
+      renderer = "rsvg-convert";
+    } else if (commandExists("google-chrome")) {
+      rasterizeWithChrome("google-chrome", svgContent, tempPng, workDir);
+      renderer = "google-chrome";
+    } else if (commandExists("chromium")) {
+      rasterizeWithChrome("chromium", svgContent, tempPng, workDir);
+      renderer = "chromium";
+    } else if (commandExists("chromium-browser")) {
+      rasterizeWithChrome("chromium-browser", svgContent, tempPng, workDir);
+      renderer = "chromium-browser";
+    } else {
+      throw new Error("No SVG rasterizer found (need rsvg-convert, google-chrome, or chromium).");
+    }
+
+    const info = verifyPng(tempPng);
+    atomicReplace(tempSvg, SVG_OUT);
+    atomicReplace(tempPng, PNG_OUT);
+    console.log(
+      `Rendered OG social card via ${renderer}: ${SVG_OUT} & ${PNG_OUT} (${info.width}x${info.height}, ${info.bytes} bytes, domain=${config.siteUrl})`
+    );
+  } finally {
+    rmSync(workDir, { recursive: true, force: true });
+  }
 }
 
 main();

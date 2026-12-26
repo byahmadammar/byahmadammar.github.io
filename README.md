@@ -111,4 +111,5 @@ Migrating from `https://byahmadammar.github.io` to a custom domain (e.g., `https
 
 2. **Update `siteUrl`**
    - Update `"siteUrl": "https://yourdomain.dev"` in `site.config.json` — *or* set repository variable `SITE_URL=https://yourdomain.dev` in **Settings → Secrets and variables → Actions → Variables**.
+   - *(Optional)* Re-render the social preview card footer domain with `node scripts/render-og.mjs` (reads `site.config.json` or `--site-url https://yourdomain.dev`).
    - Push to `main` (or trigger **Deploy Portfolio to GitHub Pages** manually). All canonical links, Open Graph image URLs, JSON-LD `@graph` IDs, `sitemap.xml`, `robots.txt`, and `dist/CNAME` regenerate automatically for the new domain.

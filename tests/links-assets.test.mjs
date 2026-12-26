@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { resolveConfig } from "../scripts/build.mjs";
 
-function extractRelativeRefs(html) {
+function extractLocalRefs(html) {
   const refs = [];
-  const regex = /\b(?:href|src)="(\.\/[^"#?]+)"/g;
+  const regex = /\b(?:href|src)="((?:\.\/|\/)[^"#?]*)"/g;
   let match;
   while ((match = regex.exec(html)) !== null) {
     refs.push(match[1]);
@@ -22,27 +24,50 @@ function extractFragmentLinks(html) {
   return [...new Set(refs)];
 }
 
-export async function runLinksAssetsTests(repoRoot, distDir) {
-  const results = [];
-  const test = (name, fn) => {
-    fn();
-    results.push({ name, passed: true });
-  };
+function assertSafeSvg(svgString, label) {
+  const content = String(svgString).trim();
+  assert.match(content, /<svg\b[^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, `${label}: missing xmlns`);
+  assert.match(content, /viewBox="[^"]+"/, `${label}: missing viewBox`);
+  assert.match(content, /<\/svg>\s*$/, `${label}: unclosed </svg>`);
 
+  const forbidden = [
+    /<script\b/i,
+    /\bon[a-z]+\s*=/i,
+    /<foreignObject\b/i,
+    /javascript:/i,
+    /<!ENTITY\b/i,
+    /<animate\b/i,
+  ];
+  for (const pattern of forbidden) {
+    assert.equal(pattern.test(content), false, `${label}: contains forbidden SVG construct matching ${pattern}`);
+  }
+}
+
+export async function runLinksAssetsTests(repoRoot, distDir) {
+  const tests = [];
+  const add = (name, fn) => tests.push({ name, fn });
+
+  const effective = resolveConfig({ repoRoot });
+  const basePrefix = effective.basePath || "";
   const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
   const notFoundHtml = fs.readFileSync(path.join(distDir, "404.html"), "utf8");
 
-  test("All relative href/src asset links in index.html, 404.html, and manifest resolve in dist/", () => {
+  add("All local href/src asset links in index.html, 404.html, and manifest resolve in dist/", () => {
     for (const [label, html] of [
       ["index.html", indexHtml],
       ["404.html", notFoundHtml],
     ]) {
-      const refs = extractRelativeRefs(html);
-      assert.ok(refs.length > 0, `${label}: expected relative asset references`);
+      const refs = extractLocalRefs(html);
+      assert.ok(refs.length > 0, `${label}: expected local asset references`);
       for (const ref of refs) {
-        if (ref === "./") continue;
-        const target = path.join(distDir, ref.slice(2));
-        assert.ok(fs.existsSync(target), `${label}: broken relative reference "${ref}" -> ${target}`);
+        if (ref === "./" || ref === "/" || (basePrefix && ref === `${basePrefix}/`)) continue;
+        let normalized = ref;
+        if (basePrefix && normalized.startsWith(`${basePrefix}/`)) {
+          normalized = normalized.slice(basePrefix.length);
+        }
+        const rel = normalized.replace(/^\.?\//, "");
+        const target = path.join(distDir, rel);
+        assert.ok(fs.existsSync(target), `${label}: broken local reference "${ref}" -> ${target}`);
         assert.ok(fs.statSync(target).size > 0, `${label}: empty referenced file "${ref}"`);
       }
     }
@@ -55,7 +80,7 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
     }
   });
 
-  test("All in-page anchor links (#id) resolve to existing element IDs", () => {
+  add("All in-page anchor links (#id) resolve to existing element IDs", () => {
     const fragments = extractFragmentLinks(indexHtml);
     assert.ok(fragments.length >= 4, "Expected navigation anchor links in index.html");
     for (const frag of fragments) {
@@ -64,7 +89,7 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
     }
   });
 
-  test("All SVG files are valid standalone XML with viewBox and zero embedded script tags", () => {
+  add("All standalone SVGs and inline SVGs in icons.js pass strict XML and XSS sanitization checks", async () => {
     const svgFiles = [
       ...fs
         .readdirSync(path.join(distDir, "assets/svg"))
@@ -75,15 +100,21 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
 
     assert.ok(svgFiles.length >= 9, "Expected at least 9 original SVG files");
     for (const filePath of svgFiles) {
-      const content = fs.readFileSync(filePath, "utf8").trim();
-      assert.match(content, /<svg\b[^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, `${path.basename(filePath)}: missing xmlns`);
-      assert.match(content, /viewBox="[^"]+"/, `${path.basename(filePath)}: missing viewBox`);
-      assert.match(content, /<\/svg>\s*$/, `${path.basename(filePath)}: unclosed </svg>`);
-      assert.equal(content.match(/<script\b/i), null, `${path.basename(filePath)}: SVG must not contain <script>`);
+      assertSafeSvg(fs.readFileSync(filePath, "utf8"), path.basename(filePath));
+    }
+
+    const iconsMod = await import(pathToFileURL(path.join(distDir, "data/icons.js")).href);
+    assertSafeSvg(iconsMod.MONOGRAM_SVG, "icons.MONOGRAM_SVG");
+    assertSafeSvg(iconsMod.HERO_BLUEPRINT_SVG, "icons.HERO_BLUEPRINT_SVG");
+    for (const [k, svg] of Object.entries(iconsMod.PROJECT_MARKS)) {
+      assertSafeSvg(svg, `icons.PROJECT_MARKS.${k}`);
+    }
+    for (const [k, svg] of Object.entries(iconsMod.UI_ICONS)) {
+      assertSafeSvg(svg, `icons.UI_ICONS.${k}`);
     }
   });
 
-  test("OpenGraph social card og-card.png is a valid 1200x630 PNG", () => {
+  add("OpenGraph social card og-card.png is a valid 1200x630 PNG", () => {
     const pngPath = path.join(distDir, "assets/og-card.png");
     const buf = fs.readFileSync(pngPath);
     const pngSig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -94,7 +125,7 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
     assert.equal(height, 630, `Expected og-card.png height 630, got ${height}`);
   });
 
-  test("sitemap.xml and robots.txt are well-formed and aligned", () => {
+  add("sitemap.xml and robots.txt are well-formed and aligned", () => {
     const sitemap = fs.readFileSync(path.join(distDir, "sitemap.xml"), "utf8");
     const robots = fs.readFileSync(path.join(distDir, "robots.txt"), "utf8");
     assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
@@ -105,5 +136,5 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
     assert.match(robots, /Sitemap:\s*https?:\/\/[^\s]+\/sitemap\.xml/);
   });
 
-  return results;
+  return tests;
 }
