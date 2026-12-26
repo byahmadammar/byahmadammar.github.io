@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ahmed Hassn (@byahmadammar) — Rust, Windows Systems &amp; Cybersecurity</title>
+  <meta
+    name="description"
+    content="Portfolio of Ahmed Hassn (byahmadammar), an aspiring Computer Science student in Egypt building memory-safe Rust utilities, Windows systems software, defensive cybersecurity tools, and creator workflows."
+  >
+  <meta name="author" content="Ahmed Hassn (@byahmadammar)">
+  <meta name="theme-color" content="#F7F5F0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="build-date" content="{{BUILD_DATE}}">
+
+  <!-- Canonical & Bilingual Alternates (single-config SITE_URL injected at build time) -->
+  <link rel="canonical" href="{{CANONICAL_URL}}">
+  <link rel="alternate" hreflang="en" href="{{SITE_URL}}/">
+  <link rel="alternate" hreflang="ar" href="{{SITE_URL}}/?lang=ar">
+  <link rel="alternate" hreflang="x-default" href="{{SITE_URL}}/">
+
+  <!-- OpenGraph Metadata -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ahmed Hassn — Portfolio">
+  <meta property="og:title" content="Ahmed Hassn (@byahmadammar) — Rust, Windows Systems &amp; Cybersecurity">
+  <meta
+    property="og:description"
+    content="Local-first Rust utilities, Windows &amp; NTFS systems tools, defensive cybersecurity auditors, and post-production creator software from Egypt."
+  >
+  <meta property="og:url" content="{{CANONICAL_URL}}">
+  <meta property="og:image" content="{{OG_IMAGE_URL}}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ahmed Hassn (@byahmadammar) — Rust, Windows Systems, Cybersecurity and Creator Tools">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ar_EG">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@byahmadammar">
+  <meta name="twitter:title" content="Ahmed Hassn (@byahmadammar) — Rust, Windows Systems &amp; Cybersecurity">
+  <meta
+    name="twitter:description"
+    content="Local-first Rust utilities, Windows &amp; NTFS systems tools, defensive cybersecurity auditors, and post-production creator software."
+  >
+  <meta name="twitter:image" content="{{OG_IMAGE_URL}}">
+
+  <!-- Icons & Web App Manifest (portable relative paths) -->
+  <link rel="icon" type="image/svg+xml" href="./assets/svg/favicon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+
+  <!-- Unified IBM Plex Superfamily (Latin + Arabic + Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+  >
+
+  <!-- Anti-FOUC Theme & Language Bootstrap -->
+  <script>
+    (function () {
+      try {
+        var root = document.documentElement;
+        var params = new URLSearchParams(window.location.search);
+        var urlLang = params.get("lang");
+        var storedLang = window.localStorage.getItem("portfolio:lang");
+        var lang = urlLang === "ar" || urlLang === "en"
+          ? urlLang
+          : (storedLang === "ar" || storedLang === "en" ? storedLang : "en");
+        root.lang = lang;
+        root.dir = lang === "ar" ? "rtl" : "ltr";
+
+        var storedTheme = window.localStorage.getItem("portfolio:theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = storedTheme === "dark" || storedTheme === "light"
+          ? storedTheme
+          : (prefersDark ? "dark" : "light");
+        root.dataset.theme = theme;
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute("content", theme === "dark" ? "#111110" : "#F7F5F0");
+        }
+      } catch (e) {
+        // Fallback gracefully to default light LTR attributes.
+      }
+    })();
+  </script>
+
+  <!-- Design System Stylesheets (strict import order, relative paths) -->
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/layout.css">
+  <link rel="stylesheet" href="./styles/components.css">
+  <link rel="stylesheet" href="./styles/rtl.css">
+
+  <!-- Dynamic Schema.org JSON-LD -->
+  <script type="application/ld+json">{{JSON_LD}}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipLink">Skip to main content</a>
+  <div id="a11y-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="site-header" id="top">
+    <div class="container site-header-inner">
+      <a class="brand-link" href="#top" data-i18n-aria="nav.homeLabel" aria-label="Ahmed Hassn — Back to top">
+        <span class="brand-mark" data-monogram-slot aria-hidden="true">
+          <img src="./assets/svg/monogram.svg" alt="" width="32" height="32">
+        </span>
+        <span class="brand-text">
+          <span class="brand-name" id="brand-name">Ahmed Hassn</span>
+          <span class="brand-handle">@byahmadammar</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" data-i18n-aria="nav.primaryLabel" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#projects" data-i18n="nav.projects">Projects</a></li>
+          <li><a class="nav-link" href="#open-source" data-i18n="nav.oss">Open Source</a></li>
+          <li><a class="nav-link" href="#engineering" data-i18n="nav.focus">Engineering</a></li>
+          <li><a class="nav-link" href="#contact" data-i18n="nav.contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-controls">
+        <button
+          type="button"
+          class="control-btn lang-toggle"
+          id="lang-toggle"
+          aria-label="Switch language to Arabic"
+          aria-pressed="false"
+        >
+          <span lang="ar">العربية</span>
+        </button>
+        <button
+          type="button"
+          class="control-btn theme-toggle"
+          id="theme-toggle"
+          aria-label="Switch to dark theme"
+          aria-pressed="false"
+        >
+          <span class="sr-only">Toggle theme</span>
+        </button>
+        <button
+          type="button"
+          class="control-btn mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <span class="sr-only">Menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav
+    class="mobile-drawer"
+    id="mobile-drawer"
+    data-i18n-aria="nav.mobileLabel"
+    aria-label="Mobile navigation"
+    hidden
+  >
+    <ul class="mobile-drawer-list">
+      <li><a class="mobile-drawer-link" href="#projects" data-i18n="nav.projects">Projects</a></li>
+      <li><a class="mobile-drawer-link" href="#open-source" data-i18n="nav.oss">Open Source</a></li>
+      <li><a class="mobile-drawer-link" href="#engineering" data-i18n="nav.focus">Engineering</a></li>
+      <li><a class="mobile-drawer-link" href="#contact" data-i18n="nav.contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <p class="hero-eyebrow" data-i18n="hero.eyebrow">Egypt · Computer Science · Systems &amp; Security</p>
+          <h1 class="hero-title" id="hero-title" data-i18n="hero.title">Ahmed Hassn</h1>
+          <p class="hero-lead" data-i18n="hero.lead">
+            Aspiring Computer Science student in Egypt engineering local-first Rust utilities,
+            Windows &amp; NTFS systems tools, defensive cybersecurity auditors, and post-production
+            creator software — zero telemetry, single portable binaries.
+          </p>
+
+          <ul class="hero-domains" id="hero-domains-list" data-i18n-aria="hero.domainsLabel" aria-label="Core engineering focus areas">
+            <li class="hero-domain" dir="ltr">Rust</li>
+            <li class="hero-domain">Windows Systems</li>
+            <li class="hero-domain">Cybersecurity</li>
+            <li class="hero-domain">Creator Tools</li>
+          </ul>
+
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#projects" id="cta-projects">
+              <span data-i18n="hero.ctaProjects">Explore Projects</span>
+              <span id="cta-projects-icon" aria-hidden="true"></span>
+            </a>
+            <a
+              class="btn btn--secondary"
+              href="https://github.com/byahmadammar"
+              target="_blank"
+              rel="noopener noreferrer"
+              id="cta-github"
+            >
+              <span id="cta-github-icon" aria-hidden="true"></span>
+              <span data-i18n="hero.ctaGithub">GitHub Profile</span>
+            </a>
+          </div>
+        </div>
+
+        <aside class="hero-visual" data-i18n-aria="hero.ledgerTitle" aria-label="System Specification">
+          <div class="system-ledger">
+            <div class="system-ledger-header">
+              <span class="system-ledger-title" data-i18n="hero.ledgerTitle">System Specification</span>
+              <span class="system-ledger-code" data-i18n="hero.ledgerCode">RUST / WIN32</span>
+            </div>
+
+            <figure class="system-ledger-figure">
+              <div id="hero-blueprint-slot">
+                <img src="./assets/svg/hero-blueprint.svg" alt="" width="440" height="320">
+              </div>
+              <figcaption class="sr-only" data-i18n="hero.blueprintCaption">
+                Four-layer craft: Kernel &amp; NTFS, Memory-Safe Rust, Defensive Security, Native Tools
+              </figcaption>
+            </figure>
+
+            <dl class="system-ledger-list" id="system-ledger-list">
+              <div class="system-ledger-row">
+                <dt class="system-ledger-label">Base</dt>
+                <dd class="system-ledger-value">Egypt · UTC+2</dd>
+              </div>
+              <div class="system-ledger-row">
+                <dt class="system-ledger-label">Primary Stack</dt>
+                <dd class="system-ledger-value repo-slug" dir="ltr">Rust · Win32 / NTFS · C/C++</dd>
+              </div>
+              <div class="system-ledger-row">
+                <dt class="system-ledger-label">Posture</dt>
+                <dd class="system-ledger-value">Local-First · Zero Telemetry</dd>
+              </div>
+              <div class="system-ledger-row">
+                <dt class="system-ledger-label">Distribution</dt>
+                <dd class="system-ledger-value">Static-CRT Portable · Scoop</dd>
+              </div>
+              <div class="system-ledger-row">
+                <dt class="system-ledger-label">Open Source</dt>
+                <dd class="system-ledger-value">18 Public Repos · Upstream PRs</dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Featured Projects Section -->
+    <section class="section" id="projects" aria-labelledby="projects-heading">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker">
+            <span class="section-index" data-i18n="projects.index">01</span>
+          </div>
+          <h2 class="section-title" id="projects-heading" data-i18n="projects.title">Featured Projects</h2>
+          <p class="section-subtitle" data-i18n="projects.subtitle">
+            Production-hardened systems utilities, security vaults, and creator tools engineered for speed,
+            safety invariants, and true bilingual usability.
+          </p>
+        </header>
+
+        <div
+          class="filter-bar"
+          id="project-filters"
+          role="group"
+          data-i18n-aria="projects.filterLabel"
+          aria-label="Filter projects by engineering domain"
+        >
+          <button type="button" class="filter-btn is-active" aria-pressed="true">
+            <span>All Projects</span>
+            <span class="filter-count" aria-hidden="true">6</span>
+          </button>
+        </div>
+        <p class="sr-only" id="projects-filter-status" aria-live="polite">6 of 6 projects shown</p>
+
+        <div class="projects-grid" id="projects-grid">
+          <!-- Static SEO/no-JS fallback cards (hydrated & localized by main.js) -->
+          <article class="project-card project-card--featured">
+            <header class="project-card-header">
+              <div class="project-identity">
+                <div class="project-mark" aria-hidden="true">
+                  <img src="./assets/svg/aegisfiles.svg" alt="" width="48" height="48">
+                </div>
+                <div class="project-heading-group">
+                  <h3 class="project-title" dir="ltr">AegisFiles</h3>
+                  <div class="project-meta"><span>01</span><span>/</span><span>Rust</span><span>·</span><span>MIT</span></div>
+                </div>
+              </div>
+              <span class="badge badge--signal">Release v1.3.2</span>
+            </header>
+            <p class="project-summary">
+              Crash-hardened, zero-footprint portable Windows 11 file manager in Rust (GPUI + Direct3D 11)
+              with ~1 ms Everything IPC search, smart Arabic/RTL support, transactional recovery, and read-only MCP server.
+            </p>
+            <div class="project-actions">
+              <a class="btn btn--ghost btn--sm" href="https://github.com/byahmadammar/aegisfiles" target="_blank" rel="noopener noreferrer">Source Code</a>
+            </div>
+          </article>
+
+          <article class="project-card project-card--featured">
+            <header class="project-card-header">
+              <div class="project-identity">
+                <div class="project-mark" aria-hidden="true">
+                  <img src="./assets/svg/buildreap.svg" alt="" width="48" height="48">
+                </div>
+                <div class="project-heading-group">
+                  <h3 class="project-title" dir="ltr">BuildReap</h3>
+                  <div class="project-meta"><span>02</span><span>/</span><span>Rust</span><span>·</span><span>MIT</span></div>
+                </div>
+              </div>
+              <span class="badge badge--signal">Release v1.1.0</span>
+            </header>
+            <p class="project-summary">
+              Single portable static-CRT Windows binary in Rust reclaiming stale build and local AI caches across
+              74 rules with NTFS hardlink deduplication, SHA-256 dry-run plans, TOCTOU locks, and GUI/TUI/CLI/MCP.
+            </p>
+            <div class="project-actions">
+              <a class="btn btn--ghost btn--sm" href="https://github.com/byahmadammar/buildreap" target="_blank" rel="noopener noreferrer">Source Code</a>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <header class="project-card-header">
+              <div class="project-identity">
+                <div class="project-mark" aria-hidden="true">
+                  <img src="./assets/svg/clipaegis.svg" alt="" width="48" height="48">
+                </div>
+                <div class="project-heading-group">
+                  <h3 class="project-title" dir="ltr">ClipAegis</h3>
+                  <div class="project-meta"><span>03</span><span>/</span><span>Rust</span><span>·</span><span>MIT</span></div>
+                </div>
+              </div>
+              <span class="badge badge--signal">Release v1.1.0</span>
+            </header>
+            <p class="project-summary">
+              Zero-cloud DPAPI + AES-256-GCM Windows clipboard vault in Rust with a 65-rule Secret Firewall,
+              offline WinRT OCR, &lt;10 ms Panic Wipe, and fail-closed 0-leak MCP server.
+            </p>
+            <div class="project-actions">
+              <a class="btn btn--ghost btn--sm" href="https://github.com/byahmadammar/clipaegis" target="_blank" rel="noopener noreferrer">Source Code</a>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <header class="project-card-header">
+              <div class="project-identity">
+                <div class="project-mark" aria-hidden="true">
+                  <img src="./assets/svg/persistwatch.svg" alt="" width="48" height="48">
+                </div>
+                <div class="project-heading-group">
+                  <h3 class="project-title" dir="ltr">PersistWatch</h3>
+                  <div class="project-meta"><span>04</span><span>/</span><span>Rust</span><span>·</span><span>MIT</span></div>
+                </div>
+              </div>
+              <span class="badge badge--signal">Public Source</span>
+            </header>
+            <p class="project-summary">
+              Strictly read-only Windows persistence auditor in Rust covering 7 autostart vectors with native
+              WinVerifyTrust Authenticode checks, MITRE ATT&amp;CK scoring, and baseline drift diffs.
+            </p>
+            <div class="project-actions">
+              <a class="btn btn--ghost btn--sm" href="https://github.com/byahmadammar/persistwatch" target="_blank" rel="noopener noreferrer">Source Code</a>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <header class="project-card-header">
+              <div class="project-identity">
+                <div class="project-mark" aria-hidden="true">
+                  <img src="./assets/svg/projmedic.svg" alt="" width="48" height="48">
+                </div>
+                <div class="project-heading-group">
+                  <h3 class="project-title" dir="ltr">ProjMedic</h3>
+                  <div class="project-meta"><span>05</span><span>/</span><span>Rust</span><span>·</span><span>MIT OR Apache-2.0</span></div>
+                </div>
+              </div>
+              <span class="badge badge--signal">Public Source</span>
+            </header>
+            <p class="project-summary">
+              Zero-unsafe offline Adobe Premiere Pro (.prproj) inspector, partial-BLAKE3 smart relinker,
+              media cache analyzer, and non-destructive byte-span XML repair toolkit with EN/AR RTL GUI.
+            </p>
+            <div class="project-actions">
+              <a class="btn btn--ghost btn--sm" href="https://github.com/byahmadammar/projmedic" target="_blank" rel="noopener noreferrer">Source Code</a>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <header class="project-card-header">
+              <div class="project-identity">
+                <div class="project-mark" aria-hidden="true">
+                  <img src="./assets/svg/xps-command-center.svg" alt="" width="48" height="48">
+                </div>
+                <div class="project-heading-group">
+                  <h3 class="project-title" dir="ltr">XPS Command Center</h3>
+                  <div class="project-meta"><span>06</span><span>/</span><span>Rust</span></div>
+                </div>
+              </div>
+              <span class="badge badge--neutral">Private · In Development</span>
+            </header>
+            <p class="project-summary">
+              Private Windows workstation utility for Dell XPS laptops focused on lean thermal-profile
+              switching, battery charge policies, and low-overhead hardware telemetry.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open-Source Contributions Section -->
+    <section class="section section--muted" id="open-source" aria-labelledby="oss-heading">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker">
+            <span class="section-index" data-i18n="oss.index">02</span>
+          </div>
+          <h2 class="section-title" id="oss-heading" data-i18n="oss.title">Open-Source Contributions</h2>
+          <p class="section-subtitle" data-i18n="oss.subtitle">
+            Upstream reliability fixes, security hardening PRs, and ecosystem packages shipped to real Rust and systems repositories.
+          </p>
+        </header>
+
+        <div class="oss-list" id="oss-list">
+          <article class="oss-item">
+            <header class="oss-header">
+              <a class="oss-repo" href="https://github.com/gelenmedya/rustyfiles" target="_blank" rel="noopener noreferrer" dir="ltr">
+                gelenmedya/rustyfiles
+              </a>
+              <span class="oss-badge">3 Merged PRs · Shipped</span>
+            </header>
+            <p class="oss-summary">
+              Upstream reliability and codec bugfixes merged into RustyFiles and shipped across v1.3.1, v1.3.2, and v1.3.3.
+            </p>
+            <ul class="oss-commits">
+              <li class="oss-commit">
+                <span class="oss-version">v1.3.3</span>
+                <span class="oss-commit-desc">Prevented unreadable bookmarks files from being overwritten on the next save.</span>
+                <a class="oss-commit-link" href="https://github.com/gelenmedya/rustyfiles/pull/4546" target="_blank" rel="noopener noreferrer">PR #4546</a>
+              </li>
+              <li class="oss-commit">
+                <span class="oss-version">v1.3.2</span>
+                <span class="oss-commit-desc">Guarded unreadable tags files from being clobbered on subsequent writes.</span>
+                <a class="oss-commit-link" href="https://github.com/gelenmedya/rustyfiles/pull/4236" target="_blank" rel="noopener noreferrer">PR #4236</a>
+              </li>
+              <li class="oss-commit">
+                <span class="oss-version">v1.3.1</span>
+                <span class="oss-commit-desc">Fixed FLAC conversion failing on short final blocks under 16 frames.</span>
+                <a class="oss-commit-link" href="https://github.com/gelenmedya/rustyfiles/pull/3911" target="_blank" rel="noopener noreferrer">PR #3911</a>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Principles Section -->
+    <section class="section" id="engineering" aria-labelledby="pillars-heading">
+      <div class="container">
+        <header class="section-header">
+          <div class="section-kicker">
+            <span class="section-index" data-i18n="pillars.index">03</span>
+          </div>
+          <h2 class="section-title" id="pillars-heading" data-i18n="pillars.title">Engineering Principles</h2>
+          <p class="section-subtitle" data-i18n="pillars.subtitle">
+            Every tool follows four non-negotiable engineering standards — whether auditing Windows persistence
+            or reclaiming gigabytes of build caches.
+          </p>
+        </header>
+
+        <div class="pillars-grid" id="pillars-grid">
+          <article class="pillar-card">
+            <span class="pillar-index">01</span>
+            <h3 class="pillar-title">Fail-Closed Systems Safety</h3>
+            <p class="pillar-desc">SHA-256 dry-run plans, TOCTOU file-ID checks, junction-escape immunity, and atomic commits.</p>
+          </article>
+          <article class="pillar-card">
+            <span class="pillar-index">02</span>
+            <h3 class="pillar-title">Native Windows &amp; NTFS Craft</h3>
+            <p class="pillar-desc">Single static-CRT Rust binaries speaking directly to Win32, DPAPI, WinVerifyTrust, and Everything IPC.</p>
+          </article>
+          <article class="pillar-card">
+            <span class="pillar-index">03</span>
+            <h3 class="pillar-title">Local-First Privacy &amp; Guarded AI</h3>
+            <p class="pillar-desc">Zero cloud dependencies, zero telemetry, and strictly read-only or hash-approved MCP boundaries.</p>
+          </article>
+          <article class="pillar-card">
+            <span class="pillar-index">04</span>
+            <h3 class="pillar-title">First-Class Arabic RTL &amp; Accessibility</h3>
+            <p class="pillar-desc">Normalized Arabic search, BiDi symbol isolation, logical CSS layout, and keyboard-complete UX.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Band -->
+    <section class="contact-band" id="contact" aria-labelledby="contact-heading">
+      <div class="container contact-band-inner">
+        <div class="contact-copy">
+          <p class="hero-eyebrow" data-i18n="contact.eyebrow">Connect &amp; Collaborate</p>
+          <h2 class="contact-title" id="contact-heading" data-i18n="contact.title">
+            Building practical open-source software in the open.
+          </h2>
+          <p class="contact-lead" data-i18n="contact.lead">
+            Follow active Rust releases, inspect source code and adversarial test suites, or open an issue on GitHub
+            to collaborate on Windows systems, security tooling, or Arabic RTL software.
+          </p>
+        </div>
+
+        <div class="contact-actions">
+          <a
+            class="btn btn--primary"
+            href="https://github.com/byahmadammar"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span id="contact-github-icon" aria-hidden="true"></span>
+            <span data-i18n="contact.githubBtn">GitHub (@byahmadammar)</span>
+          </a>
+          <a
+            class="btn btn--secondary"
+            href="https://github.com/byahmadammar/scoop-bucket"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span id="contact-scoop-icon" aria-hidden="true"></span>
+            <span data-i18n="contact.scoopBtn">Scoop Bucket</span>
+          </a>
+          <a
+            class="btn btn--secondary"
+            href="https://x.com/byahmadammar"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span data-i18n="contact.xBtn">X / Twitter</span>
+            <span id="contact-x-icon" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand-link" href="#top" data-i18n-aria="nav.homeLabel" aria-label="Ahmed Hassn — Back to top">
+            <span class="brand-mark" data-monogram-slot aria-hidden="true">
+              <img src="./assets/svg/monogram.svg" alt="" width="32" height="32">
+            </span>
+            <span class="brand-text">
+              <span class="brand-name" id="footer-brand-name">Ahmed Hassn</span>
+              <span class="brand-handle">@byahmadammar</span>
+            </span>
+          </a>
+          <p class="footer-tagline" data-i18n="footer.tagline">
+            Personal engineering portfolio of Ahmed Hassn (byahmadammar). Zero-framework static architecture built for
+            instant load speed, strict accessibility, and effortless custom-domain scaling.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="footer-heading" data-i18n="footer.navHeading">Navigation</h2>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="#projects" data-i18n="nav.projects">Projects</a></li>
+            <li><a class="footer-link" href="#open-source" data-i18n="nav.oss">Open Source</a></li>
+            <li><a class="footer-link" href="#engineering" data-i18n="nav.focus">Engineering</a></li>
+            <li><a class="footer-link" href="#top" data-i18n="footer.backToTop">Back to top</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer-heading" data-i18n="footer.linksHeading">Profiles &amp; Packages</h2>
+          <ul class="footer-links">
+            <li>
+              <a class="footer-link" href="https://github.com/byahmadammar" target="_blank" rel="noopener noreferrer" dir="ltr">
+                github.com/byahmadammar
+              </a>
+            </li>
+            <li>
+              <a class="footer-link" href="https://github.com/byahmadammar/scoop-bucket" target="_blank" rel="noopener noreferrer" dir="ltr">
+                byahmadammar/scoop-bucket
+              </a>
+            </li>
+            <li>
+              <a class="footer-link" href="https://x.com/byahmadammar" target="_blank" rel="noopener noreferrer" dir="ltr">
+                x.com/byahmadammar
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-meta">
+        <p class="footer-note" data-i18n="footer.copyright">
+          © 2026 Ahmed Hassn (@byahmadammar). Built with vanilla HTML, logical CSS, and zero runtime bloat.
+        </p>
+        <p class="footer-note" data-i18n="footer.domainNote">
+          GitHub Pages ready · Single-config domain architecture
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Accessible Native Project Architecture Specification Dialog -->
+  <dialog
+    id="project-dialog"
+    class="project-dialog"
+    aria-labelledby="project-dialog-title"
+  ></dialog>
+
+  <script type="module" src="./scripts/main.js"></script>
+</body>
+</html>

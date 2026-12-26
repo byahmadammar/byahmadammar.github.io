@@ -1,0 +1,188 @@
+/* ==========================================================================
+   Design Tokens — Tactile Systems Editorial / Technical Monograph
+   Author: Ahmed Hassn (@byahmadammar)
+   Palette: Archival Paper + Oxidized Rust (Light) | Machined Obsidian + Forged Copper (Dark)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces & Tonal Steps */
+  --canvas: #F7F5F0;
+  --surface: #FCFBF8;
+  --surface-elevated: #FFFFFF;
+  --surface-muted: #EFECE4;
+  --surface-header: rgba(247, 245, 240, 0.92);
+
+  /* Architectural Hairlines & Borders */
+  --border: #D8D2C5;
+  --border-strong: #BDB5A5;
+  --border-subtle: #E6E1D6;
+
+  /* Ink Hierarchy (WCAG AA/AAA verified) */
+  --ink-primary: #171614;
+  --ink-secondary: #4F4B44;
+  --ink-tertiary: #635E56;
+
+  /* Primary Accent — Oxidized Rust / Terracotta */
+  --accent: #A83B17;
+  --accent-hover: #8E3011;
+  --accent-subtle: rgba(168, 59, 23, 0.08);
+  --accent-border: rgba(168, 59, 23, 0.28);
+  --ink-on-accent: #FFFFFF;
+
+  /* Secondary Signal — Verdigris / Systems Safe */
+  --signal: #1B6657;
+  --signal-subtle: rgba(27, 102, 87, 0.09);
+  --signal-border: rgba(27, 102, 87, 0.28);
+
+  /* Overlays & Restrained Tactile Elevation */
+  --scrim: rgba(23, 22, 20, 0.56);
+  --shadow-card: 0 1px 2px rgba(23, 22, 20, 0.04), 0 4px 12px rgba(23, 22, 20, 0.03);
+  --shadow-card-hover: 0 2px 4px rgba(23, 22, 20, 0.06), 0 10px 24px rgba(23, 22, 20, 0.06);
+  --shadow-dialog: 0 12px 40px rgba(23, 22, 20, 0.18), 0 2px 8px rgba(23, 22, 20, 0.08);
+  --shadow-drawer: 0 12px 28px rgba(23, 22, 20, 0.12);
+
+  /* Typography — Unified IBM Plex Superfamily */
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  --font-body: var(--font-sans);
+
+  /* Fluid Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --text-2xl: clamp(1.625rem, 1.35rem + 1.2vw, 2.25rem);
+  --text-3xl: clamp(2.25rem, 1.75rem + 2.4vw, 3.625rem);
+
+  /* Line Heights (overridden for Arabic cadence in rtl.css) */
+  --leading-display: 1.08;
+  --leading-heading: 1.22;
+  --leading-snug: 1.42;
+  --leading-body: 1.65;
+
+  /* Tracking (strictly zeroed for Arabic in rtl.css) */
+  --tracking-display: -0.025em;
+  --tracking-heading: -0.018em;
+  --tracking-normal: 0;
+  --tracking-eyebrow: 0.09em;
+  --tracking-mono: 0.02em;
+
+  /* Spacing Rhythm (4px base grid) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --section-gap: clamp(4rem, 3rem + 4vw, 6.75rem);
+
+  /* Layout & Precision Geometry */
+  --container-max: 75rem;
+  --container-narrow: 48rem;
+  --container-pad: clamp(1.125rem, 0.75rem + 2vw, 2.5rem);
+  --header-height: 4.5rem;
+  --hit-target: 2.75rem;
+
+  /* Machined Radii */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 340ms;
+
+  /* Layer Stack */
+  --z-base: 1;
+  --z-header: 40;
+  --z-drawer: 60;
+  --z-modal: 80;
+  --z-skip: 100;
+}
+
+/* Dark Theme — Machined Obsidian + Forged Copper */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #111110;
+  --surface: #181816;
+  --surface-elevated: #1F1E1B;
+  --surface-muted: #22211E;
+  --surface-header: rgba(17, 17, 16, 0.92);
+
+  --border: #2E2C28;
+  --border-strong: #44413B;
+  --border-subtle: #242320;
+
+  --ink-primary: #F3F0EA;
+  --ink-secondary: #B5B0A6;
+  --ink-tertiary: #9B958B;
+
+  --accent: #E57A54;
+  --accent-hover: #EE8E6B;
+  --accent-subtle: rgba(229, 122, 84, 0.12);
+  --accent-border: rgba(229, 122, 84, 0.32);
+  --ink-on-accent: #111110;
+
+  --signal: #57C4AE;
+  --signal-subtle: rgba(87, 196, 174, 0.12);
+  --signal-border: rgba(87, 196, 174, 0.30);
+
+  --scrim: rgba(5, 5, 5, 0.72);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 16px rgba(0, 0, 0, 0.22);
+  --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.36), 0 12px 28px rgba(0, 0, 0, 0.32);
+  --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.56), 0 2px 10px rgba(0, 0, 0, 0.36);
+  --shadow-drawer: 0 16px 36px rgba(0, 0, 0, 0.48);
+}
+
+/* Progressive enhancement when no explicit data-theme attribute is present */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    color-scheme: dark;
+
+    --canvas: #111110;
+    --surface: #181816;
+    --surface-elevated: #1F1E1B;
+    --surface-muted: #22211E;
+    --surface-header: rgba(17, 17, 16, 0.92);
+
+    --border: #2E2C28;
+    --border-strong: #44413B;
+    --border-subtle: #242320;
+
+    --ink-primary: #F3F0EA;
+    --ink-secondary: #B5B0A6;
+    --ink-tertiary: #9B958B;
+
+    --accent: #E57A54;
+    --accent-hover: #EE8E6B;
+    --accent-subtle: rgba(229, 122, 84, 0.12);
+    --accent-border: rgba(229, 122, 84, 0.32);
+    --ink-on-accent: #111110;
+
+    --signal: #57C4AE;
+    --signal-subtle: rgba(87, 196, 174, 0.12);
+    --signal-border: rgba(87, 196, 174, 0.30);
+
+    --scrim: rgba(5, 5, 5, 0.72);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 16px rgba(0, 0, 0, 0.22);
+    --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.36), 0 12px 28px rgba(0, 0, 0, 0.32);
+    --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.56), 0 2px 10px rgba(0, 0, 0, 0.36);
+    --shadow-drawer: 0 16px 36px rgba(0, 0, 0, 0.48);
+  }
+}

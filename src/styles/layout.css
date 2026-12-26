@@ -1,0 +1,252 @@
+/* ==========================================================================
+   Layout — Containers, Editorial Grid Rhythm & Responsive Breakpoints
+   Breakpoints: Mobile (< 768px) | Tablet (768px–1023px) | Desktop (>= 1024px)
+   Strictly CSS Logical Properties throughout.
+   ========================================================================== */
+
+/* Containers */
+.container {
+  inline-size: min(100% - (var(--container-pad) * 2), var(--container-max));
+  margin-inline: auto;
+}
+
+.container--narrow {
+  inline-size: min(100% - (var(--container-pad) * 2), var(--container-narrow));
+  margin-inline: auto;
+}
+
+/* Sticky Editorial Header Structure */
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-header);
+  background-color: var(--surface-header);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-block-end: 1px solid var(--border);
+}
+
+.site-header > .container,
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: var(--header-height);
+}
+
+.site-nav {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.mobile-menu-btn {
+  display: inline-flex;
+}
+
+/* Mobile Navigation Drawer Structure */
+.mobile-drawer {
+  position: fixed;
+  inset-block-start: var(--header-height);
+  inset-inline: 0;
+  z-index: var(--z-drawer);
+  background-color: var(--surface);
+  border-block-end: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-drawer);
+  padding-block: var(--space-4) var(--space-6);
+  padding-inline: var(--container-pad);
+  max-block-size: calc(100dvh - var(--header-height));
+  overflow-y: auto;
+}
+
+/* Hero Section Layout */
+.hero {
+  padding-block-start: clamp(2.75rem, 2rem + 3vw, 5.25rem);
+  padding-block-end: clamp(3.25rem, 2.25rem + 3.5vw, 5.75rem);
+  border-block-end: 1px solid var(--border);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+  align-items: start;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.hero-visual {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+/* Section Cadence */
+.section {
+  padding-block: var(--section-gap);
+  border-block-end: 1px solid var(--border);
+}
+
+.section--muted {
+  background-color: var(--surface-muted);
+}
+
+.section-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-block-end: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
+  text-align: start;
+}
+
+/* Projects Grid */
+.projects-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+/* Open-Source Contributions Ledger Layout */
+.oss-list {
+  display: flex;
+  flex-direction: column;
+  border-block-start: 1px solid var(--border);
+}
+
+/* Engineering Pillars Architectural Hairline Grid */
+.pillars-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  background-color: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+/* Contact Band Layout */
+.contact-band {
+  background-color: var(--surface-muted);
+  border-block-end: 1px solid var(--border);
+  padding-block: clamp(3.25rem, 2.5rem + 3vw, 5.25rem);
+}
+
+.contact-band-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+/* Footer Layout */
+.site-footer {
+  background-color: var(--surface);
+  padding-block: clamp(2.5rem, 2rem + 2vw, 4rem) var(--space-8);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-start: var(--space-8);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+/* 404 Error Page Layout */
+.error-page {
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
+  padding-block: clamp(4rem, 3rem + 4vw, 7rem);
+  padding-inline: var(--container-pad);
+}
+
+/* ==========================================================================
+   Tablet Breakpoint (768px–1023px)
+   ========================================================================== */
+@media (min-width: 768px) {
+  .site-nav {
+    display: flex;
+  }
+
+  .mobile-menu-btn,
+  .mobile-drawer {
+    display: none !important;
+  }
+
+  .projects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .project-card--span {
+    grid-column: 1 / -1;
+  }
+
+  .pillars-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hero-visual--paired {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
+/* ==========================================================================
+   Desktop Breakpoint (>= 1024px)
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .site-nav {
+    gap: var(--space-2);
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+    gap: clamp(2.5rem, 4vw, 4.5rem);
+    align-items: center;
+  }
+
+  .contact-band-inner {
+    grid-template-columns: minmax(0, 1.25fr) auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-10);
+  }
+
+  .footer-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+}

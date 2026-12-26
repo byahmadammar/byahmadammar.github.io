@@ -1,0 +1,37 @@
+{
+  "siteUrl": "https://byahmadammar.github.io",
+  "basePath": "",
+  "customDomain": "",
+  "siteName": "Ahmed Hassn — Portfolio",
+  "shortName": "Ahmed Hassn",
+  "description": "Portfolio of Ahmed Hassn (byahmadammar) — Aspiring CS student in Egypt focusing on Rust, Windows Systems, Cybersecurity, and Creator Tools.",
+  "descriptionAr": "الموقع الشخصي لأحمد حسن (byahmadammar) — طالب علوم حاسب في مصر يركز على Rust وأنظمة Windows والأمن السيبراني وأدوات المبدعين.",
+  "author": {
+    "name": "Ahmed Hassn",
+    "nameAr": "أحمد حسن",
+    "handle": "byahmadammar",
+    "jobTitle": "Aspiring CS Student & Systems Developer",
+    "githubUrl": "https://github.com/byahmadammar",
+    "location": "Egypt",
+    "locationAr": "مصر",
+    "knowsAbout": [
+      "Rust",
+      "Windows Systems",
+      "Cybersecurity",
+      "Systems Programming",
+      "Developer Tools",
+      "Creator Tools"
+    ]
+  },
+  "defaultLang": "en",
+  "supportedLangs": [
+    "en",
+    "ar"
+  ],
+  "ogImagePath": "assets/og-card.png",
+  "iconPath": "assets/svg/favicon.svg",
+  "theme": {
+    "backgroundColor": "#F7F5F0",
+    "themeColor": "#111110"
+  }
+}

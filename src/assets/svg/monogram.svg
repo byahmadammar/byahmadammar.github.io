@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <path d="M11 4H44V37L37 44H4V11Z" stroke="var(--ink-primary, #171614)" stroke-width="2.25" stroke-linejoin="miter"/>
+  <path d="M21.75 11H26.25L37.5 36.5H32.8L24 17.4L15.2 36.5H10.5Z" fill="var(--ink-primary, #171614)"/>
+  <path d="M24 25.5L29 36.5H19Z" fill="var(--accent, #A83B17)"/>
+  <rect x="36" y="9" width="3" height="3" fill="var(--accent, #A83B17)"/>
+</svg>

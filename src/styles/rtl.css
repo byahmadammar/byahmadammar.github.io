@@ -1,0 +1,201 @@
+/* ==========================================================================
+   RTL & Arabic Localization — IBM Plex Sans Arabic & Bidirectional Precision
+   Critical rules:
+   1. Zero letter-spacing on all Arabic script to preserve cursive ligatures.
+   2. Comfortable Arabic vertical cadence (1.75 body, 1.32 display headings).
+   3. Strict LTR isolation for code, repo slugs, versions & technical tokens.
+   4. Clean horizontal mirroring for directional UI icons only.
+   ========================================================================== */
+
+/* Mixed-language inline spans (e.g. Arabic toggle button inside LTR page) */
+[lang="ar"] {
+  font-family: var(--font-arabic);
+  letter-spacing: 0 !important;
+}
+
+[lang="en"] {
+  font-family: var(--font-sans);
+}
+
+/* Root RTL Typography & Token Overrides */
+[dir="rtl"] {
+  --font-body: var(--font-arabic);
+  --leading-display: 1.32;
+  --leading-heading: 1.38;
+  --leading-snug: 1.58;
+  --leading-body: 1.75;
+  --tracking-display: 0;
+  --tracking-heading: 0;
+  --tracking-normal: 0;
+  --tracking-eyebrow: 0;
+  --tracking-mono: 0;
+  font-family: var(--font-arabic);
+}
+
+[dir="rtl"] body {
+  font-family: var(--font-arabic);
+  line-height: 1.75;
+}
+
+/* CRITICAL: Zero letter-spacing across all Arabic text to prevent ligature breakage */
+[dir="rtl"],
+[dir="rtl"] body,
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] h4,
+[dir="rtl"] h5,
+[dir="rtl"] h6,
+[dir="rtl"] p,
+[dir="rtl"] a,
+[dir="rtl"] button,
+[dir="rtl"] li,
+[dir="rtl"] span,
+[dir="rtl"] dt,
+[dir="rtl"] dd,
+[dir="rtl"] .brand-name,
+[dir="rtl"] .nav-link,
+[dir="rtl"] .mobile-drawer-link,
+[dir="rtl"] .hero-eyebrow,
+[dir="rtl"] .hero-title,
+[dir="rtl"] .hero-lead,
+[dir="rtl"] .hero-domains li,
+[dir="rtl"] .hero-domain,
+[dir="rtl"] .system-ledger-header,
+[dir="rtl"] .system-ledger-title,
+[dir="rtl"] .system-ledger-label,
+[dir="rtl"] .system-ledger-value,
+[dir="rtl"] .section-index,
+[dir="rtl"] .section-title,
+[dir="rtl"] .section-subtitle,
+[dir="rtl"] .filter-btn,
+[dir="rtl"] .project-title,
+[dir="rtl"] .project-meta,
+[dir="rtl"] .project-summary,
+[dir="rtl"] .project-description,
+[dir="rtl"] .project-highlights li,
+[dir="rtl"] .oss-repo,
+[dir="rtl"] .oss-badge,
+[dir="rtl"] .oss-summary,
+[dir="rtl"] .oss-commit-desc,
+[dir="rtl"] .oss-commit-link,
+[dir="rtl"] .pillar-index,
+[dir="rtl"] .pillar-title,
+[dir="rtl"] .pillar-desc,
+[dir="rtl"] .contact-title,
+[dir="rtl"] .contact-lead,
+[dir="rtl"] .footer-heading,
+[dir="rtl"] .footer-tagline,
+[dir="rtl"] .footer-link,
+[dir="rtl"] .footer-note,
+[dir="rtl"] .dialog-title,
+[dir="rtl"] .dialog-subtitle,
+[dir="rtl"] .dialog-section-title,
+[dir="rtl"] .dialog-fact-label,
+[dir="rtl"] .dialog-fact-value,
+[dir="rtl"] .btn,
+[dir="rtl"] .control-btn,
+[dir="rtl"] .tag,
+[dir="rtl"] .badge,
+[dir="rtl"] .error-title,
+[dir="rtl"] .error-desc {
+  letter-spacing: 0 !important;
+}
+
+/* Route Arabic-labeled UI elements to IBM Plex Sans Arabic (never Latin-only mono) */
+[dir="rtl"] .hero-eyebrow,
+[dir="rtl"] .hero-domains li,
+[dir="rtl"] .hero-domain,
+[dir="rtl"] .system-ledger-header,
+[dir="rtl"] .system-ledger-label,
+[dir="rtl"] .badge,
+[dir="rtl"] .oss-badge,
+[dir="rtl"] .footer-heading,
+[dir="rtl"] .dialog-section-title,
+[dir="rtl"] .dialog-fact-label,
+[dir="rtl"] .dialog-subtitle,
+[dir="rtl"] .project-meta,
+[dir="rtl"] .oss-commit-link {
+  font-family: var(--font-arabic);
+  text-transform: none;
+}
+
+/* Mixed technical tags in Arabic mode: Plex Mono for Latin tokens, Plex Sans Arabic for Arabic */
+[dir="rtl"] .tag {
+  font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, system-ui, sans-serif;
+}
+
+/* Comfortable Arabic Reading Cadence */
+[dir="rtl"] .hero-title {
+  line-height: 1.32;
+  max-inline-size: 21ch;
+}
+
+[dir="rtl"] .section-title,
+[dir="rtl"] .contact-title,
+[dir="rtl"] .error-title {
+  line-height: 1.35;
+}
+
+[dir="rtl"] .project-title,
+[dir="rtl"] .dialog-title,
+[dir="rtl"] .pillar-title {
+  line-height: 1.4;
+}
+
+[dir="rtl"] .hero-lead,
+[dir="rtl"] .section-subtitle,
+[dir="rtl"] .project-summary,
+[dir="rtl"] .project-description,
+[dir="rtl"] .oss-summary,
+[dir="rtl"] .pillar-desc,
+[dir="rtl"] .contact-lead,
+[dir="rtl"] .error-desc {
+  line-height: 1.75;
+}
+
+[dir="rtl"] .project-highlights li,
+[dir="rtl"] .dialog-highlights li,
+[dir="rtl"] .oss-commit-desc {
+  line-height: 1.7;
+}
+
+[dir="rtl"] .project-highlights li::before,
+[dir="rtl"] .dialog-highlights li::before {
+  inset-block-start: 0.78em;
+}
+
+/* Strict LTR Isolation for Code, Slugs, Handles, Versions & Technical Tokens */
+[dir="rtl"] .tech-token,
+[dir="rtl"] code,
+[dir="rtl"] kbd,
+[dir="rtl"] samp,
+[dir="rtl"] pre,
+[dir="rtl"] .repo-slug,
+[dir="rtl"] .brand-handle,
+[dir="rtl"] .oss-version,
+[dir="rtl"] .oss-release,
+[dir="rtl"] .system-ledger-code,
+[dir="rtl"] .section-index,
+[dir="rtl"] .pillar-index,
+[dir="rtl"] .filter-count,
+[dir="rtl"] .error-code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+[dir="rtl"] [lang="en"] {
+  unicode-bidi: isolate;
+}
+
+/* Mirror Directional Arrow Icons Only (keep checkmarks, shields, monograms intact) */
+[dir="rtl"] .icon-directional {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .btn:hover .icon-directional,
+[dir="rtl"] a:hover .icon-directional {
+  transform: scaleX(-1) translateX(2px);
+}

@@ -1,0 +1,489 @@
+{
+  "metadata": {
+    "verifiedAt": "2026-12-26T00:22:00Z",
+    "verificationMethod": "Live inspection of github.com/byahmadammar, raw GitHub repository READMEs/Cargo.toml/LICENSE files, GitHub Releases, GitHub Pull Requests, and upstream release notes (gelenmedya/rustyfiles, jaywcjlove/awesome-rust-apps, LobeHub MCP).",
+    "notes": "Zero fabricated star counts, release versions, or unverified claims. GitHub profile displays 'Ahmed Ammar' while the portfolio display name requested by the user is 'Ahmed Hassn'; both are preserved explicitly."
+  },
+  "profile": {
+    "portfolioDisplayName": "Ahmed Hassn",
+    "githubDisplayName": "Ahmed Ammar",
+    "username": "byahmadammar",
+    "githubUserId": 309700570,
+    "profileUrl": "https://github.com/byahmadammar",
+    "avatarUrl": "https://avatars.githubusercontent.com/u/309700570?v=4",
+    "location": "Egypt",
+    "bio": "Aspiring Computer Science student from Egypt. Exploring Rust, systems programming, and cybersecurity. Building practical open-source software.",
+    "readmeHeadline": "Rust · Systems Programming · Windows Security · Open-Source Tooling",
+    "readmeTagline": "Systems and security developer in Egypt, building local-first tools in Rust.",
+    "portfolioRole": "Aspiring CS student in Egypt focusing on Rust, Windows Systems, Cybersecurity & Creator Tools",
+    "focusAreas": [
+      "Rust",
+      "Windows Systems & Win32/NTFS Internals",
+      "Cybersecurity & Local-First Privacy",
+      "Creator & Developer Tooling",
+      "Zero-Telemetry MCP Servers"
+    ],
+    "techStack": [
+      "Rust",
+      "C/C++",
+      "Windows Internals",
+      "Linux",
+      "Go",
+      "PowerShell",
+      "Security Auditing"
+    ],
+    "socials": {
+      "github": "https://github.com/byahmadammar",
+      "x": "https://x.com/byahmadammar",
+      "scoopBucket": "https://github.com/byahmadammar/scoop-bucket",
+      "website": null,
+      "email": null
+    },
+    "achievements": [
+      "Pull Shark"
+    ],
+    "pinnedRepos": [
+      "aegisfiles",
+      "buildreap"
+    ],
+    "publicRepoCount": 18,
+    "scoopInstallCommand": "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket"
+  },
+  "featuredProjects": [
+    {
+      "id": "aegisfiles",
+      "name": "AegisFiles",
+      "repoSlug": "aegisfiles",
+      "repoUrl": "https://github.com/byahmadammar/aegisfiles",
+      "releasesUrl": "https://github.com/byahmadammar/aegisfiles/releases/latest",
+      "publiclyIndexed": true,
+      "category": "systems",
+      "primaryLanguage": "Rust",
+      "techStack": [
+        "Rust (Edition 2024)",
+        "GPUI",
+        "Direct3D 11",
+        "Win32 Everything WM_COPYDATA IPC",
+        "Static CRT (+crt-static)",
+        "JSON-RPC 2.0 MCP"
+      ],
+      "license": "MIT",
+      "latestRelease": "v1.3.2",
+      "latestReleaseDate": "2026-12-25",
+      "previousReleases": [
+        "v1.3.1"
+      ],
+      "scoopPackage": "aegisfiles",
+      "shortDescription": "Crash-hardened, zero-footprint portable Windows 11 file manager in Rust (GPUI + Direct3D 11) with ~1 ms Everything IPC search, smart Arabic/RTL support, transactional recovery, streaming SHA-256 verification, and a strictly read-only MCP server.",
+      "highlights": [
+        "Pure Rust + GPUI + Direct3D 11 desktop workspace compiled with static CRT (+crt-static) enforcing zero Registry and zero %APPDATA%/%LOCALAPPDATA% writes in .portable mode",
+        "~1 ms Everything WM_COPYDATA IPC search (0 bundled Everything binaries) with automatic native fallback, Smart Arabic normalization (أ/إ/آ/ٱ → ا, ة ↔ ه, ى ↔ ي, tatweel/harakat), and F2 BiDi isolate-mark stripping (U+2067/U+2069)",
+        "Transactional crash recovery via .rnj v2 batch-rename journals (cyclic R_HOLD swap recovery), validated .jrn copy/move journals, .rustyfiles-cut-waits cut protection, and CRC32 .rfaside archive staging",
+        "Handle-bound Recycle-Bin-only Copy Undo (Ctrl+Z) verifying {volume_serial, file_index, size, mtime, SHA-256} on the open handle plus oversize Recycle Bin pre-partitioning",
+        "Built-in O(1) RAM 64 KiB streaming SHA-256/CRC32 sidecar generator & verifier (--ce-write-sha256 / --ce-verify-sha256) rejecting symlinks and ../ traversal",
+        "Strictly read-only stdio JSON-RPC 2.0 MCP server (--ce-mcp, 16 MiB frame cap, 0 disk writes) exposing search_everything, ce_doctor, and verify_sha256",
+        "Zero-write Portable Health Doctor (--ce-doctor) and DLL search-order hardened launcher with synchronous Scoop CLI pass-through"
+      ],
+      "mcpTools": [
+        "search_everything",
+        "ce_doctor",
+        "verify_sha256"
+      ],
+      "topics": [
+        "arabic",
+        "crash-recovery",
+        "direct3d11",
+        "everything-search",
+        "file-manager",
+        "gpui",
+        "mcp",
+        "mcp-server",
+        "portable",
+        "rtl",
+        "rust",
+        "scoop",
+        "security",
+        "sha256",
+        "windows-11",
+        "zero-telemetry"
+      ],
+      "attribution": "Built transparently on MIT-licensed gelenmedya/rustyfiles by Özer Güzel (gelenmedya); incorporates 11 ported upstream v1.3.2–v1.3.4 security, crash, and RTL fixes."
+    },
+    {
+      "id": "clipaegis",
+      "name": "ClipAegis",
+      "repoSlug": "clipaegis",
+      "repoUrl": "https://github.com/byahmadammar/clipaegis",
+      "releasesUrl": "https://github.com/byahmadammar/clipaegis/releases/latest",
+      "publiclyIndexed": true,
+      "category": "security",
+      "primaryLanguage": "Rust",
+      "techStack": [
+        "Rust (Edition 2021)",
+        "Windows DPAPI (CryptProtectData)",
+        "AES-256-GCM (AEAD)",
+        "egui / eframe (wgpu DX12)",
+        "Windows.Media.Ocr (WinRT)",
+        "HarfRust Arabic RTL",
+        "JSON-RPC 2.0 MCP"
+      ],
+      "license": "MIT",
+      "latestRelease": "v1.1.0",
+      "latestReleaseDate": "2026-12-25",
+      "previousReleases": [
+        "v1.0.0"
+      ],
+      "scoopPackage": "clipaegis",
+      "shortDescription": "Zero-cloud portable Windows clipboard vault in Rust with DPAPI + AES-256-GCM encryption, a 65-rule Secret Firewall with zero disk writes, offline WinRT screenshot OCR, <10 ms cryptographic Panic Wipe, and a fail-closed 0-leak MCP server.",
+      "highlights": [
+        "65-rule linear-time Rust DFA Secret Firewall plus Luhn, BIP-39, and URL-auth validators intercepting API keys, cloud secrets, private keys, cards, mnemonics, and OTPs in RAM with 0 disk writes and sequence-guarded 30s OS clipboard auto-clear",
+        "Authenticated DPAPI + AES-256-GCM portable vault: 256-bit CSPRNG master key wrapped via CryptProtectData (CRYPTPROTECT_UI_FORBIDDEN), fresh 96-bit nonce per save, 24-byte header bound as AEAD AAD, Zeroizing key schedules, named mutex, and atomic MoveFileExW(MOVEFILE_WRITE_THROUGH) commits",
+        "Fail-closed 0-leak stdio JSON-RPC 2.0 MCP server (clipaegis mcp, 16 MiB cap, MCP 2024-11-05–2025-11-25) routing every response through mandatory redaction so 0 raw secret bytes or usernames cross stdio",
+        "Honors Windows 11 clipboard exclusion flags and ignores major password managers (Bitwarden, 1Password, KeePassXC, ProtonPass, Dashlane, LastPass) with an in-app Exclusion Manager UI",
+        "Smart Paste Sanitizer (Ctrl+Shift+R) masking secrets, anonymizing Windows C:\\Users\\<name>\\ and WSL /mnt/<drive>/Users/ paths to [USER], stripping BiDi Trojan overrides, and removing 18+ URL tracking parameters",
+        "100% offline WinRT screenshot OCR (Windows.Media.Ocr) for English and Arabic routed through the 65-rule Secret Firewall, plus Alt+V Quick-Paste HUD and bilingual EN/AR RTL interface with normalized Arabic search",
+        "Armed <10 ms cryptographic Panic Wipe (Ctrl+Alt+Backspace ×2; 9.52 ms measured on v1.1.0 release binary), verified by 78/78 workspace and adversarial tests, single static-CRT .exe, zero telemetry"
+      ],
+      "mcpTools": [
+        "list_recent_clips",
+        "search_clips",
+        "get_clip_redacted",
+        "sanitize_text_for_ai",
+        "vault_security_status"
+      ],
+      "topics": [
+        "aes-gcm",
+        "appsec",
+        "arabic-rtl",
+        "clipboard-manager",
+        "developer-tools",
+        "dpapi",
+        "egui",
+        "local-llm",
+        "mcp",
+        "mcp-server",
+        "ocr",
+        "portable",
+        "privacy",
+        "redaction",
+        "rust",
+        "secret-detection",
+        "security",
+        "windows",
+        "zero-telemetry"
+      ]
+    },
+    {
+      "id": "buildreap",
+      "name": "BuildReap",
+      "repoSlug": "buildreap",
+      "repoUrl": "https://github.com/byahmadammar/buildreap",
+      "releasesUrl": "https://github.com/byahmadammar/buildreap/releases/latest",
+      "publiclyIndexed": true,
+      "category": "devtools",
+      "primaryLanguage": "Rust",
+      "techStack": [
+        "Rust (Edition 2021)",
+        "Win32 / NTFS APIs (GetCompressedFileSizeW, Restart Manager)",
+        "egui / eframe (wgpu DX12)",
+        "ratatui + crossterm",
+        "clap",
+        "SHA-256",
+        "JSON-RPC 2.0 MCP"
+      ],
+      "license": "MIT",
+      "latestRelease": "v1.1.0",
+      "latestReleaseDate": "2026-12-25",
+      "previousReleases": [
+        "v1.0.0"
+      ],
+      "scoopPackage": "buildreap",
+      "shortDescription": "Single portable static-CRT Windows binary in Rust that reclaims gigabytes of stale Rust, Node, Python, .NET, JVM, C++, and local AI model bloat with mathematical NTFS safety guarantees across a GPU GUI, TUI, CLI, and stdio MCP server.",
+      "highlights": [
+        "74 verified artifact and cache rules (59 project rules requiring both a sibling manifest and internal tool marker, 10 global package caches, and 5 local AI model caches: HuggingFace, Ollama, LM Studio .gguf, PyTorch/Whisper)",
+        "NTFS hardlink & pnpm deduplicated physical reclaim math using Win32 GetCompressedFileSizeW and GetFileInformationByHandle (vol_serial, file_index, nNumberOfLinks) so externally shared links never inflate reclaimable_bytes",
+        "Active-project shield locking dirty or recently edited Git repositories, open Win32 file handles (dwShareMode=0 + Restart Manager), lockless .venv folders (ReviewFirst), and user-pinned keep_list.json paths",
+        "Cryptographic SHA-256 dry-run plans (plan_sha256) with TOCTOU file-ID and mtime locks rejecting 1-character hash tampering (InvalidPlanHash) and post-plan swaps (ToctouMismatch)",
+        "NTFS junction & symlink escape immunity via FILE_FLAG_OPEN_REPARSE_POINT across both Fast Purge and Windows Recycle Bin (SHFileOperationW) modes, verified by 56 automated workspace and adversarial tests",
+        "Four interfaces in one static-CRT (+crt-static) portable buildreap.exe: native egui GPU GUI with bilingual English/العربية RTL toggle & Biggest Wins view, ratatui TUI, clap CLI with redacted shareable --html reports, and stdio JSON-RPC 2.0 MCP server"
+      ],
+      "mcpTools": [
+        "scan_developer_bloat",
+        "preview_cleanup_plan",
+        "reclaim_approved_plan"
+      ],
+      "topics": [
+        "arabic-rtl",
+        "cargo",
+        "cli",
+        "developer-tools",
+        "disk-cleaner",
+        "egui",
+        "huggingface",
+        "lm-studio",
+        "local-llm",
+        "mcp",
+        "mcp-server",
+        "node-modules",
+        "ntfs",
+        "ollama",
+        "portable",
+        "ratatui",
+        "rust",
+        "tui",
+        "windows"
+      ]
+    },
+    {
+      "id": "xps-command-center",
+      "name": "XPS Command Center",
+      "repoSlug": null,
+      "repoUrl": null,
+      "releasesUrl": null,
+      "publiclyIndexed": false,
+      "status": "Private / Not Yet Publicly Published",
+      "category": "systems",
+      "primaryLanguage": "Rust",
+      "techStack": [
+        "Windows Systems",
+        "Thermal & Power Profile Control",
+        "Hardware Telemetry"
+      ],
+      "license": null,
+      "latestRelease": null,
+      "latestReleaseDate": null,
+      "shortDescription": "Lightweight Windows workstation utility for Dell XPS laptops focused on fast thermal-profile switching, power/battery management, and real-time hardware telemetry without bloated OEM background suites.",
+      "highlights": [
+        "Repository is not yet publicly indexed on GitHub (private / in-development Windows systems project)",
+        "Designed as a lean, local-first control surface for XPS laptop thermal profiles, battery charge policies, and power states",
+        "Eliminates heavy OEM background telemetry services in favor of low-overhead native Windows hardware monitoring"
+      ],
+      "topics": [
+        "windows",
+        "systems",
+        "dell-xps",
+        "power-management",
+        "telemetry-free"
+      ],
+      "verificationNote": "Checked all 18 public repositories under github.com/byahmadammar and candidate slugs (xps-command-center, XPS-Command-Center, XPSCommandCenter, xps_command_center — all HTTP 404). Marked publiclyIndexed: false with non-fabricated domain positioning only."
+    },
+    {
+      "id": "projmedic",
+      "name": "ProjMedic",
+      "repoSlug": "projmedic",
+      "repoUrl": "https://github.com/byahmadammar/projmedic",
+      "releasesUrl": null,
+      "publiclyIndexed": true,
+      "category": "creator-tools",
+      "primaryLanguage": "Rust",
+      "techStack": [
+        "Rust (Edition 2024, 1.95+)",
+        "egui / eframe (glow)",
+        "BLAKE3",
+        "quick-xml + flate2",
+        "rayon + walkdir",
+        "clap",
+        "unicode-bidi + HarfRust Arabic RTL"
+      ],
+      "license": "MIT OR Apache-2.0",
+      "latestRelease": null,
+      "cargoVersion": "1.0.0",
+      "shortDescription": "Zero-unsafe offline Adobe Premiere Pro (.prproj) inspector, smart relinker, media cache analyzer, and safe non-destructive repair toolkit in Rust with a fast CLI and bilingual English/Arabic RTL egui desktop GUI.",
+      "highlights": [
+        "Parses gzip-compressed and plain Adobe Premiere Pro (.prproj) XML completely offline without launching Premiere, normalizing Windows (\\\\?\\C:\\...), macOS, Linux, and relative paths while excluding synthetic assets",
+        "Parallel Smart Relinker (walkdir + rayon) scoring candidates via fast partial BLAKE3 hashes (head/mid/tail 64 KiB + byte length), exact size, proxy/transcode stems, and trailing parent-folder disambiguation for camera cards",
+        "Lightweight .projmedic.json sidecar fingerprints enabling 100% Exact partial-hash relinking even when media files have been both renamed and moved",
+        "Duplicate and Unused Media report traversing Premiere's full Sequence → TrackGroup → ClipTrack → TrackItem → SubClip → Clip → MediaSource → Media reference graph (including nested sequences) plus BLAKE3 content deduplication",
+        "Read-only Media Cache analyzer covering Adobe Common (.cfa, .pek, .ims/.mcdb), project-local previews/auto-saves, and XML scratch paths",
+        "Safe non-destructive repair: rejects in-place overwrites (UnsafeOutputPath), verifies timestamped backups with full BLAKE3 checksums, surgically patches only targeted XML byte spans preserving untouched Adobe XML verbatim, writes atomically, and re-parses to validate",
+        "Compiled with #![forbid(unsafe_code)], Clippy 0 warnings, self-contained offline HTML5/Markdown/JSON reports, and native egui GUI with live English (LTR) ↔ العربية (RTL) layout flipping"
+      ],
+      "topics": [
+        "adobe-premiere",
+        "arabic",
+        "cli",
+        "egui",
+        "post-production",
+        "premiere-pro",
+        "prproj",
+        "rtl",
+        "rust",
+        "video-editing"
+      ]
+    },
+    {
+      "id": "persistwatch",
+      "name": "PersistWatch",
+      "repoSlug": "persistwatch",
+      "repoUrl": "https://github.com/byahmadammar/persistwatch",
+      "releasesUrl": null,
+      "publiclyIndexed": true,
+      "category": "security",
+      "primaryLanguage": "Rust",
+      "techStack": [
+        "Rust (Edition 2021, 1.85+)",
+        "Win32 WinVerifyTrust & CryptCATAdmin",
+        "Win32 Registry API (KEY_READ)",
+        "ratatui + crossterm",
+        "clap",
+        "quick-xml",
+        "SHA-256"
+      ],
+      "license": "MIT",
+      "latestRelease": null,
+      "cargoVersion": "1.0.0",
+      "shortDescription": "Strictly read-only Windows persistence and autostart security auditor in Rust (CLI + interactive ratatui TUI) with native Authenticode & catalog verification, explainable MITRE ATT&CK risk scoring, baseline drift diffing, and offline JSON/HTML reports.",
+      "highlights": [
+        "7 strictly read-only Windows persistence collectors: Run/RunOnce (with StartupApproved awareness), Startup folders (pure-Rust MS-SHLLINK .lnk/.url parser, zero COM execution), Scheduled Tasks XML, Auto-Start Services + svchost ServiceDll, Winlogon chains, IFEO/SilentProcessExit/VerifierDlls, and Chromium/Firefox browser extensions",
+        "Native Win32 WinVerifyTrust + CryptCATAdmin Authenticode verification covering embedded and Windows Catalog signatures, certificate Publisher/Issuer extraction, and 64 KiB streaming SHA-256 hashing",
+        "Explainable 0–100 heuristic risk engine (CLEAN to CRITICAL) mapping detections to MITRE ATT&CK references (tampered/revoked/unsigned binaries, LOLBins, obfuscated PowerShell, user-writable/UNC/ADS staging, IFEO accessibility hijacks)",
+        "Versioned JSON baseline snapshots (schema_version: 1) and field-level drift diffing flagging Added, Changed, and Removed entries with escalation alerts (DIFF_SIGNATURE_DEGRADED, DIFF_HASH_CHANGED)",
+        "Strict non-mutating v1 safety posture: KEY_READ-only RegistryReader trait with zero write/delete methods, GENERIC_READ file handles, never executes audited artifacts or invokes SCM/schtasks mutations",
+        "Dual clap CLI and interactive ratatui TUI dashboard, cross-platform --offline-root image auditing and --demo mode, plus self-contained XSS-escaped offline HTML/JSON reports"
+      ],
+      "topics": [
+        "authenticode",
+        "blue-team",
+        "cli",
+        "dfir",
+        "incident-response",
+        "persistence",
+        "ratatui",
+        "rust",
+        "security-audit",
+        "tui",
+        "windows",
+        "windows-security"
+      ]
+    }
+  ],
+  "openSourceContributions": {
+    "merged": [
+      {
+        "repository": "gelenmedya/rustyfiles",
+        "repositoryUrl": "https://github.com/gelenmedya/rustyfiles",
+        "repositoryDescription": "Fast, open-source File Explorer and Finder alternative written in Rust (GPUI)",
+        "prNumber": 3911,
+        "prUrl": "https://github.com/gelenmedya/rustyfiles/pull/3911",
+        "title": "A FLAC whose last block is under 16 frames encodes cleanly",
+        "status": "merged",
+        "mergedAt": "2026-12-18T22:18:36Z",
+        "releaseTag": "v1.3.1",
+        "releaseDate": "2026-12-19",
+        "releaseUrl": "https://github.com/gelenmedya/rustyfiles/releases/tag/v1.3.1",
+        "releaseNoteQuote": "Converting to FLAC no longer fails on a short last block (@byahmadammar).",
+        "category": "bugfix"
+      },
+      {
+        "repository": "gelenmedya/rustyfiles",
+        "repositoryUrl": "https://github.com/gelenmedya/rustyfiles",
+        "repositoryDescription": "Fast, open-source File Explorer and Finder alternative written in Rust (GPUI)",
+        "prNumber": 4236,
+        "prUrl": "https://github.com/gelenmedya/rustyfiles/pull/4236",
+        "title": "An unreadable tags file is not overwritten on the next save",
+        "status": "merged",
+        "mergedAt": "2026-12-19T21:38:57Z",
+        "releaseTag": "v1.3.2",
+        "releaseDate": "2026-12-20",
+        "releaseUrl": "https://github.com/gelenmedya/rustyfiles/releases/tag/v1.3.2",
+        "releaseNoteQuote": "An unreadable tags file is not overwritten (@byahmadammar).",
+        "category": "reliability"
+      },
+      {
+        "repository": "gelenmedya/rustyfiles",
+        "repositoryUrl": "https://github.com/gelenmedya/rustyfiles",
+        "repositoryDescription": "Fast, open-source File Explorer and Finder alternative written in Rust (GPUI)",
+        "prNumber": 4546,
+        "prUrl": "https://github.com/gelenmedya/rustyfiles/pull/4546",
+        "title": "An unreadable bookmarks file is not overwritten on the next save",
+        "status": "merged",
+        "mergedAt": "2026-12-21T06:42:39Z",
+        "releaseTag": "v1.3.3",
+        "releaseDate": "2026-12-22",
+        "releaseUrl": "https://github.com/gelenmedya/rustyfiles/releases/tag/v1.3.3",
+        "releaseNoteQuote": "An unreadable bookmarks file is no longer overwritten on the next save (@byahmadammar).",
+        "category": "reliability"
+      }
+    ],
+    "openUpstreamPrs": [
+      {
+        "repository": "jj-vcs/jj",
+        "repositoryUrl": "https://github.com/jj-vcs/jj",
+        "repositoryDescription": "Git-compatible distributed version control system written in Rust",
+        "prNumber": 11020,
+        "prUrl": "https://github.com/jj-vcs/jj/pull/11020",
+        "title": "git: pass fetch refspecs via --stdin to avoid command-line limits",
+        "status": "open",
+        "openedAt": "2026-12-25T20:32:22Z",
+        "category": "systems"
+      },
+      {
+        "repository": "osquery/osquery",
+        "repositoryUrl": "https://github.com/osquery/osquery",
+        "repositoryDescription": "SQL-powered operating system instrumentation, monitoring, and security analytics",
+        "prNumber": 9473,
+        "prUrl": "https://github.com/osquery/osquery/pull/9473",
+        "title": "`apt_sources`: escape APT list filenames like URItoFileName and strip URI credentials",
+        "status": "open",
+        "openedAt": "2026-12-25T20:29:23Z",
+        "category": "security"
+      },
+      {
+        "repository": "google/osv-scalibr",
+        "repositoryUrl": "https://github.com/google/osv-scalibr",
+        "repositoryDescription": "Google's open-source Software Composition Analysis and vulnerability scanner library",
+        "prNumber": 2818,
+        "prUrl": "https://github.com/google/osv-scalibr/pull/2818",
+        "title": "Fix TOML header trailing comment handling in Python lockfile extractors",
+        "status": "open",
+        "openedAt": "2026-12-25T20:31:51Z",
+        "category": "security"
+      }
+    ],
+    "ecosystemListings": [
+      {
+        "repository": "jaywcjlove/awesome-rust-apps",
+        "repositoryUrl": "https://github.com/jaywcjlove/awesome-rust-apps",
+        "prNumber": 100,
+        "prUrl": "https://github.com/jaywcjlove/awesome-rust-apps/pull/100",
+        "title": "Add BuildReap, ClipAegis, and AegisFiles",
+        "status": "merged",
+        "mergedDate": "2026-12-25",
+        "listedProjects": [
+          "AegisFiles",
+          "BuildReap",
+          "ClipAegis"
+        ]
+      }
+    ]
+  },
+  "additionalPublicRepos": [
+    {
+      "name": "scoop-bucket",
+      "repoUrl": "https://github.com/byahmadammar/scoop-bucket",
+      "description": "Official Scoop bucket for portable Rust Windows tools (clipaegis v1.1.0, buildreap v1.1.0, aegisfiles v1.3.2) with pinned SHA-256 verification and persistent data\\ directories.",
+      "license": "MIT"
+    },
+    {
+      "name": "installdiff",
+      "repoUrl": "https://github.com/byahmadammar/installdiff",
+      "description": "Windows Rust CLI tool that snapshots system state before and after an installer, generates clean diff reports, and exports undo .reg files."
+    },
+    {
+      "name": "netledger",
+      "repoUrl": "https://github.com/byahmadammar/netledger",
+      "description": "Local-first, strictly read-only Windows outbound connection logger in Rust (IP Helper APIs, Authenticode, SQLite, ratatui TUI)."
+    },
+    {
+      "name": "agentscrub",
+      "repoUrl": "https://github.com/byahmadammar/agentscrub",
+      "description": "Fast, cross-platform Rust CLI and optional MCP stdio server that compresses and redacts noisy coding-agent terminal logs."
+    },
+    {
+      "name": "rustyfiles-ce",
+      "repoUrl": "https://github.com/byahmadammar/rustyfiles-ce",
+      "description": "Earlier unofficial RustyFiles community fork for Windows (predecessor to AegisFiles).",
+      "latestRelease": "v1.3.1-ce.1"
+    }
+  ]
+}

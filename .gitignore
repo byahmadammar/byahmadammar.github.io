@@ -1,0 +1,23 @@
+# Build output
+dist/
+
+# Dependencies (project is zero-dependency, kept for safety)
+node_modules/
+
+# Environment overrides
+.env
+.env.local
+.env.*.local
+
+# Logs and test artifacts
+*.log
+npm-debug.log*
+coverage/
+.tmp/
+tmp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

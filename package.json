@@ -1,0 +1,17 @@
+{
+  "name": "byahmadammar.github.io",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal portfolio for Ahmed Hassn (byahmadammar) — zero-dependency static site built for GitHub Pages and single-config custom domain migration.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "dev": "node scripts/build.mjs && node scripts/preview.mjs",
+    "test": "node tests/run-tests.mjs",
+    "check": "npm run build && npm test"
+  }
+}

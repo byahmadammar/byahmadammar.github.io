@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <path d="M18 6H30V18H42V30H30V42H18V30H6V18H18Z" stroke="var(--ink-primary, #171614)" stroke-width="2" stroke-linejoin="miter"/>
+  <rect x="7" y="7" width="6.5" height="6.5" stroke="var(--ink-tertiary, #635E56)" stroke-width="1.6" stroke-linejoin="miter"/>
+  <rect x="34.5" y="7" width="6.5" height="6.5" fill="var(--accent-subtle, rgba(168, 59, 23, 0.08))" stroke="var(--accent, #A83B17)" stroke-width="1.6" stroke-linejoin="miter"/>
+  <rect x="7" y="34.5" width="6.5" height="6.5" stroke="var(--ink-tertiary, #635E56)" stroke-width="1.6" stroke-linejoin="miter"/>
+  <rect x="34.5" y="34.5" width="6.5" height="6.5" stroke="var(--ink-tertiary, #635E56)" stroke-width="1.6" stroke-linejoin="miter"/>
+  <path d="M21.5 11.5H26.5" stroke="var(--accent, #A83B17)" stroke-width="2" stroke-linecap="square"/>
+  <path d="M21.5 36.5H26.5" stroke="var(--ink-primary, #171614)" stroke-width="2" stroke-linecap="square"/>
+  <path d="M10 24H16.5L20 17.5L24.5 30.5L28.5 21.5L31 24H38" stroke="var(--signal, #1B6657)" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>
