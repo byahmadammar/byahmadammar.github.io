@@ -3,7 +3,7 @@
  * Every public repository URL, release version, license, test count, CLI/GUI interface,
  * and upstream PR citation is verified directly against live GitHub repositories (2026-12-26).
  * Private / unindexed projects (XPS Command Center) carry zero fabricated URLs,
- * release numbers, or unverified language claims.
+ * release numbers, or unverified claims.
  */
 
 export const SITE_PROFILE = {
@@ -20,11 +20,47 @@ export const SITE_PROFILE = {
     en: "Egypt (Africa/Cairo)",
     ar: "مصر (Africa/Cairo)",
   },
+  skills: [
+    {
+      group: { en: "Core Languages", ar: "اللغات الأساسية" },
+      items: ["Rust (2021 / 2024)", "C / C++", "PowerShell", "Go", "JavaScript / HTML / CSS"],
+    },
+    {
+      group: { en: "Systems & Internals", ar: "الأنظمة والبنية الداخلية" },
+      items: ["Win32 API", "NTFS & Reparse Points", "IP Helper APIs", "Everything IPC", "Static CRT (+crt-static)"],
+    },
+    {
+      group: { en: "Security & Crypto", ar: "الأمن السيبراني والتشفير" },
+      items: ["Windows DPAPI", "AES-256-GCM", "WinVerifyTrust", "SHA-256 / BLAKE3", "MITRE ATT&CK", "MCP Redaction"],
+    },
+    {
+      group: { en: "Interfaces & Tooling", ar: "الواجهات والأدوات" },
+      items: ["GPUI (Direct3D 11)", "egui / eframe", "ratatui TUI", "clap CLI", "JSON-RPC 2.0 MCP", "Arabic RTL / BiDi"],
+    },
+  ],
   domains: [
-    { id: "rust", en: "Rust", ar: "Rust", isTech: true },
-    { id: "windows", en: "Windows Systems", ar: "أنظمة Windows", isTech: false },
-    { id: "cybersecurity", en: "Cybersecurity", ar: "الأمن السيبراني", isTech: false },
-    { id: "creator-tools", en: "Creator Tools", ar: "أدوات المبدعين", isTech: false },
+    { id: "rust", en: "Systems & Rust", ar: "الأنظمة و Rust", isTech: false },
+    { id: "security", en: "Windows Security", ar: "أمن Windows", isTech: false },
+    { id: "devtools", en: "CLI & MCP Tools", ar: "أدوات CLI و MCP", isTech: false },
+    { id: "rtl", en: "Native Arabic RTL", ar: "دعم العربية RTL", isTech: false },
+  ],
+  metrics: [
+    {
+      value: "10",
+      label: { en: "Curated Tools", ar: "أدوات ومشاريع" },
+    },
+    {
+      value: "4",
+      label: { en: "Merged Upstream PRs", ar: "طلبات دمج مقبولة" },
+    },
+    {
+      value: "3",
+      label: { en: "Active Upstream PRs", ar: "طلبات دمج مفتوحة" },
+    },
+    {
+      value: "0",
+      label: { en: "Telemetry Bytes", ar: "بايت تتبع" },
+    },
   ],
   ledger: [
     {
@@ -49,18 +85,17 @@ export const SITE_PROFILE = {
     },
     {
       label: { en: "Open Source", ar: "المصدر المفتوح" },
-      value: { en: "Public Rust Repos · Upstream PRs", ar: "مستودعات Rust عامة · طلبات دمج أصلية" },
-      isCode: false,
+      value: { en: "RustyFiles · jj · osquery · OSV-SCALIBR", ar: "RustyFiles · jj · osquery · OSV-SCALIBR" },
+      isCode: true,
     },
   ],
 };
 
 export const PROJECT_CATEGORIES = [
   { id: "all", en: "All Projects", ar: "كل المشاريع" },
-  { id: "systems", en: "Windows Systems", ar: "أنظمة Windows" },
-  { id: "security", en: "Cybersecurity", ar: "الأمن السيبراني" },
-  { id: "devtools", en: "Developer Tools", ar: "أدوات المطورين" },
-  { id: "creator-tools", en: "Creator Tools", ar: "أدوات المبدعين" },
+  { id: "systems", en: "Systems & Rust", ar: "الأنظمة و Rust" },
+  { id: "security", en: "Security", ar: "الأمن السيبراني" },
+  { id: "devtools", en: "CLI & DevTools", ar: "أدوات المطورين و CLI" },
 ];
 
 export const PROJECTS = [
@@ -76,6 +111,8 @@ export const PROJECTS = [
     releasesUrl: "https://github.com/byahmadammar/aegisfiles/releases/latest",
     license: "MIT",
     primaryLanguage: "Rust",
+    installSnippet: "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install aegisfiles",
+    runSnippet: "aegisfiles --ce-doctor",
     status: {
       en: "Release v1.3.2",
       ar: "إصدار v1.3.2",
@@ -134,6 +171,8 @@ export const PROJECTS = [
     releasesUrl: "https://github.com/byahmadammar/buildreap/releases/latest",
     license: "MIT",
     primaryLanguage: "Rust",
+    installSnippet: "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install buildreap",
+    runSnippet: "buildreap scan --html report.html",
     status: {
       en: "Release v1.1.0",
       ar: "إصدار v1.1.0",
@@ -184,7 +223,7 @@ export const PROJECTS = [
     id: "clipaegis",
     index: "03",
     name: "ClipAegis",
-    featured: false,
+    featured: true,
     category: "security",
     publiclyIndexed: true,
     repoSlug: "byahmadammar/clipaegis",
@@ -192,6 +231,8 @@ export const PROJECTS = [
     releasesUrl: "https://github.com/byahmadammar/clipaegis/releases/latest",
     license: "MIT",
     primaryLanguage: "Rust",
+    installSnippet: "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install clipaegis",
+    runSnippet: "clipaegis mcp",
     status: {
       en: "Release v1.1.0",
       ar: "إصدار v1.1.0",
@@ -256,6 +297,8 @@ export const PROJECTS = [
     releasesUrl: null,
     license: "MIT",
     primaryLanguage: "Rust",
+    installSnippet: "cargo install --git https://github.com/byahmadammar/persistwatch",
+    runSnippet: "persistwatch scan --tui",
     status: {
       en: "Public Source",
       ar: "مصدر مفتوح عام",
@@ -303,17 +346,197 @@ export const PROJECTS = [
     },
   },
   {
-    id: "projmedic",
+    id: "netledger",
     index: "05",
+    name: "NetLedger",
+    featured: false,
+    category: "security",
+    publiclyIndexed: true,
+    repoSlug: "byahmadammar/netledger",
+    repoUrl: "https://github.com/byahmadammar/netledger",
+    releasesUrl: null,
+    license: "MIT",
+    primaryLanguage: "Rust",
+    installSnippet: "cargo install --git https://github.com/byahmadammar/netledger",
+    runSnippet: "netledger watch --tui --no-dns",
+    status: {
+      en: "Public Source",
+      ar: "مصدر مفتوح عام",
+      tone: "signal",
+    },
+    tagline: {
+      en: "Strictly read-only Windows outbound connection logger & SQLite baseline auditor",
+      ar: "مسجل محلي للقراءة فقط للاتصالات الصادرة في Windows مع قاعدة SQLite وتحقق Authenticode",
+    },
+    summary: {
+      en: "Local-first Windows outbound TCPv4/TCPv6 connection monitor in Rust using standard IP Helper APIs with zero kernel drivers. Resolves owning executables, verifies offline-safe Authenticode signatures, learns per-process baselines in SQLite WAL, and visualizes live alerts in a ratatui TUI.",
+      ar: "مراقب محلي للاتصالات الصادرة TCPv4/TCPv6 على Windows بلغة Rust عبر واجهات IP Helper القياسية دون أي تعريف نواة. يتعرّف على الملفات التنفيذية ويتحقق من توقيعات Authenticode دون اتصال، ويبني خط أساس في SQLite WAL مع واجهة ratatui تفاعلية.",
+    },
+    highlights: {
+      en: [
+        "Zero kernel drivers and zero socket/firewall mutation — never imports SetTcpEntry or requires elevation",
+        "Inspects active outbound TCPv4/TCPv6 sockets via Windows IP Helper APIs and resolves owning binary SHA-256 hashes",
+        "Offline-safe WinVerifyTrust signature validation (WTD_CACHE_ONLY_URL_RETRIEVAL) plus air-gap --no-dns mode",
+        "Learns per-process network baselines in SQLite WAL and exports filtered CSV, JSON, and NDJSON audit reports",
+      ],
+      ar: [
+        "صفر تعريفات نواة وصفر تعديل على المقابس أو الجدار الناري — لا يستورد SetTcpEntry ولا يتطلب صلاحيات مسؤول",
+        "يفحص الاتصالات الصادرة TCPv4/TCPv6 عبر واجهات Windows IP Helper ويحسب بصمة SHA-256 للملف التنفيذي المالك",
+        "تحقق آمن من توقيعات WinVerifyTrust دون استعلامات شبكية مفاجئة مع وضع --no-dns للبيئات المعزولة",
+        "يتعلّم خط الأساس لكل عملية في SQLite WAL ويصدر تقارير CSV و JSON و NDJSON قابلة للتصفية",
+      ],
+    },
+    architectureNote: {
+      en: "Opens processes with PROCESS_QUERY_LIMITED_INFORMATION and falls back to read-only CreateToolhelp32Snapshot for protected/PPL system processes, ensuring transparent non-invasive telemetry auditing.",
+      ar: "يفتح العمليات بصلاحية PROCESS_QUERY_LIMITED_INFORMATION المحدودة مع مسار بديل للقراءة فقط عبر CreateToolhelp32Snapshot للعمليات المحمية (PPL) لضمان تدقيق شفاف وغير تطفلي.",
+    },
+    tags: [
+      { en: "Rust", ar: "Rust", isTech: true },
+      { en: "IP Helper API", ar: "IP Helper API", isTech: true },
+      { en: "SQLite WAL", ar: "SQLite WAL", isTech: true },
+      { en: "WinVerifyTrust", ar: "WinVerifyTrust", isTech: true },
+      { en: "ratatui", ar: "ratatui", isTech: true },
+      { en: "Read-Only", ar: "قراءة فقط", isTech: false },
+    ],
+    mcpTools: [],
+    facts: {
+      interface: { en: "CLI · ratatui TUI · CSV/JSON", ar: "سطر أوامر · ratatui TUI · تقارير" },
+      distribution: { en: "Open Source · MIT", ar: "مفتوح المصدر · MIT" },
+      safety: { en: "No Kernel Driver · No Elevation", ar: "بلا تعريف نواة · بلا صلاحيات مسؤول" },
+    },
+  },
+  {
+    id: "agentscrub",
+    index: "06",
+    name: "AgentScrub",
+    featured: false,
+    category: "devtools",
+    publiclyIndexed: true,
+    repoSlug: "byahmadammar/agentscrub",
+    repoUrl: "https://github.com/byahmadammar/agentscrub",
+    releasesUrl: null,
+    license: "MIT",
+    primaryLanguage: "Rust",
+    installSnippet: "cargo install --git https://github.com/byahmadammar/agentscrub",
+    runSnippet: "cargo test 2>&1 | agentscrub --stats --summary-footer",
+    status: {
+      en: "Public Source",
+      ar: "مصدر مفتوح عام",
+      tone: "signal",
+    },
+    tagline: {
+      en: "Cross-platform Rust log compressor & secret redactor for AI coding agents",
+      ar: "ضاغط ومنقّح أسرار لسجلات الطرفية الصاخبة الموجهة لوكلاء البرمجة بالذكاء الاصطناعي",
+    },
+    summary: {
+      en: "Zero-unsafe cross-platform Rust CLI and optional MCP JSON-RPC 2.0 stdio server sitting between terminal build/test tools and coding agents — stripping ANSI/spinner bloat by 5×–30× while redacting API keys, JWTs, database passwords, and cloud secrets before they enter LLM context.",
+      ar: "أداة CLI عابرة للمنصات بلغة Rust (خالية من unsafe) وخادم MCP اختياري عبر stdio يقف بين أدوات البناء ووكلاء البرمجة — يضغط سجلات ANSI وشرائط التقدم بمقدار 5×–30× وينقّح المفاتيح السرية و JWT وكلمات مرور قواعد البيانات قبل وصولها لسياق النموذج.",
+    },
+    highlights: {
+      en: [
+        "Collapses ANSI escape codes, \\r progress redraws, Braille spinners, and repetitive INFO floods by 5×–30× while preserving compiler errors",
+        "Redacts API keys, database URL credentials, JWTs, cloud tokens, and debug headers before LLM ingestion",
+        "Ships an optional JSON-RPC 2.0 MCP stdio server (agentscrub mcp) alongside Unix-friendly stdin/stdout piping",
+        'Compiled with #![forbid(unsafe_code)], Clippy 0 warnings, and zero external runtime dependencies',
+      ],
+      ar: [
+        "يزيل رموز ANSI وتكرارات \\r ومؤشرات التقدم ورسائل INFO المتكررة بنسبة 5×–30× مع الإبقاء على أخطاء المترجم الحقيقية",
+        "ينقّح مفاتيح API وبيانات اعتماد قواعد البيانات ورموز JWT ومفاتيح السحابة قبل دخولها إلى محادثة وكيل البرمجة",
+        "يوفر خادم MCP اختياري عبر stdio (agentscrub mcp) إلى جانب العمل السلس عبر الأنابيب في سطر الأوامر",
+        'مترجم بسياسة #![forbid(unsafe_code)] دون أي تحذيرات Clippy وبلا تبعيات تشغيل خارجية',
+      ],
+    },
+    architectureNote: {
+      en: "Designed for Claude Code, Codex, Cursor, Aider, Antigravity, and Copilot CLI workflows so coding agents spend context tokens on real stack traces instead of progress bars.",
+      ar: "مصمم لبيئات وكلاء البرمجة الحديثة (Claude Code و Codex و Cursor و Aider و Antigravity) لتوفير توكنات السياق للأخطاء الفعلية وحماية السجلات من تسرب الأسرار.",
+    },
+    tags: [
+      { en: "Rust", ar: "Rust", isTech: true },
+      { en: "forbid(unsafe_code)", ar: "forbid(unsafe_code)", isTech: true },
+      { en: "MCP stdio", ar: "MCP stdio", isTech: true },
+      { en: "Secret Redaction", ar: "تنقيح الأسرار", isTech: false },
+      { en: "CLI", ar: "CLI", isTech: true },
+    ],
+    mcpTools: ["scrub_terminal_output"],
+    facts: {
+      interface: { en: "Cross-Platform CLI · MCP stdio", ar: "سطر أوامر عابر للمنصات · MCP" },
+      distribution: { en: "Open Source · MIT", ar: "مفتوح المصدر · MIT" },
+      safety: { en: 'forbid(unsafe_code) · 0 Warnings', ar: "منع unsafe_code · صفر تحذيرات" },
+    },
+  },
+  {
+    id: "installdiff",
+    index: "07",
+    name: "InstallDiff",
+    featured: false,
+    category: "systems",
+    publiclyIndexed: true,
+    repoSlug: "byahmadammar/installdiff",
+    repoUrl: "https://github.com/byahmadammar/installdiff",
+    releasesUrl: null,
+    license: "MIT",
+    primaryLanguage: "Rust",
+    installSnippet: "cargo install --git https://github.com/byahmadammar/installdiff",
+    runSnippet: "installdiff diff before.json after.json --undo-reg rollback.reg",
+    status: {
+      en: "Public Source",
+      ar: "مصدر مفتوح عام",
+      tone: "signal",
+    },
+    tagline: {
+      en: "Before/after Windows installer state differ & rollback .reg exporter",
+      ar: "أداة لمقارنة حالة Windows قبل وبعد المثبّتات وتوليد ملفات تراجع .reg",
+    },
+    summary: {
+      en: "Windows Rust 2024 CLI that snapshots 8 system scopes before and after running an installer — Uninstall keys, services, scheduled tasks, startup hooks, curated registry subtrees, semantic PATH/env vars, hosts file, and program folders — generating crisp diff reports and reviewable undo .reg scripts.",
+      ar: "أداة سطر أوامر لنظام Windows بلغة Rust 2024 تلتقط لقطة للنظام قبل وبعد تشغيل أي مثبّت عبر 8 نطاقات — البرامج والخدمات والمهام المجدولة والتشغيل التلقائي وسجل النظام ومتغيرات PATH وملف hosts والمجلدات — مع تصدير تقارير مقارنة وملفات تراجع .reg قابلة للمراجعة.",
+    },
+    highlights: {
+      en: [
+        "Snapshots 8 Windows scopes: programs (64/32-bit Uninstall), services + SCM state, locale-independent Tasks XML, startup hooks, registry, semantic PATH, hosts, and folders",
+        "Filters noisy OS caches (MuiCache, BagMRU, UserAssist, RecentDocs) and transient directory mtime ticks automatically",
+        "Semantic PATH & hosts diffing showing exact added/removed/repointed entries with SHA-256 verification",
+        "Exports ready-to-review rollback .reg files so developers and security reviewers can audit or revert installer footprints",
+      ],
+      ar: [
+        "يلتقط لقطات لـ 8 نطاقات في Windows: البرامج والخدمات والمهام المجدولة بـ XML المستقل عن اللغة، والتشغيل التلقائي، والسجل، و PATH، و hosts، والمجلدات",
+        "يستبعد تلقائيًا ضوضاء النظام المؤقتة (MuiCache و BagMRU و UserAssist و RecentDocs) وتغيرات الطوابع الزمنية غير الجوهرية",
+        "مقارنة دلالية دقيقة لمتغير PATH وملف hosts تعرض الإضافات والحذوفات مع بصمة SHA-256",
+        "يصدّر ملفات تراجع .reg جاهزة للمراجعة لتسهيل تدقيق أو عكس آثار أي برنامج مثبّت",
+      ],
+    },
+    architectureNote: {
+      en: "Supports custom --reg-path HIVE\\Subkey[@DEPTH] recursion bounds, --only/--skip scope filters, and both English and Arabic README documentation with Clippy 0 warnings.",
+      ar: "يدعم مسارات سجل مخصصة مع تحديد عمق التكرار (--reg-path) وتصفية النطاقات (--only/--skip) بدون أي تحذيرات Clippy.",
+    },
+    tags: [
+      { en: "Rust 2024", ar: "Rust 2024", isTech: true },
+      { en: "Win32 Registry", ar: "سجل Windows", isTech: false },
+      { en: "Tasks XML", ar: "Tasks XML", isTech: true },
+      { en: "SHA-256", ar: "SHA-256", isTech: true },
+      { en: "Undo .reg", ar: "Undo .reg", isTech: true },
+    ],
+    mcpTools: [],
+    facts: {
+      interface: { en: "Windows x64 CLI · Undo .reg", ar: "سطر أوامر Windows · ملفات .reg" },
+      distribution: { en: "Open Source · MIT", ar: "مفتوح المصدر · MIT" },
+      safety: { en: "Read-Only Snapshots · Reviewable .reg", ar: "لقطات قراءة فقط · تراجع قابل للمراجعة" },
+    },
+  },
+  {
+    id: "projmedic",
+    index: "08",
     name: "ProjMedic",
     featured: false,
-    category: "creator-tools",
+    category: "devtools",
     publiclyIndexed: true,
     repoSlug: "byahmadammar/projmedic",
     repoUrl: "https://github.com/byahmadammar/projmedic",
     releasesUrl: null,
     license: "MIT OR Apache-2.0",
     primaryLanguage: "Rust",
+    installSnippet: "cargo install --git https://github.com/byahmadammar/projmedic",
+    runSnippet: "projmedic inspect timeline.prproj --html audit.html",
     status: {
       en: "Public Source",
       ar: "مصدر مفتوح عام",
@@ -361,8 +584,64 @@ export const PROJECTS = [
     },
   },
   {
+    id: "scoop-bucket",
+    index: "09",
+    name: "Scoop Bucket",
+    featured: false,
+    category: "devtools",
+    publiclyIndexed: true,
+    repoSlug: "byahmadammar/scoop-bucket",
+    repoUrl: "https://github.com/byahmadammar/scoop-bucket",
+    releasesUrl: null,
+    license: "MIT",
+    primaryLanguage: "JSON",
+    installSnippet: "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket",
+    runSnippet: "scoop install byahmadammar/aegisfiles byahmadammar/buildreap byahmadammar/clipaegis",
+    status: {
+      en: "Active Bucket",
+      ar: "مستودع حزم نشط",
+      tone: "signal",
+    },
+    tagline: {
+      en: "Official Scoop bucket with pinned SHA-256 verification & isolated portable data",
+      ar: "مستودع Scoop الرسمي لتثبيت أدوات Rust المحمولة بتحقق SHA-256 مثبّت",
+    },
+    summary: {
+      en: "One-command Windows distribution channel packaging AegisFiles (v1.3.2), BuildReap (v1.1.0), and ClipAegis (v1.1.0) with pinned SHA-256 release digests, clean shims, and persistent isolated data\\ directories across upgrades.",
+      ar: "قناة توزيع رسمية لأدوات Windows عبر Scoop تحزم AegisFiles (v1.3.2) و BuildReap (v1.1.0) و ClipAegis (v1.1.0) مع بصمات SHA-256 مثبّتة ومجلدات بيانات محمولة معزولة تحفظ إعداداتك عبر التحديثات.",
+    },
+    highlights: {
+      en: [
+        "Packages AegisFiles v1.3.2, BuildReap v1.1.0, and ClipAegis v1.1.0 for instant CLI and GUI installation on Windows",
+        "Enforces pinned SHA-256 checksums against verified GitHub Release artifacts",
+        "Preserves isolated portable data\\ directories cleanly across version upgrades with zero registry pollution",
+      ],
+      ar: [
+        "يحزم AegisFiles v1.3.2 و BuildReap v1.1.0 و ClipAegis v1.1.0 للتثبيت الفوري على Windows",
+        "يفرض تحقق SHA-256 مثبّتًا مطابقًا لحزم إصدارات GitHub الموثقة",
+        "يحافظ على مجلدات data\\ المحمولة المعزولة بسلاسة أثناء الترقية دون أي أثر في سجل النظام",
+      ],
+    },
+    architectureNote: {
+      en: "Every manifest pairs autoupdate rules with pinned SHA-256 verification and Scoop persist mappings so tools stay completely portable and reproducible.",
+      ar: "يربط كل ملف توصيف قواعد التحديث بتحقق SHA-256 وإعدادات persist في Scoop لضمان بقاء الأدوات محمولة بالكامل.",
+    },
+    tags: [
+      { en: "Scoop", ar: "Scoop", isTech: true },
+      { en: "Windows", ar: "Windows", isTech: true },
+      { en: "SHA-256", ar: "SHA-256", isTech: true },
+      { en: "Portable", ar: "محمول", isTech: false },
+    ],
+    mcpTools: [],
+    facts: {
+      interface: { en: "Scoop CLI Manifests", ar: "ملفات حزم Scoop CLI" },
+      distribution: { en: "GitHub Scoop Bucket · MIT", ar: "مستودع Scoop · MIT" },
+      safety: { en: "Pinned SHA-256 · Isolated Persist", ar: "SHA-256 مثبّت · بيانات معزولة" },
+    },
+  },
+  {
     id: "xps-command-center",
-    index: "06",
+    index: "10",
     name: "XPS Command Center",
     featured: false,
     category: "systems",
@@ -372,6 +651,8 @@ export const PROJECTS = [
     releasesUrl: null,
     license: null,
     primaryLanguage: "Windows",
+    installSnippet: null,
+    runSnippet: null,
     status: {
       en: "Private · In Development",
       ar: "خاص · قيد التطوير",
@@ -417,6 +698,12 @@ export const PROJECTS = [
   },
 ];
 
+export const OSS_FILTERS = [
+  { id: "all", en: "All Contributions", ar: "كل المساهمات" },
+  { id: "merged", en: "Merged & Shipped", ar: "مدمج ومنشور" },
+  { id: "open", en: "Open Upstream PRs", ar: "طلبات مفتوحة" },
+];
+
 export const OSS_GROUPS = [
   {
     id: "rustyfiles",
@@ -429,6 +716,9 @@ export const OSS_GROUPS = [
     },
     entries: [
       {
+        statusType: "merged",
+        date: "2026-12-22",
+        repo: "gelenmedya/rustyfiles",
         version: { en: "v1.3.3", ar: "v1.3.3", isStatus: false },
         prLabel: "PR #4546",
         prUrl: "https://github.com/gelenmedya/rustyfiles/pull/4546",
@@ -439,6 +729,9 @@ export const OSS_GROUPS = [
         },
       },
       {
+        statusType: "merged",
+        date: "2026-12-20",
+        repo: "gelenmedya/rustyfiles",
         version: { en: "v1.3.2", ar: "v1.3.2", isStatus: false },
         prLabel: "PR #4236",
         prUrl: "https://github.com/gelenmedya/rustyfiles/pull/4236",
@@ -449,6 +742,9 @@ export const OSS_GROUPS = [
         },
       },
       {
+        statusType: "merged",
+        date: "2026-12-19",
+        repo: "gelenmedya/rustyfiles",
         version: { en: "v1.3.1", ar: "v1.3.1", isStatus: false },
         prLabel: "PR #3911",
         prUrl: "https://github.com/gelenmedya/rustyfiles/pull/3911",
@@ -464,17 +760,20 @@ export const OSS_GROUPS = [
     id: "ecosystem-and-upstream",
     repository: "Upstream Systems & Security PRs",
     title: {
-      en: "Upstream Systems & Security PRs",
+      en: "Upstream Systems, Security & Ecosystem PRs",
       ar: "مساهمات في أنظمة ومشاريع أمنية كبرى",
     },
     repositoryUrl: "https://github.com/byahmadammar",
-    badge: { en: "Ecosystem & Active PRs", ar: "مساهمات نشطة بالمنظومة", tone: "neutral" },
+    badge: { en: "1 Merged · 3 Open PRs", ar: "1 مدمج · 3 مفتوحة", tone: "neutral" },
     summary: {
-      en: "Targeted security, VCS, and software composition analysis fixes contributed upstream, plus accepted listings in community Rust directories.",
+      en: "Targeted VCS, security, and software composition analysis PRs contributed upstream, plus accepted listings in community Rust directories.",
       ar: "مساهمات هندسية مستهدفة في أنظمة التحكم بالإصدار والأمن السيبراني وتحليل الحزم، إلى جانب إدراج الأدوات في أدلة مجتمع Rust.",
     },
     entries: [
       {
+        statusType: "merged",
+        date: "2026-12-25",
+        repo: "jaywcjlove/awesome-rust-apps",
         version: { en: "Merged", ar: "مدمج", isStatus: true },
         prLabel: "awesome-rust-apps #100",
         prUrl: "https://github.com/jaywcjlove/awesome-rust-apps/pull/100",
@@ -485,6 +784,9 @@ export const OSS_GROUPS = [
         },
       },
       {
+        statusType: "open",
+        date: "2026-12-25",
+        repo: "jj-vcs/jj",
         version: { en: "Open", ar: "مفتوح", isStatus: true },
         prLabel: "jj-vcs/jj #11020",
         prUrl: "https://github.com/jj-vcs/jj/pull/11020",
@@ -495,16 +797,9 @@ export const OSS_GROUPS = [
         },
       },
       {
-        version: { en: "Open", ar: "مفتوح", isStatus: true },
-        prLabel: "osquery #9473",
-        prUrl: "https://github.com/osquery/osquery/pull/9473",
-        releaseUrl: null,
-        desc: {
-          en: "osquery: escape apt_sources list filenames consistently with URItoFileName and strip embedded URI credentials.",
-          ar: "مشروع osquery: معالجة أسماء ملفات apt_sources بدقة وتجريد بيانات الاعتماد المضمنة في الروابط لمنع تسربها.",
-        },
-      },
-      {
+        statusType: "open",
+        date: "2026-12-25",
+        repo: "google/osv-scalibr",
         version: { en: "Open", ar: "مفتوح", isStatus: true },
         prLabel: "osv-scalibr #2818",
         prUrl: "https://github.com/google/osv-scalibr/pull/2818",
@@ -514,7 +809,43 @@ export const OSS_GROUPS = [
           ar: "مكتبة Google OSV-SCALIBR: إصلاح تحليل التعليقات اللاحقة في ترويسات TOML ضمن مستخرجات ملفات قفل Python.",
         },
       },
+      {
+        statusType: "open",
+        date: "2026-12-25",
+        repo: "osquery/osquery",
+        version: { en: "Open", ar: "مفتوح", isStatus: true },
+        prLabel: "osquery #9473",
+        prUrl: "https://github.com/osquery/osquery/pull/9473",
+        releaseUrl: null,
+        desc: {
+          en: "osquery: escape apt_sources list filenames consistently with URItoFileName and strip embedded URI credentials.",
+          ar: "مشروع osquery: معالجة أسماء ملفات apt_sources بدقة وتجريد بيانات الاعتماد المضمنة في الروابط لمنع تسربها.",
+        },
+      },
     ],
+  },
+];
+
+export const SCOOP_PACKAGES = [
+  {
+    id: "bucket",
+    label: "Add Bucket",
+    command: "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket",
+  },
+  {
+    id: "aegisfiles",
+    label: "AegisFiles v1.3.2",
+    command: "scoop install byahmadammar/aegisfiles",
+  },
+  {
+    id: "buildreap",
+    label: "BuildReap v1.1.0",
+    command: "scoop install byahmadammar/buildreap",
+  },
+  {
+    id: "clipaegis",
+    label: "ClipAegis v1.1.0",
+    command: "scoop install byahmadammar/clipaegis",
   },
 ];
 
@@ -537,8 +868,8 @@ export const ENGINEERING_PILLARS = [
       ar: "إتقان بنية أنظمة Windows و NTFS",
     },
     desc: {
-      en: "Portable static-CRT Rust binaries speaking directly to Win32, DPAPI, WinVerifyTrust, Restart Manager, and Everything IPC — zero hidden runtimes, zero registry litter, and portable Scoop packaging.",
-      ar: "ملفات Rust تنفيذية محمولة بـ Static-CRT تتخاطب مباشرة مع Win32 و DPAPI و WinVerifyTrust و Restart Manager دون بيئات تشغيل مخفية أو مخلفات في سجل النظام.",
+      en: "Portable static-CRT Rust binaries speaking directly to Win32, DPAPI, WinVerifyTrust, IP Helper, Restart Manager, and Everything IPC — zero hidden runtimes, zero registry litter, and portable Scoop packaging.",
+      ar: "ملفات Rust تنفيذية محمولة بـ Static-CRT تتخاطب مباشرة مع Win32 و DPAPI و WinVerifyTrust و IP Helper و Restart Manager دون بيئات تشغيل مخفية أو مخلفات في سجل النظام.",
     },
   },
   {

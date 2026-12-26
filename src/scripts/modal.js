@@ -1,14 +1,22 @@
 /**
  * Accessible Project Architecture Specification Modal (<dialog class="project-dialog">)
  * - Dynamically attaches aria-labelledby only while open (zero dangling IDREF on initial load).
+ * - Includes copy-to-clipboard install & quick-run commands right inside the architecture modal.
  * - Uses <bdi dir="ltr"> for Latin titles inside RTL headings so alignment stays right-aligned.
- * - Keeps Arabic fallback metadata in Arabic font/RTL (never forces .repo-slug / dir="ltr").
  * - Enforces safeHttpUrl() allowlist on all outbound links.
  */
 
 import { escapeHtml, renderBidiHtml, safeHttpUrl } from "./sanitize.js";
 
-export function createProjectModal({ dialog, projects, marks, uiIcons, getLang, getStrings }) {
+export function createProjectModal({
+  dialog,
+  projects,
+  marks,
+  uiIcons,
+  getLang,
+  getStrings,
+  onCopyText,
+}) {
   if (!dialog) {
     return { open: () => {}, close: () => {}, refresh: () => {}, isOpen: () => false };
   }
@@ -38,6 +46,34 @@ export function createProjectModal({ dialog, projects, marks, uiIcons, getLang, 
         return `<li class="tag"${dirAttr}>${renderBidiHtml(label, isTech ? "en" : lang)}</li>`;
       })
       .join("");
+
+    const snippets = [project.installSnippet, project.runSnippet].filter(Boolean);
+    const installSectionMarkup =
+      snippets.length > 0
+        ? `
+          <section class="dialog-section">
+            <h3 class="dialog-section-title">${escapeHtml(t.installHeading)}</h3>
+            ${snippets
+              .map(
+                (cmd) => `
+                  <div class="snippet-bar">
+                    <code class="snippet-code">${escapeHtml(cmd)}</code>
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      data-modal-copy="${escapeHtml(cmd)}"
+                      aria-label="${escapeHtml(t.copyAriaPrefix)} ${escapeHtml(project.name)}"
+                    >
+                      ${uiIcons.copy}
+                      <span>${escapeHtml(t.copyBtn)}</span>
+                    </button>
+                  </div>
+                `
+              )
+              .join("")}
+          </section>
+        `
+        : "";
 
     const mcpSectionMarkup =
       Array.isArray(project.mcpTools) && project.mcpTools.length > 0
@@ -131,6 +167,8 @@ export function createProjectModal({ dialog, projects, marks, uiIcons, getLang, 
             </div>
           </dl>
 
+          ${installSectionMarkup}
+
           <section class="dialog-section">
             <h3 class="dialog-section-title">${escapeHtml(t.dialogHighlightsTitle)}</h3>
             <ul class="dialog-highlights">${highlightsMarkup}</ul>
@@ -159,6 +197,13 @@ export function createProjectModal({ dialog, projects, marks, uiIcons, getLang, 
     if (closeBtn) {
       closeBtn.addEventListener("click", () => close());
     }
+
+    dialog.querySelectorAll("[data-modal-copy]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = btn.getAttribute("data-modal-copy");
+        if (text && onCopyText) onCopyText(text, btn);
+      });
+    });
   };
 
   const open = (projectId, triggerElement = null) => {

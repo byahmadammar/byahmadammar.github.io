@@ -106,7 +106,7 @@ export async function runI18nContentTests(repoRoot, distDir) {
     }
   });
 
-  add("All 6 featured projects and ALL site-data external URLs are verified HTTPS with matching SVG marks", () => {
+  add("All 10 curated projects and ALL site-data external URLs are verified HTTPS with matching SVG marks", () => {
     assertSafeHttpsUrl(dataMod.SITE_PROFILE.githubUrl, "SITE_PROFILE.githubUrl");
     assertSafeHttpsUrl(dataMod.SITE_PROFILE.scoopBucketUrl, "SITE_PROFILE.scoopBucketUrl");
     assertSafeHttpsUrl(dataMod.SITE_PROFILE.xUrl, "SITE_PROFILE.xUrl");
@@ -116,12 +116,16 @@ export async function runI18nContentTests(repoRoot, distDir) {
       "buildreap",
       "clipaegis",
       "persistwatch",
+      "netledger",
+      "agentscrub",
+      "installdiff",
       "projmedic",
+      "scoop-bucket",
       "xps-command-center",
     ];
     const actualIds = dataMod.PROJECTS.map((p) => p.id);
     for (const id of requiredIds) {
-      assert.ok(actualIds.includes(id), `Missing featured project: ${id}`);
+      assert.ok(actualIds.includes(id), `Missing curated project: ${id}`);
       assert.ok(iconsMod.PROJECT_MARKS[id], `Missing SVG brand mark in icons.js for: ${id}`);
     }
 

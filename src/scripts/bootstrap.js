@@ -28,7 +28,7 @@
 
     var metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute("content", theme === "dark" ? "#111110" : "#F7F5F0");
+      metaTheme.setAttribute("content", theme === "dark" ? "#070D19" : "#F8FAFC");
     }
   } catch (e) {
     // Fallback gracefully to default light LTR attributes.

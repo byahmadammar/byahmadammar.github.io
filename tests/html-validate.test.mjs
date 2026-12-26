@@ -112,6 +112,11 @@ export async function runHtmlValidationTests(repoRoot, distDir) {
 
     assert.match(indexHtml, /<nav\b[^>]*class="site-nav"/, "index.html: missing primary nav landmark");
     assert.match(indexHtml, /<dialog\b[^>]*id="project-dialog"/, "index.html: missing project dialog");
+    assert.match(indexHtml, /<dialog\b[^>]*id="command-palette"/, "index.html: missing command palette dialog");
+    assert.match(indexHtml, /<canvas\b[^>]*id="ambient-canvas"/, "index.html: missing ambient interactive canvas");
+    assert.match(indexHtml, /id="hero-terminal"/, "index.html: missing hero interactive terminal");
+    assert.match(indexHtml, /id="project-search"/, "index.html: missing project search input");
+    assert.match(indexHtml, /id="oss-filters"/, "index.html: missing open-source filter bar");
     assert.match(indexHtml, /id="a11y-announcer"[^>]*aria-live="polite"/, "index.html: missing polite live region");
     assert.equal(
       /id="projects-filter-status"[^>]*aria-live/.test(indexHtml),

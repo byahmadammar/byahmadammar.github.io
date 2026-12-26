@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Base — Reset, Editorial Typography, Accessibility & Motion Safety
+   Base — Reset, Modern Typography, Ambient Depth, Accessibility & Motion Safety
    ========================================================================== */
 
 *,
@@ -16,11 +16,17 @@ html {
 }
 
 body {
+  position: relative;
   margin: 0;
   min-block-size: 100dvh;
   display: flex;
   flex-direction: column;
   background-color: var(--canvas);
+  background-image:
+    radial-gradient(ellipse 68% 48% at 15% 0%, var(--hero-wash-1), transparent 72%),
+    radial-gradient(ellipse 56% 42% at 86% 12%, var(--hero-wash-2), transparent 70%),
+    radial-gradient(ellipse 46% 36% at 52% 96%, var(--hero-wash-3), transparent 72%);
+  background-attachment: fixed;
   color: var(--ink-primary);
   font-family: var(--font-body);
   font-size: var(--text-md);
@@ -30,10 +36,29 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+  transition: background-color var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out);
+}
+
+main,
+.site-header,
+.site-footer {
+  position: relative;
+  z-index: var(--z-base);
 }
 
 main {
   flex: 1 0 auto;
+}
+
+/* Interactive Organic Aurora Canvas Layer (no grids, no particle meshes) */
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: var(--z-canvas);
+  pointer-events: none;
+  opacity: 0.92;
 }
 
 /* Headings & Prose */
@@ -45,8 +70,10 @@ h5,
 h6 {
   margin: 0;
   color: var(--ink-primary);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 700;
   line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
   overflow-wrap: break-word;
 }
@@ -84,7 +111,7 @@ b {
 
 hr {
   border: 0;
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--border-subtle);
   margin-block: var(--space-8);
 }
 
@@ -150,17 +177,32 @@ pre,
 
 code,
 .tech-token {
-  font-size: 0.88em;
-  padding-block: 0.1em;
-  padding-inline: 0.35em;
+  font-size: 0.86em;
+  padding-block: 0.12em;
+  padding-inline: 0.38em;
   background-color: var(--surface-muted);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xs);
   color: var(--ink-primary);
 }
 
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1;
+  padding-block: 0.28em;
+  padding-inline: 0.45em;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background-color: var(--surface-muted);
+  color: var(--ink-secondary);
+}
+
 .repo-slug {
-  font-size: 0.9em;
+  font-size: 0.88em;
   color: var(--ink-secondary);
 }
 
@@ -252,6 +294,18 @@ html:has(dialog[open]) body {
   overflow: hidden;
 }
 
+/* Subtle Entrance Reveal */
+.reveal-ready {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity var(--duration-slow) var(--ease-out), transform var(--duration-slow) var(--ease-out);
+}
+
+.reveal-ready.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 /* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -267,7 +321,15 @@ html:has(dialog[open]) body {
     scroll-behavior: auto !important;
   }
 
+  .reveal-ready {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   .project-card:hover,
+  .pillar-card:hover,
+  .timeline-card:hover,
+  .btn:hover,
   .btn:active,
   .btn:hover .icon-directional,
   a:hover .icon-directional {
@@ -292,8 +354,9 @@ html:has(dialog[open]) body {
   .control-btn,
   .filter-btn,
   .project-card,
-  .system-ledger,
-  .project-dialog {
+  .hero-terminal,
+  .project-dialog,
+  .command-dialog {
     border: 1px solid CanvasText;
   }
 }

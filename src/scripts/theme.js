@@ -1,13 +1,14 @@
 /**
- * Theme Controller — Light (Archival Paper) & Dark (Machined Obsidian)
- * Uses textbook W3C APG toggle button semantics: static accessible label
+ * Theme Controller — Light (Sunlit Porcelain & Cobalt) & Dark (Abyssal Sapphire & Electric Cyan)
+ * Uses W3C APG toggle button semantics: static accessible label
  * ("Dark theme" / "الوضع الداكن") paired with aria-pressed="true"|"false".
+ * Dispatches a custom "portfolio:themechange" event so live canvases sync instantly.
  */
 
 const THEME_STORAGE_KEY = "portfolio:theme";
 const THEME_COLORS = {
-  light: "#F7F5F0",
-  dark: "#111110",
+  light: "#F8FAFC",
+  dark: "#070D19",
 };
 
 export function getStoredTheme() {
@@ -49,6 +50,10 @@ export function applyTheme(theme, { persist = false } = {}) {
     }
   }
 
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("portfolio:themechange", { detail: { theme: normalized } }));
+  }
+
   return normalized;
 }
 
@@ -65,19 +70,24 @@ export function initThemeControl({ button, icons, getStrings, onAnnounce }) {
     button.setAttribute("aria-pressed", String(isDark));
   };
 
+  const setTheme = (nextTheme, { persist = true, announce = true } = {}) => {
+    current = applyTheme(nextTheme, { persist });
+    renderButton();
+    if (announce && onAnnounce) {
+      const strings = getStrings();
+      onAnnounce(
+        current === "dark" ? strings.controls.themeAnnounceDark : strings.controls.themeAnnounceLight
+      );
+    }
+    return current;
+  };
+
+  const toggleTheme = () => setTheme(current === "dark" ? "light" : "dark", { persist: true, announce: true });
+
   renderButton();
 
   if (button) {
-    button.addEventListener("click", () => {
-      current = applyTheme(current === "dark" ? "light" : "dark", { persist: true });
-      renderButton();
-      const strings = getStrings();
-      if (onAnnounce) {
-        onAnnounce(
-          current === "dark" ? strings.controls.themeAnnounceDark : strings.controls.themeAnnounceLight
-        );
-      }
-    });
+    button.addEventListener("click", toggleTheme);
   }
 
   if (window.matchMedia) {
@@ -95,6 +105,8 @@ export function initThemeControl({ button, icons, getStrings, onAnnounce }) {
 
   return {
     getTheme: () => current,
+    setTheme,
+    toggleTheme,
     refreshLabels: renderButton,
   };
 }
