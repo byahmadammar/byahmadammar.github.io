@@ -262,13 +262,24 @@ function initPortfolio() {
   /* ------------------------------------------------------------------------
      1. Masthead Selected Work Quick-Index
      ------------------------------------------------------------------------ */
+  const selectedIndex = document.getElementById("selected-index-list");
+  const updateSelectedProject = () => {
+    for (const link of selectedIndex?.querySelectorAll(".selected-index-link") || []) {
+      if (link.hash === location.hash) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    }
+  };
+  window.addEventListener("hashchange", updateSelectedProject);
+
   const renderSelectedIndex = () => {
-    const list = document.getElementById("selected-index-list");
-    if (!list) return;
+    if (!selectedIndex) return;
     const lang = getLang();
 
     const items = SELECTED_INDEX_IDS.map((id) => PROJECTS.find((p) => p.id === id)).filter(Boolean);
-    list.innerHTML = items
+    selectedIndex.innerHTML = items
       .map((project, idx) => {
         const href = project.featured ? `#case-${project.id}` : `#archive`;
         const desc = (project.shortDesc && project.shortDesc[lang]) || project.tagline[lang];
@@ -284,12 +295,18 @@ function initPortfolio() {
                 </span>
                 <span class="selected-index-desc">${renderBidiHtml(desc, lang)}</span>
               </span>
-              <span class="selected-index-arrow" aria-hidden="true">${UI_ICONS.arrowRight}</span>
+              <span class="selected-index-arrow" aria-hidden="true">
+                <svg class="icon-directional" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                  <path class="selected-index-arrow-shaft" d="M4 12h15"/>
+                  <path class="selected-index-arrow-tip" d="m13 6 6 6-6 6"/>
+                </svg>
+              </span>
             </a>
           </li>
         `;
       })
       .join("");
+    updateSelectedProject();
   };
 
   /* ------------------------------------------------------------------------
@@ -306,10 +323,11 @@ function initPortfolio() {
       container.dataset.hydrated = "true";
       container.innerHTML = FEATURED_PROJECTS.map(
         (project) => `
-          <article class="case-study" id="case-${escapeHtml(project.id)}">
+          <article class="case-study" id="case-${escapeHtml(project.id)}" aria-labelledby="title-${escapeHtml(project.id)}">
+            <header class="case-header" id="header-${escapeHtml(project.id)}"></header>
             <div class="case-study-grid">
-              <div class="case-prose-col" id="prose-${escapeHtml(project.id)}"></div>
               <div class="case-artifact-col" id="stage-${escapeHtml(project.id)}"></div>
+              <div class="case-prose-col" id="prose-${escapeHtml(project.id)}"></div>
             </div>
           </article>
         `
@@ -340,23 +358,24 @@ function initPortfolio() {
     }
 
     for (const project of FEATURED_PROJECTS) {
+      const headerEl = document.getElementById(`header-${project.id}`);
       const proseEl = document.getElementById(`prose-${project.id}`);
-      if (!proseEl) continue;
+      if (!headerEl || !proseEl) continue;
       const safeRepoUrl = safeHttpUrl(project.repoUrl);
       const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
       const cmd = project.id === "agentscrub" ? project.runSnippet : project.installSnippet;
       const credit = project.caseStudy?.upstreamCredit;
       const safeCreditUrl = credit ? safeHttpUrl(credit.url) : null;
 
-      proseEl.innerHTML = `
-        <header class="case-header">
-          <div class="case-title-line">
-            <span class="case-num measured" dir="ltr">${escapeHtml(project.index)}</span>
-            <h3 class="project-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
-          </div>
-          <p class="case-meta measured" dir="ltr">${escapeHtml(project.stackLine)}</p>
-        </header>
+      headerEl.innerHTML = `
+        <div class="case-title-line">
+          <span class="case-num measured" dir="ltr">${escapeHtml(project.index)}</span>
+          <h3 class="project-title" id="title-${escapeHtml(project.id)}"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
+        </div>
+        <p class="case-meta measured" dir="ltr">${escapeHtml(project.stackLine)}</p>
+      `;
 
+      proseEl.innerHTML = `
         <p class="case-prose">${renderBidiHtml(project.problemSolved[lang], lang)}</p>
 
         <p class="case-decision">${renderBidiHtml(project.caseStudy.decision[lang], lang)}</p>

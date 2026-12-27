@@ -112,24 +112,26 @@
 }
 
 .selected-index {
-  display: flex;
-  flex-direction: column;
-  border-block-start: var(--rule-hair) solid var(--border);
+  display: grid;
+  gap: var(--space-xs);
 }
 
 .selected-index-item {
-  border-block-end: var(--rule-hair) solid var(--border-subtle);
+  min-inline-size: 0;
 }
 
 .selected-index-link {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-xs) var(--space-sm);
-  padding-block: 11px;
-  min-block-size: var(--hit-target);
+  padding: var(--space-sm) var(--space-md);
+  min-block-size: 72px;
+  border: var(--rule-hair) solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-elevated);
   text-decoration: none;
-  transition: color var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
 }
 
 .selected-index-num {
@@ -173,13 +175,52 @@
 }
 
 .selected-index-arrow {
-  color: var(--ink-tertiary);
-  transition: color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background-color: var(--surface);
+  color: var(--ink-secondary);
+  transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
 }
 
-.selected-index-link:hover .selected-index-name,
-.selected-index-link:hover .selected-index-arrow {
-  color: var(--accent);
+.selected-index-arrow-shaft,
+.selected-index-arrow-tip {
+  transition: transform var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out);
+}
+
+.selected-index-arrow-shaft {
+  opacity: 0;
+  transform: scaleX(0.3);
+  transform-origin: 19px 12px;
+}
+
+.selected-index-arrow-tip {
+  transform: translateX(-3px);
+}
+
+.selected-index-link:is(:hover, :active, :focus-visible, [aria-current="location"]) {
+  border-color: var(--accent);
+  background-color: var(--accent-subtle);
+}
+
+.selected-index-link:is(:hover, :active, :focus-visible, [aria-current="location"]) .selected-index-arrow {
+  background-color: var(--accent);
+  color: var(--ink-on-accent);
+}
+
+.selected-index-link:is(:hover, :active, :focus-visible, [aria-current="location"]) .selected-index-arrow-shaft {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.selected-index-link:is(:hover, :active, :focus-visible, [aria-current="location"]) .selected-index-arrow-tip {
+  transform: translateX(0);
+}
+
+[dir="rtl"] .selected-index-link:hover .selected-index-arrow .icon-directional {
+  transform: scaleX(-1);
 }
 
 .selected-index-footer {
@@ -198,6 +239,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
+  margin-block-end: var(--space-md);
+  padding-block-end: var(--space-md);
+  border-block-end: var(--rule-hair) solid var(--border);
 }
 
 .case-title-line {
@@ -259,7 +303,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-xs) var(--space-lg);
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.case-actions .editorial-link {
+  padding-inline: var(--space-sm);
+  border: var(--rule-hair) solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--canvas);
+  text-decoration: none;
+  white-space: normal;
 }
 
 /* Single-Line Monospace Command Strip */
@@ -394,21 +447,26 @@
   }
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .artifact-shot-img {
     transition: transform var(--dur-short) var(--ease-out);
   }
 
-  .artifact-shot-trigger:hover .artifact-shot-img {
-    transform: scale(1.018);
+  .artifact-shot-trigger:is(:active, .is-touch-pressed) .artifact-shot-img {
+    transform: scale(0.975);
+  }
+
+  .btn:active:not(:disabled),
+  .control-btn:active:not(:disabled),
+  .case-actions .editorial-link:active,
+  .artifact-zoom-btn:active:not(:disabled) {
+    transform: translateY(2px);
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .btn:active:not(:disabled),
-  .control-btn:active:not(:disabled),
-  .artifact-zoom-btn:active:not(:disabled) {
-    transform: translateY(1px);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .artifact-shot-trigger:hover:not(:active, .is-touch-pressed) .artifact-shot-img {
+    transform: scale(1.04);
   }
 }
 

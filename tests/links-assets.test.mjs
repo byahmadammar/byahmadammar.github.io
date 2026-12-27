@@ -6,7 +6,7 @@ import { resolveConfig } from "../scripts/build.mjs";
 
 function extractLocalRefs(html) {
   const refs = [];
-  const regex = /\b(?:href|src)="((?:\.\/|\/)[^"#?]*)"/g;
+  const regex = /\b(?:href|src)="((?:\.\/|\/)[^"#?]*)(?:[?#][^"]*)?"/g;
   let match;
   while ((match = regex.exec(html)) !== null) {
     refs.push(match[1]);
