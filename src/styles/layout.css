@@ -22,6 +22,15 @@
   border-block-end: var(--rule-hair) solid var(--border);
 }
 
+@supports (backdrop-filter: blur(1px)) {
+  @media (forced-colors: none) {
+    .site-header {
+      background-color: color-mix(in srgb, var(--surface-header) 90%, transparent);
+      backdrop-filter: blur(8px);
+    }
+  }
+}
+
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
     .site-header::after {
@@ -198,6 +207,7 @@
   padding-block-start: clamp(2rem, 4.2vw, 3.5rem);
   padding-block-end: clamp(2.25rem, 4.5vw, 3.75rem);
   border-block-end: var(--rule-hair) solid var(--border);
+  background-image: linear-gradient(to bottom, var(--surface), var(--canvas));
 }
 
 .masthead-grid {
@@ -357,15 +367,15 @@
 
 @supports (animation-timeline: view()) and (animation-range: entry 0% entry 45%) {
   @media (prefers-reduced-motion: no-preference) {
-    .case-study-grid {
-      animation: case-study-enter auto linear both;
+    .case-study .artifact-frame {
+      animation: project-image-drift auto linear both;
       animation-timeline: view(block);
       animation-range: entry 0% entry 45%;
     }
   }
 }
 
-@keyframes case-study-enter {
+@keyframes project-image-drift {
   from { transform: translateY(12px); }
   to { transform: translateY(0); }
 }
