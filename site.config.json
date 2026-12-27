@@ -4,14 +4,14 @@
   "customDomain": "",
   "siteName": "Ahmed Ammar — Portfolio",
   "shortName": "Ahmed Ammar",
-  "description": "Portfolio of Ahmed Ammar (byahmadammar), an aspiring Computer Science student in Egypt building memory-safe Rust utilities, Windows systems software, defensive cybersecurity tools, and developer workflows.",
-  "descriptionAr": "الموقع الشخصي لأحمد عمار (byahmadammar)، طالب علوم حاسب في مصر يطوّر أدوات Rust آمنة للذاكرة، وبرمجيات أنظمة Windows وNTFS، وأدوات الأمن السيبراني الدفاعي، وأدوات المطورين والمبدعين.",
+  "description": "Portfolio of Ahmed Ammar (byahmadammar), a Computer Science student in Egypt building local-first Rust tools for Windows internals, security, developer workflows, and Arabic RTL.",
+  "descriptionAr": "الموقع الشخصي لأحمد عمار (byahmadammar)، طالب علوم حاسب في مصر يطوّر أدوات محلية بلغة Rust لأنظمة Windows والأمن السيبراني وسير عمل المطورين والواجهات العربية RTL.",
   "author": {
     "name": "Ahmed Ammar",
     "nameAr": "أحمد عمار",
     "githubName": "Ahmed Ammar",
     "handle": "byahmadammar",
-    "jobTitle": "Aspiring CS Student · Rust, Windows Systems & Cybersecurity",
+    "jobTitle": "CS Student · Rust, Windows Systems & Cybersecurity",
     "githubUrl": "https://github.com/byahmadammar",
     "xUrl": "https://x.com/byahmadammar",
     "scoopBucketUrl": "https://github.com/byahmadammar/scoop-bucket",
@@ -23,7 +23,7 @@
       "Cybersecurity",
       "Systems Programming",
       "Developer Tools",
-      "Creator Tools"
+      "Arabic RTL"
     ]
   },
   "defaultLang": "en",
@@ -34,7 +34,7 @@
   "ogImagePath": "assets/og-card.png",
   "iconPath": "assets/svg/favicon.svg",
   "theme": {
-    "backgroundColor": "#101318",
-    "themeColor": "#101318"
+    "backgroundColor": "#FAF8F3",
+    "themeColor": "#FAF8F3"
   }
 }

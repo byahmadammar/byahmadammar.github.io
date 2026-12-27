@@ -1,12 +1,12 @@
 /**
- * Theme Controller — Console Graphite (Dark) & Console Paper (Light)
+ * Theme Controller — Editorial Paper (Light) & Warm Obsidian (Dark)
  * Uses W3C APG toggle button semantics: static accessible label paired with aria-pressed.
  */
 
 const THEME_STORAGE_KEY = "portfolio:theme";
 const THEME_COLORS = {
-  light: "#F9F8F4",
-  dark: "#101318",
+  light: "#FAF8F3",
+  dark: "#141311",
 };
 
 export function getStoredTheme() {
@@ -20,9 +20,9 @@ export function getStoredTheme() {
 
 export function getSystemTheme() {
   if (typeof window !== "undefined" && window.matchMedia) {
-    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
-  return "dark";
+  return "light";
 }
 
 export function getCurrentTheme() {
@@ -32,7 +32,7 @@ export function getCurrentTheme() {
 }
 
 export function applyTheme(theme, { persist = false } = {}) {
-  const normalized = theme === "light" ? "light" : "dark";
+  const normalized = theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = normalized;
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -89,10 +89,10 @@ export function initThemeControl({ button, icons, getStrings, onAnnounce }) {
   }
 
   if (window.matchMedia) {
-    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const handleMediaChange = (event) => {
       if (getStoredTheme() === null) {
-        current = applyTheme(event.matches ? "light" : "dark", { persist: false });
+        current = applyTheme(event.matches ? "dark" : "light", { persist: false });
         renderButton();
       }
     };

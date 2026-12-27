@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="dark">
+<html lang="en" dir="ltr" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,8 +11,8 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
   >
-  <meta name="theme-color" content="#101318">
-  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#FAF8F3">
+  <meta name="color-scheme" content="light dark">
   <meta name="build-date" content="{{BUILD_DATE}}">
 
   <link rel="canonical" href="{{CANONICAL_URL}}">
@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Cairo:wght@400;600&family=Host+Grotesk:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
   >
 
   <script src="{{BASE_PATH}}/scripts/bootstrap.js"></script>
@@ -42,7 +42,7 @@
     <div class="container site-header-inner">
       <a class="brand-link" href="{{BASE_PATH}}/">
         <span class="brand-mark" data-monogram-slot aria-hidden="true">
-          <img src="{{BASE_PATH}}/assets/svg/monogram.svg" alt="" width="24" height="24">
+          <img src="{{BASE_PATH}}/assets/svg/monogram.svg" alt="" width="20" height="20">
         </span>
         <span class="brand-name" id="brand-name">Ahmed Ammar</span>
         <span class="sr-only" data-i18n="nav.portfolioHomeSuffix"> return to portfolio home</span>
@@ -64,7 +64,7 @@
           id="theme-toggle"
           aria-label="Dark theme"
           title="Dark theme"
-          aria-pressed="true"
+          aria-pressed="false"
         >
           <span class="sr-only">Dark theme</span>
         </button>
@@ -75,34 +75,31 @@
   <main id="main-content" class="error-page" tabindex="-1">
     <section class="error-card" aria-labelledby="error-title">
       <p class="error-code measured" data-i18n="error404.code">404</p>
-      <h1 class="error-title" id="error-title" data-i18n="error404.title">Route not found</h1>
+      <h1 class="error-title" id="error-title" data-i18n="error404.title">Page not found</h1>
       <p class="error-desc" data-i18n="error404.desc">
-        The page or resource you requested does not exist at this address. Return to Ahmed Ammar's portfolio to
-        inspect projects and open-source work.
+        The page or file you requested does not exist at this address. Return to the portfolio home to inspect projects and open-source work.
       </p>
       <div class="error-actions">
-        <a class="btn btn--primary" href="{{BASE_PATH}}/">
+        <a class="editorial-link" href="{{BASE_PATH}}/">
           <span data-i18n="error404.homeBtn">Return to Portfolio</span>
           <span id="error-home-icon" aria-hidden="true"></span>
         </a>
-        <a class="btn btn--secondary" href="https://github.com/byahmadammar" target="_blank" rel="noopener noreferrer">
+        <a class="editorial-link editorial-link--muted" href="https://github.com/byahmadammar" target="_blank" rel="noopener noreferrer">
+          <span data-i18n="error404.githubBtn">GitHub Profile</span>
           <span id="error-github-icon" aria-hidden="true"></span>
-          <span data-i18n="error404.githubBtn">Visit GitHub Profile</span>
         </a>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <div class="footer-meta">
-        <p class="footer-note" data-i18n="footer.copyright">
-          © 2026 Ahmed Ammar (@byahmadammar).
-        </p>
-        <p class="footer-note" data-i18n="footer.domainNote">
-          Zero external runtime dependencies · EN / العربية
-        </p>
-      </div>
+    <div class="container footer-meta">
+      <p class="footer-note" data-i18n="footer.copyright">
+        © 2026 Ahmed Ammar (@byahmadammar)
+      </p>
+      <p class="footer-note" data-i18n="footer.domainNote">
+        Static build · EN / العربية
+      </p>
     </div>
   </footer>
 
