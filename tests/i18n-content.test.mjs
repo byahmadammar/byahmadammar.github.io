@@ -220,7 +220,7 @@ export async function runI18nContentTests(repoRoot, distDir) {
       "Arabic smart normalization must unify hamza and ta marbuta"
     );
 
-    // Ensure dead constellation.js is removed and hero-console.js exists in dist/
+    // Ensure removed decorative widget scripts are not shipped in dist/
     assert.equal(
       fs.existsSync(path.join(distDir, "scripts/constellation.js")),
       false,
@@ -228,8 +228,13 @@ export async function runI18nContentTests(repoRoot, distDir) {
     );
     assert.equal(
       fs.existsSync(path.join(distDir, "scripts/hero-console.js")),
-      true,
-      "Interactive hero-console.js must be built into dist/"
+      false,
+      "Removed hero-console.js must not be shipped"
+    );
+    assert.equal(
+      fs.existsSync(path.join(distDir, "scripts/command-palette.js")),
+      false,
+      "Removed command-palette.js must not be shipped"
     );
     const tokensCss = fs.readFileSync(path.join(distDir, "styles/tokens.css"), "utf8");
     assert.equal(/pre-emit critique|Hallmark/i.test(tokensCss), false, "tokens.css must not contain generator meta-comments");

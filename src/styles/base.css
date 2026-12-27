@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Base Reset, Browser Surfaces, Typography & Accessibility Primitives
+   Base Reset, Editorial Typography & Accessibility Primitives
    Strict logical CSS properties only; zero literal colors or fonts.
    ========================================================================== */
 
@@ -90,21 +90,18 @@ h1 {
   font-size: var(--text-display);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
-  max-inline-size: 16ch;
 }
 
 h2 {
   font-size: var(--text-section);
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-heading);
-  max-inline-size: 26ch;
 }
 
 h3 {
   font-size: var(--text-title);
   line-height: var(--leading-snug);
   letter-spacing: var(--tracking-heading);
-  max-inline-size: 36ch;
 }
 
 p {
@@ -114,7 +111,7 @@ p {
 a {
   color: inherit;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.2em;
 }
 
 button,
@@ -150,16 +147,13 @@ samp {
   font-family: var(--font-mono);
 }
 
-/* Instant Focus-Visible Rings (no fade-in animation, >= 3:1 contrast) */
+/* Instant Focus-Visible Rings */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-main:focus {
-  outline: none;
-}
-
+main:focus,
 [tabindex="-1"]:focus {
   outline: none;
 }
@@ -182,7 +176,7 @@ main:focus {
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   text-decoration: none;
-  transform: translateY(-220%);
+  transform: translateY(-240%);
 }
 
 .skip-link:focus-visible {
@@ -202,8 +196,8 @@ main:focus {
 }
 
 .icon {
-  inline-size: 1.05em;
-  block-size: 1.05em;
+  inline-size: 1em;
+  block-size: 1em;
   flex-shrink: 0;
   display: inline-block;
   vertical-align: middle;
@@ -213,7 +207,6 @@ main:focus {
   transition: transform var(--dur-micro) var(--ease-out);
 }
 
-/* Scroll lock for open mobile drawer without breaking overflow-x: clip */
 html.is-scroll-locked,
 html.is-scroll-locked body {
   overflow-x: clip;
@@ -241,15 +234,12 @@ html.is-scroll-locked body {
   .control-btn,
   .filter-btn,
   .stage-tab,
-  .artifact-stage,
-  .stage-instrument,
+  .artifact-frame,
   .archive-row,
   .oss-entry,
-  .scoop-panel,
-  .pillar-item,
+  .scoop-strip,
   .dialog-surface,
-  .lightbox-surface,
-  .palette-surface {
+  .lightbox-surface {
     border: 1px solid CanvasText;
   }
 

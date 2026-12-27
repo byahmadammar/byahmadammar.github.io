@@ -1,9 +1,8 @@
 /**
  * Accessible Project Architecture Specification Modal (<dialog class="project-dialog">)
  * - Dynamically attaches aria-labelledby only while open (zero dangling IDREF on initial load).
- * - Includes copy-to-clipboard install & quick-run commands right inside the architecture modal.
- * - Uses <bdi dir="ltr"> for Latin titles inside RTL headings so alignment stays right-aligned.
- * - Enforces safeHttpUrl() allowlist on all outbound links.
+ * - Plain typographic metadata and inline stack lists (zero decorative badge boxes).
+ * - Includes copy-to-clipboard install & quick-run commands and safeHttpUrl() allowlist.
  */
 
 import { escapeHtml, renderBidiHtml, safeHttpUrl } from "./sanitize.js";
@@ -31,21 +30,14 @@ export function createProjectModal({
     const hasLicense = Boolean(project.license);
     const licenseValue = project.license || t.dialogUnavailable;
     const statusText = project.status[lang];
-    const badgeClass =
-      project.status.tone === "signal" ? "badge badge--signal" : "badge badge--neutral";
 
     const highlightsMarkup = project.highlights[lang]
       .map((item) => `<li>${renderBidiHtml(item, lang)}</li>`)
       .join("");
 
-    const stackMarkup = project.tags
-      .map((tag) => {
-        const label = typeof tag === "string" ? tag : tag[lang];
-        const isTech = typeof tag === "string" ? true : Boolean(tag.isTech);
-        const dirAttr = isTech ? ' dir="ltr"' : "";
-        return `<li class="tag"${dirAttr}>${renderBidiHtml(label, isTech ? "en" : lang)}</li>`;
-      })
-      .join("");
+    const stackText = project.tags
+      .map((tag) => (typeof tag === "string" ? tag : tag[lang]))
+      .join(" · ");
 
     const snippets = [project.installSnippet, project.runSnippet].filter(Boolean);
     const installSectionMarkup =
@@ -80,11 +72,7 @@ export function createProjectModal({
         ? `
           <section class="dialog-section">
             <h3 class="dialog-section-title">${escapeHtml(t.mcpHeading)}</h3>
-            <ul class="dialog-tags">
-              ${project.mcpTools
-                .map((tool) => `<li class="tag" dir="ltr"><code>${escapeHtml(tool)}</code></li>`)
-                .join("")}
-            </ul>
+            <p class="dialog-inline-list" dir="ltr">${escapeHtml(project.mcpTools.join(" · "))}</p>
           </section>
         `
         : "";
@@ -95,8 +83,7 @@ export function createProjectModal({
 
     if (safeRepoUrl) {
       footerActions.push(`
-        <a class="btn btn--primary" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
-          ${uiIcons.github}
+        <a class="editorial-link" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
           <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
           ${uiIcons.arrowUpRight}
         </a>
@@ -104,21 +91,17 @@ export function createProjectModal({
     }
     if (safeReleasesUrl) {
       footerActions.push(`
-        <a class="btn btn--secondary" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
+        <a class="editorial-link editorial-link--muted" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
           <span>${escapeHtml(t.releaseBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
-          ${uiIcons.external}
+          ${uiIcons.arrowUpRight}
         </a>
       `);
     }
     if (!safeRepoUrl) {
-      footerActions.push(`
-        <span class="badge badge--neutral">${escapeHtml(t.privateBadgeNote)}</span>
-      `);
+      footerActions.push(`<span class="dialog-meta-line">${escapeHtml(t.privateBadgeNote)}</span>`);
     }
 
-    const metaSecondary = project.repoSlug
-      ? `<span class="repo-slug">${escapeHtml(project.repoSlug)}</span>`
-      : `<span class="project-meta-note">${escapeHtml(t.privateBadgeNote)}</span>`;
+    const metaParts = [project.repoSlug || t.privateBadgeNote, statusText].filter(Boolean);
 
     dialog.innerHTML = `
       <div class="dialog-surface">
@@ -141,11 +124,7 @@ export function createProjectModal({
         </header>
 
         <div class="dialog-body">
-          <div class="project-meta">
-            <span class="${badgeClass}">${renderBidiHtml(statusText, lang)}</span>
-            ${metaSecondary}
-          </div>
-
+          <p class="dialog-meta-line" dir="ltr">${escapeHtml(metaParts.join(" · "))}</p>
           <p class="project-summary">${renderBidiHtml(project.summary[lang], lang)}</p>
 
           <dl class="dialog-facts">
@@ -183,7 +162,7 @@ export function createProjectModal({
 
           <section class="dialog-section">
             <h3 class="dialog-section-title">${escapeHtml(t.dialogStackTitle)}</h3>
-            <ul class="dialog-tags">${stackMarkup}</ul>
+            <p class="dialog-inline-list">${renderBidiHtml(stackText, lang)}</p>
           </section>
         </div>
 
@@ -194,9 +173,7 @@ export function createProjectModal({
     `;
 
     const closeBtn = dialog.querySelector("#project-dialog-close");
-    if (closeBtn) {
-      closeBtn.addEventListener("click", () => close());
-    }
+    if (closeBtn) closeBtn.addEventListener("click", () => close());
 
     dialog.querySelectorAll("[data-modal-copy]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -217,17 +194,13 @@ export function createProjectModal({
     dialog.removeAttribute("aria-label");
 
     if (typeof dialog.showModal === "function") {
-      if (!dialog.open) {
-        dialog.showModal();
-      }
+      if (!dialog.open) dialog.showModal();
     } else {
       dialog.setAttribute("open", "");
     }
 
     const closeBtn = dialog.querySelector("#project-dialog-close");
-    if (closeBtn) {
-      closeBtn.focus();
-    }
+    if (closeBtn) closeBtn.focus();
   };
 
   const close = () => {
@@ -249,9 +222,7 @@ export function createProjectModal({
   });
 
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) {
-      close();
-    }
+    if (event.target === dialog) close();
   });
 
   const refresh = () => {
@@ -260,9 +231,7 @@ export function createProjectModal({
       return;
     }
     const project = projects.find((item) => item.id === activeProjectId);
-    if (project) {
-      renderContent(project);
-    }
+    if (project) renderContent(project);
   };
 
   return {

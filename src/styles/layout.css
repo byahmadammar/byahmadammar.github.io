@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Layout Architecture — Stage Hero, Hairline Seams, Varied Section Rhythm
-   Strict logical CSS properties only; all spacing via --space-* / --section-gap-*.
+   Layout Architecture — Restrained Editorial Engineering Publication
+   Strict logical CSS properties only; calm 1120px editorial reading measure.
    ========================================================================== */
 
 .container {
@@ -11,7 +11,7 @@
 }
 
 /* ==========================================================================
-   1. Top Navigation Bar (Solid Hairline Bar — Zero Blur, Zero Shadow)
+   1. Hairline Header (56px, Unboxed Controls)
    ========================================================================== */
 .site-header {
   position: sticky;
@@ -33,7 +33,7 @@
 .brand-link {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   text-decoration: none;
   min-block-size: var(--hit-target);
   min-inline-size: 0;
@@ -44,12 +44,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 28px;
-  block-size: 28px;
-  border-radius: var(--radius-sm);
-  border: var(--rule-hair) solid var(--border);
-  background-color: var(--surface);
-  color: var(--ink-primary);
+  inline-size: 20px;
+  block-size: 20px;
   flex-shrink: 0;
 }
 
@@ -59,27 +55,13 @@
   block-size: 100%;
 }
 
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3xs);
-  min-inline-size: 0;
-}
-
 .brand-name {
   font-family: var(--font-display);
-  font-size: var(--text-md);
+  font-size: 1.0625rem;
   font-weight: var(--weight-medium);
   letter-spacing: var(--tracking-heading);
   line-height: 1.2;
   color: var(--ink-primary);
-  white-space: nowrap;
-}
-
-.brand-handle {
-  font-size: var(--text-xs);
-  color: var(--ink-tertiary);
-  line-height: 1.2;
   white-space: nowrap;
 }
 
@@ -97,13 +79,13 @@
   display: inline-flex;
   align-items: center;
   min-block-size: var(--hit-target);
-  padding-inline: var(--space-xs);
+  padding-inline: var(--space-2xs);
   font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-regular);
   color: var(--ink-secondary);
   text-decoration: none;
   white-space: nowrap;
-  border-block-end: 2px solid transparent;
+  border-block-end: 1.5px solid transparent;
   transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
 }
 
@@ -119,41 +101,15 @@
 .header-controls {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-2xs);
   flex-shrink: 0;
-}
-
-.site-header .palette-trigger {
-  display: inline-flex;
 }
 
 .site-header .mobile-menu-btn {
   display: inline-flex;
 }
 
-@media (max-width: 420px) {
-  .site-header-inner {
-    gap: var(--space-xs);
-  }
-
-  .brand-link {
-    gap: var(--space-xs);
-  }
-
-  .header-controls {
-    gap: var(--space-2xs);
-  }
-
-  .brand-name {
-    font-size: var(--text-sm);
-  }
-
-  .lang-toggle svg {
-    display: none;
-  }
-}
-
-@media (min-width: 900px) {
+@media (min-width: 768px) {
   .site-nav {
     display: block;
   }
@@ -163,7 +119,7 @@
   }
 }
 
-/* Mobile Drawer (Solid Hairline Panel — Zero Shadow Under Border) */
+/* Mobile Navigation Drawer */
 .mobile-drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -182,57 +138,68 @@
   padding-inline: var(--container-pad);
 }
 
-.mobile-drawer-search {
-  position: relative;
-  margin-block-end: var(--space-md);
-}
-
 .mobile-drawer-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: var(--space-3xs);
 }
 
 .mobile-drawer-link {
   display: flex;
   align-items: center;
   min-block-size: var(--hit-target);
-  padding-inline: var(--space-sm);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-md);
+  padding-inline: var(--space-xs);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
   font-weight: var(--weight-medium);
   color: var(--ink-primary);
   text-decoration: none;
+  border-block-end: var(--rule-hair) solid var(--border-subtle);
+}
+
+.mobile-drawer-list li:last-child .mobile-drawer-link {
+  border-block-end: 0;
 }
 
 .mobile-drawer-link:hover {
-  background-color: var(--surface);
+  color: var(--accent);
 }
 
 /* ==========================================================================
-   2. Stage Hero (Fills First Screen at 1440x900; Headline + Visual Above Fold at 1280x800)
+   2. Editorial Masthead Hero (Name + Short Bio + Selected Project Links)
    ========================================================================== */
-.hero {
+.masthead {
+  padding-block-start: clamp(2rem, 4.2vw, 3.5rem);
+  padding-block-end: clamp(2.25rem, 4.5vw, 3.75rem);
   border-block-end: var(--rule-hair) solid var(--border);
-  padding-block: var(--space-2xl);
 }
 
-.stage-grid {
+.masthead-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xl);
-  align-items: center;
+  align-items: start;
 }
 
-.stage-copy {
+.masthead-intro {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-lg);
+  gap: var(--space-md);
   min-inline-size: 0;
 }
 
-.stage-heading {
+.masthead-byline {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-tertiary);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.masthead-heading {
   font-size: var(--text-display);
   font-weight: var(--weight-medium);
   line-height: var(--leading-display);
@@ -240,95 +207,85 @@
   color: var(--ink-primary);
 }
 
-.stage-lead {
-  max-inline-size: 42ch;
+.masthead-bio {
+  max-inline-size: 52ch;
   font-size: var(--text-lead);
-  line-height: 1.45;
+  line-height: 1.56;
   color: var(--ink-secondary);
 }
 
-.stage-actions {
+.masthead-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-sm);
-  padding-block-start: var(--space-xs);
+  gap: var(--space-xs) var(--space-lg);
+  padding-block-start: var(--space-2xs);
 }
 
-.stage-text-link {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--hit-target);
-  padding-inline: var(--space-xs);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  color: var(--ink-secondary);
-  text-decoration: underline;
-  text-decoration-color: var(--border-strong);
-  text-underline-offset: 0.22em;
-  white-space: nowrap;
-  transition: color var(--dur-micro) var(--ease-out), text-decoration-color var(--dur-micro) var(--ease-out);
+.masthead-selected {
+  min-inline-size: 0;
+  padding-block-start: var(--space-lg);
+  border-block-start: var(--rule-hair) solid var(--border);
 }
 
-.stage-text-link:hover {
-  color: var(--accent);
-  text-decoration-color: var(--accent);
-}
-
-@media (min-width: 1024px) {
-  .hero {
-    display: flex;
-    align-items: center;
-    min-block-size: calc(100dvh - var(--header-height));
-    padding-block: var(--space-2xl);
+@media (min-width: 900px) {
+  .masthead-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--space-2xl);
   }
 
-  .stage-grid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-2xl);
+  .masthead-selected {
+    padding-block-start: 0;
+    border-block-start: 0;
+    border-inline-start: var(--rule-hair) solid var(--border);
+    padding-inline-start: var(--space-xl);
   }
 }
 
 /* ==========================================================================
-   3. Section Cadence & Varied Surface Ladder
+   3. Section Cadence (Hairline-Structured Editorial Bands)
    ========================================================================== */
 .section {
   padding-block: var(--section-gap);
-}
-
-.section--projects {
-  padding-block-start: var(--section-gap);
-  padding-block-end: var(--section-gap-s);
+  border-block-end: var(--rule-hair) solid var(--border);
 }
 
 .section--surface {
   background-color: var(--surface);
-  color: var(--ink-primary);
-  border-block: var(--rule-hair) solid var(--border);
-  padding-block: var(--section-gap-s);
 }
 
-.section--oss {
-  padding-block-start: var(--section-gap-l);
-  padding-block-end: var(--section-gap);
+.section--contact {
+  padding-block: var(--section-gap-sm);
+  border-block-end: 0;
 }
 
 .section-header {
-  margin-block-end: var(--space-2xl);
-}
-
-.section-header--split {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-md);
-  align-items: end;
+  gap: var(--space-xs);
+  margin-block-end: var(--space-xl);
 }
 
-@media (min-width: 960px) {
-  .section-header--split {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+@media (min-width: 840px) {
+  .section-header {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: var(--gap-columns);
+    align-items: baseline;
   }
+}
+
+.section-heading-group {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  min-inline-size: 0;
+}
+
+.section-index {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-tertiary);
+  flex-shrink: 0;
 }
 
 .section-title {
@@ -341,13 +298,13 @@
 
 .section-subtitle {
   max-inline-size: 56ch;
-  font-size: var(--text-lead);
-  line-height: 1.5;
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
   color: var(--ink-secondary);
 }
 
 /* ==========================================================================
-   4. Case Studies Stack (Open Split Bands — Zero Outer Cards Wrapping Cards)
+   4. Selected Engineering Work (Open Editorial Case Bands)
    ========================================================================== */
 .case-studies-stack {
   display: flex;
@@ -360,26 +317,27 @@
   border-block-start: var(--rule-hair) solid var(--border);
 }
 
+.case-study:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
 .case-study-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-xl);
+  gap: var(--space-lg);
   align-items: start;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 960px) {
   .case-study-grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-2xl);
-  }
-
-  .case-study:nth-child(even) .case-study-grid {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: var(--gap-columns);
   }
 }
 
 /* ==========================================================================
-   5. Archive Engineering Index (Full-Width Hairline Ledger, Not a Card Grid)
+   5. Archive & Open-Source Toolbars + Ledgers
    ========================================================================== */
 .explorer-toolbar,
 .oss-toolbar {
@@ -387,182 +345,95 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-md);
-  margin-block-end: var(--space-md);
+  gap: var(--space-sm) var(--space-lg);
+  margin-block-end: var(--space-sm);
 }
 
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-xs) var(--space-md);
 }
 
 .search-box {
   position: relative;
   inline-size: 100%;
-  max-inline-size: 24rem;
+  max-inline-size: 21rem;
 }
 
 .archive-index {
   border-block-start: var(--rule-hair) solid var(--border-strong);
-  border-block-end: var(--rule-hair) solid var(--border-strong);
-}
-
-/* ==========================================================================
-   6. Open-Source Audit Trail + Scoop Distribution Panel
-   ========================================================================== */
-.oss-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2xl);
-  align-items: start;
-}
-
-@media (min-width: 1024px) {
-  .oss-layout {
-    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-    gap: var(--space-2xl);
-  }
+  border-block-end: var(--rule-hair) solid var(--border);
 }
 
 .oss-wall {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xl);
-}
-
-/* ==========================================================================
-   7. Engineering Principles (Console Hairline Sheet — Cut From One Surface)
-   ========================================================================== */
-.pillars-sheet {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--rule-hair);
-  background-color: var(--border);
-  border: var(--rule-hair) solid var(--border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-@media (min-width: 768px) {
-  .pillars-sheet {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* ==========================================================================
-   8. Contact Band (High-Mass Typographic Close)
-   ========================================================================== */
-.contact-band {
-  padding-block: var(--section-gap);
-  background-color: var(--canvas);
-  color: var(--ink-primary);
-}
-
-.contact-band-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xl);
-  align-items: end;
 }
 
-@media (min-width: 960px) {
-  .contact-band-inner {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-    gap: var(--space-xl);
-  }
+/* ==========================================================================
+   6. Contact & Single-Row Editorial Colophon Footer
+   ========================================================================== */
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: baseline;
+}
 
-  .contact-actions {
-    justify-content: flex-end;
+@media (min-width: 840px) {
+  .contact-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--gap-columns);
   }
 }
 
 .contact-copy {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-}
-
-.contact-title {
-  font-size: var(--text-section);
-  line-height: var(--leading-heading);
-  letter-spacing: var(--tracking-heading);
-  color: var(--ink-primary);
+  gap: var(--space-sm);
 }
 
 .contact-lead {
   max-inline-size: 54ch;
-  font-size: var(--text-lead);
-  line-height: 1.5;
   color: var(--ink-secondary);
 }
 
-.contact-actions {
+.contact-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs) var(--space-lg);
+  padding-block-start: var(--space-2xs);
 }
 
-/* ==========================================================================
-   9. Colophon Footer (Hairline Rule, minmax Tracks, Non-Wrapping Links)
-   ========================================================================== */
 .site-footer {
-  background-color: var(--surface);
-  color: var(--ink-primary);
   border-block-start: var(--rule-hair) solid var(--border);
-  padding-block-start: var(--space-2xl);
-  padding-block-end: var(--space-xl);
-}
-
-.footer-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-xl);
-  padding-block-end: var(--space-xl);
-  border-block-end: var(--rule-hair) solid var(--border);
-}
-
-@media (min-width: 768px) {
-  .footer-grid {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr);
-    gap: var(--gap-columns);
-  }
-}
-
-.footer-brand {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  min-inline-size: 0;
-}
-
-.footer-tagline {
-  max-inline-size: 46ch;
-  font-size: var(--text-sm);
-  line-height: var(--leading-body);
-  color: var(--ink-secondary);
-}
-
-.footer-col {
-  min-inline-size: 0;
-}
-
-.footer-heading {
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--tracking-normal);
-  line-height: 1.4;
+  padding-block: var(--space-lg);
+  background-color: var(--canvas);
   color: var(--ink-tertiary);
-  margin-block-end: var(--space-sm);
 }
 
-.footer-links {
+.footer-meta {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.footer-note {
+  font-size: var(--text-sm);
+  color: var(--ink-tertiary);
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
 }
 
 .footer-link {
@@ -581,28 +452,14 @@
   text-decoration: underline;
 }
 
-.footer-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding-block-start: var(--space-lg);
-}
-
-.footer-note {
-  font-size: var(--text-sm);
-  color: var(--ink-tertiary);
-}
-
 /* ==========================================================================
-   10. 404 Error Page
+   7. 404 Error Page
    ========================================================================== */
 .error-page {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-block-size: calc(100dvh - var(--header-height) - 160px);
+  min-block-size: calc(100dvh - var(--header-height) - 96px);
   padding-block: var(--space-2xl);
   padding-inline: var(--container-pad);
 }
@@ -610,19 +467,15 @@
 .error-card {
   inline-size: 100%;
   max-inline-size: 36rem;
-  padding: var(--space-xl);
-  background-color: var(--surface);
-  color: var(--ink-primary);
-  border: var(--rule-hair) solid var(--border);
-  border-radius: var(--radius-md);
+  padding-block: var(--space-xl);
+  border-block: var(--rule-hair) solid var(--border);
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
 }
 
 .error-code {
-  font-size: var(--text-section);
-  line-height: 1;
+  font-size: var(--text-sm);
   color: var(--accent);
 }
 
@@ -634,6 +487,6 @@
 .error-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-sm);
-  padding-block-start: var(--space-sm);
+  gap: var(--space-md);
+  padding-block-start: var(--space-xs);
 }

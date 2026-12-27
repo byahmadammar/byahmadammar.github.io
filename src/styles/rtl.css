@@ -1,8 +1,8 @@
 /* ==========================================================================
-   RTL & Arabic Localization — Cairo Typography & Bidirectional Precision
+   RTL & Arabic Localization — IBM Plex Sans Arabic & Bidirectional Precision
    1. Zero letter-spacing on all Arabic script to preserve cursive ligatures.
    2. Comfortable Arabic vertical cadence (1.75 body, 1.24 display headings).
-   3. Strict LTR isolation for code, terminal consoles, slugs, PRs, and versions.
+   3. Strict LTR isolation for code, terminal output, slugs, PRs, and versions.
    4. Clean horizontal mirroring for directional UI icons only.
    ========================================================================== */
 
@@ -20,7 +20,7 @@
   --font-body: var(--font-arabic);
   --leading-display: 1.24;
   --leading-heading: 1.34;
-  --leading-snug: 1.56;
+  --leading-snug: 1.54;
   --leading-body: 1.75;
   --tracking-display: 0;
   --tracking-heading: 0;
@@ -40,15 +40,24 @@
   letter-spacing: 0 !important;
 }
 
-[dir="rtl"] .artifact-caption,
-[dir="rtl"] .sample-disclaimer,
-[dir="rtl"] .artifact-figcaption,
-[dir="rtl"] .case-evidence,
-[dir="rtl"] .hc-footer-bar {
-  direction: rtl;
-  font-family: var(--font-arabic);
+[dir="rtl"] .masthead-bio,
+[dir="rtl"] .section-subtitle,
+[dir="rtl"] .case-prose,
+[dir="rtl"] .case-decision,
+[dir="rtl"] .archive-summary,
+[dir="rtl"] .oss-desc,
+[dir="rtl"] .contact-lead,
+[dir="rtl"] .error-desc {
+  line-height: 1.75;
 }
 
+[dir="rtl"] .masthead-byline,
+[dir="rtl"] .selected-index-label,
+[dir="rtl"] .results-count,
+[dir="rtl"] .dialog-fact-label,
+[dir="rtl"] .dialog-section-title,
+[dir="rtl"] .artifact-figcaption,
+[dir="rtl"] .sandbox-note,
 [dir="rtl"] .scrub-pane-head {
   direction: rtl;
   font-family: var(--font-arabic);
@@ -61,47 +70,33 @@
 }
 
 [dir="rtl"] .stage-tab,
-[dir="rtl"] .stage-chip,
-[dir="rtl"] .scrub-action-btn,
-[dir="rtl"] .aegis-search-input,
-[dir="rtl"] .hc-foot-btn,
-[dir="rtl"] .hc-run-btn {
+[dir="rtl"] .sandbox-chip,
+[dir="rtl"] .sandbox-btn,
+[dir="rtl"] .aegis-search-input {
   font-family: var(--font-arabic);
-}
-
-[dir="rtl"] .stage-lead,
-[dir="rtl"] .section-subtitle,
-[dir="rtl"] .case-fact-text,
-[dir="rtl"] .archive-summary,
-[dir="rtl"] .timeline-desc,
-[dir="rtl"] .pillar-desc,
-[dir="rtl"] .contact-lead,
-[dir="rtl"] .error-desc {
-  line-height: 1.75;
 }
 
 [dir="rtl"] .dialog-highlights li::before {
   inset-block-start: 0.78em;
 }
 
-/* Strict LTR Isolation for Code, Terminal Output, Slugs & Versions */
-[dir="rtl"] .tech-token,
+/* Strict LTR Isolation for Code, Terminal Output, Slugs, Dates & Versions */
 [dir="rtl"] code,
 [dir="rtl"] kbd,
 [dir="rtl"] samp,
 [dir="rtl"] pre,
 [dir="rtl"] .measured,
 [dir="rtl"] .repo-slug,
-[dir="rtl"] .brand-handle,
+[dir="rtl"] .oss-repo,
+[dir="rtl"] .oss-date,
 [dir="rtl"] .oss-version,
-[dir="rtl"] .filter-count,
-[dir="rtl"] .timeline-repo,
-[dir="rtl"] .timeline-date,
+[dir="rtl"] .oss-pr,
 [dir="rtl"] .snippet-bar,
-[dir="rtl"] .artifact-stage,
-[dir="rtl"] .hc-output,
-[dir="rtl"] .hc-prompt-bar,
-[dir="rtl"] .hc-tool-pill,
+[dir="rtl"] .code-specimen,
+[dir="rtl"] .scrub-textarea,
+[dir="rtl"] .scrub-output,
+[dir="rtl"] .reap-plan-box,
+[dir="rtl"] .aegis-journal-box,
 [dir="rtl"] .error-code {
   direction: ltr;
   unicode-bidi: isolate;
@@ -118,7 +113,7 @@
   transform: scaleX(-1);
 }
 
-[dir="rtl"] .btn:hover .icon-directional,
-[dir="rtl"] a:hover .icon-directional {
+[dir="rtl"] a:hover .icon-directional,
+[dir="rtl"] button:hover .icon-directional {
   transform: scaleX(-1) translateX(2px);
 }

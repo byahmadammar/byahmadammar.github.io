@@ -38,7 +38,7 @@ function initNotFound() {
   const homeIcon = document.getElementById("error-home-icon");
   if (homeIcon) homeIcon.innerHTML = UI_ICONS.arrowRight;
   const ghIcon = document.getElementById("error-github-icon");
-  if (ghIcon) ghIcon.innerHTML = UI_ICONS.github;
+  if (ghIcon) ghIcon.innerHTML = UI_ICONS.arrowUpRight;
 
   const themeController = initThemeControl({
     button: document.getElementById("theme-toggle"),
@@ -56,7 +56,7 @@ function initNotFound() {
     if (langToggle) {
       const t = getStrings().controls;
       const targetLang = currentLang === "en" ? "ar" : "en";
-      langToggle.innerHTML = `${UI_ICONS.globe}<span lang="${targetLang}">${escapeHtml(t.langLabel)}</span>`;
+      langToggle.innerHTML = `<span lang="${targetLang}">${escapeHtml(t.langLabel)}</span>`;
       langToggle.setAttribute("aria-label", t.langAria);
       langToggle.setAttribute("title", t.langAria);
       langToggle.removeAttribute("aria-pressed");

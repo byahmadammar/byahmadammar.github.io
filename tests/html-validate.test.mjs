@@ -113,15 +113,15 @@ export async function runHtmlValidationTests(repoRoot, distDir) {
     assert.match(indexHtml, /<nav\b[^>]*class="site-nav"/, "index.html: missing primary nav landmark");
     assert.match(indexHtml, /<dialog\b[^>]*id="project-dialog"/, "index.html: missing project dialog");
     assert.match(indexHtml, /<dialog\b[^>]*id="lightbox-dialog"/, "index.html: missing screenshot lightbox dialog");
-    assert.match(indexHtml, /<dialog\b[^>]*id="command-palette"/, "index.html: missing command palette dialog");
-    assert.match(indexHtml, /id="hero-console"/, "index.html: missing interactive hero console container");
+    assert.match(indexHtml, /id="selected-index"/, "index.html: missing masthead selected-work index");
+    assert.equal(/id="hero-console"/.test(indexHtml), false, "index.html: decorative hero-console should be removed");
+    assert.equal(/id="command-palette"/.test(indexHtml), false, "index.html: decorative command-palette should be removed");
     assert.match(indexHtml, /<section\b[^>]*id="projects"/, "index.html: missing stable #projects section");
     assert.match(indexHtml, /id="case-studies"/, "index.html: missing featured case studies container");
     assert.match(indexHtml, /<section\b[^>]*id="archive"/, "index.html: missing #archive section");
     assert.match(indexHtml, /id="project-search"/, "index.html: missing project search input");
     assert.match(indexHtml, /id="project-search-clear"/, "index.html: missing archive search clear button");
     assert.match(indexHtml, /id="oss-filters"/, "index.html: missing open-source filter bar");
-    assert.match(indexHtml, /data-oss-stat-filter="shipped"/, "index.html: missing interactive OSS stat filters");
     assert.match(indexHtml, /id="oss-wall"/, "index.html: missing open-source contributions wall");
     assert.match(indexHtml, /id="a11y-announcer"[^>]*aria-live="polite"/, "index.html: missing polite live region");
     assert.equal(
