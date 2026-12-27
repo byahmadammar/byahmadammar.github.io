@@ -154,7 +154,7 @@ export async function runBuildDomainTests(repoRoot, distDir) {
       assert.equal(summary.siteUrl, "https://byahmadammar.github.io/preview-site");
       const html = fs.readFileSync(path.join(tempOut, "index.html"), "utf8");
       assert.ok(html.includes('href="./styles/tokens.css"'));
-      assert.ok(html.includes('src="./scripts/main.js"'));
+      assert.match(html, /src="\.\/scripts\/main\.js(?:\?v=[a-z0-9-]+)?"/);
       assert.ok(html.includes('href="https://byahmadammar.github.io/preview-site/"'));
 
       const html404 = fs.readFileSync(path.join(tempOut, "404.html"), "utf8");
