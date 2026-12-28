@@ -36,6 +36,17 @@ export const TRANSLATIONS = {
       copiedToast: "Copied to clipboard",
       copyFailedToast: "Clipboard unavailable: select text to copy",
     },
+    motion: {
+      toggle: {
+        label: "Motion",
+        full: "Full",
+        calm: "Calm",
+        ariaFull: "Motion: Full (switch to Calm motion)",
+        ariaCalm: "Motion: Calm (switch to Full motion)",
+        announceFull: "Full scroll motion enabled",
+        announceCalm: "Calm motion mode enabled",
+      },
+    },
     masthead: {
       location: "Egypt",
       title: "Ahmed Ammar",
@@ -283,6 +294,17 @@ export const TRANSLATIONS = {
       themeAnnounceLight: "تم تفعيل الوضع الفاتح",
       copiedToast: "تم النسخ إلى الحافظة",
       copyFailedToast: "الحافظة غير متاحة: حدد النص للنسخ يدويًا",
+    },
+    motion: {
+      toggle: {
+        label: "الحركة",
+        full: "كاملة",
+        calm: "هادئة",
+        ariaFull: "الحركة: كاملة (التبديل إلى الحركة الهادئة)",
+        ariaCalm: "الحركة: هادئة (التبديل إلى الحركة الكاملة)",
+        announceFull: "تم تفعيل الحركة الكاملة مع التمرير",
+        announceCalm: "تم تفعيل وضع الحركة الهادئة",
+      },
     },
     masthead: {
       location: "مصر",

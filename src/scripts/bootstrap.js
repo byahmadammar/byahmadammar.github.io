@@ -19,6 +19,9 @@
     var theme = storedTheme === "dark" ? "dark" : "light";
     root.dataset.theme = theme;
 
+    var storedMotion = window.localStorage.getItem("motion");
+    root.dataset.motion = storedMotion === "calm" ? "calm" : "full";
+
     var metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
       metaTheme.setAttribute("content", theme === "dark" ? "#071633" : "#FFFFFF");

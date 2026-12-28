@@ -6,7 +6,7 @@ import { resolveConfig } from "../scripts/build.mjs";
 
 function extractLocalRefs(html) {
   const refs = [];
-  const regex = /\b(?:href|src)="((?:\.\/|\/)[^"#?]*)"/g;
+  const regex = /\b(?:href|src)="((?:\.\/|\/)[^"#?]*)(?:\?[^"#]*)?"/g;
   let match;
   while ((match = regex.exec(html)) !== null) {
     refs.push(match[1]);
@@ -75,9 +75,73 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
     const manifest = JSON.parse(fs.readFileSync(path.join(distDir, "manifest.webmanifest"), "utf8"));
     assert.equal(manifest.start_url, "./");
     for (const icon of manifest.icons) {
-      const rel = icon.src.replace(/^\.\//, "");
+      const rel = icon.src.replace(/^\.\//, "").split("?")[0];
       assert.ok(fs.existsSync(path.join(distDir, rel)), `Manifest icon missing: ${icon.src}`);
     }
+  });
+
+  add("Every local asset URL in dist HTML and every relative ES-module import in dist JS carries consistent ?v=<hash>", () => {
+    const hashes = new Set();
+    const assetExtRe = /\.(?:css|js|mjs|svg|webp|png|jpg|jpeg|ico|webmanifest)$/i;
+    const htmlUrlRe = /\b(?:href|src)="((?:\.\/|\/)[^"#]+)"/g;
+
+    for (const [label, html] of [
+      ["index.html", indexHtml],
+      ["404.html", notFoundHtml],
+    ]) {
+      let checked = 0;
+      let m;
+      while ((m = htmlUrlRe.exec(html)) !== null) {
+        const rawUrl = m[1];
+        const [pathname, query = ""] = rawUrl.split("?");
+        if (!assetExtRe.test(pathname)) continue;
+        checked += 1;
+        const vMatch = query.match(/^v=([a-f0-9]{8,16})$/);
+        assert.ok(vMatch, `${label}: local asset "${rawUrl}" must carry ?v=<hash> cache-buster`);
+        hashes.add(vMatch[1]);
+      }
+      assert.ok(checked >= 8, `${label}: expected >= 8 fingerprinted local asset refs, found ${checked}`);
+    }
+
+    // Verify every relative ES-module import/export specifier inside dist/scripts/*.js and dist/data/*.js
+    const staticImportRe = /\b(?:from|import)\s*["'](\.{1,2}\/[^"'#]+)["']/g;
+    const dynamicImportRe = /\bimport\s*\(\s*["'](\.{1,2}\/[^"'#]+)["']\s*\)/g;
+    let totalImportsChecked = 0;
+
+    for (const dirName of ["scripts", "data"]) {
+      const dirPath = path.join(distDir, dirName);
+      if (!fs.existsSync(dirPath)) continue;
+      for (const file of fs.readdirSync(dirPath).filter((f) => f.endsWith(".js") || f.endsWith(".mjs"))) {
+        const filePath = path.join(dirPath, file);
+        const code = fs.readFileSync(filePath, "utf8");
+        for (const regex of [staticImportRe, dynamicImportRe]) {
+          regex.lastIndex = 0;
+          let m;
+          while ((m = regex.exec(code)) !== null) {
+            const spec = m[1];
+            const [specPath, query = ""] = spec.split("?");
+            if (!/\.(?:m?js)$/i.test(specPath)) continue;
+            totalImportsChecked += 1;
+            const vMatch = query.match(/^v=([a-f0-9]{8,16})$/);
+            assert.ok(vMatch, `${dirName}/${file}: ES-module import "${spec}" must carry ?v=<hash>`);
+            hashes.add(vMatch[1]);
+
+            const resolvedTarget = path.resolve(dirPath, specPath);
+            assert.ok(
+              fs.existsSync(resolvedTarget),
+              `${dirName}/${file}: ES-module import "${spec}" points to missing file ${resolvedTarget}`
+            );
+          }
+        }
+      }
+    }
+
+    assert.ok(totalImportsChecked >= 15, `Expected >= 15 fingerprinted relative ES-module imports, found ${totalImportsChecked}`);
+    assert.equal(
+      hashes.size,
+      1,
+      `All HTML asset refs and JS module imports must share one build hash, got: ${[...hashes].join(", ")}`
+    );
   });
 
   add("All in-page anchor links (#id) resolve to existing element IDs", () => {

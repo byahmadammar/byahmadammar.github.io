@@ -14,6 +14,7 @@
  * - Generates sitemap.xml, robots.txt, manifest.webmanifest, .nojekyll, and optional CNAME.
  */
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { domainToASCII, fileURLToPath } from "node:url";
@@ -641,6 +642,91 @@ function copyDirRecursive(srcDir, destDir) {
 }
 
 /**
+ * Collect files recursively under a directory, sorted deterministically by POSIX path.
+ */
+function collectFilesSorted(rootDir, currentDir = rootDir, out = []) {
+  if (!fs.existsSync(currentDir)) return out;
+  const entries = fs
+    .readdirSync(currentDir, { withFileTypes: true })
+    .filter((entry) => !IGNORED_FILES.has(entry.name))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  for (const entry of entries) {
+    const fullPath = path.join(currentDir, entry.name);
+    if (entry.isDirectory()) {
+      collectFilesSorted(rootDir, fullPath, out);
+    } else if (entry.isFile()) {
+      out.push(fullPath);
+    }
+  }
+  return out;
+}
+
+/**
+ * Compute a deterministic short SHA-256 content hash across all copied static asset directories.
+ * Any byte change in CSS, JS, data, or media rotates the ?v=<hash> cache-buster cleanly.
+ */
+export function computeAssetHash(outDir, dirs = STATIC_DIRS) {
+  const hash = crypto.createHash("sha256");
+  const sortedDirs = [...dirs].sort((a, b) => a.localeCompare(b));
+  for (const dirName of sortedDirs) {
+    const dirPath = path.join(outDir, dirName);
+    const files = collectFilesSorted(dirPath);
+    for (const filePath of files) {
+      const relPosix = path.relative(outDir, filePath).split(path.sep).join("/");
+      hash.update(`${relPosix}\0`);
+      hash.update(fs.readFileSync(filePath));
+      hash.update("\0");
+    }
+  }
+  return hash.digest("hex").slice(0, 10);
+}
+
+const LOCAL_HTML_ASSET_RE =
+  /\b(href|src)="((?:\.\/|\/)[^"#?]*\.(?:css|js|mjs|svg|webp|png|jpg|jpeg|ico|webmanifest))"/gi;
+
+/**
+ * Append ?v=<assetHash> to every local static asset href/src in rendered HTML documents
+ * without touching external URLs, fragment anchors, or root navigation paths.
+ */
+export function fingerprintHtmlAssets(html, assetHash) {
+  return html.replace(LOCAL_HTML_ASSET_RE, (_, attr, url) => `${attr}="${url}?v=${assetHash}"`);
+}
+
+const STATIC_ESM_IMPORT_RE = /(\b(?:from|import)\s*)(["'])(\.{1,2}\/[^"'?#]+\.(?:m?js))\2/g;
+const DYNAMIC_ESM_IMPORT_RE = /(\bimport\s*\(\s*)(["'])(\.{1,2}\/[^"'?#]+\.(?:m?js))\2(\s*\))/g;
+
+/**
+ * Rewrite every relative ES-module specifier inside a JS/MJS file to carry ?v=<assetHash>
+ * so the entire browser ES-module graph cache-busts atomically on deploy.
+ */
+export function fingerprintJsModuleImports(code, assetHash) {
+  return code
+    .replace(STATIC_ESM_IMPORT_RE, (_, prefix, quote, spec) => `${prefix}${quote}${spec}?v=${assetHash}${quote}`)
+    .replace(
+      DYNAMIC_ESM_IMPORT_RE,
+      (_, prefix, quote, spec, suffix) => `${prefix}${quote}${spec}?v=${assetHash}${quote}${suffix}`
+    );
+}
+
+/**
+ * Rewrite relative ES-module specifiers across dist/scripts/ and dist/data/.
+ */
+function fingerprintDistModules(outDir, assetHash) {
+  for (const dirName of ["scripts", "data"]) {
+    const dirPath = path.join(outDir, dirName);
+    const files = collectFilesSorted(dirPath).filter((f) => f.endsWith(".js") || f.endsWith(".mjs"));
+    for (const filePath of files) {
+      const raw = fs.readFileSync(filePath, "utf8");
+      const rewritten = fingerprintJsModuleImports(raw, assetHash);
+      if (rewritten !== raw) {
+        fs.writeFileSync(filePath, rewritten, "utf8");
+      }
+    }
+  }
+}
+
+/**
  * Run the full static site build.
  */
 export function buildSite(options = {}) {
@@ -683,6 +769,10 @@ export function buildSite(options = {}) {
     }
   }
 
+  // Compute deterministic content hash across all copied static assets & bust the entire ES-module graph.
+  const assetHash = computeAssetHash(outDir, copiedDirs);
+  fingerprintDistModules(outDir, assetHash);
+
   // Render top-level HTML templates (index.html, 404.html, and any extra *.html).
   const jsonLd = buildJsonLd(config);
   const htmlFiles = fs
@@ -706,7 +796,7 @@ export function buildSite(options = {}) {
       BUILD_DATE: escapeHtmlAttr(config.buildDate),
     };
 
-    const rendered = renderHtmlTemplate(rawHtml, tokens, fileName);
+    const rendered = fingerprintHtmlAssets(renderHtmlTemplate(rawHtml, tokens, fileName), assetHash);
     fs.writeFileSync(path.join(outDir, fileName), rendered, "utf8");
   }
 
@@ -728,6 +818,7 @@ export function buildSite(options = {}) {
     basePath: config.basePath,
     customDomain: config.customDomain,
     buildDate: config.buildDate,
+    assetHash,
     htmlFiles,
     copiedDirs,
     cnameWritten,
@@ -735,7 +826,7 @@ export function buildSite(options = {}) {
 
   if (!quiet) {
     console.log(
-      `[build] Built ${htmlFiles.length} HTML file(s) -> ${outDir} (siteUrl=${config.siteUrl}${
+      `[build] Built ${htmlFiles.length} HTML file(s) -> ${outDir} (v=${assetHash}, siteUrl=${config.siteUrl}${
         cnameWritten ? `, CNAME=${config.customDomain}` : ""
       })`
     );

@@ -10,6 +10,8 @@
  *   self-stopping idle loop (0% idle CPU), and strict CSP compliance (CSSOM only).
  */
 
+import { registerFrameConsumer, wakeSharedLoop } from "./story.js";
+
 const FINE_POINTER_MQ = "(hover: hover) and (pointer: fine)";
 const REDUCED_MOTION_MQ = "(prefers-reduced-motion: reduce)";
 
@@ -26,7 +28,7 @@ const TOUCH_RIPPLE_SELECTOR =
   ".selected-index-link, .accordion-trigger, a.contact-row, .rail-tab, .rail-arrow, .filter-btn, .btn, .sandbox-btn, .control-btn, .case-drawer-toggle, .artifact-shot-trigger, .footer-rocket, .footer-monogram";
 
 const DARK_SURFACE_SELECTOR =
-  '[data-surface="obsidian"], [data-surface="electric"], .split-panel--obsidian, .ink-manifesto-layer.is-active, .site-header[data-header-tone="dark"], .site-header[data-header-tone="blue"]';
+  '[data-surface="obsidian"], [data-surface="electric"], .gallery-glass-shell, .site-header[data-header-tone="dark"], .site-header[data-header-tone="blue"]';
 
 const OUTER_HALF = 280; // matches 560px .cursor-halo-outer
 const CORE_HALF = 100; // matches 200px .cursor-halo-core
@@ -48,6 +50,10 @@ function matchesMedia(query) {
 
 function isReducedMotion() {
   return matchesMedia(REDUCED_MOTION_MQ);
+}
+
+function isCalmMotion() {
+  return typeof document !== "undefined" && document.documentElement.dataset.motion === "calm";
 }
 
 function isFinePointer() {
@@ -186,7 +192,7 @@ export function initPointerEffects({ getInkSweep } = {}) {
     document.body.prepend(haloLayer);
   }
 
-  let fineActive = isFinePointer() && !isReducedMotion();
+  let fineActive = isFinePointer() && !isReducedMotion() && !isCalmMotion();
   rootEl.classList.toggle("has-pointer-halo", fineActive);
 
   // Pointer & halo physics state
@@ -265,9 +271,6 @@ export function initPointerEffects({ getInkSweep } = {}) {
 
   let lastPointerTarget = null;
   let lastHaloOpacity = 0;
-  let scrollSyncDirty = false;
-  let rafId = 0;
-  let lastFrameTime = 0;
 
   const setHaloOpacity = (opacity) => {
     if (!haloLayer || opacity === lastHaloOpacity) return;
@@ -375,53 +378,24 @@ export function initPointerEffects({ getInkSweep } = {}) {
     isVisible = false;
     hasEntered = false;
     targetScale = 1;
-    scrollSyncDirty = false;
+    pointerLoopActive = false;
     setHaloOpacity(0);
     clearSpotlights();
     releaseMagnetic();
     releaseTilt();
     resetFooterMark();
-    if (rafId) {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
-      lastFrameTime = 0;
-    }
   };
 
-  const tick = (now) => {
-    rafId = 0;
-    if (!fineActive || !haloLayer) {
-      lastFrameTime = 0;
-      return;
+  let pointerLoopActive = false;
+
+  const stepPointer = ({ dt }) => {
+    if (!fineActive || !haloLayer || !pointerLoopActive) {
+      return false;
     }
 
-    const dt = lastFrameTime
-      ? Math.min(0.05, Math.max(0.004, (now - lastFrameTime) / 1000))
-      : 1 / 60;
-    lastFrameTime = now;
-
     // ------------------------------------------------------------------
-    // READ PHASE: All DOM hit-testing & bounding-box reads happen first
+    // READ PHASE: Only reads rects when pointer moved over active target
     // ------------------------------------------------------------------
-    if (scrollSyncDirty && isVisible) {
-      scrollSyncDirty = false;
-      if (typeof document.elementFromPoint === "function" && pointerX >= 0 && pointerY >= 0) {
-        const hit = document.elementFromPoint(pointerX, pointerY);
-        if (hit) lastPointerTarget = hit;
-      }
-      syncHaloTone(lastPointerTarget);
-      syncActiveSpotlights(lastPointerTarget);
-      if (activeMagnetic) magneticDirty = true;
-      if (footerInView && footerMarkEl) footerMarkDirty = true;
-      if (activeTilt) {
-        if (!activeTilt.querySelector(".artifact-shot-trigger")) {
-          releaseTilt(activeTilt);
-        } else {
-          tiltDirty = true;
-        }
-      }
-    }
-
     const spotlightReads = [];
     if (spotlightDirty && activeSpotlights.length > 0) {
       for (const el of activeSpotlights) {
@@ -450,7 +424,6 @@ export function initPointerEffects({ getInkSweep } = {}) {
       footerMarkDirty = false;
     }
 
-    // Compute magnetic target using un-translated origin center (prevents oscillation)
     if (magRect && activeMagnetic) {
       const originCx = magRect.left + magRect.width / 2 - currentMagX;
       const originCy = magRect.top + magRect.height / 2 - currentMagY;
@@ -461,7 +434,6 @@ export function initPointerEffects({ getInkSweep } = {}) {
       targetMagY = ny * bounds.maxY;
     }
 
-    // Compute screenshot tilt target (clamped <= 2.2deg)
     if (tiltRect && activeTilt) {
       const cx = tiltRect.left + tiltRect.width / 2;
       const cy = tiltRect.top + tiltRect.height / 2;
@@ -472,7 +444,6 @@ export function initPointerEffects({ getInkSweep } = {}) {
       targetTiltLift = -2;
     }
 
-    // Compute playful footer AA monogram proximity pull & 3D lean
     if (fmRect && footerMarkEl) {
       const originCx = fmRect.left + fmRect.width / 2 - currentFmX;
       const originCy = fmRect.top + fmRect.height / 2 - currentFmY;
@@ -497,7 +468,6 @@ export function initPointerEffects({ getInkSweep } = {}) {
       }
     }
 
-    // Frame-rate independent exponential smoothing
     const outerAlpha = 1 - Math.exp(-9.5 * dt);
     const coreAlpha = 1 - Math.exp(-19 * dt);
     const scaleAlpha = 1 - Math.exp(-10 * dt);
@@ -562,7 +532,6 @@ export function initPointerEffects({ getInkSweep } = {}) {
       footerMarkEl.style.setProperty("--footer-mark-ry", `${currentFmRy.toFixed(2)}deg`);
     }
 
-    // Self-stop once settled (0% idle CPU)
     const haloDelta =
       Math.hypot(pointerX - outerX, pointerY - outerY) +
       Math.hypot(pointerX - coreX, pointerY - coreY);
@@ -594,17 +563,19 @@ export function initPointerEffects({ getInkSweep } = {}) {
       haloLayer.style.setProperty("--halo-core-x", `${(coreX - CORE_HALF).toFixed(2)}px`);
       haloLayer.style.setProperty("--halo-core-y", `${(coreY - CORE_HALF).toFixed(2)}px`);
       haloLayer.style.setProperty("--halo-scale", currentScale.toFixed(4));
-      lastFrameTime = 0;
-      return;
+      pointerLoopActive = false;
+      return false;
     }
 
-    rafId = window.requestAnimationFrame(tick);
+    return true;
   };
 
+  const unsubscribeFrame = registerFrameConsumer(stepPointer);
+
   const ensureLoop = () => {
-    if (!rafId && fineActive) {
-      lastFrameTime = 0;
-      rafId = window.requestAnimationFrame(tick);
+    if (fineActive) {
+      pointerLoopActive = true;
+      wakeSharedLoop();
     }
   };
 
@@ -644,17 +615,14 @@ export function initPointerEffects({ getInkSweep } = {}) {
     isVisible = true;
     syncHaloTone(event.target);
 
-    // Subtle bloom when over interactive targets
     const interactiveEl =
       event.target && typeof event.target.closest === "function"
         ? event.target.closest(INTERACTIVE_BOOST_SELECTOR)
         : null;
     targetScale = interactiveEl ? 1.12 : 1;
 
-    // Update spotlight containers (up to 2 nested) & attenuate halo over spotlighted cards
     syncActiveSpotlights(event.target);
 
-    // Update magnetic hover target
     let nextMagnetic =
       event.target && typeof event.target.closest === "function"
         ? event.target.closest(MAGNETIC_SELECTOR)
@@ -675,7 +643,6 @@ export function initPointerEffects({ getInkSweep } = {}) {
       magneticDirty = true;
     }
 
-    // Update gallery screenshot tilt target
     const nextTilt = findTiltFrame(event.target);
     if (nextTilt !== activeTilt) {
       releaseTilt(activeTilt);
@@ -698,7 +665,7 @@ export function initPointerEffects({ getInkSweep } = {}) {
      Mobile / Touch Tap Ripple (Touch-Appropriate Equivalent, Never Cursor)
      ------------------------------------------------------------------------ */
   const onPointerDown = (event) => {
-    if (isReducedMotion()) return;
+    if (isReducedMotion() || isCalmMotion()) return;
     if (event.pointerType !== "touch" && fineActive) return;
 
     const target =
@@ -715,7 +682,6 @@ export function initPointerEffects({ getInkSweep } = {}) {
       : clamp(event.clientX - rect.left, 0, rect.width);
     const ry = clamp(event.clientY - rect.top, 0, rect.height);
 
-    // Keep at most one active ripple per target
     const existing = target.querySelector(":scope > .tap-ripple");
     if (existing) existing.remove();
 
@@ -739,18 +705,12 @@ export function initPointerEffects({ getInkSweep } = {}) {
     if (isVisible) hideHalo();
   };
 
-  const onScrollSync = () => {
-    if (!fineActive || !isVisible) return;
-    scrollSyncDirty = true;
-    ensureLoop();
-  };
-
   const onThemeChange = () => {
     syncHaloTone(lastPointerTarget);
   };
 
   const syncCapabilities = () => {
-    const nextFine = isFinePointer() && !isReducedMotion();
+    const nextFine = isFinePointer() && !isReducedMotion() && !isCalmMotion();
     if (nextFine !== fineActive) {
       fineActive = nextFine;
       rootEl.classList.toggle("has-pointer-halo", fineActive);
@@ -758,7 +718,7 @@ export function initPointerEffects({ getInkSweep } = {}) {
         hideHalo();
       }
     }
-    if (isReducedMotion()) {
+    if (isReducedMotion() || isCalmMotion()) {
       const heading = document.getElementById("hero-title");
       if (heading && heading.querySelector(".hero-word-mask")) {
         heading.textContent = (heading.textContent || "").replace(/\s+/g, " ").trim();
@@ -772,8 +732,8 @@ export function initPointerEffects({ getInkSweep } = {}) {
   document.addEventListener("pointerdown", onPointerDown, { passive: true });
   document.addEventListener("pointerleave", onDocumentLeave, { passive: true });
   window.addEventListener("blur", onDocumentLeave, { passive: true });
-  window.addEventListener("scroll", onScrollSync, { passive: true });
   window.addEventListener("portfolio:themechange", onThemeChange);
+  window.addEventListener("portfolio:motionchange", syncCapabilities);
 
   const fineMq = window.matchMedia ? window.matchMedia(FINE_POINTER_MQ) : null;
   const reducedMq = window.matchMedia ? window.matchMedia(REDUCED_MOTION_MQ) : null;
@@ -792,13 +752,14 @@ export function initPointerEffects({ getInkSweep } = {}) {
     },
     destroy: () => {
       hideHalo();
+      unsubscribeFrame();
       if (footerObserver) footerObserver.disconnect();
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("pointerleave", onDocumentLeave);
       window.removeEventListener("blur", onDocumentLeave);
-      window.removeEventListener("scroll", onScrollSync);
       window.removeEventListener("portfolio:themechange", onThemeChange);
+      window.removeEventListener("portfolio:motionchange", syncCapabilities);
       if (fineMq && typeof fineMq.removeEventListener === "function") {
         fineMq.removeEventListener("change", syncCapabilities);
       }

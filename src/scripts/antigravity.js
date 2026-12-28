@@ -1,27 +1,32 @@
 /**
- * Round 7 Antigravity Hero & Scroll-Scrubbed 3D Product-Window Showcase — Ahmed Ammar (@byahmadammar)
- * - Subtle edge-anchored halftone dot-wave Canvas (dots only, zero connecting lines/grids)
- *   drifting slowly along the sky edges and gently parting around the fine pointer cursor.
- * - Damped bidirectional scroll-scrubbed choreography (zero scroll-jacking, single shared rAF):
- *   1. Hero content lifts & dissolves smoothly as scroll begins.
- *   2. Pinned 3D product window peeks up at scrollY = 0 (rotateX ~25deg, scale ~0.80, translateY ~14vh),
- *      dramatically rises, flattens to 0deg, and expands to full showcase width within the first 0..560px.
- *   3. While pinned across a 280svh runway, continuously crossfades through Ahmed's 4 real WebP
- *      screenshots (AegisFiles Win11, AegisFiles Arabic RTL, BuildReap GUI, BuildReap TUI) with
- *      a synchronized glass caption deck, live progress-fill dots, and direct goToSlide() navigation.
- * - prefers-reduced-motion: reduce keeps smooth scroll-scrubbed opacity/blur crossfades and
- *   small (<= 10px) settling shifts while disabling 3D perspective tilt, large leaps, and idle dot animation.
- * - Zero layout reads inside rAF, paused off-screen (IntersectionObserver) and on hidden tabs (visibilitychange),
- *   strict CSP safe (CSSOM only), and full EN/AR RTL support.
+ * Round 9 Antigravity Hero, Motion Toggle & 60fps 3D Fold Product-Window Showcase — Ahmed Ammar (@byahmadammar)
+ * - Scroll-LINKED choreography (3D fold -> flatten window, hero exit, 4 real screenshot crossfades)
+ *   runs at FULL strength by default for all visitors, including OS prefers-reduced-motion: reduce.
+ *   OS reduce suppresses ONLY autoplay/idle animations (hero auto-entrance, idle canvas drift).
+ * - Header #motion-toggle button (localStorage["motion"] = "full" | "calm", default "full") lets any
+ *   visitor opt into Calm mode (flat window, <= 10px settling shifts, pure opacity crossfades).
+ * - Strict 60fps perf discipline:
+ *   - Zero backdrop-filter on scrolling cards, zero filter/blur animation (transform + opacity ONLY).
+ *   - Subscribes to story.js's single shared rAF loop when available (1 rAF loop total).
+ *   - Zero layout reads inside rAF (all rects cached on init + ResizeObserver).
+ *   - Hero halftone dot-wave Canvas scoped strictly inside #masthead, DPR capped at 1.5 (1 on mobile/coarse),
+ *     halved dot count on mobile/coarse, redraws ONLY when hero is in view AND (scrolling or pointer moved)
+ *     — never during showcase pin and never idling.
+ *   - Strict CSP safe (CSSOM only), full EN/AR RTL support, and accessible keyboard controls.
  */
 
+import { UI_ICONS } from "../data/icons.js";
 import { getTranslation } from "./i18n-controller.js";
 import { renderBidiHtml } from "./sanitize.js";
-import { goToSlide } from "./story.js";
+import * as Story from "./story.js";
 
 const REDUCED_MOTION_MQ = "(prefers-reduced-motion: reduce)";
 const FINE_POINTER_MQ = "(hover: hover) and (pointer: fine)";
+const MOTION_STORAGE_KEY = "motion";
 const MOBILE_BREAKPOINT = 900;
+
+const FALLBACK_MOTION_FULL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10c2.2-4.2 4.8-4.2 7 0s4.8 4.2 7 0"/><circle cx="10" cy="10" r="1.4" fill="currentColor" stroke="none"/></svg>`;
+const FALLBACK_MOTION_CALM_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 10h13"/><circle cx="10" cy="10" r="1.6" fill="currentColor" stroke="none"/></svg>`;
 
 const SHOWCASE_SLIDES = [
   {
@@ -74,12 +79,12 @@ const SHOWCASE_SLIDES = [
   },
 ];
 
-// Normalized pinned progress ranges for the 4 real screenshots (0.00 -> 0.95; 0.95 -> 1.00 releases)
+// Pinned progress ranges (0.00 -> 0.95) for the 4 real WebP screenshots
 const SLIDE_BOUNDS = [
-  { start: 0.0, end: 0.17, center: 0.06 },
-  { start: 0.17, end: 0.44, center: 0.3 },
-  { start: 0.44, end: 0.72, center: 0.58 },
-  { start: 0.72, end: 0.95, center: 0.85 },
+  { start: 0.0, end: 0.22, center: 0.1 },
+  { start: 0.22, end: 0.48, center: 0.35 },
+  { start: 0.48, end: 0.74, center: 0.61 },
+  { start: 0.74, end: 0.96, center: 0.86 },
 ];
 const CROSSFADE_HALF = 0.035;
 
@@ -104,7 +109,7 @@ function matchesMedia(query) {
   );
 }
 
-function isReducedMotion() {
+function isOsReducedMotion() {
   return matchesMedia(REDUCED_MOTION_MQ);
 }
 
@@ -126,15 +131,50 @@ function resolveText(lang, key, fallbackEn, fallbackAr) {
   return lang === "ar" ? fallbackAr : fallbackEn;
 }
 
-/**
- * Compute smooth overlapping crossfade weights (0..1) for each of the 4 screenshots
- * at continuous pinned progress `pinP` (0..1), ensuring 100% seamless reversible scrubbing.
- */
+export function getStoredMotionMode() {
+  try {
+    const val = window.localStorage.getItem(MOTION_STORAGE_KEY);
+    return val === "calm" || val === "full" ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+export function getCurrentMotionMode() {
+  const stored = getStoredMotionMode();
+  if (stored) return stored;
+  const attr = document.documentElement.dataset.motion;
+  if (attr === "calm" || attr === "full") return attr;
+  return "full";
+}
+
+export function applyMotionMode(mode, { persist = false } = {}) {
+  const normalized = mode === "calm" ? "calm" : "full";
+  document.documentElement.dataset.motion = normalized;
+
+  if (persist) {
+    try {
+      window.localStorage.setItem(MOTION_STORAGE_KEY, normalized);
+    } catch {
+      // Ignore storage errors cleanly in restricted contexts
+    }
+  }
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent("portfolio:motionchange", {
+        detail: { motion: normalized, mode: normalized },
+      })
+    );
+  }
+
+  return normalized;
+}
+
 function computeSlideWeights(pinP) {
   const weights = [0, 0, 0, 0];
   const p = clamp01(pinP);
 
-  // Compute transition blend factors at the 3 boundaries
   const b01 = smoothstep(SLIDE_BOUNDS[0].end - CROSSFADE_HALF, SLIDE_BOUNDS[0].end + CROSSFADE_HALF, p);
   const b12 = smoothstep(SLIDE_BOUNDS[1].end - CROSSFADE_HALF, SLIDE_BOUNDS[1].end + CROSSFADE_HALF, p);
   const b23 = smoothstep(SLIDE_BOUNDS[2].end - CROSSFADE_HALF, SLIDE_BOUNDS[2].end + CROSSFADE_HALF, p);
@@ -156,6 +196,68 @@ function computeSlideWeights(pinP) {
   return { weights, activeIdx };
 }
 
+function initMotionToggleControl() {
+  const btn = document.getElementById("motion-toggle");
+  const announcer = document.getElementById("a11y-announcer");
+  let mode = applyMotionMode(getCurrentMotionMode(), { persist: false });
+
+  const renderButton = () => {
+    if (!btn) return;
+    const lang = getDocLang();
+    const isCalm = mode === "calm";
+    const iconFull = UI_ICONS.motionFull || UI_ICONS.motion || FALLBACK_MOTION_FULL_SVG;
+    const iconCalm = UI_ICONS.motionCalm || UI_ICONS.motionQuiet || FALLBACK_MOTION_CALM_SVG;
+    btn.innerHTML = isCalm ? iconCalm : iconFull;
+
+    const label = isCalm
+      ? resolveText(
+          lang,
+          "motion.toggle.ariaCalm",
+          "Motion: Calm (switch to Full motion)",
+          "الحركة: هادئة (التبديل إلى الحركة الكاملة)"
+        )
+      : resolveText(
+          lang,
+          "motion.toggle.ariaFull",
+          "Motion: Full (switch to Calm motion)",
+          "الحركة: كاملة (التبديل إلى الحركة الهادئة)"
+        );
+
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
+    btn.setAttribute("aria-pressed", String(isCalm));
+  };
+
+  const toggle = () => {
+    mode = applyMotionMode(mode === "calm" ? "full" : "calm", { persist: true });
+    renderButton();
+    if (announcer) {
+      const lang = getDocLang();
+      const msg =
+        mode === "calm"
+          ? resolveText(lang, "motion.toggle.announceCalm", "Calm motion enabled", "تم تفعيل الحركة الهادئة")
+          : resolveText(lang, "motion.toggle.announceFull", "Full scroll motion enabled", "تم تفعيل الحركة الكاملة");
+      announcer.textContent = "";
+      window.requestAnimationFrame(() => {
+        announcer.textContent = msg;
+      });
+    }
+  };
+
+  renderButton();
+  if (btn) {
+    btn.addEventListener("click", toggle);
+  }
+
+  return {
+    getMode: () => mode,
+    refreshLabels: renderButton,
+    destroy: () => {
+      if (btn) btn.removeEventListener("click", toggle);
+    },
+  };
+}
+
 export function initAntigravityExperience() {
   const masthead = document.getElementById("masthead");
   const canvas = document.getElementById("antigravity-stage");
@@ -163,6 +265,7 @@ export function initAntigravityExperience() {
   const showcase = document.getElementById("showcase");
   const showcaseSticky = document.getElementById("showcase-sticky");
   const windowFrame = document.getElementById("showcase-window");
+  const windowShadow = document.getElementById("showcase-window-shadow");
   const showcaseDeck = document.getElementById("showcase-deck");
   const dotsWrap = document.getElementById("showcase-dots");
 
@@ -170,61 +273,69 @@ export function initAntigravityExperience() {
   if (showcase.dataset.agMounted === "true") return null;
   showcase.dataset.agMounted = "true";
 
+  const motionToggle = initMotionToggleControl();
+
   const slideEls = Array.from(windowFrame.querySelectorAll(".ag-window-slide"));
   const captionEls = showcaseDeck ? Array.from(showcaseDeck.querySelectorAll(".ag-caption-item")) : [];
   const dotBtns = dotsWrap ? Array.from(dotsWrap.querySelectorAll(".ag-dot")) : [];
   const dotFills = dotBtns.map((btn) => btn.querySelector(".ag-dot-fill"));
 
-  let reducedMotion = isReducedMotion();
+  let osReduced = isOsReducedMotion();
+  let calmMode = getCurrentMotionMode() === "calm";
   let finePointer = isFinePointer();
   let isMobile = (window.innerWidth || 1280) < MOBILE_BREAKPOINT;
   let rtl = isRtlDoc();
 
-  // Cached layout geometry (measured ONLY on init & ResizeObserver — ZERO reads inside rAF)
+  // Cached layout geometry (updated ONLY on init / ResizeObserver — ZERO reads inside rAF)
   let vw = window.innerWidth || 1280;
   let vh = window.innerHeight || 800;
   let headerH = 56;
-  let heroH = 560;
-  let showcaseTop = 560;
-  let showcaseH = 2400;
-  let stickyH = 744;
-  let pinStartY = 504;
-  let pinScrollable = 1656;
+  let heroW = vw;
+  let heroH = 480;
+  let heroPageTop = 56;
+  let heroPageLeft = 0;
+  let showcaseTop = 536;
+  let showcaseH = 2600;
+  let stickyH = 844;
+  let pinStartY = 480;
+  let foldEndY = 740;
+  let pinScrollable = 1756;
 
   // Damped scroll follower state (reversible both directions)
   let targetScrollY = window.scrollY || window.pageYOffset || 0;
   let smoothScrollY = targetScrollY;
   let activeSlideIdx = 0;
 
-  // Visibility & rAF gating
+  // Visibility & shared-loop gating
   let isHeroVisible = true;
   let isShowcaseVisible = true;
   let isTabHidden = Boolean(document.hidden);
-  let rafId = 0;
+  let usingSharedLoop = false;
+  let fallbackRafId = 0;
   let lastFrameTime = 0;
-  let simTime = 0;
 
-  // Pointer coordinates (viewport-relative for fixed/hero halftone dot-wave parting)
+  // Pointer state inside #masthead (only triggers canvas redraw while moving inside hero)
   let ptrActive = false;
-  let ptrX = -999;
-  let ptrY = -999;
+  let ptrHeroX = -999;
+  let ptrHeroY = -999;
+  let canvasDirty = true;
+  let dotMotionEnergy = 0;
 
-  // Halftone dot-wave canvas state
+  // Hero-scoped halftone dot-wave Canvas (dots only, zero lines, never renders during showcase pin)
   const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
   let canvasW = 0;
   let canvasH = 0;
   let canvasDpr = 1;
-  let dots = [];
-  let dotColorPrimary = "rgba(255, 255, 255, 0.72)";
-  let dotColorTint = "rgba(92, 198, 252, 0.42)";
-  let dotWaveNeedsRedraw = true;
-
-  /* ------------------------------------------------------------------------
-     1. Read Theme-Aware Halftone Dot Colors & Alpha from Round 7 CSS Tokens
-     ------------------------------------------------------------------------ */
+  let primaryDots = [];
+  let accentDots = [];
+  let dotColorPrimary = "#FFFFFF";
+  let dotColorAccent = "#0096FD";
   let dotAlphaPrimary = 0.62;
   let dotAlphaAccent = 0.24;
 
+  /* ------------------------------------------------------------------------
+     1. Read Theme-Aware Halftone Dot Colors from Round 7/9 CSS Tokens
+     ------------------------------------------------------------------------ */
   const syncDotColors = () => {
     const cs = window.getComputedStyle(document.documentElement);
     const isDark = document.documentElement.dataset.theme === "dark";
@@ -234,163 +345,164 @@ export function initAntigravityExperience() {
     const rawAccentAlpha = Number.parseFloat(cs.getPropertyValue("--dot-wave-accent-alpha").trim());
 
     dotColorPrimary = tokenPrimary || (isDark ? "#7CCBFF" : "#FFFFFF");
-    dotColorTint = tokenAccent || "#0096FD";
+    dotColorAccent = tokenAccent || "#0096FD";
     dotAlphaPrimary = Number.isFinite(rawAlpha) ? rawAlpha : isDark ? 0.42 : 0.68;
     dotAlphaAccent = Number.isFinite(rawAccentAlpha) ? rawAccentAlpha : isDark ? 0.34 : 0.24;
-    dotWaveNeedsRedraw = true;
+    canvasDirty = true;
   };
 
   /* ------------------------------------------------------------------------
-     2. Build Edge-Weighted Curved Halftone Dot-Wave Field (Dots ONLY, Zero Lines)
+     2. Build Lean Edge Halftone Dot-Wave Field (Scoped Strictly to #masthead)
      ------------------------------------------------------------------------ */
   const rebuildDotField = () => {
     if (!canvas || !ctx) return;
-    canvasDpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvasW = vw;
-    canvasH = vh;
+    const coarse = isMobile || !finePointer;
+    canvasDpr = coarse ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    canvasW = Math.max(1, Math.round(heroW));
+    canvasH = Math.max(1, Math.round(heroH));
 
     canvas.width = Math.max(1, Math.round(canvasW * canvasDpr));
     canvas.height = Math.max(1, Math.round(canvasH * canvasDpr));
     ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
 
-    dots = [];
-    const rings = isMobile ? 9 : 14;
-    const perRing = isMobile ? 12 : 20;
+    primaryDots = [];
+    accentDots = [];
 
-    // Two organic concentric halftone sweeps framing the edges (leaving center typography calm)
+    // Halved dot count on coarse/mobile for silky 60fps under 4x CPU throttle
+    const rings = coarse ? 6 : 11;
+    const perRing = coarse ? 9 : 16;
+
     const anchors = [
       {
-        cx: rtl ? -canvasW * 0.06 : canvasW * 1.06,
-        cy: -canvasH * 0.08,
-        minR: Math.min(canvasW, canvasH) * 0.14,
-        maxR: Math.min(canvasW, canvasH) * (isMobile ? 0.62 : 0.72),
+        cx: rtl ? -canvasW * 0.05 : canvasW * 1.05,
+        cy: -canvasH * 0.12,
+        minR: Math.min(canvasW, canvasH) * 0.16,
+        maxR: Math.min(canvasW, canvasH) * (coarse ? 0.68 : 0.86),
         aStart: rtl ? 0.04 : Math.PI * 0.52,
         aEnd: rtl ? Math.PI * 0.48 : Math.PI * 0.96,
-        tint: rtl,
+        accent: rtl,
       },
       {
-        cx: rtl ? canvasW * 1.05 : -canvasW * 0.05,
-        cy: canvasH * 1.04,
-        minR: Math.min(canvasW, canvasH) * 0.12,
-        maxR: Math.min(canvasW, canvasH) * (isMobile ? 0.52 : 0.62),
+        cx: rtl ? canvasW * 1.04 : -canvasW * 0.04,
+        cy: canvasH * 1.08,
+        minR: Math.min(canvasW, canvasH) * 0.14,
+        maxR: Math.min(canvasW, canvasH) * (coarse ? 0.56 : 0.72),
         aStart: rtl ? Math.PI * 1.04 : -Math.PI * 0.46,
         aEnd: rtl ? Math.PI * 1.46 : -Math.PI * 0.04,
-        tint: !rtl,
+        accent: !rtl,
       },
     ];
 
     for (const anchor of anchors) {
+      const targetBucket = anchor.accent ? accentDots : primaryDots;
       for (let rIdx = 0; rIdx < rings; rIdx += 1) {
         const rf = rIdx / Math.max(1, rings - 1);
         const radius = anchor.minR + rf * (anchor.maxR - anchor.minR);
-        // Taper dot size & opacity smoothly toward inner center edge
-        const edgeFade = Math.sin(rf * Math.PI) * (1 - rf * 0.35);
-        if (edgeFade < 0.08) continue;
+        const edgeFade = Math.sin(rf * Math.PI) * (1 - rf * 0.32);
+        if (edgeFade < 0.1) continue;
 
-        const count = Math.max(6, Math.round(perRing * (0.55 + rf * 0.65)));
+        const count = Math.max(5, Math.round(perRing * (0.55 + rf * 0.6)));
         for (let aIdx = 0; aIdx < count; aIdx += 1) {
           const af = aIdx / Math.max(1, count - 1);
           const angle = anchor.aStart + af * (anchor.aEnd - anchor.aStart);
-          // Subtle wave curvature along each ring
-          const waveRadial = Math.sin(af * Math.PI * 3 + rIdx * 0.4) * (isMobile ? 8 : 14);
+          const waveRadial = Math.sin(af * Math.PI * 3 + rIdx * 0.4) * (coarse ? 6 : 12);
           const bx = anchor.cx + Math.cos(angle) * (radius + waveRadial);
           const by = anchor.cy + Math.sin(angle) * (radius + waveRadial);
 
-          if (bx < -20 || bx > canvasW + 20 || by < -20 || by > canvasH + 20) continue;
+          if (bx < -16 || bx > canvasW + 16 || by < -16 || by > canvasH + 16) continue;
 
-          // Keep the central headline corridor airy & completely calm
+          // Keep central headline & CTA corridor calm
           const dxCenter = (bx - canvasW * 0.5) / (canvasW * 0.34);
-          const dyCenter = (by - canvasH * 0.36) / (canvasH * 0.28);
-          const centerDist = Math.hypot(dxCenter, dyCenter);
-          const centerClear = smoothstep(0.75, 1.35, centerDist);
-          if (centerClear < 0.05) continue;
+          const dyCenter = (by - canvasH * 0.48) / (canvasH * 0.4);
+          const centerClear = smoothstep(0.76, 1.32, Math.hypot(dxCenter, dyCenter));
+          if (centerClear < 0.06) continue;
 
-          dots.push({
+          targetBucket.push({
             bx,
             by,
             ox: 0,
             oy: 0,
             vx: 0,
             vy: 0,
-            band: rIdx,
-            af,
-            baseR: (isMobile ? 1.4 : 1.75) + (1 - rf) * (isMobile ? 1.15 : 1.55),
-            baseA: clamp01(edgeFade * centerClear * (anchor.tint ? 0.72 : 0.92)),
-            tint: anchor.tint,
+            phase: rIdx * 0.58 + af * 6.2,
+            baseR: (coarse ? 1.45 : 1.7) + (1 - rf) * (coarse ? 1.1 : 1.5),
+            baseA: clamp01(edgeFade * centerClear * (anchor.accent ? 0.78 : 0.94)),
           });
         }
       }
     }
 
-    dotWaveNeedsRedraw = true;
+    canvasDirty = true;
   };
 
-  const renderDotWave = (dt) => {
-    if (!ctx || canvasW <= 0 || canvasH <= 0) return;
-
-    // Fade dot-wave gently out once user has moved well into lower bands
-    const showcaseEndY = showcaseTop + showcaseH;
-    const fieldFade = clamp01(1 - smoothstep(showcaseEndY - vh * 0.4, showcaseEndY + vh * 0.3, smoothScrollY));
-    if (fieldFade <= 0.01) {
-      if (dotWaveNeedsRedraw) {
-        ctx.clearRect(0, 0, canvasW, canvasH);
-        dotWaveNeedsRedraw = false;
-      }
-      return;
-    }
+  /**
+   * Draw halftone dot-wave ONLY when hero is visible AND (dirty, scrolling in hero, or cursor parting).
+   * Never runs during showcase pin and never runs idle loops.
+   */
+  const renderDotWave = (dt, isScrollingInHero) => {
+    if (!ctx || canvasW <= 0 || canvasH <= 0 || !isHeroVisible) return;
+    if (!canvasDirty && !isScrollingInHero && dotMotionEnergy <= 0.01) return;
 
     ctx.clearRect(0, 0, canvasW, canvasH);
 
-    const scrollDriftY = reducedMotion ? 0 : -(smoothScrollY * 0.08) % (canvasH * 0.45);
-    const scrollPhase = reducedMotion ? 0 : smoothScrollY * 0.0022;
-    const partRadius = 155;
-    const kSpring = 18;
-    const damp = Math.exp(-9 * dt);
+    const scrollPhase = calmMode ? 0 : smoothScrollY * 0.0042;
+    const allowCursorPart = !calmMode && !osReduced && ptrActive && finePointer;
+    const partRadius = 140;
+    const kSpring = 20;
+    const damp = Math.exp(-10 * dt);
 
-    for (let i = 0; i < dots.length; i += 1) {
-      const d = dots[i];
-      const waveT = reducedMotion
-        ? 0.55 + 0.35 * Math.sin(d.band * 0.58 + d.af * 6.2)
-        : 0.5 + 0.5 * Math.sin(d.band * 0.58 + d.af * 6.2 - simTime * 0.85 + scrollPhase);
+    let maxEnergy = 0;
 
-      const drawYBase = d.by + scrollDriftY * (d.tint ? 0.55 : 0.85);
+    const drawBucket = (bucket, fillStyle, tokenAlpha) => {
+      if (bucket.length === 0) return;
+      ctx.fillStyle = fillStyle;
+      for (let i = 0; i < bucket.length; i += 1) {
+        const d = bucket[i];
+        const waveT = 0.5 + 0.5 * Math.sin(d.phase + scrollPhase);
 
-      if (!reducedMotion && ptrActive && finePointer) {
-        const dx = d.bx + d.ox - ptrX;
-        const dy = drawYBase + d.oy - ptrY;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 0.5 && dist < partRadius) {
-          const push = (1 - dist / partRadius);
-          const force = 260 * push * push;
-          d.vx += (dx / dist) * force * dt;
-          d.vy += (dy / dist) * force * dt;
+        if (allowCursorPart) {
+          const dx = d.bx + d.ox - ptrHeroX;
+          const dy = d.by + d.oy - ptrHeroY;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.5 && dist < partRadius) {
+            const push = 1 - dist / partRadius;
+            const force = 260 * push * push;
+            d.vx += (dx / dist) * force * dt;
+            d.vy += (dy / dist) * force * dt;
+          }
         }
+
+        if (Math.abs(d.ox) > 0.05 || Math.abs(d.oy) > 0.05 || Math.abs(d.vx) > 0.1 || Math.abs(d.vy) > 0.1) {
+          d.vx = (d.vx - d.ox * kSpring * dt) * damp;
+          d.vy = (d.vy - d.oy * kSpring * dt) * damp;
+          d.ox = clamp(d.ox + d.vx * dt, -24, 24);
+          d.oy = clamp(d.oy + d.vy * dt, -24, 24);
+          const e = Math.abs(d.ox) + Math.abs(d.oy) + Math.abs(d.vx) * 0.05 + Math.abs(d.vy) * 0.05;
+          if (e > maxEnergy) maxEnergy = e;
+        } else {
+          d.ox = 0;
+          d.oy = 0;
+          d.vx = 0;
+          d.vy = 0;
+        }
+
+        const r = d.baseR * (0.62 + 0.58 * waveT);
+        const alpha = d.baseA * tokenAlpha * (0.48 + 0.52 * waveT);
+        if (alpha < 0.015 || r < 0.35) continue;
+
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(d.bx + d.ox, d.by + d.oy, r, 0, Math.PI * 2);
+        ctx.fill();
       }
+    };
 
-      if (!reducedMotion) {
-        d.vx = (d.vx - d.ox * kSpring * dt) * damp;
-        d.vy = (d.vy - d.oy * kSpring * dt) * damp;
-        d.ox = clamp(d.ox + d.vx * dt, -26, 26);
-        d.oy = clamp(d.oy + d.vy * dt, -26, 26);
-      } else {
-        d.ox = 0;
-        d.oy = 0;
-      }
-
-      const r = d.baseR * (0.6 + 0.62 * waveT);
-      const tokenAlpha = d.tint ? dotAlphaAccent : dotAlphaPrimary;
-      const alpha = d.baseA * tokenAlpha * (0.48 + 0.52 * waveT) * fieldFade;
-      if (alpha < 0.015 || r < 0.35) continue;
-
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = d.tint ? dotColorTint : dotColorPrimary;
-      ctx.beginPath();
-      ctx.arc(d.bx + d.ox, drawYBase + d.oy, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
+    drawBucket(primaryDots, dotColorPrimary, dotAlphaPrimary);
+    drawBucket(accentDots, dotColorAccent, dotAlphaAccent);
     ctx.globalAlpha = 1;
-    dotWaveNeedsRedraw = true;
+
+    dotMotionEnergy = maxEnergy;
+    canvasDirty = false;
   };
 
   /* ------------------------------------------------------------------------
@@ -444,10 +556,12 @@ export function initAntigravityExperience() {
         dotBtn.setAttribute("aria-label", lang === "ar" ? slide.dotAr : slide.dotEn);
       }
     }
+
+    motionToggle.refreshLabels();
   };
 
   /* ------------------------------------------------------------------------
-     4. Measure Layout Geometry (Init & Resize Only — Zero Reads Inside rAF)
+     4. Measure Layout Geometry (Init & ResizeObserver ONLY — Zero Reads in rAF)
      ------------------------------------------------------------------------ */
   const measureGeometry = () => {
     vw = window.innerWidth || 1280;
@@ -457,26 +571,31 @@ export function initAntigravityExperience() {
 
     const headerEl = document.querySelector(".site-header");
     headerH = headerEl ? headerEl.offsetHeight || 56 : 56;
-    heroH = masthead.offsetHeight || Math.round(vh * 0.62);
 
     const scrollNow = window.scrollY || window.pageYOffset || 0;
-    const rect = showcase.getBoundingClientRect();
-    showcaseTop = rect.top + scrollNow;
-    showcaseH = showcase.offsetHeight || Math.round(vh * 2.6);
+    const heroRect = masthead.getBoundingClientRect();
+    heroW = heroRect.width || vw;
+    heroH = heroRect.height || Math.round(vh * 0.56);
+    heroPageTop = heroRect.top + scrollNow;
+    heroPageLeft = heroRect.left + (window.scrollX || window.pageXOffset || 0);
+
+    const scRect = showcase.getBoundingClientRect();
+    showcaseTop = scRect.top + scrollNow;
+    showcaseH = showcase.offsetHeight || Math.round(vh * 2.8);
     stickyH = showcaseSticky ? showcaseSticky.offsetHeight || Math.max(480, vh - headerH) : Math.max(480, vh - headerH);
 
     pinStartY = Math.max(180, showcaseTop - headerH);
+    // Straighten dramatically over the first ~84% of a viewport (0deg by y <= 0.9vh)
+    foldEndY = Math.max(pinStartY, Math.round(vh * (isMobile ? 0.8 : 0.84)));
     pinScrollable = Math.max(300, showcaseH - stickyH);
 
     rebuildDotField();
     applyScrollVisuals();
-    if (reducedMotion) {
-      renderDotWave(1 / 60);
-    }
+    renderDotWave(1 / 60, false);
   };
 
   /* ------------------------------------------------------------------------
-     5. Apply Scroll-Scrubbed Visual State (Transform, Opacity & Filter ONLY)
+     5. Apply Scroll-Scrubbed Visuals (Pure Transform + Opacity ONLY — Zero Filter/Blur)
      ------------------------------------------------------------------------ */
   const syncActiveCaption = (nextIdx) => {
     if (nextIdx === activeSlideIdx) return;
@@ -499,186 +618,258 @@ export function initAntigravityExperience() {
     });
   };
 
+  const prevStyles = {
+    heroT: "",
+    heroO: "",
+    winT: "",
+    winO: "",
+    shT: "",
+    shO: "",
+    deckT: "",
+    deckO: "",
+    slideO: ["", "", "", ""],
+    slideT: ["", "", "", ""],
+    dotT: ["", "", "", ""],
+  };
+
   const applyScrollVisuals = () => {
     const sy = smoothScrollY;
 
-    // 1. Hero smooth scrubbed exit (0 -> pinStartY)
-    const heroP = clamp01(sy / Math.max(240, pinStartY * 0.92));
+    // 1. Hero scrubbed exit (FULL strength in Full mode including OS reduce; gentle <=10px in Calm mode)
+    const heroP = clamp01(sy / Math.max(220, pinStartY * 0.95));
     if (heroCopy) {
-      if (reducedMotion) {
-        // Reduced motion still stays subtly alive: <= 10px vertical shift + clean opacity/blur fade
+      let nextHeroT;
+      let nextHeroO;
+      if (calmMode) {
         const dy = -heroP * 10;
-        const op = clamp01(1 - heroP * 0.58);
-        heroCopy.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
-        heroCopy.style.opacity = op.toFixed(3);
+        nextHeroT = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
+        nextHeroO = clamp01(1 - heroP * 0.58).toFixed(3);
       } else {
-        const dy = -heroP * (isMobile ? 36 : 56);
-        const sc = 1 - heroP * 0.045;
-        const op = clamp01(1 - heroP * 0.82);
-        heroCopy.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
-        heroCopy.style.opacity = op.toFixed(3);
+        const dy = -heroP * (isMobile ? 42 : 64);
+        const sc = 1 - heroP * 0.05;
+        nextHeroT = `translate3d(0, ${dy.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+        nextHeroO = clamp01(1 - heroP * 0.86).toFixed(3);
+      }
+      if (nextHeroT !== prevStyles.heroT) {
+        heroCopy.style.transform = nextHeroT;
+        prevStyles.heroT = nextHeroT;
+      }
+      if (nextHeroO !== prevStyles.heroO) {
+        heroCopy.style.opacity = nextHeroO;
+        prevStyles.heroO = nextHeroO;
       }
     }
 
-    // 2. Product Window 3D Rise, Flatten & Expand (0 -> pinStartY) + Release (pinP 0.94 -> 1.0)
-    const riseP = clamp01(sy / Math.max(180, pinStartY));
-    const riseEase = 1 - Math.pow(1 - riseP, 2.15);
+    // 2. Unmissable 3D Fold -> Flatten Product Window (runs at FULL strength even under OS reduce!)
+    //    Desktop: rotateX(42deg -> 0deg), scale(0.72 -> 1.0), perspective(1100px), transform-origin: center bottom
+    //    Mobile:  rotateX(32deg -> 0deg), scale(0.78 -> 1.0), perspective(1100px), transform-origin: center bottom
+    const foldP = clamp01(sy / Math.max(220, foldEndY));
+    const foldEase = 1 - Math.pow(1 - foldP, 1.85);
 
-    const pinP = clamp01((sy - pinStartY) / pinScrollable);
-    const releaseP = smoothstep(0.93, 1.0, pinP);
+    const crossfadeStartY = Math.max(pinStartY, foldEndY - 80);
+    const crossfadeRange = Math.max(300, showcaseTop + showcaseH - stickyH - crossfadeStartY);
+    const pinP = clamp01((sy - crossfadeStartY) / crossfadeRange);
+    const releaseP = smoothstep(0.94, 1.0, pinP);
 
-    if (reducedMotion) {
-      // No 3D rotateX or big translations; crisp <= 10px rise + subtle blur/opacity clear
-      const yPx = (1 - riseEase) * 10 - releaseP * 8;
-      const blurPx = (1 - riseEase) * 2.5;
-      const op = clamp01(0.76 + riseEase * 0.24 - releaseP * 0.14);
-      windowFrame.style.transform = `translate3d(0, ${yPx.toFixed(2)}px, 0)`;
-      windowFrame.style.opacity = op.toFixed(3);
-      windowFrame.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : "none";
+    let nextWinT;
+    let nextWinO;
+    let nextShO = "0";
+    let nextShT = "scale3d(1, 1, 1)";
+
+    if (calmMode) {
+      const yPx = (1 - foldEase) * 10 - releaseP * 8;
+      nextWinT = `translate3d(0, ${yPx.toFixed(2)}px, 0)`;
+      nextWinO = clamp01(0.78 + foldEase * 0.22 - releaseP * 0.14).toFixed(3);
     } else {
-      const maxRotX = isMobile ? 16 : 26;
-      const startScale = isMobile ? 0.85 : 0.78;
-      const startLiftVh = isMobile ? 6.5 : 10.5;
+      const maxRotX = isMobile ? 32 : 42;
+      const startScale = isMobile ? 0.78 : 0.72;
+      const startLiftVh = isMobile ? -4.5 : -11.5;
 
-      const rotX = (1 - riseEase) * maxRotX;
-      const scale = startScale + riseEase * (1 - startScale) - releaseP * 0.03;
-      const yVh = (1 - riseEase) * startLiftVh;
-      const releaseY = -releaseP * 22;
+      const rotX = (1 - foldEase) * maxRotX;
+      const scale = startScale + foldEase * (1 - startScale) - releaseP * 0.025;
+      const totalY = ((1 - foldEase) * startLiftVh * vh) / 100 - releaseP * 20;
 
-      windowFrame.style.transform =
-        `perspective(1400px) translate3d(0, calc(${yVh.toFixed(3)}vh + ${releaseY.toFixed(2)}px), 0) ` +
+      nextWinT =
+        `perspective(1100px) translate3d(0, ${totalY.toFixed(2)}px, 0) ` +
         `rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
-      windowFrame.style.opacity = clamp01(0.92 + riseEase * 0.08).toFixed(3);
-      windowFrame.style.filter = "none";
+      nextWinO = clamp01(0.92 + foldEase * 0.08).toFixed(3);
+
+      nextShO = clamp01((1 - foldEase * 0.62) * (1 - releaseP)).toFixed(3);
+      nextShT = `scale3d(${(0.78 + foldEase * 0.18).toFixed(3)}, 1, 1)`;
+    }
+
+    if (nextWinT !== prevStyles.winT) {
+      windowFrame.style.transform = nextWinT;
+      prevStyles.winT = nextWinT;
+    }
+    if (nextWinO !== prevStyles.winO) {
+      windowFrame.style.opacity = nextWinO;
+      prevStyles.winO = nextWinO;
+    }
+    if (windowShadow) {
+      if (nextShO !== prevStyles.shO) {
+        windowShadow.style.opacity = nextShO;
+        prevStyles.shO = nextShO;
+      }
+      if (nextShT !== prevStyles.shT) {
+        windowShadow.style.transform = nextShT;
+        prevStyles.shT = nextShT;
+      }
     }
 
     // 3. Glass Caption Deck & Progress Dots Reveal
-    const deckP = smoothstep(0.45, 0.92, riseP);
+    const deckP = smoothstep(0.42, 0.92, foldP);
     if (showcaseDeck) {
-      const deckY = reducedMotion ? (1 - deckP) * 8 : (1 - deckP) * 22;
-      const deckOp = clamp01(deckP * (1 - releaseP * 0.4));
-      showcaseDeck.style.transform = `translate3d(0, ${deckY.toFixed(2)}px, 0)`;
-      showcaseDeck.style.opacity = deckOp.toFixed(3);
+      const deckY = calmMode ? (1 - deckP) * 8 : (1 - deckP) * 24;
+      const nextDeckT = `translate3d(0, ${deckY.toFixed(2)}px, 0)`;
+      const nextDeckO = clamp01(deckP * (1 - releaseP * 0.45)).toFixed(3);
+      if (nextDeckT !== prevStyles.deckT) {
+        showcaseDeck.style.transform = nextDeckT;
+        prevStyles.deckT = nextDeckT;
+      }
+      if (nextDeckO !== prevStyles.deckO) {
+        showcaseDeck.style.opacity = nextDeckO;
+        prevStyles.deckO = nextDeckO;
+      }
     }
 
-    // 4. Scrubbed 4-Screenshot Crossfade inside the Pinned Product Window
+    // 4. Scrubbed 4-Screenshot Crossfade inside Pinned Product Window (Transform + Opacity ONLY!)
     const { weights, activeIdx } = computeSlideWeights(pinP);
     syncActiveCaption(activeIdx);
 
     for (let i = 0; i < slideEls.length; i += 1) {
       const el = slideEls[i];
       const w = weights[i] || 0;
-      el.style.opacity = w.toFixed(4);
-      if (reducedMotion) {
-        const blur = (1 - w) * 4;
-        el.style.transform = "none";
-        el.style.filter = w > 0.01 && blur > 0.1 ? `blur(${blur.toFixed(2)}px)` : "none";
-      } else {
-        const sc = 1 + (1 - w) * 0.032;
-        el.style.transform = `scale(${sc.toFixed(4)})`;
-        el.style.filter = "none";
+      const nextO = w.toFixed(3);
+      const nextT = calmMode ? "none" : `scale(${(1 + (1 - w) * 0.028).toFixed(4)})`;
+      if (nextO !== prevStyles.slideO[i]) {
+        el.style.opacity = nextO;
+        prevStyles.slideO[i] = nextO;
+      }
+      if (nextT !== prevStyles.slideT[i]) {
+        el.style.transform = nextT;
+        prevStyles.slideT[i] = nextT;
       }
       el.classList.toggle("is-active", i === activeIdx);
     }
 
-    // Scrub individual progress dot fills
+    // Scrub progress dot fills
     for (let i = 0; i < dotFills.length; i += 1) {
       const fill = dotFills[i];
       if (!fill) continue;
       const seg = SLIDE_BOUNDS[i];
       const fillP = clamp01((pinP - seg.start) / Math.max(0.01, seg.end - seg.start));
-      fill.style.transform = `scaleX(${fillP.toFixed(4)})`;
+      const nextDotT = `scaleX(${fillP.toFixed(3)})`;
+      if (nextDotT !== prevStyles.dotT[i]) {
+        fill.style.transform = nextDotT;
+        prevStyles.dotT[i] = nextDotT;
+      }
     }
   };
 
   /* ------------------------------------------------------------------------
-     6. Single Shared rAF Engine (Damped Scroll Follower + Edge Dot-Wave)
+     6. Single Shared rAF Integration (Zero Idle Loops, Zero Duplicate rAF)
      ------------------------------------------------------------------------ */
-  const tick = (now) => {
-    rafId = 0;
+  const stepFrame = ({ dt, targetScrollY: sharedTarget, smoothScrollY: sharedSmooth }) => {
+    if (isTabHidden) return false;
+
+    const prevScroll = smoothScrollY;
+    if (typeof sharedSmooth === "number") {
+      targetScrollY = sharedTarget;
+      smoothScrollY = sharedSmooth;
+    } else {
+      const alpha = calmMode ? 1 - Math.exp(-16 * dt) : 1 - Math.exp(-11 * dt);
+      const delta = targetScrollY - smoothScrollY;
+      smoothScrollY = Math.abs(delta) < 0.25 ? targetScrollY : smoothScrollY + delta * alpha;
+    }
+
+    const scrollChanged = Math.abs(smoothScrollY - prevScroll) > 0.05 || Math.abs(targetScrollY - smoothScrollY) >= 0.25;
+    if (scrollChanged && (isShowcaseVisible || isHeroVisible || smoothScrollY < showcaseTop + showcaseH + 120)) {
+      applyScrollVisuals();
+    }
+
+    // Canvas ONLY redraws when hero is in view AND (actively scrolling in hero OR cursor parting)
+    const scrollingInHero = scrollChanged && smoothScrollY < pinStartY + 120;
+    if (isHeroVisible && (canvasDirty || scrollingInHero || dotMotionEnergy > 0.01)) {
+      renderDotWave(dt, scrollingInHero);
+    }
+
+    return Math.abs(targetScrollY - smoothScrollY) >= 0.25 || (isHeroVisible && dotMotionEnergy > 0.01);
+  };
+
+  const fallbackTick = (now) => {
+    fallbackRafId = 0;
     if (isTabHidden) {
       lastFrameTime = 0;
       return;
     }
-
     const rawDt = lastFrameTime ? (now - lastFrameTime) / 1000 : 1 / 60;
     const dt = clamp(rawDt, 0.004, 0.032);
     lastFrameTime = now;
-    simTime += dt;
 
-    // Buttery damped scroll follower (~0.15 lerp at 60fps, instant snap once < 0.25px)
-    const alpha = reducedMotion ? 1 - Math.exp(-16 * dt) : 1 - Math.exp(-10.5 * dt);
-    const delta = targetScrollY - smoothScrollY;
-    if (Math.abs(delta) < 0.25) {
-      smoothScrollY = targetScrollY;
-    } else {
-      smoothScrollY += delta * alpha;
-    }
-
-    applyScrollVisuals();
-
-    const anyVisible = isHeroVisible || isShowcaseVisible;
-    if (anyVisible && !reducedMotion) {
-      renderDotWave(dt);
-    }
-
-    // Keep ticking while damped scroll is still settling OR while normal-motion halftone wave is visible
-    const scrollSettled = Math.abs(targetScrollY - smoothScrollY) < 0.25;
-    if (!scrollSettled || (anyVisible && !reducedMotion)) {
-      rafId = window.requestAnimationFrame(tick);
+    const keepGoing = stepFrame({ dt });
+    if (keepGoing) {
+      fallbackRafId = window.requestAnimationFrame(fallbackTick);
     } else {
       lastFrameTime = 0;
     }
   };
 
-  const ensureLoop = () => {
-    if (rafId || isTabHidden) return;
-    lastFrameTime = 0;
-    rafId = window.requestAnimationFrame(tick);
+  const wakeLoop = () => {
+    if (isTabHidden) return;
+    if (usingSharedLoop && typeof Story.wakeSharedLoop === "function") {
+      Story.wakeSharedLoop();
+      return;
+    }
+    if (!fallbackRafId) {
+      lastFrameTime = 0;
+      fallbackRafId = window.requestAnimationFrame(fallbackTick);
+    }
   };
 
-  const stopLoop = () => {
-    if (rafId) {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
-    }
-    lastFrameTime = 0;
-  };
+  // Subscribe to story.js's single shared rAF loop when available (1 rAF loop total!)
+  let unregisterShared = null;
+  if (typeof Story.registerFrameConsumer === "function") {
+    usingSharedLoop = true;
+    unregisterShared = Story.registerFrameConsumer(stepFrame);
+  }
 
   /* ------------------------------------------------------------------------
-     7. Event Listeners: Passive Scroll, Pointer Parting, Progress Dots, Gallery Jump
+     7. Passive Scroll, Hero Pointer Parting, Progress Dots & Gallery Navigation
      ------------------------------------------------------------------------ */
   const onScroll = () => {
     targetScrollY = window.scrollY || window.pageYOffset || 0;
-    ensureLoop();
+    wakeLoop();
   };
   window.addEventListener("scroll", onScroll, { passive: true });
 
-  const onPointerMove = (event) => {
-    if (reducedMotion || !finePointer || event.pointerType === "touch") return;
+  const onMastheadPointerMove = (event) => {
+    if (calmMode || osReduced || !finePointer || event.pointerType === "touch" || !isHeroVisible) return;
+    const sx = window.scrollX || window.pageXOffset || 0;
+    const sy = window.scrollY || window.pageYOffset || 0;
+    ptrHeroX = event.clientX + sx - heroPageLeft;
+    ptrHeroY = event.clientY + sy - heroPageTop;
     ptrActive = true;
-    ptrX = event.clientX;
-    ptrY = event.clientY;
-    if (isHeroVisible || isShowcaseVisible) {
-      ensureLoop();
-    }
+    canvasDirty = true;
+    wakeLoop();
   };
 
-  const onPointerLeave = () => {
+  const onMastheadPointerLeave = () => {
     ptrActive = false;
   };
 
-  document.addEventListener("pointermove", onPointerMove, { passive: true });
-  document.addEventListener("pointerleave", onPointerLeave, { passive: true });
+  masthead.addEventListener("pointermove", onMastheadPointerMove, { passive: true });
+  masthead.addEventListener("pointerleave", onMastheadPointerLeave, { passive: true });
 
-  // Interactive progress dots: jump smoothly to exact runway position for each screenshot
   const jumpToShowcaseSlide = (idx) => {
     const seg = SLIDE_BOUNDS[clamp(idx, 0, SLIDE_BOUNDS.length - 1)];
     if (!seg) return;
-    const targetY = Math.round(pinStartY + seg.center * pinScrollable);
+    const crossfadeStartY = Math.max(pinStartY, foldEndY - 80);
+    const crossfadeRange = Math.max(300, showcaseTop + showcaseH - stickyH - crossfadeStartY);
+    const targetY = Math.round(crossfadeStartY + seg.center * crossfadeRange);
     window.scrollTo({
       top: targetY,
-      behavior: reducedMotion ? "auto" : "smooth",
+      behavior: calmMode || osReduced ? "auto" : "smooth",
     });
   };
 
@@ -708,30 +899,31 @@ export function initAntigravityExperience() {
     });
   }
 
-  // Caption CTA buttons jump straight into Selected Work gallery slide
   showcase.querySelectorAll("[data-showcase-goto]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const slideIdx = Number.parseInt(btn.getAttribute("data-showcase-goto") || "0", 10);
-      if (!Number.isNaN(slideIdx)) {
-        goToSlide(slideIdx, { scrollToSection: true, announce: true });
+      if (!Number.isNaN(slideIdx) && typeof Story.goToSlide === "function") {
+        Story.goToSlide(slideIdx, { scrollToSection: true, announce: true });
       }
     });
   });
 
-  // Pause idle canvas loop when both hero and showcase are off-screen
+  // Gate hero canvas strictly to when #masthead is visible
   let io = null;
   if (typeof IntersectionObserver === "function") {
     io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.target === masthead) isHeroVisible = entry.isIntersecting;
-          if (entry.target === showcase) isShowcaseVisible = entry.isIntersecting;
-        }
-        if ((isHeroVisible || isShowcaseVisible) && !reducedMotion) {
-          ensureLoop();
+          if (entry.target === masthead) {
+            isHeroVisible = entry.isIntersecting;
+            if (isHeroVisible) canvasDirty = true;
+          }
+          if (entry.target === showcase) {
+            isShowcaseVisible = entry.isIntersecting;
+          }
         }
       },
-      { rootMargin: "120px 0px", threshold: 0 }
+      { rootMargin: "80px 0px", threshold: 0 }
     );
     io.observe(masthead);
     io.observe(showcase);
@@ -739,15 +931,18 @@ export function initAntigravityExperience() {
 
   const onVisibilityChange = () => {
     isTabHidden = Boolean(document.hidden);
-    if (isTabHidden) {
-      stopLoop();
-    } else if (isHeroVisible || isShowcaseVisible) {
-      ensureLoop();
+    if (isTabHidden && fallbackRafId) {
+      window.cancelAnimationFrame(fallbackRafId);
+      fallbackRafId = 0;
+      lastFrameTime = 0;
+    } else if (!isTabHidden) {
+      canvasDirty = true;
+      wakeLoop();
     }
   };
   document.addEventListener("visibilitychange", onVisibilityChange);
 
-  // ResizeObserver (debounced to rAF)
+  // Debounced ResizeObserver
   let resizeRaf = 0;
   const scheduleMeasure = () => {
     if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
@@ -766,7 +961,16 @@ export function initAntigravityExperience() {
     window.addEventListener("resize", scheduleMeasure, { passive: true });
   }
 
-  // React to EN/AR lang/dir and Light/Dark theme toggles automatically
+  // React to EN/AR lang/dir, Light/Dark theme, and Full/Calm motion toggles
+  const onMotionChange = (event) => {
+    const next = event && event.detail ? event.detail.motion || event.detail.mode : getCurrentMotionMode();
+    calmMode = next === "calm";
+    canvasDirty = true;
+    applyScrollVisuals();
+    renderDotWave(1 / 60, false);
+  };
+  window.addEventListener("portfolio:motionchange", onMotionChange);
+
   let lastLang = getDocLang();
   let lastDir = document.documentElement.dir || "ltr";
   let lastTheme = document.documentElement.dataset.theme || "light";
@@ -784,7 +988,7 @@ export function initAntigravityExperience() {
     if (nextTheme !== lastTheme) {
       lastTheme = nextTheme;
       syncDotColors();
-      if (reducedMotion) renderDotWave(1 / 60);
+      renderDotWave(1 / 60, false);
     }
   });
   docObserver.observe(document.documentElement, {
@@ -792,19 +996,12 @@ export function initAntigravityExperience() {
     attributeFilter: ["lang", "dir", "data-theme"],
   });
 
-  // React live to reduced-motion / pointer changes
   const reducedMq = window.matchMedia ? window.matchMedia(REDUCED_MOTION_MQ) : null;
   const fineMq = window.matchMedia ? window.matchMedia(FINE_POINTER_MQ) : null;
   const syncCapabilities = () => {
-    reducedMotion = isReducedMotion();
+    osReduced = isOsReducedMotion();
     finePointer = isFinePointer();
-    applyScrollVisuals();
-    if (reducedMotion) {
-      stopLoop();
-      renderDotWave(1 / 60);
-    } else if (isHeroVisible || isShowcaseVisible) {
-      ensureLoop();
-    }
+    scheduleMeasure();
   };
   if (reducedMq && typeof reducedMq.addEventListener === "function") {
     reducedMq.addEventListener("change", syncCapabilities);
@@ -823,10 +1020,6 @@ export function initAntigravityExperience() {
     document.fonts.ready.then(scheduleMeasure);
   }
 
-  if (!reducedMotion) {
-    ensureLoop();
-  }
-
   return {
     refresh: () => {
       syncDotColors();
@@ -834,14 +1027,17 @@ export function initAntigravityExperience() {
       scheduleMeasure();
     },
     destroy: () => {
-      stopLoop();
+      if (unregisterShared) unregisterShared();
+      if (fallbackRafId) window.cancelAnimationFrame(fallbackRafId);
       if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
       if (io) io.disconnect();
       if (ro) ro.disconnect();
       docObserver.disconnect();
+      motionToggle.destroy();
       window.removeEventListener("scroll", onScroll);
-      document.removeEventListener("pointermove", onPointerMove);
-      document.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("portfolio:motionchange", onMotionChange);
+      masthead.removeEventListener("pointermove", onMastheadPointerMove);
+      masthead.removeEventListener("pointerleave", onMastheadPointerLeave);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       if (reducedMq && typeof reducedMq.removeEventListener === "function") {
         reducedMq.removeEventListener("change", syncCapabilities);

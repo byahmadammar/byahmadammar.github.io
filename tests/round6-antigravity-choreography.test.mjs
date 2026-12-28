@@ -138,7 +138,7 @@ export async function runRound6AntigravityChoreographyTests(repoRoot, distDir) {
     const baseCss = fs.readFileSync(path.join(distDir, "styles/base.css"), "utf8");
     const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
 
-    assert.match(mainJs, /["']\.\/antigravity\.js["']/, "main.js must import ./antigravity.js");
+    assert.match(mainJs, /["']\.\/antigravity\.js(?:\?v=[a-f0-9]+)?["']/, "main.js must import ./antigravity.js");
     assert.equal(/ag-obj--(project|token|shard)/.test(agJs) || /ag-obj--(project|token|shard)/.test(indexHtml), false, "Floating hero chips/shards must stay removed");
     assert.match(indexHtml, /<canvas\b[^>]*id="antigravity-stage"/, "index.html must mount halftone dot-wave <canvas id=\"antigravity-stage\">");
     assert.match(indexHtml, /<section\b[^>]*id="showcase"/, "index.html must include #showcase pinned 3D product-window scene");
@@ -161,6 +161,46 @@ export async function runRound6AntigravityChoreographyTests(repoRoot, distDir) {
     assert.match(agJs, /visibilitychange/, "antigravity.js must pause on hidden tab via visibilitychange");
     assert.equal(/\bstyle\s*=\s*["']/i.test(agJs), false, "antigravity.js must remain strict-CSP safe");
     assert.equal(/transition-duration:\s*0\.01ms\s*!important/.test(baseCss), false, "prefers-reduced-motion must keep crossfades alive rather than killing all transitions to 0.01ms");
+  });
+
+  add("Round 9 60fps anti-lag rules, single shared rAF loop, #motion-toggle default='full', and ahmedtechno.info origin", () => {
+    const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+    const cname = fs.readFileSync(path.join(distDir, "CNAME"), "utf8").trim();
+    const ogSvg = fs.readFileSync(path.join(distDir, "assets/og-card.svg"), "utf8");
+
+    assert.equal(cname, "ahmedtechno.info", "dist/CNAME must equal ahmedtechno.info");
+    assert.match(indexHtml, /<link\s+rel="canonical"\s+href="https:\/\/ahmedtechno\.info\/"/i);
+    assert.match(indexHtml, /<meta\s+property="og:url"\s+content="https:\/\/ahmedtechno\.info\/"/i);
+    assert.ok(ogSvg.includes("ahmedtechno.info") && !ogSvg.includes("byahmadammar.github.io"), "og-card.svg must display ahmedtechno.info");
+    assert.ok(indexHtml.includes("https://github.com/byahmadammar"), "GitHub profile links must remain intact");
+
+    // Header #motion-toggle button & pre-paint default 'full'
+    assert.match(
+      indexHtml,
+      /<button\b[^>]*type="button"[^>]*id="motion-toggle"|<button\b[^>]*id="motion-toggle"[^>]*type="button"/i,
+      "index.html must mount <button type=\"button\" id=\"motion-toggle\">"
+    );
+    const bootstrapJs = fs.readFileSync(path.join(distDir, "scripts/bootstrap.js"), "utf8");
+    assert.match(bootstrapJs, /dataset\.motion/, "bootstrap.js must set root.dataset.motion pre-paint");
+
+    // Single shared rAF loop across story.js, antigravity.js, and pointer.js
+    const storyJs = fs.readFileSync(path.join(distDir, "scripts/story.js"), "utf8");
+    const agJs = fs.readFileSync(path.join(distDir, "scripts/antigravity.js"), "utf8");
+    const pointerJs = fs.readFileSync(path.join(distDir, "scripts/pointer.js"), "utf8");
+    assert.match(storyJs, /export\s+function\s+registerFrameConsumer/, "story.js must export registerFrameConsumer");
+    assert.match(agJs, /registerFrameConsumer/, "antigravity.js must subscribe to registerFrameConsumer");
+    assert.match(pointerJs, /registerFrameConsumer/, "pointer.js must subscribe to registerFrameConsumer");
+
+    // Anti-lag: zero filter:blur() in JS/CSS and zero backdrop-filter on cards/sections
+    for (const cssFile of ["tokens.css", "base.css", "layout.css", "components.css", "rtl.css"]) {
+      const css = fs.readFileSync(path.join(distDir, "styles", cssFile), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+      assert.equal(/filter\s*:\s*blur\(/i.test(css), false, `${cssFile} must not animate or apply filter: blur()`);
+      assert.equal(/backdrop-filter\s*:/i.test(css), false, `${cssFile} must not use expensive backdrop-filter`);
+    }
+    for (const jsFile of ["story.js", "antigravity.js", "pointer.js"]) {
+      const js = fs.readFileSync(path.join(distDir, "scripts", jsFile), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+      assert.equal(/blur\s*\(/i.test(js), false, `${jsFile} must not animate filter blur()`);
+    }
   });
 
   return tests;

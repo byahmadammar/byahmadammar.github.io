@@ -157,6 +157,6 @@
   <!-- Footer Strip -->
   <line x1="44" y1="494" x2="1156" y2="494" stroke="#172D56" stroke-width="1"/>
   <rect x="96" y="534" width="8" height="8" fill="#0096FD"/>
-  <text x="116" y="544" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="20" font-weight="500" fill="#F4F8FF">byahmadammar.github.io</text>
+  <text x="116" y="544" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="20" font-weight="500" fill="#F4F8FF">ahmedtechno.info</text>
   <text x="1108" y="544" text-anchor="end" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#90A9CE">github.com/byahmadammar</text>
 </svg>

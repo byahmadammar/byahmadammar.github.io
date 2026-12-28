@@ -1149,16 +1149,41 @@ function initPortfolio() {
     });
   }
 
-  // Deterministic active section highlight in desktop nav (always marks Links at #contact/footer, clears at top)
+  // Deterministic active section highlight in desktop nav (ZERO layout reads during scroll!)
   const navLinks = Array.from(document.querySelectorAll(".site-nav .nav-link"));
   if (navLinks.length > 0) {
     const trackedSections = navLinks
       .map((link) => {
         const id = (link.getAttribute("href") || "").replace(/^#/, "");
         const el = id ? document.getElementById(id) : null;
-        return el ? { id, link, el } : null;
+        return el ? { id, link, el, docTop: 0, docBottom: 0 } : null;
       })
       .filter(Boolean);
+
+    let cachedNavVh = window.innerHeight || 800;
+    let cachedNavDocH = document.documentElement.scrollHeight || cachedNavVh;
+    let cachedNavHeaderH = 56;
+
+    const getDocTop = (el) => {
+      let top = 0;
+      let node = el;
+      while (node && node !== document.body && node !== document.documentElement) {
+        top += node.offsetTop || 0;
+        node = node.offsetParent;
+      }
+      return top;
+    };
+
+    const cacheNavOffsets = () => {
+      cachedNavVh = window.innerHeight || 800;
+      cachedNavDocH = document.documentElement.scrollHeight || cachedNavVh;
+      const hdr = document.querySelector(".site-header");
+      cachedNavHeaderH = hdr ? hdr.offsetHeight || 56 : 56;
+      for (const item of trackedSections) {
+        item.docTop = getDocTop(item.el);
+        item.docBottom = item.docTop + (item.el.offsetHeight || 0);
+      }
+    };
 
     let lastActiveId = "";
     const applyActiveNav = (nextId) => {
@@ -1171,49 +1196,60 @@ function initPortfolio() {
 
     const syncActiveNav = () => {
       const scrollY = window.scrollY || window.pageYOffset || 0;
-      const vh = window.innerHeight || 800;
-      const docH = document.documentElement.scrollHeight || vh;
-      const headerH = document.querySelector(".site-header")?.getBoundingClientRect().height || 56;
+      const vh = cachedNavVh;
+      const docH = cachedNavDocH;
+      const headerH = cachedNavHeaderH;
 
       if (scrollY <= 64 || trackedSections.length === 0) {
         applyActiveNav("");
         return;
       }
 
-      // Near bottom of document or #contact clearly in view -> highlight last nav item ("Links" / #contact)
       const lastSection = trackedSections[trackedSections.length - 1];
-      const lastRect = lastSection.el.getBoundingClientRect();
+      const lastTop = lastSection.docTop - scrollY;
+      const lastBottom = lastSection.docBottom - scrollY;
       if (
         scrollY + vh >= docH - 24 ||
-        (lastRect.top <= vh * 0.62 && lastRect.bottom > headerH)
+        (lastTop <= vh * 0.62 && lastBottom > headerH)
       ) {
         applyActiveNav(lastSection.id);
         return;
       }
 
-      // Otherwise pick the deepest section whose top has crossed the upper reading probe (32% vh)
       const probeY = headerH + vh * 0.30;
       let activeId = "";
       for (const item of trackedSections) {
-        const rect = item.el.getBoundingClientRect();
-        if (rect.top <= probeY) {
+        if (item.docTop - scrollY <= probeY) {
           activeId = item.id;
         }
       }
       applyActiveNav(activeId);
     };
 
-    let navSpyRaf = 0;
-    const scheduleNavSync = () => {
-      if (navSpyRaf) return;
-      navSpyRaf = window.requestAnimationFrame(() => {
-        navSpyRaf = 0;
+    let navResizeTimer = 0;
+    const onNavResize = () => {
+      window.clearTimeout(navResizeTimer);
+      navResizeTimer = window.setTimeout(() => {
+        cacheNavOffsets();
         syncActiveNav();
-      });
+      }, 90);
     };
 
-    window.addEventListener("scroll", scheduleNavSync, { passive: true });
-    window.addEventListener("resize", scheduleNavSync, { passive: true });
+    window.addEventListener("scroll", syncActiveNav, { passive: true });
+    window.addEventListener("resize", onNavResize, { passive: true });
+    window.addEventListener("portfolio:motionchange", () => {
+      window.setTimeout(() => {
+        cacheNavOffsets();
+        syncActiveNav();
+      }, 60);
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        cacheNavOffsets();
+        syncActiveNav();
+      });
+    }
+    cacheNavOffsets();
     syncActiveNav();
   }
 

@@ -2630,11 +2630,11 @@ html.has-motion .footer-monogram-mark svg path:nth-of-type(2) {
   transition: transform 420ms var(--ease-spring);
 }
 
-html.has-motion .site-footer.is-footer-visible .footer-monogram-mark svg path:nth-of-type(2) {
+html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .site-footer.is-footer-visible .footer-monogram-mark svg path:nth-of-type(2) {
   animation: agShardFloat 2.8s var(--ease-ambient) infinite;
 }
 
-html.has-motion .footer-monogram:hover .footer-monogram-mark svg path:nth-of-type(2) {
+html.has-motion:not([data-motion="calm"]) .footer-monogram:hover .footer-monogram-mark svg path:nth-of-type(2) {
   transform: translate3d(calc(var(--dir-sign) * 2.5px), -6px, 0) rotate(5deg);
 }
 
@@ -2665,7 +2665,7 @@ html.has-motion .footer-monogram:hover .footer-monogram-mark svg path:nth-of-typ
   padding-inline: var(--space-sm);
   border: var(--rule-hair) solid var(--border);
   border-radius: var(--radius-sm);
-  background-color: var(--surface);
+  background-color: var(--glass-bg-strong);
   color: var(--ink-primary);
   text-decoration: none;
   overflow: clip;
@@ -2708,20 +2708,22 @@ html.has-motion .footer-monogram:hover .footer-monogram-mark svg path:nth-of-typ
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .oss-entry:hover,
-  html.has-motion .oss-entry.is-revealed:hover,
-  a.contact-row:hover,
-  html.has-motion a.contact-row.is-revealed:hover,
-  a.contact-row:hover .contact-row-label,
-  a.contact-row:hover .contact-row-arrow,
-  .footer-monogram,
-  .footer-monogram-mark svg path:nth-of-type(2),
-  .footer-rocket,
-  .footer-rocket-icon {
+  .footer-monogram-mark svg path:nth-of-type(2) {
     animation: none !important;
-    transform: none !important;
-    scale: 1 !important;
   }
+}
+
+[data-motion="calm"] .oss-entry:hover,
+[data-motion="calm"] a.contact-row:hover,
+[data-motion="calm"] a.contact-row:hover .contact-row-label,
+[data-motion="calm"] a.contact-row:hover .contact-row-arrow,
+[data-motion="calm"] .footer-monogram,
+[data-motion="calm"] .footer-monogram-mark svg path:nth-of-type(2),
+[data-motion="calm"] .footer-rocket,
+[data-motion="calm"] .footer-rocket-icon {
+  animation: none !important;
+  transform: none !important;
+  scale: 1 !important;
 }
 
 

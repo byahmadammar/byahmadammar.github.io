@@ -18,9 +18,7 @@
   inset-block-start: 0;
   z-index: var(--z-sticky-nav);
   block-size: var(--header-height);
-  background-color: var(--header-bg);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background-color: var(--canvas);
   border-block-end: var(--rule-hair) solid var(--border);
   color: var(--ink-primary);
   transition:
@@ -298,7 +296,9 @@
 /* Mobile Navigation Drawer */
 .mobile-drawer-backdrop {
   position: fixed;
-  inset: 0;
+  inset-block-start: var(--header-height);
+  inset-block-end: 0;
+  inset-inline: 0;
   z-index: var(--z-drawer);
   background-color: var(--scrim);
 }
@@ -310,6 +310,7 @@
   z-index: calc(var(--z-drawer) + 1);
   background-color: var(--canvas);
   border-block-end: var(--rule-hair) solid var(--border-strong);
+  box-shadow: var(--glass-shadow);
   padding-block: var(--space-md);
   padding-inline: var(--container-pad);
 }
@@ -388,6 +389,7 @@ html.has-motion:not(.is-reduced-motion) .masthead.is-hero-animated .hero-word {
   z-index: 1;
   padding-block: var(--section-gap);
   border-block-end: 0;
+  contain: layout style;
 }
 
 .section--sky-scene,
@@ -520,19 +522,8 @@ html.has-motion:not(.is-reduced-motion) .masthead.is-hero-animated .hero-word {
   border: var(--rule-hair) solid var(--glass-dark-border);
   box-shadow: var(--glass-dark-highlight), var(--glass-dark-shadow);
   overflow: clip;
-  transform-origin: center top;
-}
-
-html.has-motion:not(.is-reduced-motion) .gallery-glass-shell {
-  transform: translate3d(0, calc((1 - var(--gallery-enter-p)) * 46px), 0)
-    scale(calc(0.90 + var(--gallery-enter-p) * 0.10));
-  opacity: calc(0.56 + var(--gallery-enter-p) * 0.44);
-  will-change: transform, opacity;
-}
-
-html.has-motion.is-reduced-motion .gallery-glass-shell {
-  transform: translate3d(0, calc((1 - var(--gallery-enter-p)) * 10px), 0);
-  opacity: calc(0.62 + var(--gallery-enter-p) * 0.38);
+  transform-origin: center bottom;
+  contain: layout paint;
 }
 
 .gallery-chrome {
@@ -541,7 +532,7 @@ html.has-motion.is-reduced-motion .gallery-glass-shell {
   gap: var(--space-2xs);
 }
 
-/* Native Touch-Swipe Filmstrip Mode (Mobile / Tablet / Reduced Motion) */
+/* Native Touch-Swipe Filmstrip Mode (Mobile / Tablet / Calm Motion) */
 .case-rail {
   position: relative;
   overflow-x: auto;
@@ -582,6 +573,7 @@ html.has-motion.is-reduced-motion .gallery-glass-shell {
   border-radius: var(--glass-radius-sm);
   background-color: var(--surface);
   overflow: clip;
+  contain: layout paint;
   transition:
     border-color var(--dur-short) var(--ease-out),
     background-color var(--dur-short) var(--ease-out),
@@ -805,7 +797,6 @@ html.has-motion.is-reduced-motion .gallery-glass-shell {
       calc((100% - var(--container-max)) / 2 + var(--container-pad))
     );
     padding-block: 2px;
-    transform: translate3d(calc(var(--track-x) * var(--dir-sign) * -1), 0, 0);
     will-change: transform;
   }
 
@@ -816,14 +807,7 @@ html.has-motion.is-reduced-motion .gallery-glass-shell {
     overflow: hidden;
     justify-content: center;
     padding: clamp(14px, 1.8vh, 24px) clamp(18px, 2.2vw, 28px);
-    opacity: calc(1 - var(--slide-abs) * 0.44);
-    transform:
-      perspective(1400px)
-      translate3d(0, calc(var(--slide-abs) * 14px), 0)
-      rotateY(calc(var(--slide-offset) * var(--dir-sign) * -3.2deg))
-      scale(calc(1 - var(--slide-abs) * 0.055));
     transform-origin: center center;
-    will-change: transform, opacity;
   }
 
   html.has-motion .gallery-runway.is-sticky-gallery .case-slide::before {
@@ -835,23 +819,17 @@ html.has-motion.is-reduced-motion .gallery-glass-shell {
     max-block-size: calc(var(--gallery-slide-max-h) - 28px);
     overflow-y: auto;
     scrollbar-width: thin;
-    transform: translate3d(calc(var(--slide-offset) * var(--dir-sign) * 12px), 0, 0);
-    will-change: transform;
   }
 
   html.has-motion .gallery-runway.is-sticky-gallery .case-artifact-col {
     gap: clamp(6px, 0.9vh, 10px);
     min-block-size: 0;
-    transform: translate3d(calc(var(--slide-offset) * var(--dir-sign) * -8px), 0, 0);
-    will-change: transform;
   }
 
   html.has-motion .gallery-runway.is-sticky-gallery .case-slide .artifact-shot-img {
     max-block-size: min(350px, calc(var(--gallery-slide-max-h) - 122px));
     object-fit: contain;
     background-color: var(--obsidian-muted);
-    transform: scale(1.035) translate3d(calc(var(--slide-offset) * -14px * var(--dir-sign)), 0, 0);
-    will-change: transform;
   }
 
   html.has-motion .gallery-runway.is-sticky-gallery .case-slide .specimen-pre {
@@ -1048,6 +1026,7 @@ html.has-motion.is-reduced-motion .gallery-glass-shell {
   background-color: transparent;
   color: var(--ink-tertiary);
   overflow: clip;
+  contain: layout paint;
 }
 
 .footer-wordmark-wrap {
@@ -1082,6 +1061,9 @@ html.has-motion.is-reduced-motion .gallery-glass-shell {
   text-shadow: var(--wordmark-shadow);
   user-select: none;
   opacity: calc(0.36 + var(--footer-levitate-p) * 0.64);
+}
+
+.footer-wordmark.is-scrubbing {
   will-change: opacity;
 }
 
@@ -1102,6 +1084,10 @@ html.has-motion.is-reduced-motion .gallery-glass-shell {
 .wordmark-glyph {
   display: inline-block;
   transform: translate3d(0, var(--glyph-y), 0) rotate(var(--glyph-rot));
+}
+
+.footer-wordmark.is-scrubbing .wordmark-glyph,
+.footer-wordmark.is-levitating .wordmark-glyph {
   will-change: transform;
 }
 
@@ -1109,7 +1095,7 @@ html.has-motion.is-reduced-motion .gallery-glass-shell {
   color: var(--accent);
 }
 
-html.has-motion:not(.is-reduced-motion) .footer-wordmark.is-levitating .wordmark-glyph {
+html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .footer-wordmark.is-levitating .wordmark-glyph {
   animation: wordmarkBob 3.2s var(--ease-ambient) var(--glyph-bob-delay) infinite;
 }
 
@@ -1176,8 +1162,6 @@ html.has-motion:not(.is-reduced-motion) .footer-wordmark.is-levitating .wordmark
   padding: var(--space-xl);
   border-radius: var(--glass-radius);
   background-color: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
   border: var(--rule-hair) solid var(--glass-border);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   display: flex;
@@ -1203,99 +1187,56 @@ html.has-motion:not(.is-reduced-motion) .footer-wordmark.is-levitating .wordmark
 }
 
 /* ==========================================================================
-   10. Round 7 Scroll-Scrubbed Antigravity Scenes — Frosted Glass Cards,
-       Per-Word Blur/Opacity Headline Reveals & Staggered Scrubbed Rows
+   10. Round 9 60fps Scroll-Scrubbed Antigravity Scenes — Zero Backdrop-Blur,
+       3D Perspective Card Fold-Ins, Word-Mask Reveals & Staggered Rows
    ========================================================================== */
 
-/* Large Rounded Frosted-Glass Scene Cards (Archive, Open Source, Contact) */
+/* Large Rounded Glass Scene Cards (Near-Opaque Glass, Zero backdrop-filter, Paint Contained) */
 .glass-scene-card {
   position: relative;
   border-radius: var(--glass-radius);
   padding: clamp(20px, 3vw, 34px);
   background-color: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
   border: var(--rule-hair) solid var(--glass-border);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
   overflow: clip;
   transform-origin: center top;
+  contain: layout paint;
 }
 
 .glass-scene-card--contact {
   padding: clamp(16px, 2.4vw, 28px);
 }
 
-html.has-motion:not(.is-reduced-motion) .glass-scene-card {
-  transform: translate3d(0, calc((1 - var(--card-p)) * 44px), 0)
-    scale(calc(0.91 + var(--card-p) * 0.09));
-  opacity: calc(0.42 + var(--card-p) * 0.58);
-  will-change: transform, opacity;
-}
-
-html.has-motion.is-reduced-motion .glass-scene-card {
-  transform: translate3d(0, calc((1 - var(--card-p)) * 10px), 0);
-  opacity: calc(0.55 + var(--card-p) * 0.45);
-}
-
-.glass-scene-card.is-focus-locked,
 .glass-scene-card:focus-within {
   opacity: 1;
 }
 
-/* Per-Word Scroll-Scrubbed Headline Reveals (Dim & Blurred -> Crisp Solid, Reversible) */
-html.has-motion .scrub-word {
+/* Antigravity Word-Mask Headline Reveals (ZERO filter/blur! Pure GPU transform + opacity) */
+.scrub-word-mask {
   display: inline-block;
-  opacity: calc(0.16 + var(--word-p) * 0.84);
-  filter: blur(calc((1 - var(--word-p)) * 7px));
-  transform: translate3d(0, calc((1 - var(--word-p)) * 16px), 0);
-  will-change: opacity, filter, transform;
+  overflow: clip;
+  vertical-align: bottom;
+  padding-block: 0.1em 0.18em;
+  margin-block: -0.1em -0.18em;
 }
 
-html.has-motion.is-reduced-motion .scrub-word {
-  opacity: calc(0.35 + var(--word-p) * 0.65);
-  filter: blur(calc((1 - var(--word-p)) * 3.5px));
-  transform: translate3d(0, calc((1 - var(--word-p)) * 7px), 0);
+.scrub-word {
+  display: inline-block;
+  transform-origin: 0% 100%;
 }
 
-/* Scroll-Scrubbed Staggered Rows Inside Frosted-Glass Scene Cards */
-html.has-motion:not(.is-reduced-motion) .accordion-row[data-scrub-row] {
-  opacity: calc(0.18 + var(--row-p) * 0.82);
-  transform: translate3d(
-      calc((1 - var(--row-p)) * var(--row-sign) * var(--dir-sign) * 24px),
-      calc((1 - var(--row-p)) * 18px),
-      0
-    )
-    scale(calc(0.965 + var(--row-p) * 0.035));
-  will-change: transform, opacity;
+[dir="rtl"] .scrub-word {
+  transform-origin: 100% 100%;
 }
 
-html.has-motion:not(.is-reduced-motion) .oss-entry[data-scrub-row] {
-  opacity: calc(0.18 + var(--row-p) * 0.82);
-  transform: translate3d(0, calc((1 - var(--row-p)) * 26px), 0)
-    scale(calc(0.955 + var(--row-p) * 0.045));
-  will-change: transform, opacity;
-}
-
-html.has-motion:not(.is-reduced-motion) a.contact-row[data-scrub-row] {
-  opacity: calc(0.24 + var(--row-p) * 0.76);
-  transform: translate3d(0, calc((1 - var(--row-p)) * 22px), 0)
-    scale(calc(0.96 + var(--row-p) * 0.04));
-  will-change: transform, opacity;
-}
-
-html.has-motion.is-reduced-motion [data-scrub-row] {
-  opacity: calc(0.42 + var(--row-p) * 0.58);
-  transform: translate3d(0, calc((1 - var(--row-p)) * 9px), 0);
-}
-
-[data-scrub-row].is-focus-locked,
 [data-scrub-row]:focus-within {
   opacity: 1;
 }
 
 /* Mobile Touch-Swipe Active Slide Spring Pop */
 @media (max-width: 959px) {
-  html.has-motion:not(.is-reduced-motion) .case-slide {
+  html.has-motion:not([data-motion="calm"]) .case-slide {
     transform: scale(0.975);
     opacity: 0.86;
     transition:
@@ -1305,20 +1246,25 @@ html.has-motion.is-reduced-motion [data-scrub-row] {
       background-color var(--dur-short) var(--ease-out);
   }
 
-  html.has-motion:not(.is-reduced-motion) .case-slide.is-active-slide {
+  html.has-motion:not([data-motion="calm"]) .case-slide.is-active-slide {
     transform: scale(1);
     opacity: 1;
   }
 }
 
-/* Reduced Motion: Keep Gentle Opacity/Blur Crossfades & <12px Lifts; Remove 3D & Idle Loops */
+/* OS prefers-reduced-motion: ONLY stop autoplay/idle loops (scroll-linked choreography stays FULL!) */
 @media (prefers-reduced-motion: reduce) {
-  .case-prose-col,
-  .case-artifact-col {
-    transform: none !important;
-  }
-
   .footer-wordmark.is-levitating .wordmark-glyph {
     animation: none !important;
   }
+}
+
+/* Explicit User Calm Mode: remove 3D & idle loops */
+[data-motion="calm"] .case-prose-col,
+[data-motion="calm"] .case-artifact-col {
+  transform: none !important;
+}
+
+[data-motion="calm"] .footer-wordmark.is-levitating .wordmark-glyph {
+  animation: none !important;
 }

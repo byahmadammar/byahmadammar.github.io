@@ -1,15 +1,18 @@
 /**
- * Round 7 Unified Scroll-Scrubbed Antigravity Choreography Engine
- * - One shared passive scroll reader + self-stopping damped rAF follower (~0.11 follow rate, 0% idle CPU).
- * - Continuously scroll-scrubbed (reversible in both directions) across Desktop (1440x900) and Mobile (390x844):
- *   1. Projects glass theater arrival (scale 0.90 -> 1 + lift) + sticky horizontal glide & touch swipe.
- *   2. Per-word scroll-scrubbed section headline reveals (dim/blurred -> solid, Arabic cursive-safe).
- *   3. Large rounded frosted-glass cards (Archive, Open Source, Contact) + staggered scroll-scrubbed rows.
- *   4. Giant levitating "Ahmed Ammar" / "أحمد عمار" footer wordmark (per-letter EN, whole-word AR) + zero-G bob.
- *   5. Playful footer AA monogram hop & rocket back-to-top launcher.
- * - prefers-reduced-motion: reduce keeps smooth opacity/blur crossfades and gentle (<12px) lifts
- *   while removing big translations, 3D tilt, and idle bobbing.
- * - Strictly CSP-compliant (CSSOM setProperty only, zero inline style attributes), RTL-mirrored, IO-gated.
+ * Round 9 Ultra-Fast 60fps Single-rAF Scroll-Scrubbed Choreography Engine
+ * - ONE shared requestAnimationFrame loop across story.js, antigravity.js, and pointer.js
+ *   via registerFrameConsumer() + wakeSharedLoop() (0% idle CPU).
+ * - ZERO layout reads inside scroll or rAF (all element docTops cached on init/resize/render).
+ * - ZERO inherited CSS custom-property mutations per frame: writes ONLY direct non-inherited
+ *   compositor properties (el.style.transform & el.style.opacity) with dirty-checking on exact
+ *   target leaf elements -> avoids Blink UpdateLayoutTree subtree recalcs (~10x faster under 4x CPU throttle!).
+ * - Scroll-LINKED choreography runs at FULL strength for everyone (including OS prefers-reduced-motion: reduce):
+ *   1. Projects dark glass theater 3D fold-in (rotateX 16deg -> 0deg, scale 0.90 -> 1) + sticky horizontal glide & touch swipe.
+ *   2. Antigravity word-mask headline reveals (translateY 112% -> 0% + rotate 4deg -> 0deg inside overflow:clip mask; zero blur!).
+ *   3. Archive / Open Source / Contact glass cards 3D fold-in (rotateX 18deg + 60px -> flat) + staggered scrubbed rows.
+ *   4. Giant levitating "Ahmed Ammar" / "أحمد عمار" footer wordmark (per-letter EN, whole-word AR).
+ * - OS prefers-reduced-motion: reduce ONLY stops autoplay/idle loops (footer bob, counter tick).
+ * - User Calm header toggle (data-motion="calm", localStorage["motion"]) switches to gentle <12px crossfades.
  */
 
 export const CHEVRON_DOWN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 6.75L9 11.25L13.5 6.75"/></svg>`;
@@ -17,6 +20,23 @@ export const CHEVRON_DOWN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox
 const ARROW_LEFT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon-directional"><path d="M16.5 10H4.25M8.75 5.5L4.25 10L8.75 14.5"/></svg>`;
 
 let activeStoryController = null;
+
+// Global single-rAF consumer bus shared by story.js, antigravity.js, and pointer.js
+const frameConsumers = new Set();
+let sharedWakeFn = null;
+
+export function registerFrameConsumer(fn) {
+  if (typeof fn !== "function") return () => {};
+  frameConsumers.add(fn);
+  if (sharedWakeFn) sharedWakeFn();
+  return () => {
+    frameConsumers.delete(fn);
+  };
+}
+
+export function wakeSharedLoop() {
+  if (sharedWakeFn) sharedWakeFn();
+}
 
 function clamp(value, min, max) {
   if (value <= min) return min;
@@ -41,6 +61,10 @@ function prefersReducedMotion() {
   );
 }
 
+function isCalmMotionMode() {
+  return typeof document !== "undefined" && document.documentElement.dataset.motion === "calm";
+}
+
 function isRtlDoc() {
   return typeof document !== "undefined" && document.documentElement.dir === "rtl";
 }
@@ -54,7 +78,6 @@ function supportsStickyGalleryViewport() {
 }
 
 // Sculpted levitation profile inspired by antigravity.google's AntigravityFooter
-// ("AntigravitY" — subtle early lift building to dramatic buoyant elevation on the trailing glyphs)
 const EN_GLYPH_PROFILES = [
   { y: -8, rot: -1.4 },  // A
   { y: -15, rot: 1.2 },  // h
@@ -73,9 +96,6 @@ const AR_WORD_PROFILES = [
   { y: -38, rot: -3.6 }, // عمار
 ];
 
-/**
- * Smooth grid-template-rows accordion controller with aria-expanded + inert.
- */
 export function wireAccordion(container, { onToggle } = {}) {
   if (!container) return;
   container.addEventListener("click", (event) => {
@@ -95,6 +115,10 @@ export function wireAccordion(container, { onToggle } = {}) {
     if (typeof onToggle === "function") {
       onToggle(trigger.getAttribute("data-accordion-id"), nextOpen);
     }
+
+    if (activeStoryController && typeof activeStoryController.refreshMetrics === "function") {
+      window.setTimeout(() => activeStoryController.refreshMetrics(), 320);
+    }
   });
 }
 
@@ -107,6 +131,7 @@ export function goToSlide(index, opts = {}) {
 export function initStory({ uiIcons, onSlideChange } = {}) {
   const rootEl = document.documentElement;
   const header = document.querySelector(".site-header");
+  const pageProgressFill = document.getElementById("page-progress-fill");
   const projectsSection = document.getElementById("projects");
   const galleryStageEl = document.getElementById("gallery-sticky-stage");
   const galleryShellEl = document.getElementById("gallery-glass-shell");
@@ -122,25 +147,49 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
   const footerMonogramEl = document.getElementById("footer-monogram");
   const footerRocketEl = document.getElementById("footer-rocket");
 
-  const toneSections = Array.from(document.querySelectorAll("[data-nav-tone]"));
-
   if (prevBtn) prevBtn.innerHTML = (uiIcons && uiIcons.arrowLeft) || ARROW_LEFT_SVG;
   if (nextBtn && uiIcons) nextBtn.innerHTML = uiIcons.arrowRight || "";
 
-  let reducedMotion = prefersReducedMotion();
+  if (!rootEl.dataset.motion) {
+    rootEl.dataset.motion = "full";
+  }
+
+  let calmMode = isCalmMotionMode();
+  let osReducedAutoplay = prefersReducedMotion();
   rootEl.classList.add("has-motion");
-  rootEl.classList.toggle("is-reduced-motion", reducedMotion);
+  rootEl.classList.toggle("is-reduced-motion", calmMode);
+  rootEl.classList.toggle("is-os-reduced", osReducedAutoplay);
 
   /* ------------------------------------------------------------------------
-     State & Shared Damped Scroll Follower Channels
+     Cached Geometry (Updated ONLY on init, resize, fonts.ready, DOM mutation)
      ------------------------------------------------------------------------ */
+  let cachedVh = window.innerHeight || 800;
+  let cachedVw = window.innerWidth || 1280;
+  let cachedDocH = document.documentElement.scrollHeight || cachedVh;
+  let cachedHeaderH = 56;
+  let cachedDirSign = isRtlDoc() ? -1 : 1;
+  let cachedToneSections = [];
+
+  let cachedProjectsTop = 0;
+  let cachedProjectsHeight = 0;
+  let cachedGalleryStageH = 600;
+  let cachedFooterTop = 0;
+  let cachedFooterHeight = 320;
+
+  let cachedSlides = [];
+  let cachedSlideShots = [];
   let lastHeaderTone = header?.dataset.headerTone || "light";
+
+  let targetScrollY = window.scrollY || window.pageYOffset || 0;
+  let smoothScrollY = targetScrollY;
 
   let targetPageProgress = 0;
   let currentPageProgress = 0;
+  let lastAppliedPageProgress = -1;
 
   let targetGalleryEnter = 1;
   let currentGalleryEnter = 1;
+  let lastAppliedGalleryEnter = -1;
 
   let isStickyGallery = false;
   let galleryMaxX = 0;
@@ -148,25 +197,27 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
   let slideTargetX = [0];
   let targetGalleryProgress = 0;
   let currentGalleryProgress = 0;
+  let lastAppliedGalleryProgress = -1;
 
   let activeSlideIndex = 0;
   let mobileScrollTimer = 0;
   let programmaticTarget = null;
   let programmaticSettleTimer = 0;
 
-  // IO-gated scrub registries
+  // IO-gated scrub registries with dirty-tracking (lastApplied)
   const visibleHeadings = new Set();
-  const headingState = new Map(); // el -> { targetP, currentP, words: HTMLElement[] }
+  const headingState = new Map(); // el -> { targetP, currentP, lastApplied, docTop, words: HTMLElement[] }
 
   const visibleCards = new Set();
-  const cardState = new Map(); // el -> { targetP, currentP }
+  const cardState = new Map(); // el -> { targetP, currentP, lastApplied, docTop }
 
   const visibleRows = new Set();
-  const rowState = new Map(); // el -> { targetP, currentP, idx }
+  const rowState = new Map(); // el -> { targetP, currentP, lastApplied, docTop, idx, kind, sign }
 
   let footerVisible = false;
   let targetFooterP = 0;
   let currentFooterP = 0;
+  let lastAppliedFooterP = -1;
   let footerGlyphs = []; // { el, y, rot }
 
   let rafId = 0;
@@ -174,12 +225,11 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
 
   const getSlides = () => (track ? Array.from(track.querySelectorAll(".case-slide")) : []);
   const getTabs = () => (tabList ? Array.from(tabList.querySelectorAll(".rail-tab")) : []);
-  const getHeaderHeight = () => (header ? header.getBoundingClientRect().height || 56 : 56);
 
   /* ------------------------------------------------------------------------
-     1. Contrast-Adaptive Header Tone (Frosted Light over Sky, Dark on Dark)
+     1. Contrast-Adaptive Header Tone (Pure Arithmetic)
      ------------------------------------------------------------------------ */
-  const syncHeaderTone = () => {
+  const syncHeaderTone = (scrollY = targetScrollY) => {
     if (!header) return;
     if (rootEl.dataset.theme === "dark") {
       if (lastHeaderTone !== "dark") {
@@ -189,17 +239,12 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       return;
     }
 
-    const probeY = getHeaderHeight() + 4;
+    const probeDocY = scrollY + cachedHeaderH + 4;
     let nextTone = "light";
 
-    for (const section of toneSections) {
-      if (!document.contains(section)) continue;
-      const rect = section.getBoundingClientRect();
-      if (rect.top <= probeY && rect.bottom > probeY) {
-        const mode = section.dataset.navTone;
-        if (mode === "dark") nextTone = "dark";
-        else if (mode === "blue") nextTone = "blue";
-        else nextTone = "light";
+    for (const item of cachedToneSections) {
+      if (probeDocY >= item.top && probeDocY < item.bottom) {
+        nextTone = item.mode === "dark" ? "dark" : item.mode === "blue" ? "blue" : "light";
         break;
       }
     }
@@ -210,13 +255,13 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
     }
   };
 
-  window.addEventListener("portfolio:themechange", syncHeaderTone);
+  window.addEventListener("portfolio:themechange", () => syncHeaderTone(targetScrollY));
 
   /* ------------------------------------------------------------------------
-     2. Gallery UI Sync (Tabs, Counter Micro-Tick, Prev/Next, Progress)
+     2. Gallery UI Sync (Tabs, Counter, Prev/Next)
      ------------------------------------------------------------------------ */
   const updateRailUi = (index, { announce = false } = {}) => {
-    const slides = getSlides();
+    const slides = cachedSlides.length ? cachedSlides : getSlides();
     const tabs = getTabs();
     const count = slides.length || tabs.length || 4;
     const clamped = clamp(index, 0, count - 1);
@@ -236,7 +281,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
 
     if (counterEl) {
       counterEl.textContent = `${String(clamped + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`;
-      if (changed && !reducedMotion) {
+      if (changed && !calmMode && !osReducedAutoplay) {
         counterEl.classList.remove("is-ticking");
         window.requestAnimationFrame(() => {
           counterEl.classList.add("is-ticking");
@@ -259,59 +304,132 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
   }
 
   /* ------------------------------------------------------------------------
-     3. Sticky Gallery Geometry & Runway Height Measurement
+     3. Gallery Measurement & Document Offset Cache (ZERO Reads During Scroll!)
      ------------------------------------------------------------------------ */
   const measureGallery = () => {
     if (!projectsSection || !rail || !track) return;
-    const slides = getSlides();
-    if (slides.length === 0) return;
+    cachedSlides = getSlides();
+    cachedSlideShots = cachedSlides.map((s) => s.querySelector(".artifact-shot-img"));
+    if (cachedSlides.length === 0) return;
 
-    const shouldStick = !reducedMotion && supportsStickyGalleryViewport();
+    const shouldStick = !calmMode && supportsStickyGalleryViewport();
     isStickyGallery = shouldStick;
     projectsSection.classList.toggle("is-sticky-gallery", shouldStick);
 
     if (!shouldStick) {
       projectsSection.style.removeProperty("--gallery-runway-h");
       projectsSection.style.removeProperty("--gallery-slide-max-h");
-      projectsSection.style.setProperty("--track-x", "0px");
-      slides.forEach((slide) => {
-        slide.style.setProperty("--slide-offset", "0");
-        slide.style.setProperty("--slide-abs", "0");
+      track.style.transform = "";
+      cachedSlides.forEach((slide, i) => {
+        slide.style.transform = "";
+        slide.style.opacity = "";
+        if (cachedSlideShots[i]) cachedSlideShots[i].style.transform = "";
       });
       galleryMaxX = 0;
       galleryScrollable = 1;
-      slideTargetX = slides.map((_, i) => i);
+      slideTargetX = cachedSlides.map((_, i) => i);
+      lastAppliedGalleryProgress = -1;
       return;
     }
 
     const vh = window.innerHeight || 800;
-    const headerH = getHeaderHeight();
+    const headerH = header ? header.offsetHeight || 56 : 56;
     const stageH = Math.max(580, vh - headerH);
     const chromeEl = projectsSection.querySelector(".gallery-chrome");
-    const chromeH = chromeEl ? chromeEl.getBoundingClientRect().height : 124;
+    const chromeH = chromeEl ? chromeEl.offsetHeight : 124;
     const availSlideH = Math.max(360, Math.round(stageH - chromeH - 72));
     projectsSection.style.setProperty("--gallery-slide-max-h", `${availSlideH}px`);
 
     const railWidth = rail.clientWidth || window.innerWidth || 1200;
     const trackStyle = window.getComputedStyle(track);
     const gap = Number.parseFloat(trackStyle.columnGap || trackStyle.gap || "28") || 28;
-    const slideW = slides[0].getBoundingClientRect().width || 960;
+    const slideW = cachedSlides[0].offsetWidth || 960;
     const step = slideW + gap;
     galleryMaxX = Math.max(0, track.scrollWidth - railWidth);
 
-    slideTargetX = slides.map((_, idx) => {
+    slideTargetX = cachedSlides.map((_, idx) => {
       if (idx === 0) return 0;
-      if (idx === slides.length - 1) return galleryMaxX;
+      if (idx === cachedSlides.length - 1) return galleryMaxX;
       return clamp(idx * step, 0, galleryMaxX);
     });
 
     galleryScrollable = Math.max(420, Math.round(galleryMaxX * 0.92));
     const runwayH = Math.round(stageH + galleryScrollable);
     projectsSection.style.setProperty("--gallery-runway-h", `${runwayH}px`);
+    lastAppliedGalleryProgress = -1;
+  };
+
+  const getUntransformedDocTop = (el) => {
+    let top = 0;
+    let node = el;
+    while (node && node !== document.body && node !== document.documentElement) {
+      top += node.offsetTop || 0;
+      node = node.offsetParent;
+    }
+    return top;
+  };
+
+  const cacheLayoutMetrics = () => {
+    cachedVh = window.innerHeight || 800;
+    cachedVw = window.innerWidth || 1280;
+    cachedDocH = document.documentElement.scrollHeight || cachedVh;
+    cachedHeaderH = header ? header.offsetHeight || 56 : 56;
+    cachedDirSign = isRtlDoc() ? -1 : 1;
+
+    const toneNodes = Array.from(document.querySelectorAll("[data-nav-tone]"));
+    cachedToneSections = toneNodes.map((el) => {
+      const top = getUntransformedDocTop(el);
+      return {
+        el,
+        mode: el.dataset.navTone || "light",
+        top,
+        bottom: top + (el.offsetHeight || 0),
+      };
+    });
+
+    if (projectsSection) {
+      cachedProjectsTop = getUntransformedDocTop(projectsSection);
+      cachedProjectsHeight = projectsSection.offsetHeight || 600;
+      cachedGalleryStageH = galleryStageEl
+        ? galleryStageEl.offsetHeight || Math.max(560, cachedVh - cachedHeaderH)
+        : Math.max(560, cachedVh - cachedHeaderH);
+      if (isStickyGallery) {
+        galleryScrollable = Math.max(1, cachedProjectsHeight - cachedGalleryStageH);
+      }
+    }
+
+    for (const [el, st] of headingState.entries()) {
+      if (!document.contains(el)) continue;
+      const anchorEl = el.closest(".sticky-band-aside") ? el.closest("section") || el : el;
+      st.docTop = getUntransformedDocTop(anchorEl);
+      st.lastApplied = -1;
+    }
+
+    for (const [el, st] of cardState.entries()) {
+      if (!document.contains(el)) continue;
+      st.docTop = getUntransformedDocTop(el);
+      st.lastApplied = -1;
+    }
+
+    for (const [el, st] of rowState.entries()) {
+      if (!document.contains(el)) continue;
+      st.docTop = getUntransformedDocTop(el);
+      st.lastApplied = -1;
+    }
+
+    if (footerEl) {
+      cachedFooterTop = getUntransformedDocTop(footerEl);
+      cachedFooterHeight = footerEl.offsetHeight || 320;
+    }
+
+    lastAppliedPageProgress = -1;
+    lastAppliedGalleryEnter = -1;
+    lastAppliedGalleryProgress = -1;
+    lastAppliedFooterP = -1;
   };
 
   /* ------------------------------------------------------------------------
-     4. Per-Word Scrubbed Headings & Giant Levitating Footer Wordmark Builders
+     4. Per-Word Mask Headings & Giant Levitating Footer Wordmark Builders
      ------------------------------------------------------------------------ */
   let headingObserver = null;
   let cardObserver = null;
@@ -334,7 +452,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
           ensureLoop();
         }
       },
-      { rootMargin: "160px 0px", threshold: 0 }
+      { rootMargin: "200px 0px", threshold: 0 }
     );
 
     cardObserver = new IntersectionObserver(
@@ -353,7 +471,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
           ensureLoop();
         }
       },
-      { rootMargin: "180px 0px", threshold: 0 }
+      { rootMargin: "220px 0px", threshold: 0 }
     );
 
     rowObserver = new IntersectionObserver(
@@ -372,7 +490,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
           ensureLoop();
         }
       },
-      { rootMargin: "140px 0px", threshold: 0 }
+      { rootMargin: "160px 0px", threshold: 0 }
     );
 
     if (footerEl) {
@@ -387,15 +505,15 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
             }
           }
         },
-        { rootMargin: "160px 0px", threshold: 0 }
+        { rootMargin: "180px 0px", threshold: 0 }
       );
       footerObserver.observe(footerEl);
     }
   }
 
   /**
-   * Split [data-scrub-words] headings cleanly on word boundaries (preserving
-   * Arabic cursive joining within every word and keeping textContent intact).
+   * Wrap each word of [data-scrub-words] inside an overflow:clip mask wrapper
+   * (.scrub-word-mask > .scrub-word). Preserves Arabic cursive joining & textContent.
    */
   const prepareScrubHeadings = (scope = document) => {
     const headings = Array.from(scope.querySelectorAll("[data-scrub-words]"));
@@ -408,21 +526,26 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       const wordSpans = [];
       words.forEach((word, idx) => {
         if (idx > 0) frag.appendChild(document.createTextNode(" "));
+        const mask = document.createElement("span");
+        mask.className = "scrub-word-mask";
         const span = document.createElement("span");
         span.className = "scrub-word";
         span.textContent = word;
-        span.style.setProperty("--word-p", "1");
-        frag.appendChild(span);
+        mask.appendChild(span);
+        frag.appendChild(mask);
         wordSpans.push(span);
       });
 
       el.textContent = "";
       el.appendChild(frag);
 
+      const anchorEl = el.closest(".sticky-band-aside") ? el.closest("section") || el : el;
       const prev = headingState.get(el);
       headingState.set(el, {
         targetP: prev ? prev.targetP : 1,
         currentP: prev ? prev.currentP : 1,
+        lastApplied: -1,
+        docTop: getUntransformedDocTop(anchorEl),
         words: wordSpans,
       });
 
@@ -436,8 +559,8 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
 
   /**
    * Build the giant levitating footer wordmark:
-   * - English LTR: individual letters ("Ahmed" + "Ammar") with bespoke levitation arc.
-   * - Arabic RTL: intact whole words ("أحمد" + "عمار") so Arabic cursive joining never breaks.
+   * - English LTR: individual letters ("Ahmed" + "Ammar")
+   * - Arabic RTL: intact whole words ("أحمد" + "عمار")
    */
   const renderFooterWordmark = (nameText, lang) => {
     if (!footerWordmarkEl) return;
@@ -454,28 +577,25 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
         span.textContent = word;
         const prof = AR_WORD_PROFILES[idx] || { y: -22 - idx * 8, rot: idx % 2 === 0 ? 2 : -2.6 };
         span.style.setProperty("--glyph-bob-delay", `${(idx * 0.45).toFixed(2)}s`);
-        span.style.setProperty("--glyph-y", "0px");
-        span.style.setProperty("--glyph-rot", "0deg");
         frag.appendChild(span);
         footerGlyphs.push({ el: span, y: prof.y, rot: prof.rot });
       });
     } else {
       const words = clean.split(" ").filter(Boolean);
       let glyphIdx = 0;
+      const totalChars = clean.replace(/\s+/g, "").length;
       words.forEach((word, wordIdx) => {
         const wordWrap = document.createElement("span");
         wordWrap.className = "wordmark-word";
         Array.from(word).forEach((ch) => {
           const span = document.createElement("span");
           span.className = "wordmark-glyph";
-          if (wordIdx === words.length - 1 && glyphIdx === clean.replace(/\s+/g, "").length - 1) {
+          if (wordIdx === words.length - 1 && glyphIdx === totalChars - 1) {
             span.classList.add("wordmark-glyph--peak");
           }
           span.textContent = ch;
           const prof = EN_GLYPH_PROFILES[glyphIdx % EN_GLYPH_PROFILES.length];
           span.style.setProperty("--glyph-bob-delay", `${((glyphIdx * 0.24) % 2.4).toFixed(2)}s`);
-          span.style.setProperty("--glyph-y", "0px");
-          span.style.setProperty("--glyph-rot", "0deg");
           wordWrap.appendChild(span);
           footerGlyphs.push({ el: span, y: prof.y, rot: prof.rot });
           glyphIdx += 1;
@@ -486,22 +606,19 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
 
     footerWordmarkEl.textContent = "";
     footerWordmarkEl.appendChild(frag);
+    lastAppliedFooterP = -1;
   };
 
-  /**
-   * Register glass scene cards and scrubbed rows (re-called after dynamic renders).
-   */
   const observeReveals = (scope = document) => {
     const cards = Array.from(scope.querySelectorAll(".glass-scene-card"));
     cards.forEach((el) => {
       if (!cardState.has(el)) {
-        cardState.set(el, { targetP: 1, currentP: 1 });
+        cardState.set(el, { targetP: 1, currentP: 1, lastApplied: -1, docTop: getUntransformedDocTop(el) });
       }
       if (cardObserver) cardObserver.observe(el);
       else visibleCards.add(el);
     });
 
-    // Clean stale row refs detached during filter re-renders
     for (const el of Array.from(rowState.keys())) {
       if (!document.contains(el)) {
         rowState.delete(el);
@@ -509,154 +626,183 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       }
     }
 
-    const rowGroups = [
-      Array.from(document.querySelectorAll("#projects-grid .accordion-row")),
-      Array.from(document.querySelectorAll("#oss-wall .oss-entry")),
-      Array.from(document.querySelectorAll("#contact a.contact-row")),
+    const rowSpecs = [
+      { nodes: Array.from(document.querySelectorAll("#projects-grid .accordion-row")), kind: "archive" },
+      { nodes: Array.from(document.querySelectorAll("#oss-wall .oss-entry")), kind: "oss" },
+      { nodes: Array.from(document.querySelectorAll("#contact a.contact-row")), kind: "contact" },
     ];
 
-    rowGroups.forEach((group) => {
-      group.forEach((el, idx) => {
+    rowSpecs.forEach(({ nodes, kind }) => {
+      nodes.forEach((el, idx) => {
         el.setAttribute("data-scrub-row", "");
-        el.style.setProperty("--row-sign", idx % 2 === 0 ? "-1" : "1");
+        const docTop = getUntransformedDocTop(el);
+        const sign = idx % 2 === 0 ? -1 : 1;
         if (!rowState.has(el)) {
-          rowState.set(el, { targetP: 1, currentP: 1, idx });
+          rowState.set(el, { targetP: 1, currentP: 1, lastApplied: -1, docTop, idx, kind, sign });
         } else {
-          rowState.get(el).idx = idx;
+          const st = rowState.get(el);
+          st.idx = idx;
+          st.docTop = docTop;
+          st.kind = kind;
+          st.sign = sign;
+          st.lastApplied = -1;
         }
         if (rowObserver) rowObserver.observe(el);
         else visibleRows.add(el);
       });
     });
 
-    computeTargets();
+    cacheLayoutMetrics();
     snapAllImmediate();
   };
 
-  // Guarantee instant full readability if keyboard Tab focus enters any scrubbed card/row/heading
   document.addEventListener(
     "focusin",
     (event) => {
       const target = event.target;
       if (!target || typeof target.closest !== "function") return;
       const card = target.closest(".glass-scene-card");
-      if (card) card.classList.add("is-focus-locked");
+      if (card) {
+        card.style.opacity = "1";
+        card.style.transform = "";
+      }
       const row = target.closest("[data-scrub-row]");
-      if (row) row.classList.add("is-focus-locked");
+      if (row) {
+        row.style.opacity = "1";
+        row.style.transform = "";
+      }
     },
     { passive: true }
   );
 
   /* ------------------------------------------------------------------------
-     5. Compute Target Scroll Progress Channels (Single Passive Read Phase)
+     5. Compute Scroll Targets (100% Pure Arithmetic — ZERO Layout Reads!)
      ------------------------------------------------------------------------ */
   const computeTargets = () => {
     const scrollY = window.scrollY || window.pageYOffset || 0;
-    const vh = window.innerHeight || 800;
-    const headerH = getHeaderHeight();
-    const docH = document.documentElement.scrollHeight || vh;
+    targetScrollY = scrollY;
+
+    const vh = cachedVh;
+    const headerH = cachedHeaderH;
+    const docH = cachedDocH;
     const docScrollable = Math.max(1, docH - vh);
 
     targetPageProgress = clamp01(scrollY / docScrollable);
 
-    // Projects gallery arrival (0 -> 1 as #projects rises into the viewport on desktop & mobile)
     if (projectsSection) {
-      const rect = projectsSection.getBoundingClientRect();
+      const projTop = cachedProjectsTop - scrollY;
       const enterStart = vh * 0.98;
       const enterEnd = headerH + vh * 0.14;
       targetGalleryEnter = easeOutCubic(
-        clamp01((enterStart - rect.top) / Math.max(140, enterStart - enterEnd))
+        clamp01((enterStart - projTop) / Math.max(140, enterStart - enterEnd))
       );
 
       if (galleryStageEl && isStickyGallery) {
-        const stageH = galleryStageEl.offsetHeight || Math.max(560, vh - headerH);
-        const scrollable = Math.max(1, rect.height - stageH);
-        galleryScrollable = scrollable;
-        targetGalleryProgress = clamp01((headerH - rect.top) / scrollable);
+        targetGalleryProgress = clamp01((headerH - projTop) / galleryScrollable);
       }
     }
 
-    // Per-word scrubbed headlines (IO-gated)
     for (const el of visibleHeadings) {
       const st = headingState.get(el);
-      if (!st || !document.contains(el)) continue;
-      const rect = el.getBoundingClientRect();
-      const startY = vh * 0.96;
-      const endY = vh * 0.44;
-      st.targetP = clamp01((startY - rect.top) / Math.max(140, startY - endY));
+      if (!st) continue;
+      const relTop = st.docTop - scrollY;
+      const startY = vh * 1.02;
+      const endY = vh * 0.50;
+      st.targetP = clamp01((startY - relTop) / Math.max(140, startY - endY));
     }
 
-    // Big rounded glass scene cards (IO-gated)
     for (const el of visibleCards) {
       const st = cardState.get(el);
-      if (!st || !document.contains(el)) continue;
-      const rect = el.getBoundingClientRect();
-      const startY = vh * 1.0;
-      const endY = vh * 0.48;
-      st.targetP = easeOutCubic(clamp01((startY - rect.top) / Math.max(160, startY - endY)));
+      if (!st) continue;
+      const relTop = st.docTop - scrollY;
+      const startY = vh * 1.02;
+      const endY = vh * 0.42;
+      st.targetP = easeOutCubic(clamp01((startY - relTop) / Math.max(160, startY - endY)));
     }
 
-    // Staggered scrubbed rows inside glass cards (IO-gated)
     for (const el of visibleRows) {
       const st = rowState.get(el);
-      if (!st || !document.contains(el)) continue;
-      const rect = el.getBoundingClientRect();
-      const staggerPx = Math.min(st.idx * 16, 80);
+      if (!st) continue;
+      const relTop = st.docTop - scrollY;
+      const staggerPx = Math.min(st.idx * 18, 90);
       const startY = vh * 1.02 - staggerPx * 0.25;
-      const endY = vh * 0.64 - staggerPx * 0.15;
-      // Near bottom of document, ensure all bottom rows settle cleanly to 1.0
-      if (scrollY + vh >= docH - 28 && rect.top < vh) {
+      const endY = vh * 0.62 - staggerPx * 0.15;
+      if (scrollY + vh >= docH - 28 && relTop < vh) {
         st.targetP = 1;
       } else {
-        st.targetP = easeOutCubic(clamp01((startY - rect.top) / Math.max(120, startY - endY)));
+        st.targetP = easeOutCubic(clamp01((startY - relTop) / Math.max(120, startY - endY)));
       }
     }
 
-    // Giant levitating footer wordmark (IO-gated)
     if (footerEl && footerVisible) {
-      const rect = footerEl.getBoundingClientRect();
+      const relTop = cachedFooterTop - scrollY;
       const bottomBoost = scrollY + vh >= docH - 8 ? 1 : 0;
-      const rawP = clamp01((vh - rect.top) / Math.max(180, rect.height * 0.88));
+      const rawP = clamp01((vh - relTop) / Math.max(180, cachedFooterHeight * 0.88));
       targetFooterP = Math.max(bottomBoost, easeOutCubic(rawP));
     } else if (footerEl) {
-      const rect = footerEl.getBoundingClientRect();
-      targetFooterP = rect.top >= vh ? 0 : 1;
+      const relTop = cachedFooterTop - scrollY;
+      targetFooterP = relTop >= vh ? 0 : 1;
     }
   };
 
   /* ------------------------------------------------------------------------
-     6. Apply Damped State to GPU CSS Custom Properties (Single Write Phase)
+     6. Direct Compositor-Only Writes (ZERO Inherited CSS Custom Properties!)
      ------------------------------------------------------------------------ */
   const applyVisualState = () => {
-    if (header) {
-      header.style.setProperty("--page-progress", currentPageProgress.toFixed(4));
+    const dirSign = cachedDirSign;
+    const isNarrow = cachedVw <= 768;
+
+    // 1) Header top scroll hairline (leaf element only — zero <header> recalc!)
+    if (pageProgressFill && Math.abs(currentPageProgress - lastAppliedPageProgress) > 0.001) {
+      lastAppliedPageProgress = currentPageProgress;
+      pageProgressFill.style.transform = `scaleX(${currentPageProgress.toFixed(4)})`;
     }
 
-    if (galleryShellEl) {
-      galleryShellEl.style.setProperty("--gallery-enter-p", currentGalleryEnter.toFixed(4));
+    // 2) Projects glass theater 3D fold-in arrival (direct transform + opacity, keeps stable layer)
+    if (galleryShellEl && Math.abs(currentGalleryEnter - lastAppliedGalleryEnter) > 0.001) {
+      lastAppliedGalleryEnter = currentGalleryEnter;
+      const inv = 1 - currentGalleryEnter;
+      if (inv < 0.002) {
+        galleryShellEl.style.transform = "translate3d(0, 0, 0)";
+        galleryShellEl.style.opacity = "1";
+      } else if (calmMode) {
+        galleryShellEl.style.transform = `translate3d(0, ${(inv * 10).toFixed(1)}px, 0)`;
+        galleryShellEl.style.opacity = (0.62 + currentGalleryEnter * 0.38).toFixed(3);
+      } else {
+        const y = inv * 56;
+        const rx = inv * 16;
+        const sc = 0.9 + currentGalleryEnter * 0.1;
+        galleryShellEl.style.transform = `perspective(1200px) translate3d(0, ${y.toFixed(1)}px, 0) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+        galleryShellEl.style.opacity = (0.48 + currentGalleryEnter * 0.52).toFixed(3);
+      }
     }
 
-    if (projectsSection && isStickyGallery) {
-      const slides = getSlides();
-      const count = slides.length;
-      const trackX = currentGalleryProgress * galleryMaxX;
-      projectsSection.style.setProperty("--gallery-progress", currentGalleryProgress.toFixed(4));
-      projectsSection.style.setProperty("--track-x", `${trackX.toFixed(2)}px`);
+    // 3) Sticky horizontal gallery glide (pure compositor #gallery-track glide + subtle slide opacity — ZERO slide re-raster!)
+    if (projectsSection && isStickyGallery && Math.abs(currentGalleryProgress - lastAppliedGalleryProgress) > 0.0005) {
+      lastAppliedGalleryProgress = currentGalleryProgress;
+      const trackX = currentGalleryProgress * galleryMaxX * dirSign * -1;
+      if (track) {
+        track.style.transform = `translate3d(${trackX.toFixed(1)}px, 0, 0)`;
+      }
+      if (progressFill) {
+        progressFill.style.transform = `scaleX(${Math.max(0.06, currentGalleryProgress).toFixed(4)})`;
+      }
 
+      const count = cachedSlides.length;
       if (count > 1) {
         const floatIdx = currentGalleryProgress * (count - 1);
         let nearest = 0;
         let bestDist = Number.POSITIVE_INFINITY;
-        slides.forEach((slide, idx) => {
-          const offset = clamp(floatIdx - idx, -1, 1);
-          slide.style.setProperty("--slide-offset", offset.toFixed(4));
-          slide.style.setProperty("--slide-abs", Math.abs(offset).toFixed(4));
+        for (let idx = 0; idx < count; idx += 1) {
           const d = Math.abs(floatIdx - idx);
           if (d < bestDist) {
             bestDist = d;
             nearest = idx;
           }
-        });
+          if (d > 1.35) continue;
+          const absOff = Math.min(1, d);
+          cachedSlides[idx].style.opacity = (1 - absOff * 0.36).toFixed(3);
+        }
 
         if (programmaticTarget !== null) {
           const targetFrac =
@@ -670,81 +816,123 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       }
     }
 
-    // Per-word headline reveal scrub
+    // 4) Antigravity word-mask headline reveals (pure translate3d + rotate + opacity, ZERO blur!)
     for (const el of visibleHeadings) {
       const st = headingState.get(el);
-      if (!st) continue;
+      if (!st || Math.abs(st.currentP - st.lastApplied) < 0.002) continue;
+      st.lastApplied = st.currentP;
       const n = st.words.length;
       if (n === 0) continue;
-      const spread = n > 1 ? 0.52 : 0;
+      const spread = n > 1 ? 0.5 : 0;
       const win = 1 - spread;
       for (let i = 0; i < n; i += 1) {
         const start = n > 1 ? (i / (n - 1)) * spread : 0;
-        const wp = clamp01((st.currentP - start) / Math.max(0.18, win));
-        st.words[i].style.setProperty("--word-p", wp.toFixed(4));
+        const wp = easeOutCubic(clamp01((st.currentP - start) / Math.max(0.2, win)));
+        const inv = 1 - wp;
+        const span = st.words[i];
+        if (inv < 0.002) {
+          span.style.transform = "translate3d(0, 0, 0)";
+          span.style.opacity = "1";
+        } else if (calmMode) {
+          span.style.transform = `translate3d(0, ${(inv * 10).toFixed(1)}px, 0)`;
+          span.style.opacity = (0.35 + wp * 0.65).toFixed(3);
+        } else {
+          const ty = inv * 112;
+          const rot = inv * 4 * dirSign;
+          span.style.transform = `translate3d(0, ${ty.toFixed(1)}%, 0) rotate(${rot.toFixed(2)}deg)`;
+          span.style.opacity = (0.12 + wp * 0.88).toFixed(3);
+        }
       }
     }
 
-    // Frosted-glass scene cards scrub
+    // 5) Archive / OSS / Contact glass cards 3D perspective fold-in (rotateX + translate3d, zero scale text re-raster!)
     for (const el of visibleCards) {
       const st = cardState.get(el);
-      if (!st) continue;
-      el.style.setProperty("--card-p", st.currentP.toFixed(4));
+      if (!st || Math.abs(st.currentP - st.lastApplied) < 0.002) continue;
+      st.lastApplied = st.currentP;
+      const inv = 1 - st.currentP;
+      if (inv < 0.002) {
+        el.style.transform = "translate3d(0, 0, 0)";
+        el.style.opacity = "1";
+      } else if (calmMode) {
+        el.style.transform = `translate3d(0, ${(inv * 10).toFixed(1)}px, 0)`;
+        el.style.opacity = (0.55 + st.currentP * 0.45).toFixed(3);
+      } else {
+        const y = inv * (isNarrow ? 44 : 60);
+        const rx = inv * (isNarrow ? 13 : 18);
+        const persp = isNarrow ? 1000 : 1200;
+        el.style.transform = `perspective(${persp}px) translate3d(0, ${y.toFixed(1)}px, 0) rotateX(${rx.toFixed(2)}deg)`;
+        el.style.opacity = (0.35 + st.currentP * 0.65).toFixed(3);
+      }
     }
 
-    // Staggered rows inside glass cards scrub
+    // 6) Staggered scrubbed rows inside glass cards (PURE translate3d + opacity — ZERO scale() glyph re-raster!)
     for (const el of visibleRows) {
       const st = rowState.get(el);
-      if (!st) continue;
-      el.style.setProperty("--row-p", st.currentP.toFixed(4));
+      if (!st || Math.abs(st.currentP - st.lastApplied) < 0.002) continue;
+      st.lastApplied = st.currentP;
+      const inv = 1 - st.currentP;
+      if (inv < 0.002) {
+        el.style.transform = "";
+        el.style.opacity = "";
+      } else if (calmMode) {
+        el.style.transform = `translate3d(0, ${(inv * 9).toFixed(1)}px, 0)`;
+        el.style.opacity = (0.42 + st.currentP * 0.58).toFixed(3);
+      } else if (st.kind === "archive") {
+        const tx = inv * st.sign * dirSign * 22;
+        const ty = inv * 22;
+        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+        el.style.opacity = (0.18 + st.currentP * 0.82).toFixed(3);
+      } else {
+        const ty = inv * 26;
+        el.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
+        el.style.opacity = ((st.kind === "oss" ? 0.18 : 0.24) + st.currentP * (st.kind === "oss" ? 0.82 : 0.76)).toFixed(3);
+      }
     }
 
-    // Giant levitating footer wordmark + footer monogram scroll rotation
-    if (footerEl && footerVisible) {
-      const vw = window.innerWidth || 1280;
-      const mobileScale = vw < 640 ? 0.62 : 1;
-      footerEl.style.setProperty("--footer-levitate-p", currentFooterP.toFixed(4));
+    // 7) Giant levitating footer wordmark (direct glyph transforms; custom props written ONLY once on settle!)
+    if (footerEl && (footerVisible || currentFooterP > 0) && Math.abs(currentFooterP - lastAppliedFooterP) > 0.001) {
+      lastAppliedFooterP = currentFooterP;
+      const mobileScale = cachedVw < 640 ? 0.62 : 1;
+      const shouldBob = !calmMode && !osReducedAutoplay && currentFooterP > 0.96;
+      if (footerWordmarkEl) {
+        footerWordmarkEl.style.opacity = (0.36 + currentFooterP * 0.64).toFixed(3);
+        footerWordmarkEl.classList.toggle("is-levitating", shouldBob);
+      }
 
       for (const g of footerGlyphs) {
-        if (reducedMotion) {
-          // Gentle <10px scrubbed lift, zero rotation, still visibly alive!
-          const gentleY = clamp(g.y * 0.22, -9.5, 0) * currentFooterP;
-          g.el.style.setProperty("--glyph-y", `${gentleY.toFixed(2)}px`);
-          g.el.style.setProperty("--glyph-rot", "0deg");
-        } else {
-          const yVal = g.y * mobileScale * currentFooterP;
-          const rotVal = g.rot * mobileScale * currentFooterP;
-          g.el.style.setProperty("--glyph-y", `${yVal.toFixed(2)}px`);
+        const yVal = calmMode
+          ? clamp(g.y * 0.22, -9.5, 0) * currentFooterP
+          : g.y * mobileScale * currentFooterP;
+        const rotVal = calmMode ? 0 : g.rot * mobileScale * currentFooterP;
+        g.el.style.transform = `translate3d(0, ${yVal.toFixed(1)}px, 0) rotate(${rotVal.toFixed(2)}deg)`;
+        if (shouldBob) {
+          g.el.style.setProperty("--glyph-y", `${yVal.toFixed(1)}px`);
           g.el.style.setProperty("--glyph-rot", `${rotVal.toFixed(2)}deg`);
         }
       }
-
-      if (footerWordmarkEl) {
-        footerWordmarkEl.classList.toggle("is-levitating", !reducedMotion && currentFooterP > 0.65);
-      }
-
-      if (footerMonogramEl) {
-        const rot = reducedMotion ? 0 : (currentFooterP - 0.5) * 22;
-        footerMonogramEl.style.setProperty("--footer-mark-rot", `${rot.toFixed(2)}deg`);
-      }
-    } else if (footerWordmarkEl) {
+    } else if (!footerVisible && footerWordmarkEl) {
       footerWordmarkEl.classList.remove("is-levitating");
     }
 
-    syncHeaderTone();
+    syncHeaderTone(targetScrollY);
   };
 
   /* ------------------------------------------------------------------------
-     7. 60fps Self-Stopping Damped Follower Loop (~0.11 follow rate, 0% Idle CPU)
+     7. ONE Shared Self-Stopping 60fps rAF Loop (story + antigravity + pointer)
      ------------------------------------------------------------------------ */
   const tick = (now) => {
     rafId = 0;
     const dt = lastFrameTime ? Math.min(0.05, Math.max(0.004, (now - lastFrameTime) / 1000)) : 1 / 60;
     lastFrameTime = now;
 
-    // Smooth silky damped follower (~12 rad/s -> responsive yet buttery in both directions)
     const alpha = 1 - Math.exp(-12 * dt);
     const fastAlpha = 1 - Math.exp(-15 * dt);
+
+    smoothScrollY += (targetScrollY - smoothScrollY) * alpha;
+    if (Math.abs(targetScrollY - smoothScrollY) < 0.25) {
+      smoothScrollY = targetScrollY;
+    }
 
     currentPageProgress += (targetPageProgress - currentPageProgress) * fastAlpha;
     currentGalleryEnter += (targetGalleryEnter - currentGalleryEnter) * alpha;
@@ -752,6 +940,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
     currentFooterP += (targetFooterP - currentFooterP) * alpha;
 
     let maxDelta = Math.max(
+      Math.abs(targetScrollY - smoothScrollY) / Math.max(1, cachedVh),
       Math.abs(targetPageProgress - currentPageProgress),
       Math.abs(targetGalleryEnter - currentGalleryEnter),
       isStickyGallery ? Math.abs(targetGalleryProgress - currentGalleryProgress) : 0,
@@ -779,7 +968,9 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       maxDelta = Math.max(maxDelta, Math.abs(st.targetP - st.currentP));
     }
 
-    if (maxDelta < 0.0008) {
+    const storyActive = maxDelta >= 0.0008;
+    if (!storyActive) {
+      smoothScrollY = targetScrollY;
       currentPageProgress = targetPageProgress;
       currentGalleryEnter = targetGalleryEnter;
       currentGalleryProgress = targetGalleryProgress;
@@ -796,12 +987,29 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
         const st = rowState.get(el);
         if (st) st.currentP = st.targetP;
       }
-      applyVisualState();
+    }
+
+    applyVisualState();
+
+    let consumerActive = false;
+    if (frameConsumers.size > 0) {
+      const frameCtx = { now, dt, targetScrollY, smoothScrollY };
+      for (const consumer of frameConsumers) {
+        try {
+          if (consumer(frameCtx) === true) {
+            consumerActive = true;
+          }
+        } catch {
+          // Keep shared loop resilient
+        }
+      }
+    }
+
+    if (!storyActive && !consumerActive) {
       lastFrameTime = 0;
       return;
     }
 
-    applyVisualState();
     rafId = window.requestAnimationFrame(tick);
   };
 
@@ -812,16 +1020,43 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
     }
   };
 
+  sharedWakeFn = ensureLoop;
+
   const snapAllImmediate = () => {
     computeTargets();
+    smoothScrollY = targetScrollY;
     currentPageProgress = targetPageProgress;
     currentGalleryEnter = targetGalleryEnter;
     currentGalleryProgress = targetGalleryProgress;
     currentFooterP = targetFooterP;
-    for (const st of headingState.values()) st.currentP = st.targetP;
-    for (const st of cardState.values()) st.currentP = st.targetP;
-    for (const st of rowState.values()) st.currentP = st.targetP;
+    for (const st of headingState.values()) {
+      st.currentP = st.targetP;
+      st.lastApplied = -1;
+    }
+    for (const st of cardState.values()) {
+      st.currentP = st.targetP;
+      st.lastApplied = -1;
+    }
+    for (const st of rowState.values()) {
+      st.currentP = st.targetP;
+      st.lastApplied = -1;
+    }
+    lastAppliedPageProgress = -1;
+    lastAppliedGalleryEnter = -1;
+    lastAppliedGalleryProgress = -1;
+    lastAppliedFooterP = -1;
     applyVisualState();
+    if (frameConsumers.size > 0) {
+      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const frameCtx = { now, dt: 1 / 60, targetScrollY, smoothScrollY };
+      for (const consumer of frameConsumers) {
+        try {
+          consumer(frameCtx);
+        } catch {
+          // Ignore
+        }
+      }
+    }
   };
 
   /* ------------------------------------------------------------------------
@@ -829,16 +1064,13 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
      ------------------------------------------------------------------------ */
   const syncMobileRailFromScroll = () => {
     if (!rail || isStickyGallery) return;
-    const slides = getSlides();
+    const slides = cachedSlides.length ? cachedSlides : getSlides();
     if (slides.length === 0) return;
 
     const maxScroll = Math.max(0, rail.scrollWidth - rail.clientWidth);
     const rawLeft = rail.scrollLeft;
     const progress = maxScroll > 0 ? clamp01(Math.abs(rawLeft) / maxScroll) : 0;
 
-    if (projectsSection) {
-      projectsSection.style.setProperty("--gallery-progress", progress.toFixed(4));
-    }
     if (progressFill) {
       progressFill.style.transform = `scaleX(${Math.max(0.08, progress).toFixed(4)})`;
     }
@@ -863,17 +1095,17 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
   };
 
   const navigateToSlide = (index, { scrollToSection = false, announce = true } = {}) => {
-    const slides = getSlides();
+    const slides = cachedSlides.length ? cachedSlides : getSlides();
     if (slides.length === 0) return;
     const targetIdx = clamp(index, 0, slides.length - 1);
     updateRailUi(targetIdx, { announce });
 
     if (isStickyGallery && projectsSection) {
       measureGallery();
+      cacheLayoutMetrics();
       const targetX = slideTargetX[targetIdx] ?? 0;
       const frac = galleryMaxX > 0 ? clamp01(targetX / galleryMaxX) : 0;
-      const sectionTop = projectsSection.getBoundingClientRect().top + (window.scrollY || 0);
-      const targetY = Math.max(0, Math.round(sectionTop - getHeaderHeight() + frac * galleryScrollable));
+      const targetY = Math.max(0, Math.round(cachedProjectsTop - cachedHeaderH + frac * galleryScrollable));
 
       programmaticTarget = targetIdx;
       window.clearTimeout(programmaticSettleTimer);
@@ -883,16 +1115,17 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
 
       window.scrollTo({
         top: targetY,
-        behavior: reducedMotion ? "instant" : "smooth",
+        behavior: calmMode ? "instant" : "smooth",
       });
       return;
     }
 
     if (scrollToSection && projectsSection) {
-      const top = projectsSection.getBoundingClientRect().top + (window.scrollY || 0) - getHeaderHeight() - 8;
+      cacheLayoutMetrics();
+      const top = cachedProjectsTop - cachedHeaderH - 8;
       window.scrollTo({
         top: Math.max(0, Math.round(top)),
-        behavior: reducedMotion ? "instant" : "smooth",
+        behavior: calmMode ? "instant" : "smooth",
       });
     }
 
@@ -903,7 +1136,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       const delta = isRtlDoc() ? slideRect.right - railRect.right : slideRect.left - railRect.left;
       rail.scrollTo({
         left: rail.scrollLeft + delta,
-        behavior: reducedMotion ? "instant" : "smooth",
+        behavior: calmMode ? "instant" : "smooth",
       });
     }
   };
@@ -948,7 +1181,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
         try {
           rail.setPointerCapture(event.pointerId);
         } catch {
-          // Ignore synthetic pointer events
+          // Ignore
         }
       }
     });
@@ -957,8 +1190,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       if (!dragActive || !isStickyGallery) return;
       const dx = event.clientX - dragStartX;
       if (Math.abs(dx) > 4) dragMoved = true;
-      const dirSign = isRtlDoc() ? -1 : 1;
-      const deltaY = -dx * dirSign * 1.15;
+      const deltaY = -dx * cachedDirSign * 1.15;
       window.scrollTo({ top: Math.max(0, dragStartScrollY + deltaY), behavior: "instant" });
     });
 
@@ -1001,7 +1233,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
         navigateToSlide(0, { announce: true });
       } else if (event.key === "End") {
         event.preventDefault();
-        navigateToSlide(getSlides().length - 1, { announce: true });
+        navigateToSlide((cachedSlides.length || getSlides().length) - 1, { announce: true });
       }
     });
 
@@ -1009,7 +1241,8 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       if (!isStickyGallery) return;
       const slide = event.target?.closest?.(".case-slide");
       if (!slide) return;
-      const idx = getSlides().indexOf(slide);
+      const slides = cachedSlides.length ? cachedSlides : getSlides();
+      const idx = slides.indexOf(slide);
       if (idx !== -1 && idx !== activeSlideIndex) {
         navigateToSlide(idx, { announce: false });
       }
@@ -1066,7 +1299,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
      ------------------------------------------------------------------------ */
   if (footerMonogramEl) {
     footerMonogramEl.addEventListener("click", () => {
-      if (reducedMotion) return;
+      if (calmMode) return;
       footerMonogramEl.classList.remove("is-hopping");
       window.requestAnimationFrame(() => {
         footerMonogramEl.classList.add("is-hopping");
@@ -1082,7 +1315,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
     let rocketTimerB = 0;
     footerRocketEl.addEventListener("click", (event) => {
       event.preventDefault();
-      if (reducedMotion) {
+      if (calmMode) {
         window.scrollTo({ top: 0, behavior: "instant" });
         return;
       }
@@ -1102,7 +1335,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
   }
 
   /* ------------------------------------------------------------------------
-     11. Global Passive Scroll / Resize / Reduced-Motion Listeners
+     11. Global Passive Scroll / Resize / Motion-Toggle Listeners
      ------------------------------------------------------------------------ */
   const cancelProgrammaticOnUserScroll = () => {
     if (programmaticTarget !== null) {
@@ -1124,22 +1357,34 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       measureGallery();
+      cacheLayoutMetrics();
       snapAllImmediate();
-    }, 60);
+    }, 80);
   };
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize, { passive: true });
 
+  const syncMotionMode = () => {
+    calmMode = isCalmMotionMode();
+    osReducedAutoplay = prefersReducedMotion();
+    rootEl.classList.toggle("is-reduced-motion", calmMode);
+    rootEl.classList.toggle("is-os-reduced", osReducedAutoplay);
+    measureGallery();
+    cacheLayoutMetrics();
+    snapAllImmediate();
+    window.requestAnimationFrame(() => {
+      cacheLayoutMetrics();
+      snapAllImmediate();
+    });
+  };
+
+  window.addEventListener("portfolio:motionchange", syncMotionMode);
+
   if (window.matchMedia) {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", () => {
-        reducedMotion = prefersReducedMotion();
-        rootEl.classList.toggle("is-reduced-motion", reducedMotion);
-        measureGallery();
-        snapAllImmediate();
-      });
+      mq.addEventListener("change", syncMotionMode);
     }
   }
 
@@ -1147,7 +1392,12 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
     goToSlide: navigateToSlide,
     getActiveSlide: () => activeSlideIndex,
     getInkSweep: () => 0,
-    refreshHeaderTone: syncHeaderTone,
+    refreshHeaderTone: () => syncHeaderTone(targetScrollY),
+    refreshMetrics: () => {
+      cacheLayoutMetrics();
+      computeTargets();
+      ensureLoop();
+    },
     observeReveals,
     prepareScrubHeadings,
     renderFooterWordmark,
@@ -1156,6 +1406,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       updateRailUi(activeSlideIndex, { announce: false });
       window.requestAnimationFrame(() => {
         measureGallery();
+        cacheLayoutMetrics();
         snapAllImmediate();
       });
     },
@@ -1172,6 +1423,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
   if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       measureGallery();
+      cacheLayoutMetrics();
       snapAllImmediate();
     });
   }

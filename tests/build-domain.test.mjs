@@ -49,12 +49,16 @@ export async function runBuildDomainTests(repoRoot, distDir) {
     }
 
     const effective = resolveConfig({ repoRoot });
-    const cnameExists = fs.existsSync(path.join(distDir, "CNAME"));
+    const cnamePath = path.join(distDir, "CNAME");
+    const cnameExists = fs.existsSync(cnamePath);
     assert.equal(
       cnameExists,
       Boolean(effective.customDomain),
       `dist/CNAME presence (${cnameExists}) must match effective customDomain ("${effective.customDomain}")`
     );
+    if (effective.customDomain) {
+      assert.equal(fs.readFileSync(cnamePath, "utf8").trim(), effective.customDomain);
+    }
   });
 
   add("CNAME.example and hardened SHA-pinned GitHub Actions Pages workflow are valid", () => {
@@ -90,13 +94,18 @@ export async function runBuildDomainTests(repoRoot, distDir) {
     assert.equal(/id-token:\s*write/.test(verifyBlock), false, "verify-and-build must not have id-token: write");
   });
 
-  add("Isolated default github.io build emits zero CNAME and clean metadata", () => {
+  add("Isolated default ahmedtechno.info build emits CNAME and clean canonical metadata", () => {
     const tempOut = fs.mkdtempSync(path.join(os.tmpdir(), "portfolio-default-"));
     try {
       const summary = buildSite({ repoRoot, outDir: tempOut, env: {}, quiet: true });
-      assert.equal(summary.siteUrl, "https://byahmadammar.github.io");
-      assert.equal(summary.cnameWritten, false);
-      assert.equal(fs.existsSync(path.join(tempOut, "CNAME")), false);
+      assert.equal(summary.siteUrl, "https://ahmedtechno.info");
+      assert.equal(summary.cnameWritten, true);
+      assert.equal(fs.readFileSync(path.join(tempOut, "CNAME"), "utf8").trim(), "ahmedtechno.info");
+
+      const html = fs.readFileSync(path.join(tempOut, "index.html"), "utf8");
+      assert.ok(html.includes('<link rel="canonical" href="https://ahmedtechno.info/">'));
+      assert.ok(html.includes('property="og:image" content="https://ahmedtechno.info/assets/og-card.png"'));
+      assert.ok(!html.includes("byahmadammar.github.io"), "Default ahmedtechno.info HTML must not leak github.io canonicals");
     } finally {
       fs.rmSync(tempOut, { recursive: true, force: true });
     }
@@ -152,14 +161,15 @@ export async function runBuildDomainTests(repoRoot, distDir) {
       });
 
       assert.equal(summary.siteUrl, "https://byahmadammar.github.io/preview-site");
+      assert.match(summary.assetHash, /^[a-f0-9]{8,16}$/, "Build summary must include deterministic assetHash");
       const html = fs.readFileSync(path.join(tempOut, "index.html"), "utf8");
-      assert.ok(html.includes('href="./styles/tokens.css"'));
-      assert.match(html, /src="\.\/scripts\/main\.js(?:\?v=[a-z0-9-]+)?"/);
+      assert.match(html, new RegExp(`href="\\./styles/tokens\\.css\\?v=${summary.assetHash}"`));
+      assert.match(html, new RegExp(`src="\\./scripts/main\\.js\\?v=${summary.assetHash}"`));
       assert.ok(html.includes('href="https://byahmadammar.github.io/preview-site/"'));
 
       const html404 = fs.readFileSync(path.join(tempOut, "404.html"), "utf8");
-      assert.ok(html404.includes('href="/preview-site/styles/tokens.css"'), "404.html CSS must anchor to BASE_PATH");
-      assert.ok(html404.includes('src="/preview-site/scripts/not-found.js"'), "404.html JS must anchor to BASE_PATH");
+      assert.match(html404, new RegExp(`href="/preview-site/styles/tokens\\.css\\?v=${summary.assetHash}"`), "404.html CSS must anchor to BASE_PATH with ?v=");
+      assert.match(html404, new RegExp(`src="/preview-site/scripts/not-found\\.js\\?v=${summary.assetHash}"`), "404.html JS must anchor to BASE_PATH with ?v=");
       assert.ok(html404.includes('href="/preview-site/"'), "404.html Home link must anchor to BASE_PATH");
     } finally {
       fs.rmSync(tempOut, { recursive: true, force: true });

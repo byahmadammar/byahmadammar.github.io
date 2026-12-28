@@ -1,7 +1,7 @@
 {
-  "siteUrl": "https://byahmadammar.github.io",
+  "siteUrl": "https://ahmedtechno.info",
   "basePath": "",
-  "customDomain": "",
+  "customDomain": "ahmedtechno.info",
   "siteName": "Ahmed Ammar — Portfolio",
   "shortName": "Ahmed Ammar",
   "description": "Portfolio of Ahmed Ammar (byahmadammar), a high school student in Egypt building local-first Rust tools for Windows internals, security, developer workflows, and Arabic RTL.",

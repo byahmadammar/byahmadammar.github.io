@@ -237,7 +237,7 @@ html.has-motion [data-reveal].is-revealed {
   transform: translate3d(0, 0, 0);
 }
 
-/* Global Reduced Motion Support — Preserve Opacity/Blur Crossfades & Gentle (<12px) Shifts */
+/* OS Reduced Motion — Silence Autoplay / Idle Animations ONLY (Scroll-Linked Motion Stays Full Unless data-motion="calm") */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -277,7 +277,7 @@ html.has-motion [data-reveal].is-revealed {
 }
 
 /* === antigravity playground === */
-/* Unified Seamless Full-Bleed Luminous Sky Atmosphere Across Entire Page */
+/* Static GPU-Promoted Full-Bleed Sky Layer (Zero Repaint on Scroll) */
 body {
   background-color: var(--sky-stop-0);
 }
@@ -287,37 +287,58 @@ body::before {
   position: fixed;
   inset: 0;
   background: var(--page-sky);
+  transform: translateZ(0);
+  contain: strict;
   z-index: -1;
   pointer-events: none;
 }
 
-/* Band 1: Centered Grand Editorial Hero (Compact enough that the 3D window peeks at y=0) */
+/* Header Motion Toggle Active Indicator */
+.motion-toggle[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background-color: var(--accent-subtle);
+}
+
+@media (max-width: 380px) {
+  .header-controls {
+    gap: 2px;
+  }
+
+  .header-controls .control-btn {
+    min-inline-size: 38px;
+    padding-inline: 6px;
+  }
+}
+
+/* Band 1: Centered Grand Editorial Hero (Compact so folded 3D window peeks boldly at y=0) */
 #masthead.ag-hero {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-block-size: clamp(390px, 50svh, 455px);
-  padding-block-start: clamp(2rem, 5vh, 3.75rem);
-  padding-block-end: clamp(1rem, 2.5vh, 1.75rem);
+  min-block-size: clamp(355px, 46svh, 425px);
+  padding-block-start: clamp(1.75rem, 4.5vh, 3.25rem);
+  padding-block-end: clamp(0.75rem, 2vh, 1.5rem);
   background-color: transparent;
   background-image: none;
   border-block-end: 0;
   overflow: clip;
+  contain: layout paint;
   isolation: isolate;
 }
 
 @media (min-width: 900px) {
   #masthead.ag-hero {
-    min-block-size: clamp(460px, 59svh, 540px);
-    padding-block-start: clamp(3rem, 7vh, 4.75rem);
-    padding-block-end: clamp(1.25rem, 3vh, 2rem);
+    min-block-size: clamp(420px, 53svh, 485px);
+    padding-block-start: clamp(2.5rem, 6vh, 4.25rem);
+    padding-block-end: clamp(1rem, 2.5vh, 1.75rem);
   }
 }
 
-/* Subtle Animated Edge Halftone Dot-Wave Canvas (Dots Only, Zero Lines/Meshes) */
+/* Hero-Scoped Halftone Dot-Wave Canvas (Zero Fixed Full-Screen Overdraw, Never Renders During Pin) */
 .ag-dotwave {
-  position: fixed;
+  position: absolute;
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
@@ -338,7 +359,6 @@ body::before {
   max-inline-size: 880px;
   transform: none;
   opacity: 1;
-  will-change: transform, opacity;
 }
 
 #masthead.ag-hero .masthead-byline {
@@ -349,11 +369,9 @@ body::before {
   padding-block: 5px;
   padding-inline: 14px;
   border-radius: 999px;
-  background-color: var(--glass-bg);
+  background-color: var(--glass-bg-strong);
   border: var(--rule-hair) solid var(--glass-border);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--ink-secondary);
@@ -398,7 +416,7 @@ body::before {
   border-block-start: 0;
 }
 
-/* Crisp Editorial Hero Action Links */
+/* Crisp Editorial Hero Action Links (Zero backdrop-filter — High-Contrast Opaque Glass) */
 .ag-cta {
   display: inline-flex;
   align-items: center;
@@ -436,16 +454,14 @@ body::before {
 }
 
 .ag-cta--glass {
-  background-color: var(--glass-bg);
+  background-color: var(--glass-bg-strong);
   color: var(--ink-primary);
   border: var(--rule-hair) solid var(--glass-border);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
 }
 
 .ag-cta--glass:hover {
-  background-color: var(--glass-bg-strong);
+  background-color: var(--surface-elevated);
   border-color: var(--accent);
   color: var(--accent);
   transform: translate3d(0, -1px, 0);
@@ -453,7 +469,7 @@ body::before {
 }
 
 .ag-cta--ghost {
-  background-color: var(--glass-bg-subtle);
+  background-color: var(--glass-bg);
   color: var(--ink-primary);
   border: var(--rule-hair) solid var(--glass-border-outer);
   padding-inline: 16px;
@@ -472,7 +488,7 @@ body::before {
   }
 }
 
-/* Staggered Load Rise-In Choreography */
+/* Staggered Load Rise-In Auto-Animation (Suppressed Under OS Reduce or Calm Mode) */
 @keyframes agHeroRise {
   from {
     opacity: 0;
@@ -484,44 +500,33 @@ body::before {
   }
 }
 
-@keyframes agHeroFadeGentle {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 .ag-hero.is-ag-ready .ag-hero-rise--1 {
-  animation: agHeroRise 520ms var(--ease-reveal) 30ms both;
+  animation: agHeroRise 500ms var(--ease-reveal) 30ms both;
 }
 
 .ag-hero.is-ag-ready .ag-hero-rise--2 {
-  animation: agHeroRise 640ms var(--ease-reveal) 110ms both;
+  animation: agHeroRise 620ms var(--ease-reveal) 110ms both;
 }
 
 .ag-hero.is-ag-ready .ag-hero-rise--3 {
-  animation: agHeroRise 600ms var(--ease-reveal) 200ms both;
+  animation: agHeroRise 580ms var(--ease-reveal) 190ms both;
 }
 
 .ag-hero.is-ag-ready .ag-hero-rise--4 {
-  animation: agHeroRise 580ms var(--ease-reveal) 280ms both;
+  animation: agHeroRise 540ms var(--ease-reveal) 260ms both;
 }
 
-/* Band 2: Pinned Scroll-Scrubbed 3D Product-Window Showcase */
+/* Band 2: Pinned Scroll-Scrubbed 3D Fold-to-Flat Product-Window Showcase */
 .ag-showcase {
   position: relative;
   z-index: 2;
-  block-size: 275svh;
+  block-size: 290svh;
   background-color: transparent;
 }
 
 @media (min-width: 900px) {
   .ag-showcase {
-    block-size: 280svh;
+    block-size: 300svh;
   }
 }
 
@@ -534,7 +539,7 @@ body::before {
   align-items: flex-start;
   justify-content: center;
   overflow: clip;
-  padding-block-start: clamp(16px, 4vh, 42px);
+  padding-block-start: clamp(14px, 3.2vh, 34px);
   padding-block-end: clamp(12px, 2vh, 24px);
 }
 
@@ -549,15 +554,19 @@ body::before {
 }
 
 .ag-window-perspective {
+  position: relative;
   inline-size: 100%;
   display: flex;
-  justify-content: center;
-  perspective: 1400px;
+  flex-direction: column;
+  align-items: center;
+  perspective: 1100px;
+  perspective-origin: 50% 65%;
 }
 
-/* Sleek Dark-Bezel Rounded Product Window Rising from the Luminous Sky */
+/* Sleek Dark-Bezel Rounded Product Window Hinged at Bottom Center (42deg Fold -> 0deg Flat) */
 .ag-window-frame {
   position: relative;
+  z-index: 2;
   inline-size: 100%;
   max-inline-size: 980px;
   border-radius: var(--window-radius);
@@ -565,8 +574,33 @@ body::before {
   background-color: var(--window-bg);
   border: var(--rule-hair) solid var(--window-border);
   box-shadow: var(--window-shadow);
-  transform-origin: center top;
-  will-change: transform, opacity;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+/* Subtle Grounded Contact Shadow Under the 3D Fold Hinge (Pure Opacity + Scale, Zero Filter) */
+.ag-window-shadow {
+  inline-size: min(84%, 820px);
+  block-size: 28px;
+  margin-block-start: -10px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(5, 16, 38, 0.24) 0%,
+    rgba(0, 85, 179, 0.11) 46%,
+    transparent 72%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+[data-theme="dark"] .ag-window-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 150, 253, 0.28) 0%,
+    rgba(2, 8, 22, 0.42) 50%,
+    transparent 74%
+  );
 }
 
 .ag-window-viewport {
@@ -576,6 +610,7 @@ body::before {
   max-block-size: 58svh;
   border-radius: calc(var(--window-radius) - 6px);
   overflow: hidden;
+  contain: layout paint;
   background-color: var(--window-chrome);
 }
 
@@ -591,7 +626,6 @@ body::before {
   inset: 0;
   margin: 0;
   opacity: 0;
-  will-change: opacity, transform;
 }
 
 .ag-window-slide.is-active {
@@ -606,7 +640,7 @@ body::before {
   display: block;
 }
 
-/* Frosted Glass Caption Deck + Interactive Progress Dots */
+/* Opaque-Glass Caption Deck + Interactive Progress Dots (Zero backdrop-filter for 60fps!) */
 .ag-showcase-deck {
   inline-size: 100%;
   max-inline-size: 980px;
@@ -616,12 +650,10 @@ body::before {
   padding-block: clamp(14px, 2vw, 18px);
   padding-inline: clamp(16px, 2.4vw, 24px);
   border-radius: var(--glass-radius-sm);
-  background-color: var(--glass-bg);
+  background-color: var(--glass-bg-strong);
   border: var(--rule-hair) solid var(--glass-border);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-  will-change: transform, opacity;
+  contain: layout paint;
 }
 
 @media (min-width: 840px) {
@@ -769,30 +801,41 @@ body::before {
   background-color: var(--brand-blue);
   transform-origin: 0% 50%;
   transform: scaleX(0);
-  will-change: transform;
 }
 
 [dir="rtl"] .ag-dot-fill {
   transform-origin: 100% 50%;
 }
 
-/* Reduced Motion: Gentle <=10px Crossfade Only (Alive, Zero 3D/Large Translations) */
+/* OS prefers-reduced-motion: suppress autoplay hero entrance ONLY (scroll 3D fold stays full!) */
 @media (prefers-reduced-motion: reduce) {
   .ag-hero.is-ag-ready .ag-hero-rise--1,
   .ag-hero.is-ag-ready .ag-hero-rise--2,
   .ag-hero.is-ag-ready .ag-hero-rise--3,
   .ag-hero.is-ag-ready .ag-hero-rise--4 {
-    animation: agHeroFadeGentle 320ms var(--ease-out) both;
-  }
-
-  .ag-cta:hover {
+    animation: none;
+    opacity: 1;
     transform: none;
-  }
-
-  .ag-caption-item {
-    transform: none;
-    transition: opacity 220ms var(--ease-out);
   }
 }
+
+/* User-Chosen Calm Motion Mode ([data-motion="calm"]): gentle crossfades only */
+[data-motion="calm"] .ag-hero.is-ag-ready .ag-hero-rise--1,
+[data-motion="calm"] .ag-hero.is-ag-ready .ag-hero-rise--2,
+[data-motion="calm"] .ag-hero.is-ag-ready .ag-hero-rise--3,
+[data-motion="calm"] .ag-hero.is-ag-ready .ag-hero-rise--4 {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+[data-motion="calm"] .ag-cta:hover {
+  transform: none;
+}
+
+[data-motion="calm"] .ag-caption-item {
+  transform: none;
+}
+
 
 

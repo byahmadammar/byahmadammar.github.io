@@ -182,7 +182,7 @@ export async function runRound5BrandMotionTests(repoRoot, distDir) {
     const pointerJs = fs.readFileSync(path.join(distDir, "scripts/pointer.js"), "utf8");
     const layoutCss = fs.readFileSync(path.join(distDir, "styles/layout.css"), "utf8");
 
-    assert.match(mainJs, /from\s+["']\.\/pointer\.js["']/, "main.js must import ./pointer.js");
+    assert.match(mainJs, /from\s+["']\.\/pointer\.js(?:\?v=[a-f0-9]+)?["']/, "main.js must import ./pointer.js");
     assert.match(pointerJs, /\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)/, "pointer.js must gate on fine pointer");
     assert.match(pointerJs, /\(prefers-reduced-motion:\s*reduce\)/, "pointer.js must gate on prefers-reduced-motion");
     assert.equal(/\bstyle\s*=\s*["']/i.test(pointerJs), false, "pointer.js must remain strict-CSP safe");

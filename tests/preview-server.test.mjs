@@ -41,12 +41,18 @@ export async function runPreviewServerTests(repoRoot, distDir) {
       assert.equal(rootRes.headers["referrer-policy"], "strict-origin-when-cross-origin");
       assert.equal(rootRes.headers["x-frame-options"], "DENY");
 
-      // Nested missing route serves 404.html with root/BASE_PATH-anchored assets.
+      // Nested missing route serves 404.html with root/BASE_PATH-anchored fingerprinted assets.
       const nested404 = await rawHttpRequest({ port, rawPath: "/projects/does-not-exist" });
       assert.equal(nested404.status, 404);
-      assert.ok(nested404.body.includes(`href="${basePrefix}/styles/tokens.css"`));
-      assert.ok(nested404.body.includes(`src="${basePrefix}/scripts/not-found.js"`));
+      const cssMatch = nested404.body.match(new RegExp(`href="(${basePrefix}/styles/tokens\\.css\\?v=[a-f0-9]+)"`));
+      const jsMatch = nested404.body.match(new RegExp(`src="(${basePrefix}/scripts/not-found\\.js\\?v=[a-f0-9]+)"`));
+      assert.ok(cssMatch, "404.html CSS must anchor to BASE_PATH with ?v=<hash>");
+      assert.ok(jsMatch, "404.html JS must anchor to BASE_PATH with ?v=<hash>");
       assert.ok(nested404.body.includes(`href="${basePrefix}/"`));
+
+      // Fingerprinted asset URLs with ?v= query strings resolve with HTTP 200.
+      const fingerprintedCss = await rawHttpRequest({ port, rawPath: `/styles/tokens.css${cssMatch[1].slice(cssMatch[1].indexOf("?"))}` });
+      assert.equal(fingerprintedCss.status, 200);
 
       // Directory without trailing slash redirects with 308.
       const dirRedirect = await rawHttpRequest({ port, rawPath: "/styles" });
