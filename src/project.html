@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light" data-page="project" data-project-slug="{{PROJECT_SLUG}}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{PAGE_TITLE}}</title>
+  <meta name="description" content="{{META_DESCRIPTION}}">
+  <meta name="author" content="Ahmed Ammar (@byahmadammar)">
+  <meta name="robots" content="index,follow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
+  >
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="color-scheme" content="light dark">
+  <meta name="build-date" content="{{BUILD_DATE}}">
+
+  <link rel="canonical" href="{{CANONICAL_URL}}">
+  <link rel="alternate" hreflang="en" href="{{CANONICAL_URL}}">
+  <link rel="alternate" hreflang="ar" href="{{CANONICAL_URL}}?lang=ar">
+  <link rel="alternate" hreflang="x-default" href="{{CANONICAL_URL}}">
+
+  <!-- OpenGraph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ahmed Ammar">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ar_EG">
+  <meta property="og:title" content="{{OG_TITLE}}">
+  <meta property="og:description" content="{{META_DESCRIPTION}}">
+  <meta property="og:url" content="{{CANONICAL_URL}}">
+  <meta property="og:image" content="{{OG_IMAGE_URL}}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{OG_IMAGE_ALT}}">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@byahmadammar">
+  <meta name="twitter:title" content="{{OG_TITLE}}">
+  <meta name="twitter:description" content="{{META_DESCRIPTION}}">
+  <meta name="twitter:image" content="{{OG_IMAGE_URL}}">
+  <meta name="twitter:image:alt" content="{{OG_IMAGE_ALT}}">
+
+  <!-- Icons & Manifest -->
+  <link rel="icon" type="image/svg+xml" href="{{BASE_PATH}}/assets/svg/favicon.svg">
+  <link rel="manifest" href="{{BASE_PATH}}/manifest.webmanifest">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+  >
+
+  <!-- External Pre-Paint Theme, Language & Motion Bootstrap (Strict CSP compliant) -->
+  <script src="{{BASE_PATH}}/scripts/bootstrap.js"></script>
+
+  <!-- Layered Architecture Stylesheets -->
+  <link rel="stylesheet" href="{{BASE_PATH}}/styles/tokens.css">
+  <link rel="stylesheet" href="{{BASE_PATH}}/styles/base.css">
+  <link rel="stylesheet" href="{{BASE_PATH}}/styles/layout.css">
+  <link rel="stylesheet" href="{{BASE_PATH}}/styles/components.css">
+  <link rel="stylesheet" href="{{BASE_PATH}}/styles/rtl.css">
+
+  <script type="application/ld+json">{{JSON_LD}}</script>
+</head>
+<body data-page="project" data-project-slug="{{PROJECT_SLUG}}">
+  <a class="skip-link" href="#main-content" data-i18n="skipLink">Skip to main content</a>
+  <div id="a11y-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="cursor-halo-layer" id="cursor-halo" aria-hidden="true">
+    <span class="cursor-halo-glow"></span>
+    <span class="cursor-halo-core"></span>
+  </div>
+
+  <header class="site-header" id="top" data-header-tone="light">
+    <div class="container site-header-inner">
+      <a class="brand-link" href="{{BASE_PATH}}/">
+        <span class="brand-mark" data-monogram-slot aria-hidden="true">
+          <img src="{{BASE_PATH}}/assets/svg/monogram.svg" alt="" width="26" height="26">
+        </span>
+        <span class="brand-name" id="brand-name">Ahmed Ammar</span>
+        <span class="sr-only" data-i18n="nav.portfolioHomeSuffix"> return to portfolio home</span>
+      </a>
+
+      <nav class="site-nav" data-i18n-aria="nav.primaryLabel" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="{{BASE_PATH}}/#projects" data-i18n="nav.projects">Selected Work</a></li>
+          <li><a class="nav-link" href="{{BASE_PATH}}/#archive" data-i18n="nav.archive">Archive</a></li>
+          <li><a class="nav-link" href="{{BASE_PATH}}/#open-source" data-i18n="nav.oss">Open Source</a></li>
+          <li><a class="nav-link" href="{{BASE_PATH}}/#contact" data-i18n="nav.contact">Links</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-controls">
+        <button
+          type="button"
+          class="control-btn lang-toggle"
+          id="lang-toggle"
+          aria-label="العربية: switch language to Arabic"
+          title="العربية: switch language to Arabic"
+        >
+          <span lang="ar">العربية</span>
+        </button>
+        <button
+          type="button"
+          class="control-btn motion-toggle"
+          id="motion-toggle"
+          aria-label="Motion: Full (switch to Calm motion)"
+          title="Motion: Full (switch to Calm motion)"
+          aria-pressed="false"
+        >
+          <span class="sr-only">Motion</span>
+        </button>
+        <button
+          type="button"
+          class="control-btn theme-toggle"
+          id="theme-toggle"
+          aria-label="Dark theme"
+          title="Dark theme"
+          aria-pressed="false"
+        >
+          <span class="sr-only">Dark theme</span>
+        </button>
+        <button
+          type="button"
+          class="control-btn mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <span class="sr-only">Menu</span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-progress-bar" aria-hidden="true">
+      <span class="scroll-progress-fill" id="page-progress-fill"></span>
+    </div>
+  </header>
+
+  <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" hidden></div>
+
+  <nav
+    class="mobile-drawer"
+    id="mobile-drawer"
+    data-i18n-aria="nav.mobileLabel"
+    aria-label="Mobile navigation"
+    hidden
+  >
+    <ul class="mobile-drawer-list">
+      <li><a class="mobile-drawer-link" href="{{BASE_PATH}}/#projects" data-i18n="nav.projects">Selected Work</a></li>
+      <li><a class="mobile-drawer-link" href="{{BASE_PATH}}/#archive" data-i18n="nav.archive">Archive</a></li>
+      <li><a class="mobile-drawer-link" href="{{BASE_PATH}}/#open-source" data-i18n="nav.oss">Open Source</a></li>
+      <li><a class="mobile-drawer-link" href="{{BASE_PATH}}/#contact" data-i18n="nav.contact">Links</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    <!-- Band 1: Project Hero & Edge Halftone Dot-Wave -->
+    <section class="masthead ag-hero project-hero" id="masthead" data-nav-tone="light" aria-labelledby="hero-title">
+      <canvas class="ag-dotwave" id="antigravity-stage" aria-hidden="true"></canvas>
+      <div class="container masthead-inner ag-hero-inner project-hero-inner" id="hero-stage-copy">
+        <a class="project-back-link ag-hero-rise ag-hero-rise--1" href="{{BASE_PATH}}/#projects">
+          <span class="project-back-arrow" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon-directional" aria-hidden="true" focusable="false"><path d="M14.5 9H3.75M7.75 5L3.75 9L7.75 13"/></svg>
+          </span>
+          <span data-project-back-label data-i18n="project.page.backToWork">Selected Work</span>
+        </a>
+
+        <div class="project-hero-brand ag-hero-rise ag-hero-rise--2">
+          <span class="project-hero-mark" id="project-hero-mark" aria-hidden="true">{{PROJECT_MARK_SVG}}</span>
+          <h1 class="masthead-heading project-hero-title" id="hero-title" data-scrub-words>{{PROJECT_NAME}}</h1>
+        </div>
+
+        <p class="masthead-bio project-hero-pitch ag-hero-rise ag-hero-rise--3" id="project-hero-pitch">
+          {{PROJECT_PITCH}}
+        </p>
+
+        <ul class="project-meta-chips ag-hero-rise ag-hero-rise--3" id="project-meta-chips">
+          {{PROJECT_META_CHIPS_HTML}}
+        </ul>
+
+        <div class="masthead-links project-hero-actions ag-hero-rise ag-hero-rise--4" id="project-hero-actions">
+          {{PROJECT_ACTIONS_HTML}}
+        </div>
+
+        <div class="project-install-bar ag-hero-rise ag-hero-rise--4" id="project-install-bar">
+          {{PROJECT_INSTALL_BAR_HTML}}
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 2: Pinned Scroll-Scrubbed 3D Product Window (Generalized antigravity.js Showcase) -->
+    <section
+      class="ag-showcase project-showcase"
+      id="showcase"
+      data-nav-tone="light"
+      data-slide-count="{{SHOWCASE_SLIDE_COUNT}}"
+      aria-labelledby="showcase-heading"
+    >
+      <h2 class="sr-only" id="showcase-heading" data-i18n="showcase.regionLabel">Featured software preview</h2>
+      <div class="ag-showcase-sticky" id="showcase-sticky">
+        <div class="container ag-showcase-layout">
+          <div class="ag-window-perspective">
+            <div class="ag-window-frame" id="showcase-window">
+              <div class="ag-window-viewport">
+                {{SHOWCASE_SLIDES_HTML}}
+              </div>
+            </div>
+            <div class="ag-window-shadow" id="showcase-window-shadow" aria-hidden="true"></div>
+          </div>
+
+          <div class="ag-showcase-deck" id="showcase-deck">
+            <div class="ag-caption-stack" aria-live="polite">
+              {{SHOWCASE_CAPTIONS_HTML}}
+            </div>
+
+            <div
+              class="ag-showcase-dots"
+              id="showcase-dots"
+              role="tablist"
+              data-i18n-aria="showcase.dotsLabel"
+              aria-label="Switch featured screenshot"
+            >
+              {{SHOWCASE_DOTS_HTML}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3: How It Works — Numbered Fold-In Glass Step Cards -->
+    <section
+      class="section section--sky-scene project-steps-section"
+      id="how-it-works"
+      data-nav-tone="light"
+      aria-labelledby="steps-heading"
+    >
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow" data-i18n="project.page.howItWorksSubtitle">Architecture &amp; core safeguards</p>
+          <h2 class="section-title" id="steps-heading" data-scrub-words data-i18n="project.page.howItWorksTitle">
+            How it works
+          </h2>
+          <p class="section-subtitle" id="project-steps-summary">{{PROJECT_SUMMARY}}</p>
+        </div>
+
+        <div class="project-steps-grid" id="project-steps">
+          {{PROJECT_STEPS_HTML}}
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 4: Grounded Technical Details Grid & Upstream Credits -->
+    <section
+      class="section section--sky-scene project-details-section"
+      id="details"
+      data-nav-tone="light"
+      aria-labelledby="details-heading"
+    >
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow" id="details-subtitle" data-i18n="project.page.detailsSubtitle">Verified facts, interfaces &amp; security posture</p>
+          <h2 class="section-title" id="details-heading" data-scrub-words data-i18n="project.page.detailsTitle">
+            Technical details
+          </h2>
+        </div>
+
+        <div class="glass-scene-card project-details-card" id="project-details">
+          {{PROJECT_DETAILS_HTML}}
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 5: Next-Project Fold-In Card -->
+    <section
+      class="section section--sky-scene project-next-section"
+      id="next-project"
+      data-nav-tone="light"
+      aria-labelledby="next-project-heading"
+    >
+      <div class="container">
+        <h2 class="sr-only" id="next-project-heading" data-i18n="project.page.nextProjectLabel">Next project</h2>
+        <a
+          class="glass-scene-card project-next-card"
+          id="project-next-link"
+          href="{{BASE_PATH}}/{{NEXT_SLUG}}/"
+        >
+          {{NEXT_PROJECT_HTML}}
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-nav-tone="light">
+    <div class="container footer-wordmark-wrap">
+      <div class="footer-wordmark" id="footer-wordmark" aria-hidden="true">Ahmed Ammar</div>
+    </div>
+    <div class="container footer-meta">
+      <div class="footer-brand-cluster">
+        <button
+          type="button"
+          class="footer-monogram"
+          id="footer-monogram"
+          aria-label="Ahmed Ammar"
+        >
+          <span class="footer-monogram-mark" data-monogram-slot aria-hidden="true">
+            <img src="{{BASE_PATH}}/assets/svg/monogram.svg" alt="" width="40" height="40">
+          </span>
+        </button>
+        <p class="footer-note" data-i18n="footer.copyright" data-bidi-html>
+          © 2026 Ahmed Ammar (@byahmadammar)
+        </p>
+      </div>
+      <div class="footer-nav">
+        <a class="footer-link" href="{{BASE_PATH}}/#projects" data-i18n="nav.projects">Selected Work</a>
+        <a class="footer-link" href="{{BASE_PATH}}/#archive" data-i18n="nav.archive">Archive</a>
+        <a class="footer-link" href="{{BASE_PATH}}/#open-source" data-i18n="nav.oss">Open Source</a>
+        <a
+          class="footer-link footer-rocket"
+          id="footer-rocket"
+          href="#top"
+          data-i18n-aria="footer.rocketAria"
+          aria-label="Launch back to top"
+        >
+          <span class="footer-rocket-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14.5V3.5M4.75 7.75L9 3.5L13.25 7.75"/></svg>
+          </span>
+          <span data-i18n="footer.backToTop">Top</span>
+        </a>
+      </div>
+      <p class="footer-note" data-i18n="footer.domainNote" data-bidi-html>
+        Static build · EN / العربية
+      </p>
+    </div>
+  </footer>
+
+  <div class="copy-toast" id="copy-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="{{BASE_PATH}}/scripts/project-page.js"></script>
+</body>
+</html>

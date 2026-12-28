@@ -553,10 +553,14 @@ function initPortfolio() {
         }
 
         <div class="case-actions">
+          <a class="editorial-link" href="./${escapeHtml(project.id)}/">
+            <span>${escapeHtml(getStrings().project?.page?.projectPageLink || (lang === "ar" ? "صفحة المشروع" : "Project page"))}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+            ${UI_ICONS.arrowRight}
+          </a>
           ${
             safeRepoUrl
               ? `
-                <a class="editorial-link" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
+                <a class="editorial-link editorial-link--muted" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
                   <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
                   ${UI_ICONS.arrowUpRight}
                 </a>

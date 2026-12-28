@@ -101,7 +101,10 @@
 [dir="rtl"] .product-kicker,
 [dir="rtl"] .product-cta,
 [dir="rtl"] .footer-wordmark,
-[dir="rtl"] .footer-wordmark-seg {
+[dir="rtl"] .footer-wordmark-seg,
+[dir="rtl"] .project-back-link,
+[dir="rtl"] .project-step-num,
+[dir="rtl"] .project-next-kicker {
   font-family: var(--font-arabic);
 }
 

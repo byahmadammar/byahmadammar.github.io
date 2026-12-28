@@ -18,6 +18,11 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { domainToASCII, fileURLToPath } from "node:url";
+import { PROJECTS, SITE_PROFILE } from "../src/data/site-data.js";
+import { TRANSLATIONS } from "../src/data/i18n.js";
+import { PROJECT_MARKS } from "../src/data/icons.js";
+
+const FEATURED_PROJECT_SLUGS = ["aegisfiles", "buildreap", "agentscrub", "clipaegis"];
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -518,30 +523,586 @@ export function renderHtmlTemplate(template, tokens, fileLabel) {
   return rendered;
 }
 
+function escapeHtmlText(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function serializeJsonLd(payload) {
+  return JSON.stringify(payload)
+    .replaceAll("<", "\\u003c")
+    .replaceAll(">", "\\u003e")
+    .replaceAll("&", "\\u0026")
+    .replaceAll("\u2028", "\\u2028")
+    .replaceAll("\u2029", "\\u2029");
+}
+
 /**
- * Generate a standards-compliant sitemap.xml with xhtml:link hreflang alternates.
+ * Build Schema.org SoftwareSourceCode JSON-LD for a dedicated project page.
+ */
+export function buildProjectJsonLd(config, project) {
+  const rootUrl = `${config.siteUrl}/`;
+  const pageUrl = `${config.siteUrl}/${project.id}/`;
+  const author = config.author || {};
+  const metaEn = TRANSLATIONS?.en?.project?.page?.meta?.[project.id];
+  const description = metaEn?.description || project.problemSolved?.en || project.tagline?.en || "";
+  const versionMatch = /^v\d+\.\d+\.\d+/.test(project.status?.en || "") ? project.status.en : null;
+
+  const operatingSystem =
+    project.id === "agentscrub"
+      ? "Windows, macOS, Linux"
+      : project.id === "aegisfiles"
+        ? "Windows 11"
+        : "Windows";
+
+  const payload = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "@id": `${pageUrl}#software`,
+    name: project.name,
+    description,
+    url: pageUrl,
+    codeRepository: project.repoUrl,
+    programmingLanguage: project.primaryLanguage || "Rust",
+    operatingSystem,
+    license: project.license === "MIT" ? "https://opensource.org/licenses/MIT" : project.license,
+    ...(versionMatch ? { version: versionMatch } : {}),
+    inLanguage: config.supportedLangs,
+    image: `${config.siteUrl}/${project.ogImage || `assets/og-${project.id}.png`}`,
+    author: {
+      "@type": "Person",
+      "@id": `${rootUrl}#person`,
+      name: author.name || SITE_PROFILE.name.en,
+      url: rootUrl,
+      sameAs: [SITE_PROFILE.githubUrl, SITE_PROFILE.xUrl],
+    },
+  };
+
+  return serializeJsonLd(payload);
+}
+
+const GROUNDED_SPECIMEN_SLIDES = {
+  agentscrub: [
+    {
+      index: "01 / 02",
+      ver: "README capture · -97.1% tokens",
+      title: "Terminal Log Compression & Redaction",
+      desc: "Strips ANSI spinner floods and collapses repetitive INFO bursts while keeping compiler diagnostics intact and redacting leaked credentials.",
+      barLeft: "cargo test 2>&1 | agentscrub --stats --summary-footer",
+      barRight: "248 -> 15 lines · 2 redacted",
+      leftHead: "Raw terminal input",
+      leftTag: "248 lines · 21,524 B",
+      leftBody: [
+        "\\x1b[32mDownloading\\x1b[0m registry index [=>        ] 12%",
+        "  ... (98 inline \\r progress redraws, 604 ANSI codes) ...",
+        "⠋ Building workspace (0.2s) ... (39 spinner frames) ... ⠏ (7.8s)",
+        "2026-12-25T10:00:01Z INFO worker=1 compiled crate unit in 11ms",
+        "  ... (195 similar timestamped INFO worker lines) ...",
+        "OPENAI_API_KEY=sk-proj-9f8e7d6c5b4a3210fedcba987654",
+        "DATABASE_URL=postgres://admin:s3cr3t_pw@db.internal:5432/prod",
+        "error[E0382]: borrow of moved value: `payload`",
+        "  --> src/worker.rs:42:18",
+      ].join("\n"),
+      rightHead: "Scrubbed stdout",
+      rightTag: "15 lines · 701 B",
+      rightBody: [
+        "Downloading registry index [==========] 100%",
+        "⠏ Building workspace (7.8s)",
+        "2026-12-25T10:00:01Z INFO worker=1 compiled crate unit in 11ms",
+        "  ... [195 similar lines collapsed]",
+        "OPENAI_API_KEY=[REDACTED:OPENAI_KEY]",
+        "DATABASE_URL=postgres://admin:[REDACTED:URL_CREDENTIALS]@db.internal:5432/prod",
+        "error[E0382]: borrow of moved value: `payload`",
+        "  --> src/worker.rs:42:18",
+        "[AgentScrub: 248 -> 15 lines | ~9,908 -> ~290 tokens (-97.1%) | 2 redacted]",
+      ].join("\n"),
+      foot: "stderr: Lines: 248 -> 15 (-94.0%) | Bytes: 21,524 -> 701 (-96.7%) | Tokens~: 9,908 -> 290 (-97.1%) | Secrets: 2 redacted",
+    },
+    {
+      index: "02 / 02",
+      ver: "MIT · #![forbid(unsafe_code)]",
+      title: "Guarded MCP stdio Server & Safety Rules",
+      desc: "Optional local stdio MCP server with 25+ secret rules + Shannon entropy checks, zero runtime dependencies, and opt-in execution (--allow-exec).",
+      barLeft: "byahmadammar/agentscrub · agentscrub mcp",
+      barRight: "4 MCP tools · zero unsafe",
+      leftHead: "MCP stdio tools",
+      leftTag: "agentscrub mcp",
+      leftBody: [
+        "scrub_log       -> compress & redact piped terminal logs",
+        "scrub_file      -> scrub saved build/test logs on disk",
+        "analyze_secrets -> inspect 25+ patterns + Shannon entropy",
+        "run_and_scrub   -> disabled unless --allow-exec is passed",
+      ].join("\n"),
+      rightHead: "Engineering posture",
+      rightTag: "Rust · Cross-platform",
+      rightBody: [
+        "Memory safety : #![forbid(unsafe_code)] enforced crate-wide",
+        "Streams       : cleaned output on stdout, --stats strictly on stderr",
+        "Secret rules  : 25+ regex rules (API keys, DB URLs, JWT, PEM) + entropy",
+        "Dependencies  : zero external runtime dependencies · MIT licensed",
+      ].join("\n"),
+      foot: "install: cargo install --git https://github.com/byahmadammar/agentscrub",
+    },
+  ],
+  clipaegis: [
+    {
+      index: "01 / 02",
+      ver: "v1.1.0 · 65 DFA rules · 9.52 ms wipe",
+      title: "RAM-Only Secret Firewall & Encrypted Vault",
+      desc: "Filters 65 secret patterns plus Luhn and BIP-39 in RAM before disk persistence, wrapping vault keys with Windows DPAPI + AES-256-GCM.",
+      barLeft: "byahmadammar/clipaegis · v1.1.0",
+      barRight: "65 DFA rules · 9.52 ms Panic Wipe",
+      leftHead: "In-memory secret firewall",
+      leftTag: "RAM-only",
+      leftBody: [
+        "1. Win32 clipboard hook (ignores Win11 exclusion flags & password managers)",
+        "2. 65-rule DFA Secret Firewall in RAM + Luhn, BIP-39 & URL-auth checks",
+        "3. Matched secret -> kept off disk, OS clipboard auto-cleared after 30s",
+        "4. Ctrl+Shift+R Smart Paste Sanitizer strips sensitive values on paste",
+        "5. Panic Wipe clears vault & clipboard memory (9.52 ms measured in v1.1.0)",
+      ].join("\n"),
+      rightHead: "Portable DPAPI + AES-256-GCM vault",
+      rightTag: "DPAPI + AES-256-GCM",
+      rightBody: [
+        "Encryption : DPAPI (CryptProtectData) + AES-256-GCM portable vault",
+        "Memory     : Zeroizing key schedules cleared immediately after use",
+        "Writes     : Atomic MoveFileExW updates beside the portable .exe",
+        "OCR        : Offline Windows.Media.Ocr (English & Arabic, zero cloud)",
+        "Test suite : 78 automated tests · Scoop manifest with pinned SHA-256",
+      ].join("\n"),
+      foot: "v1.1.0 · Alt+V HUD · EN/AR egui UI · CLI · Offline WinRT OCR · 78 automated tests",
+    },
+    {
+      index: "02 / 02",
+      ver: "v1.1.0 · 5 stdio tools · 78 tests",
+      title: "Redacting Local MCP Server",
+      desc: "Exposes encrypted clipboard search over local stdio with zero open ports while ensuring raw secrets are never persisted or returned to agents.",
+      barLeft: "clipaegis mcp · local stdio transport",
+      barRight: "5 tools · zero open ports",
+      leftHead: "Redacting MCP tools",
+      leftTag: "clipaegis mcp",
+      leftBody: [
+        "list_recent_clips     -> returns metadata & redacted previews only",
+        "search_clips          -> local query across encrypted history",
+        "get_clip_redacted     -> masks tokens before returning to agent",
+        "sanitize_text_for_ai  -> runs 65-rule DFA redactor over arbitrary text",
+        "vault_security_status -> reports DPAPI/AES posture & firewall counts",
+      ].join("\n"),
+      rightHead: "Security & distribution",
+      rightTag: "Redacted stdio",
+      rightBody: [
+        "Transport   : Local stdio MCP server (clipaegis mcp) — zero open ports",
+        "Secret gate : Raw secrets never persisted and never returned over MCP",
+        "Exclusions  : Honors Win11 exclusion flags & major password managers",
+        "Install     : scoop install clipaegis (isolated portable data/ folder)",
+      ].join("\n"),
+      foot: "install: scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install clipaegis",
+    },
+  ],
+};
+
+function buildProjectShowcaseMarkup(project, basePath) {
+  const prefix = basePath || "";
+  let slidesHtml = "";
+  let captionsHtml = "";
+  let dotsHtml = "";
+  let slideCount = 2;
+
+  if (project.id === "aegisfiles" || project.id === "buildreap") {
+    const mediaList =
+      project.id === "aegisfiles"
+        ? [
+            {
+              src: `${prefix}/assets/screenshots/aegisfiles-workspace.webp`,
+              alt: "AegisFiles v1.3.2 portable dark workspace on Windows 11",
+              w: 1023,
+              h: 607,
+              index: "01 / 02",
+              ver: "v1.3.2 · Rust + GPUI",
+              title: "AegisFiles · Windows 11 Workspace",
+              desc: "Portable GPUI + Direct3D 11 workspace with Everything WM_COPYDATA search, streaming SHA-256 verification, and zero Registry writes.",
+              dotLabel: "01: AegisFiles Windows 11 Workspace",
+            },
+            {
+              src: `${prefix}/assets/screenshots/aegisfiles-rtl.webp`,
+              alt: "AegisFiles v1.3.2 native Arabic RTL layout on Windows 11",
+              w: 1023,
+              h: 607,
+              index: "02 / 02",
+              ver: "v1.3.2 · Arabic RTL",
+              title: "AegisFiles · Native Arabic RTL",
+              desc: "Mirrored right-to-left interface with Smart Arabic search normalization, F2 BiDi isolate-mark cleanup, and .rnj v2 recovery journals.",
+              dotLabel: "02: AegisFiles Arabic RTL",
+            },
+          ]
+        : [
+            {
+              src: `${prefix}/assets/screenshots/buildreap-dashboard.webp`,
+              alt: "BuildReap v1.1.0 egui desktop GUI showing NTFS physical and hardlink accounting",
+              w: 1120,
+              h: 700,
+              index: "01 / 02",
+              ver: "v1.1.0 · egui + NTFS",
+              title: "BuildReap · Desktop GUI",
+              desc: "Bilingual EN/AR egui interface reporting true physical NTFS reclaim bytes across 74 verified ecosystem and local AI cache rules.",
+              dotLabel: "01: BuildReap Desktop GUI",
+            },
+            {
+              src: `${prefix}/assets/screenshots/buildreap-tui.webp`,
+              alt: "BuildReap v1.1.0 ratatui terminal UI with hardlink-deduped disk accounting",
+              w: 992,
+              h: 574,
+              index: "02 / 02",
+              ver: "v1.1.0 · ratatui TUI",
+              title: "BuildReap · Terminal TUI",
+              desc: "Single static-CRT binary uniting egui desktop, ratatui TUI, clap CLI, and guarded stdio MCP with SHA-256 signed dry-run plans.",
+              dotLabel: "02: BuildReap Terminal TUI",
+            },
+          ];
+
+    slideCount = mediaList.length;
+    slidesHtml = mediaList
+      .map(
+        (m, idx) => `                <figure class="ag-window-slide${idx === 0 ? " is-active" : ""}" data-ag-slide="${idx}">
+                  <img
+                    class="ag-window-img"
+                    src="${escapeHtmlAttr(m.src)}"
+                    alt="${escapeHtmlAttr(m.alt)}"
+                    width="${m.w}"
+                    height="${m.h}"
+                    loading="eager"
+                    decoding="async"
+                  >
+                </figure>`
+      )
+      .join("\n");
+
+    captionsHtml = mediaList
+      .map(
+        (m, idx) => `              <div class="ag-caption-item${idx === 0 ? " is-active" : ""}" data-ag-caption="${idx}"${idx === 0 ? "" : ' aria-hidden="true"'}>
+                <div class="ag-caption-head">
+                  <span class="ag-caption-index measured" dir="ltr">${escapeHtmlText(m.index)}</span>
+                  <span class="ag-caption-ver measured" dir="ltr">${escapeHtmlText(m.ver)}</span>
+                </div>
+                <h3 class="ag-caption-title" data-project-slide-title="${idx}">${escapeHtmlText(m.title)}</h3>
+                <p class="ag-caption-desc" data-project-slide-desc="${idx}">${escapeHtmlText(m.desc)}</p>
+              </div>`
+      )
+      .join("\n");
+
+    dotsHtml = mediaList
+      .map(
+        (m, idx) => `              <button
+                type="button"
+                role="tab"
+                class="ag-dot${idx === 0 ? " is-active" : ""}"
+                data-ag-dot="${idx}"
+                aria-selected="${idx === 0 ? "true" : "false"}"
+                aria-label="${escapeHtmlAttr(m.dotLabel)}"
+              >
+                <span class="ag-dot-track" aria-hidden="true"><span class="ag-dot-fill"></span></span>
+              </button>`
+      )
+      .join("\n");
+  } else {
+    const specs = GROUNDED_SPECIMEN_SLIDES[project.id] || [];
+    slideCount = specs.length;
+    slidesHtml = specs
+      .map(
+        (sp, idx) => `                <figure class="ag-window-slide${idx === 0 ? " is-active" : ""}" data-ag-slide="${idx}">
+                  <div class="ag-window-specimen">
+                    <div class="ag-specimen-bar">
+                      <span>${escapeHtmlText(sp.barLeft)}</span>
+                      <span class="ag-specimen-badge">${escapeHtmlText(sp.barRight)}</span>
+                    </div>
+                    <div class="ag-specimen-grid">
+                      <div class="ag-specimen-pane">
+                        <div class="ag-specimen-pane-head">
+                          <span>${escapeHtmlText(sp.leftHead)}</span>
+                          <span>${escapeHtmlText(sp.leftTag)}</span>
+                        </div>
+                        <pre class="ag-specimen-pre">${escapeHtmlText(sp.leftBody)}</pre>
+                      </div>
+                      <div class="ag-specimen-pane">
+                        <div class="ag-specimen-pane-head">
+                          <span>${escapeHtmlText(sp.rightHead)}</span>
+                          <span>${escapeHtmlText(sp.rightTag)}</span>
+                        </div>
+                        <pre class="ag-specimen-pre">${escapeHtmlText(sp.rightBody)}</pre>
+                      </div>
+                    </div>
+                    <div class="ag-specimen-foot">${escapeHtmlText(sp.foot)}</div>
+                  </div>
+                </figure>`
+      )
+      .join("\n");
+
+    captionsHtml = specs
+      .map(
+        (sp, idx) => `              <div class="ag-caption-item${idx === 0 ? " is-active" : ""}" data-ag-caption="${idx}"${idx === 0 ? "" : ' aria-hidden="true"'}>
+                <div class="ag-caption-head">
+                  <span class="ag-caption-index measured" dir="ltr">${escapeHtmlText(sp.index)}</span>
+                  <span class="ag-caption-ver measured" dir="ltr">${escapeHtmlText(sp.ver)}</span>
+                </div>
+                <h3 class="ag-caption-title" data-project-slide-title="${idx}">${escapeHtmlText(sp.title)}</h3>
+                <p class="ag-caption-desc" data-project-slide-desc="${idx}">${escapeHtmlText(sp.desc)}</p>
+              </div>`
+      )
+      .join("\n");
+
+    dotsHtml = specs
+      .map(
+        (sp, idx) => `              <button
+                type="button"
+                role="tab"
+                class="ag-dot${idx === 0 ? " is-active" : ""}"
+                data-ag-dot="${idx}"
+                aria-selected="${idx === 0 ? "true" : "false"}"
+                aria-label="${escapeHtmlAttr(`${sp.index.slice(0, 2)}: ${sp.title}`)}"
+              >
+                <span class="ag-dot-track" aria-hidden="true"><span class="ag-dot-fill"></span></span>
+              </button>`
+      )
+      .join("\n");
+  }
+
+  return { slideCount: String(slideCount), slidesHtml, captionsHtml, dotsHtml };
+}
+
+function renderProjectTokens(config, project, nextProject) {
+  const basePath = config.basePath || "";
+  const canonicalUrl = `${config.siteUrl}/${project.id}/`;
+  const ogImageUrl = `${config.siteUrl}/${project.ogImage || `assets/og-${project.id}.png`}`;
+  const metaEn = TRANSLATIONS?.en?.project?.page?.meta?.[project.id];
+
+  const pageTitle = metaEn?.title || `${project.name} — ${project.tagline.en} | Ahmed Ammar`;
+  const metaDescription = metaEn?.description || project.problemSolved.en || project.tagline.en;
+  const ogImageAlt =
+    metaEn?.ogAlt || `${project.name} — ${project.shortDesc?.en || project.tagline.en} by Ahmed Ammar`;
+
+  const markSvg = PROJECT_MARKS[project.id] || "";
+
+  const metaChips = [
+    project.primaryLanguage,
+    project.license,
+    project.status?.en,
+    ...project.tags.filter((t) => t.en !== project.primaryLanguage).slice(0, 3).map((t) => t.en),
+  ].filter(Boolean);
+
+  const metaChipsHtml = metaChips
+    .map((chip, idx) => `<li class="project-meta-chip measured" data-project-chip="${idx}" dir="ltr">${escapeHtmlText(chip)}</li>`)
+    .join("\n          ");
+
+  const actionsParts = [
+    `<a class="ag-cta ag-cta--primary" href="${escapeHtmlAttr(project.repoUrl)}" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="project.page.sourceBtn">Source</span>
+            <span data-icon-slot="arrowUpRight" aria-hidden="true"></span>
+          </a>`,
+  ];
+  if (project.releasesUrl) {
+    actionsParts.push(
+      `<a class="ag-cta ag-cta--glass" href="${escapeHtmlAttr(project.releasesUrl)}" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="project.page.releaseBtn">Latest release</span>
+            <span class="measured" dir="ltr">${escapeHtmlText(project.status.en)}</span>
+            <span data-icon-slot="arrowUpRight" aria-hidden="true"></span>
+          </a>`
+    );
+  }
+  const actionsHtml = actionsParts.join("\n          ");
+
+  const installBarHtml = `<span class="project-install-label" data-i18n="project.page.installLabel">Install</span>
+          <code class="project-install-cmd" id="project-install-cmd" dir="ltr">${escapeHtmlText(project.installSnippet)}</code>
+          <button
+            type="button"
+            class="project-copy-btn"
+            id="project-install-copy"
+            data-copy-cmd="${escapeHtmlAttr(project.installSnippet)}"
+          >
+            <span data-icon-slot="copy" aria-hidden="true"></span>
+            <span data-copy-label data-i18n="copy">Copy</span>
+          </button>`;
+
+  const showcase = buildProjectShowcaseMarkup(project, basePath);
+
+  const stepLabels = [
+    { key: "project.page.problemLabel", fallback: "Problem" },
+    { key: "project.page.contributionLabel", fallback: "Engineering" },
+    { key: "project.page.decisionLabel", fallback: "Key Decision" },
+    { key: "project.page.detailsEyebrow", fallback: "Safeguards" },
+  ];
+
+  const stepsSource = project.highlights?.en || [];
+  const stepsHtml = stepsSource
+    .slice(0, 4)
+    .map((text, idx) => {
+      const num = String(idx + 1).padStart(2, "0");
+      const meta = stepLabels[idx] || stepLabels[3];
+      return `          <article class="glass-scene-card project-step-card" data-fold-stagger="${idx}">
+            <div class="project-step-head">
+              <span class="project-step-num measured" dir="ltr">${num}</span>
+              <span class="project-step-kicker" data-project-step-kicker="${idx}">${escapeHtmlText(meta.fallback)}</span>
+            </div>
+            <p class="project-step-body" data-project-step-body="${idx}">${escapeHtmlText(text)}</p>
+          </article>`;
+    })
+    .join("\n");
+
+  const facts = [
+    {
+      key: "interface",
+      labelI18n: "modal.interfaceLabel",
+      labelFallback: "Interfaces",
+      value: project.facts?.interface?.en || project.stackLine,
+      isLtr: false,
+    },
+    {
+      key: "distribution",
+      labelI18n: "modal.distributionLabel",
+      labelFallback: "Distribution",
+      value: project.facts?.distribution?.en || project.license,
+      isLtr: false,
+    },
+    {
+      key: "safety",
+      labelI18n: "modal.safetyLabel",
+      labelFallback: "Verification & Safety",
+      value: project.facts?.safety?.en || project.caseStudy?.evidence?.en || "",
+      isLtr: false,
+    },
+    {
+      key: "run",
+      labelI18n: "project.page.runLabel",
+      labelFallback: "Verify / Run",
+      value: project.runSnippet || "",
+      isLtr: true,
+    },
+  ].filter((f) => f.value);
+
+  const factsHtml = facts
+    .map(
+      (f) => `            <div class="project-fact-item" data-scrub-row>
+              <dt class="project-fact-label" data-i18n="${escapeHtmlAttr(f.labelI18n)}">${escapeHtmlText(f.labelFallback)}</dt>
+              <dd class="project-fact-value${f.isLtr ? " measured" : ""}" data-project-fact="${escapeHtmlAttr(f.key)}"${f.isLtr ? ' dir="ltr"' : ""}>${
+                f.isLtr ? `<code>${escapeHtmlText(f.value)}</code>` : escapeHtmlText(f.value)
+              }</dd>
+            </div>`
+    )
+    .join("\n");
+
+  const mcpToolsHtml =
+    Array.isArray(project.mcpTools) && project.mcpTools.length > 0
+      ? `          <div class="project-mcp-block" data-scrub-row>
+            <h3 class="project-subhead" data-i18n="project.page.mcpToolsLabel">MCP Tools</h3>
+            <ul class="project-mcp-list" dir="ltr">
+              ${project.mcpTools.map((tool) => `<li class="project-mcp-chip"><code>${escapeHtmlText(tool)}</code></li>`).join("\n              ")}
+            </ul>
+          </div>`
+      : "";
+
+  const upstream = project.caseStudy?.upstreamCredit;
+  const creditsHtml = upstream
+    ? `          <div class="project-credits-block" id="project-credits" data-scrub-row>
+            <h3 class="project-subhead" data-i18n="project.page.creditsTitle">Upstream Credit &amp; License</h3>
+            <p class="project-credits-text" id="project-credits-text">
+              <span data-project-credit-note>${escapeHtmlText(upstream.en)}</span>
+              <a class="editorial-link" href="${escapeHtmlAttr(upstream.url)}" target="_blank" rel="noopener noreferrer" dir="ltr">
+                <span>${escapeHtmlText(upstream.repo)}</span>
+                <span data-icon-slot="arrowUpRight" aria-hidden="true"></span>
+              </a>
+            </p>
+          </div>`
+    : `          <div class="project-credits-block" id="project-credits" data-scrub-row>
+            <h3 class="project-subhead" data-i18n="project.page.creditsTitle">Architecture &amp; License</h3>
+            <p class="project-credits-text" id="project-credits-text" data-project-arch-note>${escapeHtmlText(project.architectureNote?.en || "")}</p>
+          </div>`;
+
+  const detailsHtml = `          <dl class="project-facts-grid">
+${factsHtml}
+          </dl>
+${mcpToolsHtml}
+${creditsHtml}`;
+
+  const nextMarkSvg = PROJECT_MARKS[nextProject.id] || "";
+  const nextHtml = `          <div class="project-next-meta">
+            <span class="project-next-kicker" data-i18n="project.page.nextProjectLabel">Next</span>
+            <span class="project-next-index measured" dir="ltr">${escapeHtmlText(nextProject.index)}</span>
+          </div>
+          <div class="project-next-main">
+            <span class="project-next-mark" aria-hidden="true">${nextMarkSvg}</span>
+            <div class="project-next-copy">
+              <span class="project-next-name" id="project-next-name"><bdi dir="ltr">${escapeHtmlText(nextProject.name)}</bdi></span>
+              <span class="project-next-pitch" id="project-next-pitch">${escapeHtmlText(nextProject.shortDesc?.en || nextProject.tagline.en)}</span>
+            </div>
+            <span class="project-next-arrow" data-icon-slot="arrowRight" aria-hidden="true"></span>
+          </div>`;
+
+  return {
+    SITE_URL: escapeHtmlAttr(config.siteUrl),
+    BASE_PATH: escapeHtmlAttr(basePath),
+    CANONICAL_URL: escapeHtmlAttr(canonicalUrl),
+    OG_IMAGE_URL: escapeHtmlAttr(ogImageUrl),
+    OG_IMAGE_ALT: escapeHtmlAttr(ogImageAlt),
+    PAGE_TITLE: escapeHtmlText(pageTitle),
+    OG_TITLE: escapeHtmlAttr(pageTitle),
+    META_DESCRIPTION: escapeHtmlAttr(metaDescription),
+    JSON_LD: buildProjectJsonLd(config, project),
+    BUILD_DATE: escapeHtmlAttr(config.buildDate),
+    PROJECT_SLUG: escapeHtmlAttr(project.id),
+    PROJECT_NAME: escapeHtmlText(project.name),
+    PROJECT_MARK_SVG: markSvg,
+    PROJECT_PITCH: escapeHtmlText(project.tagline.en),
+    PROJECT_SUMMARY: escapeHtmlText(project.summary?.en || project.problemSolved.en),
+    PROJECT_META_CHIPS_HTML: metaChipsHtml,
+    PROJECT_ACTIONS_HTML: actionsHtml,
+    PROJECT_INSTALL_BAR_HTML: installBarHtml,
+    SHOWCASE_SLIDE_COUNT: showcase.slideCount,
+    SHOWCASE_SLIDES_HTML: showcase.slidesHtml,
+    SHOWCASE_CAPTIONS_HTML: showcase.captionsHtml,
+    SHOWCASE_DOTS_HTML: showcase.dotsHtml,
+    PROJECT_STEPS_HTML: stepsHtml,
+    PROJECT_DETAILS_HTML: detailsHtml,
+    NEXT_SLUG: escapeHtmlAttr(nextProject.id),
+    NEXT_PROJECT_HTML: nextHtml,
+  };
+}
+
+/**
+ * Generate a standards-compliant sitemap.xml with xhtml:link hreflang alternates
+ * for the home page and all 4 dedicated selected-project pages.
  */
 export function generateSitemapXml(config) {
-  const rootUrl = `${config.siteUrl}/`;
-  const alternateLinks = config.supportedLangs.map((lang) => {
-    const href = lang === config.defaultLang ? rootUrl : `${rootUrl}?lang=${encodeURIComponent(lang)}`;
-    return `    <xhtml:link rel="alternate" hreflang="${escapeXml(lang)}" href="${escapeXml(href)}" />`;
-  });
-  alternateLinks.push(
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(rootUrl)}" />`
-  );
+  const buildUrlBlock = (url, priority) => {
+    const alternateLinks = config.supportedLangs.map((lang) => {
+      const href = lang === config.defaultLang ? url : `${url}?lang=${encodeURIComponent(lang)}`;
+      return `    <xhtml:link rel="alternate" hreflang="${escapeXml(lang)}" href="${escapeXml(href)}" />`;
+    });
+    alternateLinks.push(
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(url)}" />`
+    );
+
+    return [
+      "  <url>",
+      `    <loc>${escapeXml(url)}</loc>`,
+      ...alternateLinks,
+      `    <lastmod>${escapeXml(config.buildDate)}</lastmod>`,
+      "    <changefreq>monthly</changefreq>",
+      `    <priority>${priority}</priority>`,
+      "  </url>",
+    ];
+  };
+
+  const urlBlocks = [
+    ...buildUrlBlock(`${config.siteUrl}/`, "1.0"),
+    ...FEATURED_PROJECT_SLUGS.flatMap((slug) => buildUrlBlock(`${config.siteUrl}/${slug}/`, "0.85")),
+  ];
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
     '        xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-    "  <url>",
-    `    <loc>${escapeXml(rootUrl)}</loc>`,
-    ...alternateLinks,
-    `    <lastmod>${escapeXml(config.buildDate)}</lastmod>`,
-    "    <changefreq>monthly</changefreq>",
-    "    <priority>1.0</priority>",
-    "  </url>",
+    ...urlBlocks,
     "</urlset>",
     "",
   ].join("\n");
@@ -773,11 +1334,11 @@ export function buildSite(options = {}) {
   const assetHash = computeAssetHash(outDir, copiedDirs);
   fingerprintDistModules(outDir, assetHash);
 
-  // Render top-level HTML templates (index.html, 404.html, and any extra *.html).
+  // Render top-level HTML templates (index.html, 404.html — excluding src/project.html template).
   const jsonLd = buildJsonLd(config);
   const htmlFiles = fs
     .readdirSync(srcDir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".html"))
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".html") && entry.name !== "project.html")
     .map((entry) => entry.name)
     .sort();
 
@@ -800,6 +1361,34 @@ export function buildSite(options = {}) {
     fs.writeFileSync(path.join(outDir, fileName), rendered, "utf8");
   }
 
+  // Render dedicated selected-project pages: dist/<slug>/index.html from src/project.html
+  const projectPages = [];
+  const projectTemplatePath = path.join(srcDir, "project.html");
+  if (fs.existsSync(projectTemplatePath)) {
+    const projectTemplate = fs.readFileSync(projectTemplatePath, "utf8");
+    const featuredList = FEATURED_PROJECT_SLUGS.map((slug) => {
+      const found = PROJECTS.find((p) => p.id === slug);
+      if (!found) {
+        throw new Error(`Featured project "${slug}" missing from src/data/site-data.js`);
+      }
+      return found;
+    });
+
+    for (let i = 0; i < featuredList.length; i += 1) {
+      const project = featuredList[i];
+      const nextProject = featuredList[(i + 1) % featuredList.length];
+      const tokens = renderProjectTokens(config, project, nextProject);
+      const rendered = fingerprintHtmlAssets(
+        renderHtmlTemplate(projectTemplate, tokens, `${project.id}/index.html`),
+        assetHash
+      );
+      const slugDir = path.join(outDir, project.id);
+      fs.mkdirSync(slugDir, { recursive: true });
+      fs.writeFileSync(path.join(slugDir, "index.html"), rendered, "utf8");
+      projectPages.push(`${project.id}/index.html`);
+    }
+  }
+
   // Generate dynamic SEO, PWA, and GitHub Pages control files.
   fs.writeFileSync(path.join(outDir, "sitemap.xml"), generateSitemapXml(config), "utf8");
   fs.writeFileSync(path.join(outDir, "robots.txt"), generateRobotsTxt(config), "utf8");
@@ -820,13 +1409,14 @@ export function buildSite(options = {}) {
     buildDate: config.buildDate,
     assetHash,
     htmlFiles,
+    projectPages,
     copiedDirs,
     cnameWritten,
   };
 
   if (!quiet) {
     console.log(
-      `[build] Built ${htmlFiles.length} HTML file(s) -> ${outDir} (v=${assetHash}, siteUrl=${config.siteUrl}${
+      `[build] Built ${htmlFiles.length} top-level + ${projectPages.length} project HTML file(s) -> ${outDir} (v=${assetHash}, siteUrl=${config.siteUrl}${
         cnameWritten ? `, CNAME=${config.customDomain}` : ""
       })`
     );

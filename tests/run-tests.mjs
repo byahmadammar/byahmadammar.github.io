@@ -17,6 +17,7 @@ import { runLinksAssetsTests } from "./links-assets.test.mjs";
 import { runA11yContrastTests } from "./a11y-contrast.test.mjs";
 import { runRound5BrandMotionTests } from "./round5-brand-motion.test.mjs";
 import { runRound6AntigravityChoreographyTests } from "./round6-antigravity-choreography.test.mjs";
+import { runRound10ProjectPagesTests } from "./round10-project-pages.test.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -37,6 +38,7 @@ const suites = [
   ["WCAG 2.1 Contrast Ratios (Light & Dark)", runA11yContrastTests],
   ["Round 5 Brand Faithfulness, Pointer Halo Gates & Halo Contrast", runRound5BrandMotionTests],
   ["Round 6 Luminous Light Default, Arabic Copy, Antigravity Physics & Kinetic Choreography", runRound6AntigravityChoreographyTests],
+  ["Round 10 Dedicated Project Pages, 1200x630 Share Cards, Sitemap & Bidirectional Links", runRound10ProjectPagesTests],
 ];
 
 let totalPassed = 0;

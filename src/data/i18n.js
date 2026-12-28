@@ -155,6 +155,60 @@ export const TRANSLATIONS = {
       lightboxOpenRaw: "Open original image",
       openFullSize: "Full size",
     },
+    project: {
+      page: {
+        backToWork: "All Selected Work",
+        projectPageLink: "Project page",
+        sourceBtn: "Source",
+        releaseBtn: "Latest release",
+        installLabel: "Install",
+        runLabel: "Run",
+        howItWorksTitle: "How it works",
+        howItWorksSubtitle:
+          "Core capabilities and architectural guarantees grounded directly in the repository.",
+        detailsTitle: "Specifications & Architecture",
+        detailsSubtitle:
+          "Verified runtime posture, packaging, safety guarantees, and distribution details.",
+        creditsTitle: "Upstream Attribution",
+        mcpToolsLabel: "MCP Tools",
+        nextProjectLabel: "Next",
+        viewProjectAria: "Open {name} project page",
+        problemLabel: "Problem",
+        contributionLabel: "What was built",
+        decisionLabel: "Architecture & safety",
+        stepLabel: "Step {num}",
+        meta: {
+          aegisfiles: {
+            title: "AegisFiles — Portable Windows 11 File Manager | Ahmed Ammar",
+            description:
+              "AegisFiles v1.3.2 by Ahmed Ammar (high school student in Egypt): portable Rust + GPUI Windows 11 file manager with Everything IPC search, Arabic RTL, .rnj v2 recovery journals, and read-only MCP.",
+            ogAlt:
+              "AegisFiles — Portable Win11 file manager, Arabic RTL & crash-recovery journals",
+          },
+          buildreap: {
+            title: "BuildReap — NTFS Build & AI Cache Reclaimer | Ahmed Ammar",
+            description:
+              "BuildReap v1.1.0 by Ahmed Ammar (high school student in Egypt): static-CRT Rust binary uniting EN/AR egui GUI, ratatui TUI, CLI, and MCP across 74 NTFS-safe rules and 56 tests.",
+            ogAlt:
+              "BuildReap — NTFS build-artifact & local AI cache reclaimer across 74 rules",
+          },
+          agentscrub: {
+            title: "AgentScrub — Terminal Log Compressor & Secret Redactor | Ahmed Ammar",
+            description:
+              "AgentScrub by Ahmed Ammar (high school student in Egypt): cross-platform Rust CLI and stdio MCP server with forbid(unsafe_code), 25+ secret redaction rules, and ANSI flood compression.",
+            ogAlt:
+              "AgentScrub — Terminal log compressor & secret redactor for coding agents",
+          },
+          clipaegis: {
+            title: "ClipAegis — Encrypted Windows Clipboard Vault | Ahmed Ammar",
+            description:
+              "ClipAegis v1.1.0 by Ahmed Ammar (high school student in Egypt): portable Rust Windows clipboard vault with DPAPI + AES-256-GCM, 65-rule DFA Secret Firewall, offline WinRT OCR, and redacting MCP.",
+            ogAlt:
+              "ClipAegis — DPAPI + AES-256-GCM Windows clipboard vault & secret filter",
+          },
+        },
+      },
+    },
     artifacts: {
       aegisfiles: {
         tabWin11: "Windows 11",
@@ -413,6 +467,60 @@ export const TRANSLATIONS = {
       lightboxClose: "إغلاق معاينة الصورة",
       lightboxOpenRaw: "فتح الصورة الأصلية",
       openFullSize: "الحجم الكامل",
+    },
+    project: {
+      page: {
+        backToWork: "كل الأعمال المختارة",
+        projectPageLink: "صفحة المشروع",
+        sourceBtn: "الكود",
+        releaseBtn: "أحدث إصدار",
+        installLabel: "التثبيت",
+        runLabel: "التشغيل",
+        howItWorksTitle: "كيف يعمل",
+        howItWorksSubtitle:
+          "أبرز الخصائص والضمانات الهندسية الموثّقة مباشرة في المستودع.",
+        detailsTitle: "المواصفات والبنية الهندسية",
+        detailsSubtitle:
+          "تفاصيل التشغيل المحلي والتوزيع وضمانات الأمان الموثّقة لكل إصدار.",
+        creditsTitle: "الإسناد للمشروع الأصلي",
+        mcpToolsLabel: "أدوات MCP",
+        nextProjectLabel: "التالي",
+        viewProjectAria: "فتح صفحة مشروع {name}",
+        problemLabel: "المشكلة",
+        contributionLabel: "ما تم بناؤه",
+        decisionLabel: "القرارات الهندسية والأمان",
+        stepLabel: "الخطوة {num}",
+        meta: {
+          aegisfiles: {
+            title: "AegisFiles — مدير ملفات محمول لنظام Windows 11 | أحمد عمار",
+            description:
+              "AegisFiles v1.3.2 من تطوير أحمد عمار (طالب ثانوي في مصر): مدير ملفات محمول بلغة Rust و GPUI لنظام Windows 11 مع بحث Everything IPC ودعم العربية RTL وسجلات استرداد .rnj v2 وخادم MCP للقراءة فقط.",
+            ogAlt:
+              "AegisFiles — مدير ملفات محمول لنظام Windows 11 بدعم العربية RTL وسجلات استرداد",
+          },
+          buildreap: {
+            title: "BuildReap — تنظيف مخلفات البناء وكاش النماذج المحلية | أحمد عمار",
+            description:
+              "BuildReap v1.1.0 من تطوير أحمد عمار (طالب ثانوي في مصر): ملف Static-CRT محمول بلغة Rust يجمع واجهة egui ثنائية اللغة وواجهة ratatui و CLI وخادم MCP عبر 74 قاعدة NTFS و56 اختبارًا.",
+            ogAlt:
+              "BuildReap — تنظيف مخلفات البناء وكاش النماذج المحلية على NTFS عبر 74 قاعدة",
+          },
+          agentscrub: {
+            title: "AgentScrub — ضاغط سجلات الطرفية وإخفاء الأسرار | أحمد عمار",
+            description:
+              "AgentScrub من تطوير أحمد عمار (طالب ثانوي في مصر): أداة CLI متعددة المنصات بلغة Rust وخادم MCP عبر stdio بسياسة forbid(unsafe_code) وأكثر من 25 قاعدة لإخفاء الأسرار.",
+            ogAlt:
+              "AgentScrub — ضاغط سجلات الطرفية وإخفاء الأسرار لوكلاء البرمجة",
+          },
+          clipaegis: {
+            title: "ClipAegis — خزنة حافظة مشفرة لنظام Windows | أحمد عمار",
+            description:
+              "ClipAegis v1.1.0 من تطوير أحمد عمار (طالب ثانوي في مصر): خزنة حافظة محمولة بلغة Rust بـ DPAPI و AES-256-GCM وفلتر أسرار بـ 65 قاعدة DFA و OCR محلي وخادم MCP بفلترة الأسرار.",
+            ogAlt:
+              "ClipAegis — خزنة حافظة مشفرة لـ Windows بـ DPAPI و AES-256-GCM",
+          },
+        },
+      },
     },
     artifacts: {
       aegisfiles: {

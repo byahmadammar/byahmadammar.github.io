@@ -16,16 +16,16 @@ const FINE_POINTER_MQ = "(hover: hover) and (pointer: fine)";
 const REDUCED_MOTION_MQ = "(prefers-reduced-motion: reduce)";
 
 const SPOTLIGHT_SELECTOR =
-  ".case-slide, .accordion-row, .oss-entry, a.contact-row, .selected-index-link, .scoop-strip, .artifact-frame";
+  ".case-slide, .accordion-row, .oss-entry, a.contact-row, .selected-index-link, .scoop-strip, .artifact-frame, a.project-next-card";
 
 const MAGNETIC_SELECTOR =
   ".masthead-links .editorial-link, .rail-arrow, .rail-tab, .control-btn, .masthead-scroll-cue, .btn--primary, .btn--secondary, .sandbox-btn--primary, a.contact-row, .footer-rocket";
 
 const INTERACTIVE_BOOST_SELECTOR =
-  "a, button, [role='tab'], .case-slide, .accordion-row, .oss-entry, .selected-index-link, .footer-monogram";
+  "a, button, [role='tab'], .case-slide, .accordion-row, .oss-entry, .selected-index-link, .footer-monogram, a.project-next-card";
 
 const TOUCH_RIPPLE_SELECTOR =
-  ".selected-index-link, .accordion-trigger, a.contact-row, .rail-tab, .rail-arrow, .filter-btn, .btn, .sandbox-btn, .control-btn, .case-drawer-toggle, .artifact-shot-trigger, .footer-rocket, .footer-monogram";
+  ".selected-index-link, .accordion-trigger, a.contact-row, .rail-tab, .rail-arrow, .filter-btn, .btn, .sandbox-btn, .control-btn, .case-drawer-toggle, .artifact-shot-trigger, .footer-rocket, .footer-monogram, a.project-next-card, .project-back-link";
 
 const DARK_SURFACE_SELECTOR =
   '[data-surface="obsidian"], [data-surface="electric"], .gallery-glass-shell, .site-header[data-header-tone="dark"], .site-header[data-header-tone="blue"]';

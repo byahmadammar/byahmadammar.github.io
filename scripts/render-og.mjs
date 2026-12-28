@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 /**
- * Generates the Midnight Navy & Electric Blue OpenGraph social card:
- *   - src/assets/og-card.svg (1200x630 standalone vector)
- *   - src/assets/og-card.png (1200x630 rasterized PNG)
+ * Generates the Midnight Navy & Electric Blue OpenGraph social cards (1200x630):
+ *   - Home portfolio card: src/assets/og-card.{svg,png}
+ *   - Per-project cards for all featured projects:
+ *       src/assets/og-aegisfiles.{svg,png}
+ *       src/assets/og-buildreap.{svg,png}
+ *       src/assets/og-agentscrub.{svg,png}
+ *       src/assets/og-clipaegis.{svg,png}
  *
- * Reads display domain & author metadata dynamically from site.config.json
- * (with optional --site-url / SITE_URL override), uses atomic temp-file output
- * verified via PNG IHDR before replacing src/assets/og-card.png, and uses
- * pathToFileURL + command timeouts for safe cross-platform execution.
+ * Reads domain/author metadata from site.config.json and grounded project facts
+ * from src/data/site-data.js + src/data/icons.js (zero invented stats/claims).
+ * Uses atomic temp-file output verified via PNG IHDR before replacing assets.
  */
 
 import { execFileSync } from "node:child_process";
@@ -16,11 +19,12 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolveConfig } from "./build.mjs";
+import { PROJECTS } from "../src/data/site-data.js";
+import { PROJECT_MARKS } from "../src/data/icons.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
-const SVG_OUT = join(ROOT, "src", "assets", "og-card.svg");
-const PNG_OUT = join(ROOT, "src", "assets", "og-card.png");
+const ASSETS_DIR = join(ROOT, "src", "assets");
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -35,7 +39,86 @@ function escapeXml(value) {
     .replaceAll("'", "&apos;");
 }
 
-function buildOgCardSvg(config) {
+/**
+ * Wrap Latin/numeric runs inside Arabic SVG text in <tspan direction="ltr" unicode-bidi="isolate">
+ * so HarfBuzz preserves connected Arabic shaping and crisp BiDi ordering for technical tokens.
+ */
+function formatArabicSvgTspans(text) {
+  const tokenRe = /[A-Za-z0-9][A-Za-z0-9._+\-/]*(?:\s+[A-Za-z0-9][A-Za-z0-9._+\-/]*)*/g;
+  let out = "";
+  let last = 0;
+  let match;
+  while ((match = tokenRe.exec(text)) !== null) {
+    if (match.index > last) {
+      out += escapeXml(text.slice(last, match.index));
+    }
+    out += `<tspan direction="ltr" unicode-bidi="isolate">${escapeXml(match[0])}</tspan>`;
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) {
+    out += escapeXml(text.slice(last));
+  }
+  return out;
+}
+
+/**
+ * Simple word-wrapper for crisp 2-line SVG pitches.
+ */
+function wrapText(text, maxCharsPerLine, maxLines = 2) {
+  const words = String(text).trim().split(/\s+/);
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxCharsPerLine || !current) {
+      current = candidate;
+    } else {
+      lines.push(current);
+      current = word;
+      if (lines.length === maxLines - 1) {
+        break;
+      }
+    }
+  }
+  const consumed = lines.join(" ").split(/\s+/).filter(Boolean).length;
+  const rest = words.slice(consumed).join(" ");
+  if (rest) {
+    lines.push(rest);
+  } else if (current && lines.length < maxLines) {
+    lines.push(current);
+  }
+  return lines.slice(0, maxLines);
+}
+
+/**
+ * Extract inner primitives from a PROJECT_MARKS SVG and resolve theme CSS vars
+ * to dark navy/electric-blue card hexes for standalone SVG rendering.
+ */
+function resolveProjectMarkInner(slug) {
+  const raw = PROJECT_MARKS[slug] || "";
+  const inner = raw
+    .replace(/^<svg\b[^>]*>/i, "")
+    .replace(/<\/svg>\s*$/i, "");
+
+  return inner
+    .replaceAll("var(--ink-primary, #051026)", "#F4F8FF")
+    .replaceAll("var(--ink-tertiary, #29446B)", "#90A9CE")
+    .replaceAll("var(--ink-tertiary, #435878)", "#90A9CE")
+    .replaceAll("var(--accent, #0055B3)", "#0096FD")
+    .replaceAll("var(--accent, #0062B8)", "#0096FD")
+    .replaceAll("var(--signal, #00647A)", "#4CD4E8")
+    .replaceAll("var(--signal, #006980)", "#4CD4E8")
+    .replaceAll("var(--surface, #F2F8FF)", "#0A1936")
+    .replaceAll("var(--surface, #EDF3FA)", "#0A1936")
+    .replaceAll("var(--surface-muted, #EBF4FF)", "#0E2042")
+    .replaceAll("var(--surface-muted, #E1EBF7)", "#0E2042")
+    .replaceAll("var(--border-strong, #5376A0)", "#365A94")
+    .replaceAll("var(--border-strong, #6B80A0)", "#365A94")
+    .replaceAll("var(--accent-subtle, #E0F1FF)", "#082247")
+    .replaceAll("var(--accent-subtle, #E3F0FF)", "#082247");
+}
+
+function buildHomeOgCardSvg(config) {
   const authorName = config.author?.name || "Ahmed Ammar";
   const handle = config.author?.handle || "byahmadammar";
   const location = (config.author?.location || "Egypt").toUpperCase();
@@ -210,6 +293,144 @@ function buildOgCardSvg(config) {
 `;
 }
 
+/**
+ * Build a bespoke 1200x630 OpenGraph / WhatsApp share card for a featured project.
+ * Displays grounded EN + properly shaped AR pitch, project SVG mark, verified facts,
+ * and clean ahmedtechno.info/<slug> URL.
+ */
+function buildProjectOgCardSvg(config, project) {
+  const authorName = config.author?.name || "Ahmed Ammar";
+  const handle = config.author?.handle || "byahmadammar";
+  const displayDomain = config.siteUrl.replace(/^https?:\/\//i, "");
+  const projectUrlDisplay = `${displayDomain}/${project.id}`;
+  const repoDisplay = `github.com/${project.repoSlug || `${handle}/${project.id}`}`;
+  const markInner = resolveProjectMarkInner(project.id);
+
+  const enLines = wrapText(project.tagline?.en || project.shortDesc?.en || "", 48, 2);
+  const arPitch = project.shortDesc?.ar || project.tagline?.ar || "";
+  const arFormatted = formatArabicSvgTspans(arPitch);
+  const arFontSize = arPitch.length > 54 ? 17.5 : arPitch.length > 46 ? 19 : 20;
+
+  const badgeText = `${project.status?.en || project.license || "MIT"} · ${project.license || "MIT"}`
+    .replace(/^MIT · MIT$/, "MIT · RUST");
+
+  // Layout grounded tag chips dynamically without overflow
+  const tagChips = (project.tags || []).slice(0, 4);
+  const chipDots = ["#0096FD", "#4CD4E8", "#4AD696", "#90A9CE"];
+  let chipX = 96;
+  const chipSvg = tagChips
+    .map((tag, idx) => {
+      const label = tag.en;
+      const w = Math.max(92, Math.round(label.length * 9.2 + 38));
+      const x = chipX;
+      chipX += w + 12;
+      if (x + w > 758) return "";
+      const dotColor = chipDots[idx % chipDots.length];
+      return `    <rect x="${x}" y="424" width="${w}" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="${x + 12}" y="437" width="6" height="6" fill="${dotColor}"/>
+    <text x="${x + 26}" y="445" fill="#F4F8FF">${escapeXml(label)}</text>`;
+    })
+    .filter(Boolean)
+    .join("\n");
+
+  const factRows = [
+    { label: "INTERFACE", value: project.facts?.interface?.en || project.primaryLanguage },
+    { label: "DISTRIBUTION", value: project.facts?.distribution?.en || project.license || "MIT" },
+    { label: "SAFETY", value: project.facts?.safety?.en || "Local-First" },
+  ];
+
+  const factSvg = factRows
+    .map((row, idx) => {
+      const y = 210 + idx * 52;
+      return `    <line x1="18" y1="${y - 20}" x2="272" y2="${y - 20}" stroke="#172D56" stroke-width="1"/>
+    <text x="18" y="${y}" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.2" fill="#4DB8FF">${escapeXml(row.label)}</text>
+    <text x="18" y="${y + 20}" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#F4F8FF">${escapeXml(row.value)}</text>`;
+    })
+    .join("\n");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" fill="none">
+  <defs>
+    <radialGradient id="projGlow" cx="16%" cy="20%" r="58%">
+      <stop offset="0%" stop-color="#0096FD" stop-opacity="0.18"/>
+      <stop offset="58%" stop-color="#0096FD" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#051026" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Midnight Navy Canvas (#051026) -->
+  <rect width="${WIDTH}" height="${HEIGHT}" fill="#051026"/>
+
+  <!-- Precision Architectural Plate -->
+  <rect x="44" y="44" width="1112" height="542" fill="#0A1936" stroke="#172D56" stroke-width="1"/>
+  <rect x="44" y="44" width="1112" height="542" fill="url(#projGlow)"/>
+
+  <!-- Corner Registration Brackets & Top Electric Blue Brand Rule -->
+  <path d="M44 62V47M1156 47V62M44 568V586H62M1138 586H1156V568" stroke="#365A94" stroke-width="1.5" stroke-linecap="square"/>
+  <rect x="44" y="44" width="1112" height="3" fill="#0096FD"/>
+  <path d="M160 47V53M280 47V53M400 47V53M520 47V53M640 47V53M760 47V53M880 47V53M1000 47V53" stroke="#172D56" stroke-width="1"/>
+
+  <!-- Top Identity Strip: Interlocked AA Monogram + Author + Stack -->
+  <g transform="translate(96, 84) scale(0.95)">
+    <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="9" fill="#051026" stroke="#1E3A6D" stroke-width="1.5"/>
+    <path d="M17.62 11.95L31.03 36.05L26.14 36.05L17.62 20.73L14.00 27.26L20.67 27.26L18.62 30.95L11.94 30.95L9.11 36.05L4.22 36.05Z" fill="#FFFFFF"/>
+    <path d="M30.38 11.95L43.78 36.05L38.89 36.05L36.06 30.95L29.38 30.95L27.33 27.26L34.00 27.26L30.38 20.73L27.04 26.73L24.60 22.34Z M20.96 28.88L23.40 33.27L21.86 36.05L16.97 36.05Z" fill="#0096FD"/>
+  </g>
+  <text x="158" y="104" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="18" font-weight="600" fill="#F4F8FF">${escapeXml(authorName)}</text>
+  <text x="158" y="125" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" fill="#0096FD">${escapeXml(project.index)} · ${escapeXml(project.stackLine.toUpperCase())}</text>
+
+  <!-- Project Display Name -->
+  <text x="96" y="216" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="68" font-weight="700" letter-spacing="-1.8" fill="#FFFFFF">${escapeXml(project.name)}</text>
+
+  <!-- Electric Blue Accent Bar + Hairline -->
+  <rect x="96" y="238" width="96" height="3" fill="#0096FD"/>
+  <line x1="204" y1="239.5" x2="758" y2="239.5" stroke="#172D56" stroke-width="1"/>
+
+  <!-- English One-Line Pitch -->
+  <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">${escapeXml(enLines[0] || "")}</text>
+  ${enLines[1] ? `<text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">${escapeXml(enLines[1])}</text>` : ""}
+
+  <!-- Arabic RTL Pitch Plate (Connected HarfBuzz Shaping + Isolated Latin Tokens) -->
+  <rect x="96" y="340" width="662" height="58" rx="6" fill="#082247" stroke="#155CB0" stroke-width="1"/>
+  <rect x="754" y="340" width="4" height="58" rx="1" fill="#0096FD"/>
+  <text x="736" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="${arFontSize}" font-weight="500" fill="#F4F8FF">${arFormatted}</text>
+
+  <!-- Grounded Tag Chips -->
+  <g font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">
+${chipSvg}
+  </g>
+
+  <!-- Vertical Architectural Column Rule -->
+  <line x1="792" y1="84" x2="792" y2="466" stroke="#172D56" stroke-width="1"/>
+
+  <!-- Right Column: Project Mark & Verified Grounded Specifications -->
+  <g transform="translate(820, 86)">
+    <rect x="0" y="0" width="290" height="372" fill="#030B1B" stroke="#172D56" stroke-width="1"/>
+    <path d="M0 10V0H10M280 0H290V10M0 362V372H10M280 372H290V362" stroke="#365A94" stroke-width="1.4" stroke-linecap="square"/>
+
+    <!-- Plate Header -->
+    <text x="18" y="26" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.4" fill="#90A9CE">PROJECT SPEC</text>
+    <text x="272" y="26" text-anchor="end" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#0096FD">${escapeXml(badgeText)}</text>
+    <line x1="0" y1="38" x2="290" y2="38" stroke="#172D56" stroke-width="1"/>
+
+    <!-- Scaled Project Geometric Mark Chamber -->
+    <rect x="97" y="58" width="96" height="96" rx="14" fill="#0A1936" stroke="#1E3A6D" stroke-width="1.5"/>
+    <g transform="translate(109, 70) scale(1.5)">
+      ${markInner}
+    </g>
+
+    <!-- Grounded Specification Facts -->
+${factSvg}
+  </g>
+
+  <!-- Footer Strip: Clean Custom Domain Slug + GitHub Repository -->
+  <line x1="44" y1="494" x2="1156" y2="494" stroke="#172D56" stroke-width="1"/>
+  <rect x="96" y="534" width="8" height="8" fill="#0096FD"/>
+  <text x="116" y="544" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="20" font-weight="500" fill="#F4F8FF">${escapeXml(projectUrlDisplay)}</text>
+  <text x="1108" y="544" text-anchor="end" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#90A9CE">${escapeXml(repoDisplay)}</text>
+</svg>
+`;
+}
+
 function commandExists(cmd) {
   try {
     execFileSync(cmd, ["--version"], { stdio: "ignore", timeout: 5000 });
@@ -219,15 +440,8 @@ function commandExists(cmd) {
   }
 }
 
-function rasterizeWithRsvg(svgPath, pngPath) {
-  execFileSync("rsvg-convert", ["-w", String(WIDTH), "-h", String(HEIGHT), "-o", pngPath, svgPath], {
-    stdio: "pipe",
-    timeout: RASTER_TIMEOUT_MS,
-  });
-}
-
-function rasterizeWithChrome(chromeBin, svgContent, pngPath, workDir) {
-  const htmlPath = join(workDir, "og-card.html");
+function rasterizeWithChrome(chromeBin, svgContent, pngPath, workDir, baseName) {
+  const htmlPath = join(workDir, `${baseName}.html`);
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -267,6 +481,13 @@ function rasterizeWithChrome(chromeBin, svgContent, pngPath, workDir) {
   }
 }
 
+function rasterizeWithRsvg(svgPath, pngPath) {
+  execFileSync("rsvg-convert", ["-w", String(WIDTH), "-h", String(HEIGHT), "-o", pngPath, svgPath], {
+    stdio: "pipe",
+    timeout: RASTER_TIMEOUT_MS,
+  });
+}
+
 function verifyPng(pngPath) {
   const buf = readFileSync(pngPath);
   const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -289,41 +510,56 @@ function atomicReplace(tempPath, destPath) {
   }
 }
 
+function detectRenderer() {
+  // Prefer Chromium/Chrome for accurate HarfBuzz Arabic RTL shaping & SVG BiDi isolates.
+  if (commandExists("google-chrome")) return { kind: "chrome", bin: "google-chrome" };
+  if (commandExists("chromium")) return { kind: "chrome", bin: "chromium" };
+  if (commandExists("chromium-browser")) return { kind: "chrome", bin: "chromium-browser" };
+  if (commandExists("rsvg-convert")) return { kind: "rsvg", bin: "rsvg-convert" };
+  throw new Error("No SVG rasterizer found (need google-chrome, chromium, or rsvg-convert).");
+}
+
+function renderOneCard({ baseName, svgContent, renderer, workDir }) {
+  const tempSvg = join(workDir, `${baseName}.svg`);
+  const tempPng = join(workDir, `${baseName}.png`);
+  const destSvg = join(ASSETS_DIR, `${baseName}.svg`);
+  const destPng = join(ASSETS_DIR, `${baseName}.png`);
+
+  writeFileSync(tempSvg, svgContent, "utf8");
+  if (renderer.kind === "chrome") {
+    rasterizeWithChrome(renderer.bin, svgContent, tempPng, workDir, baseName);
+  } else {
+    rasterizeWithRsvg(tempSvg, tempPng);
+  }
+
+  const info = verifyPng(tempPng);
+  atomicReplace(tempSvg, destSvg);
+  atomicReplace(tempPng, destPng);
+  return { baseName, destSvg, destPng, info };
+}
+
 function main() {
   const siteUrlFlagIdx = process.argv.indexOf("--site-url");
   const cliSiteUrl = siteUrlFlagIdx !== -1 ? process.argv[siteUrlFlagIdx + 1] : undefined;
   const config = resolveConfig({ repoRoot: ROOT, cliSiteUrl });
+  const renderer = detectRenderer();
 
   const workDir = mkdtempSync(join(tmpdir(), "og-render-"));
   try {
-    const tempSvg = join(workDir, "og-card.svg");
-    const tempPng = join(workDir, "og-card.png");
-    const svgContent = buildOgCardSvg(config);
-    writeFileSync(tempSvg, svgContent, "utf8");
+    const cards = [
+      { baseName: "og-card", svgContent: buildHomeOgCardSvg(config) },
+      ...PROJECTS.filter((p) => p.featured).map((project) => ({
+        baseName: `og-${project.id}`,
+        svgContent: buildProjectOgCardSvg(config, project),
+      })),
+    ];
 
-    let renderer = null;
-    if (commandExists("rsvg-convert")) {
-      rasterizeWithRsvg(tempSvg, tempPng);
-      renderer = "rsvg-convert";
-    } else if (commandExists("google-chrome")) {
-      rasterizeWithChrome("google-chrome", svgContent, tempPng, workDir);
-      renderer = "google-chrome";
-    } else if (commandExists("chromium")) {
-      rasterizeWithChrome("chromium", svgContent, tempPng, workDir);
-      renderer = "chromium";
-    } else if (commandExists("chromium-browser")) {
-      rasterizeWithChrome("chromium-browser", svgContent, tempPng, workDir);
-      renderer = "chromium-browser";
-    } else {
-      throw new Error("No SVG rasterizer found (need rsvg-convert, google-chrome, or chromium).");
+    for (const card of cards) {
+      const res = renderOneCard({ ...card, renderer, workDir });
+      console.log(
+        `Rendered ${res.baseName} via ${renderer.bin}: ${res.destPng} (${res.info.width}x${res.info.height}, ${res.info.bytes} bytes, domain=${config.siteUrl})`
+      );
     }
-
-    const info = verifyPng(tempPng);
-    atomicReplace(tempSvg, SVG_OUT);
-    atomicReplace(tempPng, PNG_OUT);
-    console.log(
-      `Rendered OG social card via ${renderer}: ${SVG_OUT} & ${PNG_OUT} (${info.width}x${info.height}, ${info.bytes} bytes, domain=${config.siteUrl})`
-    );
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }

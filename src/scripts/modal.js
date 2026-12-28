@@ -80,10 +80,22 @@ export function createProjectModal({
     const safeRepoUrl = safeHttpUrl(project.repoUrl);
     const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
     const footerActions = [];
+    const pageLabel =
+      getStrings().project?.page?.projectPageLink ||
+      (lang === "ar" ? "صفحة المشروع" : "Project page");
+
+    if (project.featured) {
+      footerActions.push(`
+        <a class="editorial-link" href="./${escapeHtml(project.id)}/">
+          <span>${escapeHtml(pageLabel)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+          ${uiIcons.arrowRight}
+        </a>
+      `);
+    }
 
     if (safeRepoUrl) {
       footerActions.push(`
-        <a class="editorial-link" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
+        <a class="editorial-link${project.featured ? " editorial-link--muted" : ""}" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
           <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
           ${uiIcons.arrowUpRight}
         </a>

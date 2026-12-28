@@ -518,6 +518,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
   const prepareScrubHeadings = (scope = document) => {
     const headings = Array.from(scope.querySelectorAll("[data-scrub-words]"));
     headings.forEach((el) => {
+      if (el.id === "hero-title") return;
       const rawText = (el.textContent || "").replace(/\s+/g, " ").trim();
       if (!rawText) return;
 
@@ -612,8 +613,17 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
   const observeReveals = (scope = document) => {
     const cards = Array.from(scope.querySelectorAll(".glass-scene-card"));
     cards.forEach((el) => {
+      const stagger = Number.parseInt(el.getAttribute("data-fold-stagger") || "0", 10) || 0;
       if (!cardState.has(el)) {
-        cardState.set(el, { targetP: 1, currentP: 1, lastApplied: -1, docTop: getUntransformedDocTop(el) });
+        cardState.set(el, {
+          targetP: 1,
+          currentP: 1,
+          lastApplied: -1,
+          docTop: getUntransformedDocTop(el),
+          stagger,
+        });
+      } else {
+        cardState.get(el).stagger = stagger;
       }
       if (cardObserver) cardObserver.observe(el);
       else visibleCards.add(el);
@@ -630,6 +640,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       { nodes: Array.from(document.querySelectorAll("#projects-grid .accordion-row")), kind: "archive" },
       { nodes: Array.from(document.querySelectorAll("#oss-wall .oss-entry")), kind: "oss" },
       { nodes: Array.from(document.querySelectorAll("#contact a.contact-row")), kind: "contact" },
+      { nodes: Array.from(document.querySelectorAll(".project-fact-item")), kind: "detail" },
     ];
 
     rowSpecs.forEach(({ nodes, kind }) => {
@@ -715,9 +726,14 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       const st = cardState.get(el);
       if (!st) continue;
       const relTop = st.docTop - scrollY;
-      const startY = vh * 1.02;
-      const endY = vh * 0.42;
-      st.targetP = easeOutCubic(clamp01((startY - relTop) / Math.max(160, startY - endY)));
+      const staggerPx = Math.min((st.stagger || 0) * 46, 160);
+      const startY = vh * 1.02 - staggerPx * 0.35;
+      const endY = vh * 0.44 - staggerPx * 0.2;
+      if (scrollY + vh >= docH - 28 && relTop < vh) {
+        st.targetP = 1;
+      } else {
+        st.targetP = easeOutCubic(clamp01((startY - relTop) / Math.max(160, startY - endY)));
+      }
     }
 
     for (const el of visibleRows) {

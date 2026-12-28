@@ -79,13 +79,33 @@ const SHOWCASE_SLIDES = [
   },
 ];
 
-// Pinned progress ranges (0.00 -> 0.95) for the 4 real WebP screenshots
-const SLIDE_BOUNDS = [
-  { start: 0.0, end: 0.22, center: 0.1 },
-  { start: 0.22, end: 0.48, center: 0.35 },
-  { start: 0.48, end: 0.74, center: 0.61 },
-  { start: 0.74, end: 0.96, center: 0.86 },
-];
+// Dynamic pinned progress ranges (0.00 -> 0.96) for any showcase slide count (N = 1, 2, 4, ...)
+function buildSlideBounds(count) {
+  if (count <= 1) {
+    return [{ start: 0.0, end: 1.0, center: 0.5 }];
+  }
+  if (count === 2) {
+    return [
+      { start: 0.0, end: 0.48, center: 0.2 },
+      { start: 0.48, end: 0.96, center: 0.74 },
+    ];
+  }
+  if (count === 4) {
+    return [
+      { start: 0.0, end: 0.22, center: 0.1 },
+      { start: 0.22, end: 0.48, center: 0.35 },
+      { start: 0.48, end: 0.74, center: 0.61 },
+      { start: 0.74, end: 0.96, center: 0.86 },
+    ];
+  }
+  const span = 0.96 / count;
+  return Array.from({ length: count }, (_, i) => ({
+    start: i * span,
+    end: (i + 1) * span,
+    center: (i + 0.5) * span,
+  }));
+}
+
 const CROSSFADE_HALF = 0.035;
 
 function clamp(value, min, max) {
@@ -171,22 +191,29 @@ export function applyMotionMode(mode, { persist = false } = {}) {
   return normalized;
 }
 
-function computeSlideWeights(pinP) {
-  const weights = [0, 0, 0, 0];
+function computeSlideWeights(pinP, bounds) {
+  const count = bounds.length;
+  if (count <= 1) {
+    return { weights: [1], activeIdx: 0 };
+  }
+
   const p = clamp01(pinP);
+  const transitions = new Array(count - 1);
+  for (let i = 0; i < count - 1; i += 1) {
+    const edge = bounds[i].end;
+    transitions[i] = smoothstep(edge - CROSSFADE_HALF, edge + CROSSFADE_HALF, p);
+  }
 
-  const b01 = smoothstep(SLIDE_BOUNDS[0].end - CROSSFADE_HALF, SLIDE_BOUNDS[0].end + CROSSFADE_HALF, p);
-  const b12 = smoothstep(SLIDE_BOUNDS[1].end - CROSSFADE_HALF, SLIDE_BOUNDS[1].end + CROSSFADE_HALF, p);
-  const b23 = smoothstep(SLIDE_BOUNDS[2].end - CROSSFADE_HALF, SLIDE_BOUNDS[2].end + CROSSFADE_HALF, p);
-
-  weights[0] = 1 - b01;
-  weights[1] = b01 * (1 - b12);
-  weights[2] = b12 * (1 - b23);
-  weights[3] = b23;
+  const weights = new Array(count);
+  weights[0] = 1 - transitions[0];
+  for (let i = 1; i < count - 1; i += 1) {
+    weights[i] = transitions[i - 1] * (1 - transitions[i]);
+  }
+  weights[count - 1] = transitions[count - 2];
 
   let activeIdx = 0;
   let best = -1;
-  for (let i = 0; i < 4; i += 1) {
+  for (let i = 0; i < count; i += 1) {
     if (weights[i] > best) {
       best = weights[i];
       activeIdx = i;
@@ -279,6 +306,10 @@ export function initAntigravityExperience() {
   const captionEls = showcaseDeck ? Array.from(showcaseDeck.querySelectorAll(".ag-caption-item")) : [];
   const dotBtns = dotsWrap ? Array.from(dotsWrap.querySelectorAll(".ag-dot")) : [];
   const dotFills = dotBtns.map((btn) => btn.querySelector(".ag-dot-fill"));
+  const slideBounds = buildSlideBounds(Math.max(1, slideEls.length));
+  const isProjectPage =
+    document.documentElement.dataset.page === "project" ||
+    Boolean(document.body && document.body.dataset.projectSlug);
 
   let osReduced = isOsReducedMotion();
   let calmMode = getCurrentMotionMode() === "calm";
@@ -539,21 +570,126 @@ export function initAntigravityExperience() {
       span.textContent = ctaText;
     });
 
-    for (const slide of SHOWCASE_SLIDES) {
-      const titleEl = showcase.querySelector(`[data-ag-cap-title="${slide.index}"]`);
-      const descEl = showcase.querySelector(`[data-ag-cap-desc="${slide.index}"]`);
-      const dotBtn = dotBtns[slide.index];
+    const pageLinkText = resolveText(
+      lang,
+      "project.page.projectPageLink",
+      "Project page",
+      "صفحة المشروع"
+    );
+    showcase.querySelectorAll("[data-ag-cap-page-link]").forEach((span) => {
+      span.textContent = pageLinkText;
+    });
 
-      if (titleEl) {
-        const rawTitle = resolveText(lang, slide.titleKey, slide.titleEn, slide.titleAr);
-        titleEl.innerHTML = renderBidiHtml(rawTitle, lang);
+    if (!isProjectPage) {
+      for (const slide of SHOWCASE_SLIDES) {
+        const titleEl = showcase.querySelector(`[data-ag-cap-title="${slide.index}"]`);
+        const descEl = showcase.querySelector(`[data-ag-cap-desc="${slide.index}"]`);
+        const dotBtn = dotBtns[slide.index];
+
+        if (titleEl) {
+          const rawTitle = resolveText(lang, slide.titleKey, slide.titleEn, slide.titleAr);
+          titleEl.innerHTML = renderBidiHtml(rawTitle, lang);
+        }
+        if (descEl) {
+          const rawDesc = resolveText(lang, slide.descKey, slide.descEn, slide.descAr);
+          descEl.innerHTML = renderBidiHtml(rawDesc, lang);
+        }
+        if (dotBtn) {
+          dotBtn.setAttribute("aria-label", lang === "ar" ? slide.dotAr : slide.dotEn);
+        }
       }
-      if (descEl) {
-        const rawDesc = resolveText(lang, slide.descKey, slide.descEn, slide.descAr);
-        descEl.innerHTML = renderBidiHtml(rawDesc, lang);
-      }
-      if (dotBtn) {
-        dotBtn.setAttribute("aria-label", lang === "ar" ? slide.dotAr : slide.dotEn);
+    } else {
+      const slug = (
+        document.documentElement.dataset.projectSlug ||
+        document.body?.dataset?.projectSlug ||
+        ""
+      ).toLowerCase();
+      const projectSlides = {
+        aegisfiles: [
+          {
+            titleEn: "AegisFiles · Windows 11 Workspace",
+            titleAr: "AegisFiles · مساحة عمل Windows 11",
+            descEn:
+              "Portable GPUI + Direct3D 11 workspace with Everything WM_COPYDATA search, streaming SHA-256 verification, and zero Registry writes.",
+            descAr:
+              "مساحة عمل محمولة بـ GPUI و Direct3D 11 مع بحث Everything IPC والتحقق المباشر بـ SHA-256 بدون أي كتابة في Registry.",
+          },
+          {
+            titleEn: "AegisFiles · Native Arabic RTL",
+            titleAr: "AegisFiles · واجهة عربية RTL أصيلة",
+            descEn:
+              "Mirrored right-to-left interface with Smart Arabic search normalization, F2 BiDi isolate-mark cleanup, and .rnj v2 recovery journals.",
+            descAr:
+              "واجهة عربية RTL أصيلة مع توحيد أحرف البحث العربي وتنظيف علامات BiDi عند F2 وسجلات استرداد .rnj v2.",
+          },
+        ],
+        buildreap: [
+          {
+            titleEn: "BuildReap · Desktop GUI",
+            titleAr: "BuildReap · واجهة سطح المكتب",
+            descEn:
+              "Bilingual EN/AR egui interface reporting true physical NTFS reclaim bytes across 74 verified ecosystem and local AI cache rules.",
+            descAr:
+              "واجهة egui ثنائية اللغة تحسب المساحة الفعلية على NTFS عبر 74 قاعدة موثّقة لمخلفات البناء وكاش النماذج المحلية.",
+          },
+          {
+            titleEn: "BuildReap · Terminal TUI",
+            titleAr: "BuildReap · واجهة الطرفية TUI",
+            descEn:
+              "Single static-CRT binary uniting egui desktop, ratatui TUI, clap CLI, and guarded stdio MCP with SHA-256 signed dry-run plans.",
+            descAr:
+              "ملف محمول واحد بـ Static-CRT يجمع egui و ratatui TUI و CLI وخادم MCP مع خطط معاينة موقّعة بـ SHA-256.",
+          },
+        ],
+        agentscrub: [
+          {
+            titleEn: "Terminal Log Compression & Redaction",
+            titleAr: "ضغط سجلات الطرفية وإخفاء الأسرار",
+            descEn:
+              "Strips ANSI spinner floods and collapses repetitive INFO bursts while keeping compiler diagnostics intact and redacting leaked credentials.",
+            descAr:
+              "يزيل ضوضاء ANSI وشرائط التقدم ويضغط سطور INFO المتكررة مع الحفاظ على أخطاء البناء وإخفاء مفاتيح API وبيانات الدخول.",
+          },
+          {
+            titleEn: "Guarded MCP stdio Server & Safety Rules",
+            titleAr: "خادم MCP عبر stdio وقواعد الأمان",
+            descEn:
+              "Optional local stdio MCP server with 25+ secret rules + Shannon entropy checks, zero runtime dependencies, and opt-in execution (--allow-exec).",
+            descAr:
+              "خادم MCP محلي اختياري عبر stdio مع أكثر من 25 قاعدة لكشف الأسرار وتحليل Entropy وسياسة forbid(unsafe_code) وتنفيذ اختياري عبر --allow-exec.",
+          },
+        ],
+        clipaegis: [
+          {
+            titleEn: "RAM-Only Secret Firewall & Encrypted Vault",
+            titleAr: "فلتر أسرار بالذاكرة وخزنة مشفرة",
+            descEn:
+              "Filters 65 secret patterns plus Luhn and BIP-39 in RAM before disk persistence, wrapping vault keys with Windows DPAPI + AES-256-GCM.",
+            descAr:
+              "يفلتر 65 نمطًا من الأسرار مع Luhn و BIP-39 في الذاكرة قبل الحفظ على القرص ويشفر الخزنة بـ DPAPI و AES-256-GCM مع مسح طارئ في 9.52 ms.",
+          },
+          {
+            titleEn: "Redacting Local MCP Server",
+            titleAr: "خادم MCP محلي مع إخفاء الأسرار",
+            descEn:
+              "Exposes encrypted clipboard search over local stdio with zero open ports while ensuring raw secrets are never persisted or returned to agents.",
+            descAr:
+              "يوفر بحثًا محليًا في الحافظة المشفرة عبر stdio بدون منافذ مفتوحة مع ضمان عدم حفظ أو إرجاع أي سر خام لوكلاء البرمجة.",
+          },
+        ],
+      }[slug];
+
+      if (projectSlides) {
+        projectSlides.forEach((ps, idx) => {
+          const titleEl = showcase.querySelector(`[data-project-slide-title="${idx}"]`);
+          const descEl = showcase.querySelector(`[data-project-slide-desc="${idx}"]`);
+          const dotBtn = dotBtns[idx];
+          const title = lang === "ar" ? ps.titleAr : ps.titleEn;
+          const desc = lang === "ar" ? ps.descAr : ps.descEn;
+          if (titleEl) titleEl.innerHTML = renderBidiHtml(title, lang);
+          if (descEl) descEl.innerHTML = renderBidiHtml(desc, lang);
+          if (dotBtn) dotBtn.setAttribute("aria-label", `0${idx + 1}: ${title}`);
+        });
       }
     }
 
@@ -605,10 +741,9 @@ export function initAntigravityExperience() {
       const active = idx === nextIdx;
       cap.classList.toggle("is-active", active);
       cap.setAttribute("aria-hidden", String(!active));
-      const linkBtn = cap.querySelector("button, a");
-      if (linkBtn) {
-        linkBtn.setAttribute("tabindex", active ? "0" : "-1");
-      }
+      cap.querySelectorAll("button, a").forEach((ctrl) => {
+        ctrl.setAttribute("tabindex", active ? "0" : "-1");
+      });
     });
 
     dotBtns.forEach((btn, idx) => {
@@ -627,9 +762,9 @@ export function initAntigravityExperience() {
     shO: "",
     deckT: "",
     deckO: "",
-    slideO: ["", "", "", ""],
-    slideT: ["", "", "", ""],
-    dotT: ["", "", "", ""],
+    slideO: new Array(slideEls.length).fill(""),
+    slideT: new Array(slideEls.length).fill(""),
+    dotT: new Array(dotFills.length).fill(""),
   };
 
   const applyScrollVisuals = () => {
@@ -733,8 +868,8 @@ export function initAntigravityExperience() {
       }
     }
 
-    // 4. Scrubbed 4-Screenshot Crossfade inside Pinned Product Window (Transform + Opacity ONLY!)
-    const { weights, activeIdx } = computeSlideWeights(pinP);
+    // 4. Scrubbed N-Slide Crossfade inside Pinned Product Window (Transform + Opacity ONLY!)
+    const { weights, activeIdx } = computeSlideWeights(pinP, slideBounds);
     syncActiveCaption(activeIdx);
 
     for (let i = 0; i < slideEls.length; i += 1) {
@@ -756,8 +891,8 @@ export function initAntigravityExperience() {
     // Scrub progress dot fills
     for (let i = 0; i < dotFills.length; i += 1) {
       const fill = dotFills[i];
-      if (!fill) continue;
-      const seg = SLIDE_BOUNDS[i];
+      const seg = slideBounds[i];
+      if (!fill || !seg) continue;
       const fillP = clamp01((pinP - seg.start) / Math.max(0.01, seg.end - seg.start));
       const nextDotT = `scaleX(${fillP.toFixed(3)})`;
       if (nextDotT !== prevStyles.dotT[i]) {
@@ -862,7 +997,7 @@ export function initAntigravityExperience() {
   masthead.addEventListener("pointerleave", onMastheadPointerLeave, { passive: true });
 
   const jumpToShowcaseSlide = (idx) => {
-    const seg = SLIDE_BOUNDS[clamp(idx, 0, SLIDE_BOUNDS.length - 1)];
+    const seg = slideBounds[clamp(idx, 0, slideBounds.length - 1)];
     if (!seg) return;
     const crossfadeStartY = Math.max(pinStartY, foldEndY - 80);
     const crossfadeRange = Math.max(300, showcaseTop + showcaseH - stickyH - crossfadeStartY);
