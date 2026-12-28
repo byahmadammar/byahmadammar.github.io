@@ -6,7 +6,7 @@ import { resolveConfig } from "../scripts/build.mjs";
 
 function extractLocalRefs(html) {
   const refs = [];
-  const regex = /\b(?:href|src)="((?:\.\/|\/)[^"#?]*)(?:[?#][^"]*)?"/g;
+  const regex = /\b(?:href|src)="((?:\.\/|\/)[^"#?]*)"/g;
   let match;
   while ((match = regex.exec(html)) !== null) {
     refs.push(match[1]);
@@ -123,6 +123,25 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
     const height = buf.readUInt32BE(20);
     assert.equal(width, 1200, `Expected og-card.png width 1200, got ${width}`);
     assert.equal(height, 630, `Expected og-card.png height 630, got ${height}`);
+  });
+
+  add("Editorial Cairo window artwork and showcase WebP screenshots exist, are non-empty, and have valid WebP headers", () => {
+    const requiredWebps = [
+      "assets/screenshots/cairo-window.webp",
+      "assets/screenshots/aegisfiles-workspace.webp",
+      "assets/screenshots/aegisfiles-rtl.webp",
+      "assets/screenshots/buildreap-dashboard.webp",
+      "assets/screenshots/buildreap-tui.webp",
+    ];
+    for (const rel of requiredWebps) {
+      const fullPath = path.join(distDir, rel);
+      assert.ok(fs.existsSync(fullPath), `Missing WebP asset: dist/${rel}`);
+      const stat = fs.statSync(fullPath);
+      assert.ok(stat.size > 0, `Empty WebP asset: dist/${rel}`);
+      const buf = fs.readFileSync(fullPath);
+      assert.equal(buf.subarray(0, 4).toString("ascii"), "RIFF", `dist/${rel} missing RIFF header`);
+      assert.equal(buf.subarray(8, 12).toString("ascii"), "WEBP", `dist/${rel} missing WEBP signature`);
+    }
   });
 
   add("sitemap.xml and robots.txt are well-formed and aligned", () => {

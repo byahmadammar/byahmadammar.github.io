@@ -1,6 +1,6 @@
 /* ==========================================================================
    Base Reset, Editorial Typography & Accessibility Primitives
-   Strict logical CSS properties only; zero literal colors or fonts.
+   100% logical CSS properties; sticky-ancestor safe (overflow-x: clip only).
    ========================================================================== */
 
 *,
@@ -13,7 +13,7 @@ html {
   font-size: 100%;
   overflow-x: clip;
   scroll-behavior: smooth;
-  scroll-padding-top: var(--space-3xl);
+  scroll-padding-top: calc(var(--header-height) + var(--space-lg));
   scrollbar-color: var(--border-strong) var(--canvas);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -101,7 +101,7 @@ h2 {
 h3 {
   font-size: var(--text-title);
   line-height: var(--leading-snug);
-  letter-spacing: var(--tracking-heading);
+  letter-spacing: var(--tracking-title);
 }
 
 p {
@@ -147,7 +147,12 @@ samp {
   font-family: var(--font-mono);
 }
 
-/* Instant Focus-Visible Rings */
+/* Atomic compound tech tokens (AES-256-GCM, Static-CRT, SHA-256) never split mid-token */
+.bidi-token {
+  white-space: nowrap;
+}
+
+/* Focus-Visible Rings */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -213,7 +218,7 @@ html.is-scroll-locked body {
   overflow-y: clip;
 }
 
-/* Global Reduced Motion Support */
+/* Global Reduced Motion Support — Static, Fully Visible Storytelling Parity */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -226,6 +231,15 @@ html.is-scroll-locked body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  .split-panel--obsidian,
+  .split-panel--light,
+  .window-frame,
+  .window-image {
+    clip-path: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }
 
 /* Windows High Contrast / Forced Colors Support */
@@ -234,10 +248,14 @@ html.is-scroll-locked body {
   .control-btn,
   .filter-btn,
   .stage-tab,
+  .rail-tab,
+  .rail-arrow,
   .artifact-frame,
+  .accordion-row,
   .archive-row,
   .oss-entry,
   .scoop-strip,
+  .contact-row,
   .dialog-surface,
   .lightbox-surface {
     border: 1px solid CanvasText;

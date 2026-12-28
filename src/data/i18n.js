@@ -46,10 +46,31 @@ export const TRANSLATIONS = {
       selectedLabel: "Selected projects",
       selectedFooter: "10 projects · 3 upstream fixes in RustyFiles",
     },
+    split: {
+      sectionLabel: "Engineering principles",
+      lightKicker: "Approach",
+      lightStatement: "Local-first Rust for Windows internals.",
+      darkKicker: "Delivery",
+      darkStatement: "Portable static-CRT binaries. Verified offline.",
+    },
+    story: {
+      imageAlt:
+        "Matte gouache view from a Cairo window overlooking sunlit limestone rooftops, mashrabiya balconies, date palms, and distant Mamluk domes at dusk",
+      kicker: "Cairo · Egypt",
+      windowTitle: "From Cairo's Window",
+      introHeading: "Built in Egypt. Engineered to inspect.",
+      introLead:
+        "Every utility here starts from a concrete Windows or developer friction point: slow search, bloated build caches, leaky agent logs, or fragile Arabic RTL handling. Each ships with readable Rust source, deterministic offline checks, and zero telemetry.",
+    },
     projects: {
       title: "Selected Work",
       subtitle:
         "Three Rust tools with release captures, key design decisions, and optional browser checks.",
+      railTabsLabel: "Selected work slides",
+      railRegionLabel: "Selected engineering case studies",
+      railPrev: "Previous project",
+      railNext: "Next project",
+      railSlideAnnounce: "Showing project {current} of {total}: {name}",
       archiveTitle: "Project Archive",
       archiveSubtitle:
         "Seven additional Windows security utilities, developer tools, Scoop manifests, and private work.",
@@ -60,6 +81,8 @@ export const TRANSLATIONS = {
       filterStatus: "Showing {count} of {total} archive projects",
       emptyMessage: "No archive projects match the current filter or search query.",
       resetFilters: "Reset filters",
+      expandDetails: "Show details",
+      collapseDetails: "Hide details",
       inspectBtn: "Specifications",
       notesBtn: "Notes",
       repoBtn: "Source",
@@ -161,6 +184,9 @@ export const TRANSLATIONS = {
     contact: {
       title: "Contact & Code",
       lead: "All public source code, release checksums, and upstream pull requests live on GitHub. Open an issue or reach out to discuss Rust, Windows internals, or Arabic RTL.",
+      githubLabel: "GitHub",
+      scoopLabel: "Scoop Bucket",
+      xLabel: "X / Twitter",
       githubBtn: "github.com/byahmadammar",
       scoopBtn: "scoop-bucket",
       xBtn: "x.com/byahmadammar",
@@ -219,20 +245,43 @@ export const TRANSLATIONS = {
       selectedLabel: "مشاريع مختارة",
       selectedFooter: "10 مشاريع · 3 إصلاحات مدمجة في RustyFiles",
     },
+    split: {
+      sectionLabel: "المبادئ الهندسية",
+      lightKicker: "المنهج",
+      lightStatement: "أدوات Rust محلية لأنظمة Windows.",
+      darkKicker: "الإصدار",
+      darkStatement: "ملفات تنفيذية محمولة بـ Static-CRT، موثّقة محليًا.",
+    },
+    story: {
+      imageAlt:
+        "منظر بألوان جواش هادئة من شباك في القاهرة يطل على أسطح الحجر الجيري والمشربيات الخشبية والنخيل والقباب التاريخية عند الغروب",
+      kicker: "القاهرة · مصر",
+      windowTitle: "من شباك القاهرة",
+      introHeading: "مبنية في مصر، ومصممة للتدقيق.",
+      introLead:
+        "تبدأ كل أداة هنا من مشكلة عملية على Windows أو في سير عمل المطورين: بطء البحث، أو تضخّم مخلفات البناء، أو تسرب أسرار الطرفية، أو ضعف دعم العربية RTL. تصدر جميعها بشيفرة Rust قابلة للتدقيق، وفحوصات محلية حتمية، وبلا أي تتبّع.",
+    },
     projects: {
       title: "أعمال مختارة",
       subtitle:
         "ثلاث أدوات Rust مع لقطات فعلية من الإصدارات والقرارات الهندسية وتجارب اختيارية في المتصفح.",
+      railTabsLabel: "شرائح الأعمال المختارة",
+      railRegionLabel: "دراسات الحالة الهندسية المختارة",
+      railPrev: "المشروع السابق",
+      railNext: "المشروع التالي",
+      railSlideAnnounce: "عرض المشروع {current} من {total}: {name}",
       archiveTitle: "أرشيف المشاريع",
       archiveSubtitle:
         "سبع أدوات إضافية لأمن Windows وتطوير البرمجيات وحزم Scoop ومشروع خاص قيد التطوير.",
       filterLabel: "تصفية أرشيف المشاريع حسب المجال",
-      searchPlaceholder: "تصفية بالاسم أو Rust أو DPAPI أو SQLite أو Win32…",
+      searchPlaceholder: "ابحث بالاسم أو Rust أو DPAPI أو Win32…",
       searchLabel: "البحث في أرشيف المشاريع",
       clearSearchLabel: "مسح نص البحث",
       filterStatus: "عرض {count} من {total} مشاريع في الأرشيف",
       emptyMessage: "لا توجد مشاريع مطابقة للتصفية أو نص البحث الحالي.",
       resetFilters: "إعادة تعيين التصفية",
+      expandDetails: "عرض التفاصيل",
+      collapseDetails: "إخفاء التفاصيل",
       inspectBtn: "المواصفات الكاملة",
       notesBtn: "ملاحظات",
       repoBtn: "الشيفرة",
@@ -334,6 +383,9 @@ export const TRANSLATIONS = {
     contact: {
       title: "التواصل والشيفرة",
       lead: "جميع المستودعات العامة وبصمات الإصدارات ومناقشات طلبات الدمج متاحة على GitHub. افتح نقاشًا أو تواصل حول Rust أو أنظمة Windows أو العربية RTL.",
+      githubLabel: "حساب GitHub",
+      scoopLabel: "مستودع Scoop",
+      xLabel: "حساب X / تويتر",
       githubBtn: "حساب GitHub (@byahmadammar)",
       scoopBtn: "مستودع scoop-bucket",
       xBtn: "حساب X / تويتر",

@@ -72,7 +72,7 @@ export function createProjectModal({
         ? `
           <section class="dialog-section">
             <h3 class="dialog-section-title">${escapeHtml(t.mcpHeading)}</h3>
-            <p class="dialog-inline-list" dir="ltr">${escapeHtml(project.mcpTools.join(" · "))}</p>
+            <p class="dialog-inline-list"><bdi dir="ltr">${escapeHtml(project.mcpTools.join(" · "))}</bdi></p>
           </section>
         `
         : "";
@@ -124,13 +124,13 @@ export function createProjectModal({
         </header>
 
         <div class="dialog-body">
-          <p class="dialog-meta-line" dir="ltr">${escapeHtml(metaParts.join(" · "))}</p>
+          <p class="dialog-meta-line">${renderBidiHtml(metaParts.join(" · "), lang)}</p>
           <p class="project-summary">${renderBidiHtml(project.summary[lang], lang)}</p>
 
           <dl class="dialog-facts">
             <div class="dialog-fact">
               <dt class="dialog-fact-label">${escapeHtml(t.dialogFactLicense)}</dt>
-              <dd class="dialog-fact-value"${hasLicense ? ' dir="ltr"' : ""}>${renderBidiHtml(licenseValue, hasLicense ? "en" : lang)}</dd>
+              <dd class="dialog-fact-value">${hasLicense ? `<bdi dir="ltr">${escapeHtml(licenseValue)}</bdi>` : renderBidiHtml(licenseValue, lang)}</dd>
             </div>
             <div class="dialog-fact">
               <dt class="dialog-fact-label">${escapeHtml(t.dialogFactInterface)}</dt>

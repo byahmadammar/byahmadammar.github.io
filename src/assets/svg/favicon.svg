@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
   <style>
     :root {
-      --fav-bg: #FAF8F3;
-      --fav-border: #171614;
-      --fav-ink: #171614;
-      --fav-accent: #8F3618;
-      --fav-signal: #1E4E6E;
+      --fav-bg: #F5F1EB;
+      --fav-border: #171512;
+      --fav-ink: #171512;
+      --fav-accent: #A83B1D;
+      --fav-signal: #1D4D6B;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --fav-bg: #141311;
-        --fav-border: #5E5850;
-        --fav-ink: #F2EFE9;
-        --fav-accent: #E38B61;
-        --fav-signal: #84B7DA;
+        --fav-border: #736C60;
+        --fav-ink: #F5F1EB;
+        --fav-accent: #E57A54;
+        --fav-signal: #82B7DA;
       }
     }
   </style>

@@ -2,8 +2,8 @@
    RTL & Arabic Localization — IBM Plex Sans Arabic & Bidirectional Precision
    1. Zero letter-spacing on all Arabic script to preserve cursive ligatures.
    2. Comfortable Arabic vertical cadence (1.75 body, 1.24 display headings).
-   3. Strict LTR isolation for code, terminal output, slugs, PRs, and versions.
-   4. Clean horizontal mirroring for directional UI icons only.
+   3. Start-aligned metadata blocks with strict inline LTR BiDi isolation.
+   4. Zero monospace on Arabic text; mirrored directional icons & ink curtain.
    ========================================================================== */
 
 [lang="ar"] {
@@ -20,10 +20,11 @@
   --font-body: var(--font-arabic);
   --leading-display: 1.24;
   --leading-heading: 1.34;
-  --leading-snug: 1.54;
+  --leading-snug: 1.44;
   --leading-body: 1.75;
   --tracking-display: 0;
   --tracking-heading: 0;
+  --tracking-title: 0;
   --tracking-normal: 0;
   --tracking-mono: 0;
   font-family: var(--font-arabic);
@@ -36,31 +37,93 @@
 
 /* Zero letter-spacing across all Arabic text to preserve cursive ligatures */
 [dir="rtl"],
-[dir="rtl"] * {
+[dir="rtl"] *,
+[lang="ar"] {
   letter-spacing: 0 !important;
 }
 
+/* Comfortable Arabic Reading Line-Height on All Prose & Display Statements */
 [dir="rtl"] .masthead-bio,
+[dir="rtl"] .story-lead,
 [dir="rtl"] .section-subtitle,
 [dir="rtl"] .case-prose,
 [dir="rtl"] .case-decision,
 [dir="rtl"] .archive-summary,
+[dir="rtl"] .archive-highlights li,
 [dir="rtl"] .oss-desc,
+[dir="rtl"] .scoop-desc,
 [dir="rtl"] .contact-lead,
 [dir="rtl"] .error-desc {
   line-height: 1.75;
 }
 
+[dir="rtl"] .split-statement,
+[dir="rtl"] .window-title,
+[dir="rtl"] .story-heading {
+  line-height: 1.32;
+}
+
+/* Route All Arabic Labels, Kickers, Tabs, Controls & Bilingual Containers to IBM Plex Sans Arabic */
 [dir="rtl"] .masthead-byline,
 [dir="rtl"] .selected-index-label,
+[dir="rtl"] .split-kicker,
+[dir="rtl"] .window-kicker,
+[dir="rtl"] .rail-tab,
+[dir="rtl"] .filter-btn,
 [dir="rtl"] .results-count,
+[dir="rtl"] .accordion-trigger,
+[dir="rtl"] .contact-row-label,
+[dir="rtl"] .dialog-meta-line,
 [dir="rtl"] .dialog-fact-label,
 [dir="rtl"] .dialog-section-title,
+[dir="rtl"] .dialog-inline-list,
 [dir="rtl"] .artifact-figcaption,
 [dir="rtl"] .sandbox-note,
-[dir="rtl"] .scrub-pane-head {
-  direction: rtl;
+[dir="rtl"] .scrub-pane-head,
+[dir="rtl"] .scrub-summary-line,
+[dir="rtl"] .reap-shield-note,
+[dir="rtl"] .aegis-filename,
+[dir="rtl"] .aegis-journal-box,
+[dir="rtl"] .stage-tab,
+[dir="rtl"] .sandbox-chip,
+[dir="rtl"] .sandbox-btn,
+[dir="rtl"] .copy-btn,
+[dir="rtl"] .aegis-search-input {
   font-family: var(--font-arabic);
+}
+
+[dir="rtl"] .masthead-byline,
+[dir="rtl"] .selected-index-label,
+[dir="rtl"] .split-kicker,
+[dir="rtl"] .window-kicker,
+[dir="rtl"] .results-count,
+[dir="rtl"] .dialog-meta-line,
+[dir="rtl"] .dialog-fact-label,
+[dir="rtl"] .dialog-section-title,
+[dir="rtl"] .dialog-inline-list,
+[dir="rtl"] .artifact-figcaption,
+[dir="rtl"] .sandbox-note,
+[dir="rtl"] .scrub-pane-head,
+[dir="rtl"] .aegis-journal-box {
+  direction: rtl;
+  text-align: start;
+}
+
+/* Keep Metadata Blocks Start-Aligned in RTL (Inner <bdi dir="ltr"> Isolates Stack Runs) */
+[dir="rtl"] .case-meta,
+[dir="rtl"] .archive-meta {
+  direction: rtl;
+  text-align: start;
+  font-family: var(--font-arabic);
+}
+
+[dir="rtl"] .case-meta bdi,
+[dir="rtl"] .archive-meta bdi,
+[dir="rtl"] .dialog-meta-line bdi,
+[dir="rtl"] .dialog-inline-list bdi,
+[dir="rtl"] .scrub-summary-line bdi {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
 }
 
 [dir="rtl"] .scrub-pane-head > span:last-child {
@@ -69,18 +132,23 @@
   font-family: var(--font-mono);
 }
 
-[dir="rtl"] .stage-tab,
-[dir="rtl"] .sandbox-chip,
-[dir="rtl"] .sandbox-btn,
-[dir="rtl"] .aegis-search-input {
-  font-family: var(--font-arabic);
+[dir="rtl"] .dialog-highlights li::before,
+[dir="rtl"] .archive-highlights li::before {
+  inset-block-start: 0.82em;
 }
 
-[dir="rtl"] .dialog-highlights li::before {
-  inset-block-start: 0.78em;
+/* Inline BiDi Isolation for Latin Tech Tokens & Handles Inside Arabic Prose */
+[dir="rtl"] bdi[dir="ltr"],
+[dir="rtl"] .bidi-token {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
-/* Strict LTR Isolation for Code, Terminal Output, Slugs, Dates & Versions */
+[dir="rtl"] [lang="en"] {
+  unicode-bidi: isolate;
+}
+
+/* Strict LTR Monospace Isolation for Code, Terminal Output, Slugs, Dates & Versions */
 [dir="rtl"] code,
 [dir="rtl"] kbd,
 [dir="rtl"] samp,
@@ -91,12 +159,13 @@
 [dir="rtl"] .oss-date,
 [dir="rtl"] .oss-version,
 [dir="rtl"] .oss-pr,
+[dir="rtl"] .contact-row-handle,
+[dir="rtl"] .rail-counter,
 [dir="rtl"] .snippet-bar,
 [dir="rtl"] .code-specimen,
 [dir="rtl"] .scrub-textarea,
 [dir="rtl"] .scrub-output,
 [dir="rtl"] .reap-plan-box,
-[dir="rtl"] .aegis-journal-box,
 [dir="rtl"] .error-code {
   direction: ltr;
   unicode-bidi: isolate;
@@ -104,11 +173,14 @@
   font-variant-numeric: tabular-nums slashed-zero;
 }
 
-[dir="rtl"] [lang="en"] {
-  unicode-bidi: isolate;
+/* RTL-Aware Ink-Curtain Wipe for Band 2 Split (Bounded Strictly Within Center Seam Padding) */
+@media (min-width: 840px) {
+  [dir="rtl"] .split-panel--obsidian {
+    clip-path: inset(0 calc((1 - var(--reveal)) * 28px) 0 0);
+  }
 }
 
-/* Mirror Directional Arrow Icons Only */
+/* Mirror Directional Arrow Icons & Hover Nudges */
 [dir="rtl"] .icon-directional {
   transform: scaleX(-1);
 }
@@ -116,4 +188,12 @@
 [dir="rtl"] a:hover .icon-directional,
 [dir="rtl"] button:hover .icon-directional {
   transform: scaleX(-1) translateX(2px);
+}
+
+[dir="rtl"] .selected-index-link:hover .selected-index-arrow {
+  transform: translateX(-3px);
+}
+
+[dir="rtl"] a.contact-row:hover .contact-row-arrow {
+  transform: translate(-3px, -2px);
 }

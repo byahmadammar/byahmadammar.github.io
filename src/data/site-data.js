@@ -858,6 +858,7 @@ export const SCOOP_PACKAGES = [
   {
     id: "bucket",
     label: "Add Bucket",
+    labelAr: "إضافة المستودع",
     command: "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket",
   },
   {

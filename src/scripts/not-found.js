@@ -7,11 +7,12 @@ import { SITE_PROFILE } from "../data/site-data.js";
 import {
   applyLanguageAttributes,
   getStringsForLang,
+  getTranslation,
   resolveInitialLang,
   updateStaticTranslations,
 } from "./i18n-controller.js";
 import { initThemeControl } from "./theme.js";
-import { escapeHtml } from "./sanitize.js";
+import { escapeHtml, renderBidiHtml } from "./sanitize.js";
 
 function initNotFound() {
   let currentLang = applyLanguageAttributes(resolveInitialLang(), {
@@ -40,6 +41,13 @@ function initNotFound() {
   const ghIcon = document.getElementById("error-github-icon");
   if (ghIcon) ghIcon.innerHTML = UI_ICONS.arrowUpRight;
 
+  const header = document.querySelector(".site-header");
+  const syncHeaderTone = () => {
+    if (!header) return;
+    header.dataset.headerTone =
+      document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  };
+
   const themeController = initThemeControl({
     button: document.getElementById("theme-toggle"),
     icons: UI_ICONS,
@@ -47,9 +55,21 @@ function initNotFound() {
     onAnnounce: announce,
   });
 
+  window.addEventListener("portfolio:themechange", syncHeaderTone);
+  syncHeaderTone();
+
   const langToggle = document.getElementById("lang-toggle");
   const render = () => {
+    const year = new Date().getFullYear();
     updateStaticTranslations(currentLang);
+
+    document.querySelectorAll("[data-i18n][data-bidi-html]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (!key) return;
+      const raw = getTranslation(currentLang, key, { year });
+      el.innerHTML = renderBidiHtml(raw, currentLang);
+    });
+
     const brandName = document.getElementById("brand-name");
     if (brandName) brandName.textContent = SITE_PROFILE.name[currentLang];
 
@@ -62,6 +82,7 @@ function initNotFound() {
       langToggle.removeAttribute("aria-pressed");
     }
     themeController.refreshLabels();
+    syncHeaderTone();
   };
 
   if (langToggle) {

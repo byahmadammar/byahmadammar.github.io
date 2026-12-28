@@ -29,12 +29,79 @@ export function safeHttpUrl(raw) {
 }
 
 /**
- * Pattern matching technical identifiers, handles, CLI flags, file extensions,
- * shortcuts, approximate numbers, and multi-word Latin phrases inside Arabic RTL text
- * so UAX #9 never inverts leading symbols (@, --, ., ~, %) or glues Arabic "و" to trailing digits.
+ * Pattern matching technical identifiers, handles, Rust attributes, CLI flags,
+ * file extensions, shortcuts, approximate numbers, and multi-word Latin phrases
+ * inside Arabic RTL text so UAX #9 never inverts leading symbols (@, --, ., +, ~, %)
+ * and NEVER consumes trailing sentence punctuation (.,:;!?) into an LTR run.
  */
-const BIDI_TECH_TOKEN_RE =
-  /(?:@[A-Za-z0-9_.-]+|--[A-Za-z0-9][A-Za-z0-9_-]*|%[A-Z0-9_]+%|~?\d+(?:\.\d+)?\s?(?:ms|KiB|MiB)|\.[A-Za-z0-9][A-Za-z0-9_./-]*|(?:Ctrl|Alt|Shift)\+[A-Za-z0-9+]+|[A-Za-z][A-Za-z0-9_./+-]*(?:\s+(?:[A-Za-z0-9][A-Za-z0-9_./+-]*|\d+(?:\.\d+)?))*)/g;
+const LATIN_WORD = String.raw`[A-Za-z][A-Za-z0-9_]*(?:[./&+-][A-Za-z0-9_]+)*(?:\([A-Za-z0-9_]+\))?\/?`;
+const CONTINUATION_ATOM = String.raw`(?:${LATIN_WORD}|\d+(?:\.\d+)*)`;
+
+const BIDI_TECH_TOKEN_RE = new RegExp(
+  [
+    // @handles (no trailing punctuation)
+    String.raw`@[A-Za-z0-9_]+(?:[.-][A-Za-z0-9_]+)*`,
+    // Rust inner attributes e.g. #![forbid(unsafe_code)]
+    String.raw`#!\[[A-Za-z0-9_()]+\]`,
+    // Long CLI flags e.g. --stdin, --ce-doctor, --allow-exec
+    String.raw`--[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*`,
+    // Plus-prefixed flags e.g. +crt-static
+    String.raw`\+[A-Za-z][A-Za-z0-9_-]*(?:[.-][A-Za-z0-9_-]+)*`,
+    // Windows environment variables e.g. %APPDATA%
+    String.raw`%[A-Z0-9_]+%`,
+    // Leading-dot file extensions / paired extensions e.g. .prproj, .rnj v2, .lnk/.url, .reg
+    String.raw`\.[A-Za-z0-9][A-Za-z0-9_-]*(?:\/\.[A-Za-z0-9_-]+|[./][A-Za-z0-9_-]+)*(?:\s+v\d+(?:\.\d+)*)?`,
+    // Signed / approximate numbers with technical units or % e.g. 9.52 ms, -97.1%
+    String.raw`[~+-]?\d+(?:[.,]\d+)?(?:\s?(?:ms|KiB|MiB|GiB|KB|MB|GB|%))`,
+    // Keyboard shortcuts e.g. Ctrl+Shift+R, Alt+V
+    String.raw`(?:Ctrl|Alt|Shift)\+[A-Za-z0-9]+(?:\+[A-Za-z0-9]+)*`,
+    // Single or multi-word Latin/tech phrases (never swallowing trailing .,:;!?)
+    String.raw`${LATIN_WORD}(?:\s+${CONTINUATION_ATOM})*`,
+  ].join("|"),
+  "g"
+);
+
+/**
+ * Determine whether a single non-whitespace technical token should stay atomic
+ * (nowrap via .bidi-token) so hyphenated/versioned tokens like AES-256-GCM,
+ * Static-CRT, SHA-256, or v1.3.2 never split awkwardly across lines, while
+ * keeping long slugs (>20 chars) wrappable for 320px viewports and preserving
+ * plain <bdi dir="ltr"> for simple tokens like --stdin, .prproj, and @handle.
+ */
+function isAtomicCompoundToken(token) {
+  if (!token || /\s/.test(token) || token.length < 2 || token.length > 20) {
+    return false;
+  }
+  if (/[A-Za-z0-9][-/.+]+[A-Za-z0-9]/.test(token)) return true;
+  if (/[A-Za-z]/.test(token) && /\d/.test(token)) return true;
+  return false;
+}
+
+/**
+ * Format an LTR run inside Arabic HTML:
+ * - Single-word atomic compound tokens render as <bdi class="bidi-token" dir="ltr">...</bdi>
+ * - Multi-word Latin phrases render as <bdi dir="ltr">...</bdi> with inner
+ *   <span class="bidi-token"> around any embedded compound tokens (e.g. AegisFiles v1.3.2)
+ * - Other single tokens render as <bdi dir="ltr">...</bdi>
+ */
+function formatBidiMatch(token) {
+  if (isAtomicCompoundToken(token)) {
+    return `<bdi class="bidi-token" dir="ltr">${escapeHtml(token)}</bdi>`;
+  }
+  if (/\s/.test(token)) {
+    const inner = token
+      .split(/(\s+)/)
+      .map((part) => {
+        if (!part || /^\s+$/.test(part)) return escapeHtml(part);
+        return isAtomicCompoundToken(part)
+          ? `<span class="bidi-token">${escapeHtml(part)}</span>`
+          : escapeHtml(part);
+      })
+      .join("");
+    return `<bdi dir="ltr">${inner}</bdi>`;
+  }
+  return `<bdi dir="ltr">${escapeHtml(token)}</bdi>`;
+}
 
 /**
  * Isolate technical LTR tokens inside Arabic plain text using Unicode LRI/PDI
@@ -48,7 +115,8 @@ export function isolateBidiPlainText(text, lang) {
 
 /**
  * Escape text for HTML and wrap embedded LTR technical tokens in <bdi dir="ltr">
- * when rendering Arabic RTL prose so symbols and Latin runs never reorder awkwardly.
+ * (with .bidi-token on atomic compound tech tokens) when rendering Arabic RTL prose
+ * so symbols, trailing sentence punctuation, and Latin runs never reorder or split awkwardly.
  */
 export function renderBidiHtml(text, lang) {
   const str = String(text);
@@ -61,7 +129,7 @@ export function renderBidiHtml(text, lang) {
     if (idx > lastIndex) {
       out += escapeHtml(str.slice(lastIndex, idx));
     }
-    out += `<bdi dir="ltr">${escapeHtml(match[0])}</bdi>`;
+    out += formatBidiMatch(match[0]);
     lastIndex = idx + match[0].length;
   }
   if (lastIndex < str.length) {

@@ -1,62 +1,123 @@
-/* Design Tokens — Editorial Paper (Light) & Warm Obsidian (Dark)
- * WCAG 2.1 AAA primary ink (>= 7:1) and AA+ secondary/accent ink (>= 4.5:1) in both themes.
+/* Design Tokens — Warm Paper (Light), Soft Sand, and Matte Obsidian (Dark & Showcase)
+ * WCAG 2.1 AAA primary ink (>= 7:1) and AA+ secondary/accent ink (>= 4.5:1) across all surfaces.
  */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Light Editorial Paper Surfaces */
-  --canvas: #FAF8F3;
-  --surface: #F2EFE8;
-  --surface-elevated: #FFFFFF;
-  --surface-muted: #EAE6DC;
-  --surface-header: #FAF8F3;
+  /* Light Editorial Paper & Soft Sand Surfaces */
+  --canvas: #F5F1EB;
+  --surface: #EAE3D7;
+  --surface-elevated: #FCF9F4;
+  --surface-muted: #E2DACB;
+  --surface-header: #F5F1EB;
+  --header-bg: rgba(245, 241, 235, 0.94);
+  --header-bg-dark: rgba(20, 19, 17, 0.94);
 
-  /* Code & Specimen Surfaces (light archival parchment inset) */
-  --code-bg: #F2EFE8;
-  --code-bar: #EAE6DC;
-  --code-border: #D7D1C5;
-  --code-fg: #171614;
-  --code-muted: #5B574F;
+  /* Code & Specimen Surfaces */
+  --code-bg: #EAE3D7;
+  --code-bar: #E2DACB;
+  --code-border: #CFC6B7;
+  --code-fg: #171512;
+  --code-muted: #534E46;
 
   /* Hairlines & Field Edges */
-  --border: #DDD8CE;
-  --border-strong: #9C968B;
-  --border-subtle: #EAE6DC;
+  --border: #D8D0C2;
+  --border-subtle: #E6DFD3;
+  --border-strong: #827A6D;
 
   /* Ink Hierarchy */
-  --ink-primary: #171614;
-  --ink-secondary: #403D37;
-  --ink-tertiary: #5B574F;
+  --ink-primary: #171512;
+  --ink-secondary: #3D3933;
+  --ink-tertiary: #57524A;
 
-  /* Single Restrained Accent (Burnt Rust) + Technical Signal (Slate Blue) */
-  --accent: #8F3618;
-  --accent-hover: #722911;
-  --accent-subtle: #F4E7E1;
-  --accent-border: #C99683;
-  --ink-on-accent: #FAF8F3;
+  /* Terracotta Accent & Technical Signal */
+  --accent: #A83B1D;
+  --accent-hover: #8C2E14;
+  --accent-subtle: #F2DFD8;
+  --accent-border: #C98D79;
+  --ink-on-accent: #F5F1EB;
 
-  --signal: #1E4E6E;
-  --signal-subtle: #E6EFF5;
-  --signal-border: #9BB7CC;
+  --signal: #1D4D6B;
+  --signal-subtle: #E3ECF2;
+  --signal-border: #92B2C7;
 
-  --ok: #1B5E3A;
-  --ok-subtle: #E6F2EB;
-  --ok-border: #8EBCA1;
+  --ok: #1A5936;
+  --ok-subtle: #E2EFE7;
+  --ok-border: #87B89B;
 
-  --warm: #8F3618;
-  --warm-subtle: #F4E7E1;
-  --warm-border: #C99683;
+  --warm: #A83B1D;
+  --warm-subtle: #F2DFD8;
+  --warm-border: #C98D79;
 
-  --danger: #9B221E;
-  --danger-subtle: #F7E5E4;
-  --danger-border: #D49693;
+  --danger: #96231D;
+  --danger-subtle: #F5E2E0;
+  --danger-border: #D1918E;
 
-  --selection-bg: #ECD8CC;
-  --scrim: rgba(23, 22, 20, 0.62);
+  --selection-bg: #E9D2C6;
+  --scrim: rgba(20, 19, 17, 0.68);
 
-  /* Typography — Editorial Serif Display + IBM Plex Engineering Superfamily */
+  /* Inverted Obsidian Showcase Tokens (Light Theme) */
+  --obsidian-canvas: #141311;
+  --obsidian-surface: #1B1A17;
+  --obsidian-elevated: #23211D;
+  --obsidian-muted: #0D0C0B;
+  --obsidian-border: #2E2B26;
+  --obsidian-border-subtle: #22201C;
+  --obsidian-border-strong: #736C60;
+  --obsidian-ink-primary: #F5F1EB;
+  --obsidian-ink-secondary: #C9C2B7;
+  --obsidian-ink-tertiary: #A39C91;
+  --obsidian-accent: #E57A54;
+  --obsidian-accent-hover: #EE9372;
+  --obsidian-accent-subtle: #2C1D16;
+  --obsidian-accent-border: #73422D;
+  --obsidian-ink-on-accent: #141311;
+  --obsidian-signal: #82B7DA;
+  --obsidian-signal-subtle: #16232D;
+  --obsidian-signal-border: #324E63;
+  --obsidian-ok: #6CC994;
+  --obsidian-ok-subtle: #15261D;
+  --obsidian-ok-border: #2B563F;
+  --obsidian-danger: #EE8177;
+  --obsidian-danger-subtle: #2E1918;
+  --obsidian-danger-border: #6B3632;
+  --obsidian-code-bg: #0D0C0B;
+  --obsidian-code-bar: #1B1A17;
+  --obsidian-code-border: #2F2C27;
+  --obsidian-selection-bg: #472B1D;
+
+  /* Split-Band Surface Pair (Light Theme) */
+  --split-light-bg: #F5F1EB;
+  --split-light-ink: #171512;
+  --split-light-muted: #57524A;
+  --split-dark-bg: #141311;
+  --split-dark-ink: #F5F1EB;
+  --split-dark-muted: #A39C91;
+
+  /* Cairo Window Overlay Tokens */
+  --window-ink: #F5F1EB;
+  --window-kicker-ink: #D8D0C2;
+  --window-scrim: linear-gradient(
+    to top,
+    rgba(20, 19, 17, 0.84) 0%,
+    rgba(20, 19, 17, 0.36) 24%,
+    rgba(20, 19, 17, 0) 48%
+  );
+  --window-scrim-mobile: linear-gradient(
+    to top,
+    rgba(20, 19, 17, 0.92) 0%,
+    rgba(20, 19, 17, 0.72) 34%,
+    rgba(20, 19, 17, 0.24) 56%,
+    rgba(20, 19, 17, 0) 76%
+  );
+
+  /* Scroll-Driven Reveal Defaults (1 = static full visibility for no-JS & reduced motion) */
+  --reveal: 1;
+  --window-progress: 1;
+
+  /* Editorial Typography — Newsreader + IBM Plex Superfamily */
   --font-display: "Newsreader", "Iowan Old Style", "Bitstream Charter", Georgia, "Times New Roman", serif;
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Liberation Sans", sans-serif;
   --font-arabic: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "DejaVu Sans", sans-serif;
@@ -68,9 +129,11 @@
   --text-sm: 0.875rem;
   --text-md: 0.96875rem;
   --text-lead: clamp(1.03125rem, 0.35vw + 0.95rem, 1.1875rem);
-  --text-title: clamp(1.3125rem, 0.55vw + 1.1rem, 1.625rem);
-  --text-section: clamp(1.625rem, 1.25vw + 1.15rem, 2.125rem);
-  --text-display: clamp(2.375rem, 3.2vw + 1.15rem, 3.625rem);
+  --text-title: clamp(1.25rem, 0.55vw + 1.08rem, 1.5625rem);
+  --text-section: clamp(1.625rem, 1.35vw + 1.1rem, 2.25rem);
+  --text-statement: clamp(1.5rem, 2.2vw + 0.95rem, 2.625rem);
+  --text-window-title: clamp(1.875rem, 3.6vw + 0.95rem, 3.75rem);
+  --text-display: clamp(2.5rem, 4.2vw + 1.1rem, 4.25rem);
 
   /* Weights */
   --weight-regular: 400;
@@ -78,14 +141,15 @@
   --weight-semibold: 600;
 
   /* Line Heights */
-  --leading-display: 1.06;
-  --leading-heading: 1.16;
-  --leading-snug: 1.38;
+  --leading-display: 1.04;
+  --leading-heading: 1.14;
+  --leading-snug: 1.24;
   --leading-body: 1.62;
 
   /* Tracking (zeroed for Arabic in rtl.css) */
-  --tracking-display: -0.024em;
-  --tracking-heading: -0.015em;
+  --tracking-display: -0.028em;
+  --tracking-heading: -0.018em;
+  --tracking-title: -0.012em;
   --tracking-normal: 0;
   --tracking-mono: -0.01em;
 
@@ -100,14 +164,14 @@
   --space-2xl: 56px;
   --space-3xl: 80px;
 
-  /* Section Rhythm (Calm Editorial Cadence) */
-  --section-gap: 72px;
-  --section-gap-sm: 56px;
+  /* Section Rhythm */
+  --section-gap: clamp(56px, 6.5vw, 96px);
+  --section-gap-sm: clamp(44px, 5vw, 72px);
 
   /* Layout Geometry */
-  --container-max: 1120px;
-  --container-pad: clamp(20px, 4vw, 48px);
-  --gap-columns: 40px;
+  --container-max: 1180px;
+  --container-pad: clamp(16px, 4vw, 48px);
+  --gap-columns: clamp(24px, 3.5vw, 48px);
   --header-height: 56px;
   --hit-target: 44px;
 
@@ -119,8 +183,9 @@
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-micro: 120ms;
-  --dur-short: 200ms;
+  --dur-micro: 130ms;
+  --dur-short: 220ms;
+  --dur-medium: 320ms;
 
   /* Z-Index Stack */
   --z-base: 1;
@@ -133,54 +198,73 @@
   --z-skip: 600;
 }
 
-/* Dark Theme — Warm Obsidian Paper */
+/* Dark Theme — Warm Matte Obsidian */
 [data-theme="dark"] {
   color-scheme: dark;
 
   --canvas: #141311;
   --surface: #1B1A17;
-  --surface-elevated: #22201D;
-  --surface-muted: #100F0D;
+  --surface-elevated: #23211D;
+  --surface-muted: #0D0C0B;
   --surface-header: #141311;
+  --header-bg: rgba(20, 19, 17, 0.94);
+  --header-bg-dark: rgba(13, 12, 11, 0.96);
 
-  --code-bg: #100F0D;
+  --code-bg: #0D0C0B;
   --code-bar: #1B1A17;
-  --code-border: #2E2B26;
-  --code-fg: #F2EFE9;
-  --code-muted: #9D978C;
+  --code-border: #2F2C27;
+  --code-fg: #F5F1EB;
+  --code-muted: #A39C91;
 
-  --border: #2C2925;
-  --border-strong: #615B52;
+  --border: #2E2B26;
   --border-subtle: #22201C;
+  --border-strong: #736C60;
 
-  --ink-primary: #F2EFE9;
-  --ink-secondary: #C5BFB4;
-  --ink-tertiary: #9D978C;
+  --ink-primary: #F5F1EB;
+  --ink-secondary: #C9C2B7;
+  --ink-tertiary: #A39C91;
 
-  --accent: #E38B61;
-  --accent-hover: #EE9F79;
-  --accent-subtle: #2B1D16;
-  --accent-border: #6E412D;
-  --ink-on-accent: #1A110C;
+  --accent: #E57A54;
+  --accent-hover: #EE9372;
+  --accent-subtle: #2C1D16;
+  --accent-border: #73422D;
+  --ink-on-accent: #141311;
 
-  --signal: #84B7DA;
+  --signal: #82B7DA;
   --signal-subtle: #16232D;
   --signal-border: #324E63;
 
-  --ok: #6CCB95;
-  --ok-subtle: #15281E;
+  --ok: #6CC994;
+  --ok-subtle: #15261D;
   --ok-border: #2B563F;
 
-  --warm: #E38B61;
-  --warm-subtle: #2B1D16;
-  --warm-border: #6E412D;
+  --warm: #E57A54;
+  --warm-subtle: #2C1D16;
+  --warm-border: #73422D;
 
-  --danger: #EC7F75;
+  --danger: #EE8177;
   --danger-subtle: #2E1918;
   --danger-border: #6B3632;
 
-  --selection-bg: #452A1D;
-  --scrim: rgba(10, 9, 8, 0.8);
+  --selection-bg: #472B1D;
+  --scrim: rgba(8, 7, 6, 0.84);
+
+  /* Obsidian Showcase Steps Down One Matte Level in Dark Mode */
+  --obsidian-canvas: #0D0C0B;
+  --obsidian-surface: #141311;
+  --obsidian-elevated: #1B1A17;
+  --obsidian-muted: #090807;
+  --obsidian-code-bg: #141311;
+  --obsidian-code-bar: #1B1A17;
+  --obsidian-code-border: #2F2C27;
+
+  /* Split-Band Surface Pair (Dark Theme — Zero White Flashes) */
+  --split-light-bg: #1B1A17;
+  --split-light-ink: #F5F1EB;
+  --split-light-muted: #A39C91;
+  --split-dark-bg: #0D0C0B;
+  --split-dark-ink: #F5F1EB;
+  --split-dark-muted: #A39C91;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -188,40 +272,95 @@
     color-scheme: dark;
     --canvas: #141311;
     --surface: #1B1A17;
-    --surface-elevated: #22201D;
-    --surface-muted: #100F0D;
+    --surface-elevated: #23211D;
+    --surface-muted: #0D0C0B;
     --surface-header: #141311;
-    --code-bg: #100F0D;
+    --header-bg: rgba(20, 19, 17, 0.94);
+    --header-bg-dark: rgba(13, 12, 11, 0.96);
+    --code-bg: #0D0C0B;
     --code-bar: #1B1A17;
-    --code-border: #2E2B26;
-    --code-fg: #F2EFE9;
-    --code-muted: #9D978C;
-    --border: #2C2925;
-    --border-strong: #615B52;
+    --code-border: #2F2C27;
+    --code-fg: #F5F1EB;
+    --code-muted: #A39C91;
+    --border: #2E2B26;
     --border-subtle: #22201C;
-    --ink-primary: #F2EFE9;
-    --ink-secondary: #C5BFB4;
-    --ink-tertiary: #9D978C;
-    --accent: #E38B61;
-    --accent-hover: #EE9F79;
-    --accent-subtle: #2B1D16;
-    --accent-border: #6E412D;
-    --ink-on-accent: #1A110C;
-    --signal: #84B7DA;
+    --border-strong: #736C60;
+    --ink-primary: #F5F1EB;
+    --ink-secondary: #C9C2B7;
+    --ink-tertiary: #A39C91;
+    --accent: #E57A54;
+    --accent-hover: #EE9372;
+    --accent-subtle: #2C1D16;
+    --accent-border: #73422D;
+    --ink-on-accent: #141311;
+    --signal: #82B7DA;
     --signal-subtle: #16232D;
     --signal-border: #324E63;
-    --ok: #6CCB95;
-    --ok-subtle: #15281E;
+    --ok: #6CC994;
+    --ok-subtle: #15261D;
     --ok-border: #2B563F;
-    --warm: #E38B61;
-    --warm-subtle: #2B1D16;
-    --warm-border: #6E412D;
-    --danger: #EC7F75;
+    --warm: #E57A54;
+    --warm-subtle: #2C1D16;
+    --warm-border: #73422D;
+    --danger: #EE8177;
     --danger-subtle: #2E1918;
     --danger-border: #6B3632;
-    --selection-bg: #452A1D;
-    --scrim: rgba(10, 9, 8, 0.8);
+    --selection-bg: #472B1D;
+    --scrim: rgba(8, 7, 6, 0.84);
+    --obsidian-canvas: #0D0C0B;
+    --obsidian-surface: #141311;
+    --obsidian-elevated: #1B1A17;
+    --obsidian-muted: #090807;
+    --obsidian-code-bg: #141311;
+    --obsidian-code-bar: #1B1A17;
+    --obsidian-code-border: #2F2C27;
+    --split-light-bg: #1B1A17;
+    --split-light-ink: #F5F1EB;
+    --split-light-muted: #A39C91;
+    --split-dark-bg: #0D0C0B;
+    --split-dark-ink: #F5F1EB;
+    --split-dark-muted: #A39C91;
   }
+}
+
+/* Inverted Obsidian Surface Scope — Automatic Deep-Gallery Contrast Inheritance */
+[data-surface="obsidian"] {
+  color-scheme: dark;
+  --canvas: var(--obsidian-canvas);
+  --surface: var(--obsidian-surface);
+  --surface-elevated: var(--obsidian-elevated);
+  --surface-muted: var(--obsidian-muted);
+  --code-bg: var(--obsidian-code-bg);
+  --code-bar: var(--obsidian-code-bar);
+  --code-border: var(--obsidian-code-border);
+  --code-fg: var(--obsidian-ink-primary);
+  --code-muted: var(--obsidian-ink-tertiary);
+  --border: var(--obsidian-border);
+  --border-subtle: var(--obsidian-border-subtle);
+  --border-strong: var(--obsidian-border-strong);
+  --ink-primary: var(--obsidian-ink-primary);
+  --ink-secondary: var(--obsidian-ink-secondary);
+  --ink-tertiary: var(--obsidian-ink-tertiary);
+  --accent: var(--obsidian-accent);
+  --accent-hover: var(--obsidian-accent-hover);
+  --accent-subtle: var(--obsidian-accent-subtle);
+  --accent-border: var(--obsidian-accent-border);
+  --ink-on-accent: var(--obsidian-ink-on-accent);
+  --signal: var(--obsidian-signal);
+  --signal-subtle: var(--obsidian-signal-subtle);
+  --signal-border: var(--obsidian-signal-border);
+  --ok: var(--obsidian-ok);
+  --ok-subtle: var(--obsidian-ok-subtle);
+  --ok-border: var(--obsidian-ok-border);
+  --warm: var(--obsidian-accent);
+  --warm-subtle: var(--obsidian-accent-subtle);
+  --warm-border: var(--obsidian-accent-border);
+  --danger: var(--obsidian-danger);
+  --danger-subtle: var(--obsidian-danger-subtle);
+  --danger-border: var(--obsidian-danger-border);
+  --selection-bg: var(--obsidian-selection-bg);
+  background-color: var(--canvas);
+  color: var(--ink-primary);
 }
 
 @media (max-width: 768px) {

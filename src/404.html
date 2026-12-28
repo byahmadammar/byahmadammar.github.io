@@ -11,7 +11,7 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
   >
-  <meta name="theme-color" content="#FAF8F3">
+  <meta name="theme-color" content="#F5F1EB">
   <meta name="color-scheme" content="light dark">
   <meta name="build-date" content="{{BUILD_DATE}}">
 
@@ -38,7 +38,7 @@
   <a class="skip-link" href="#main-content" data-i18n="skipLink">Skip to main content</a>
   <div id="a11y-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <header class="site-header">
+  <header class="site-header" data-header-tone="light">
     <div class="container site-header-inner">
       <a class="brand-link" href="{{BASE_PATH}}/">
         <span class="brand-mark" data-monogram-slot aria-hidden="true">
@@ -76,7 +76,7 @@
     <section class="error-card" aria-labelledby="error-title">
       <p class="error-code measured" data-i18n="error404.code">404</p>
       <h1 class="error-title" id="error-title" data-i18n="error404.title">Page not found</h1>
-      <p class="error-desc" data-i18n="error404.desc">
+      <p class="error-desc" data-i18n="error404.desc" data-bidi-html>
         The page or file you requested does not exist at this address. Return to the portfolio home to inspect projects and open-source work.
       </p>
       <div class="error-actions">
@@ -85,7 +85,7 @@
           <span id="error-home-icon" aria-hidden="true"></span>
         </a>
         <a class="editorial-link editorial-link--muted" href="https://github.com/byahmadammar" target="_blank" rel="noopener noreferrer">
-          <span data-i18n="error404.githubBtn">GitHub Profile</span>
+          <span data-i18n="error404.githubBtn" data-bidi-html>GitHub Profile</span>
           <span id="error-github-icon" aria-hidden="true"></span>
         </a>
       </div>
@@ -94,10 +94,10 @@
 
   <footer class="site-footer">
     <div class="container footer-meta">
-      <p class="footer-note" data-i18n="footer.copyright">
+      <p class="footer-note" data-i18n="footer.copyright" data-bidi-html>
         © 2026 Ahmed Ammar (@byahmadammar)
       </p>
-      <p class="footer-note" data-i18n="footer.domainNote">
+      <p class="footer-note" data-i18n="footer.domainNote" data-bidi-html>
         Static build · EN / العربية
       </p>
     </div>

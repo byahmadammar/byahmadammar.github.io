@@ -5,7 +5,7 @@
  * 3. AgentScrub: Verified README capture first + opt-in live log compressor & secret redactor
  */
 
-import { escapeHtml } from "./sanitize.js";
+import { escapeHtml, renderBidiHtml } from "./sanitize.js";
 
 function restoreFocus(root, selector) {
   if (!root || !selector) return;
@@ -13,6 +13,32 @@ function restoreFocus(root, selector) {
   if (target && !target.disabled && typeof target.focus === "function") {
     target.focus({ preventScroll: true });
   }
+}
+
+function wireArtifactTabKeyboard(container, onSelectMode) {
+  const tabList = container.querySelector('.artifact-tabs[role="tablist"]');
+  if (!tabList) return;
+  tabList.addEventListener("keydown", (event) => {
+    const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+    const idx = tabs.indexOf(document.activeElement);
+    if (idx === -1 || tabs.length < 2) return;
+    const isRtl = document.documentElement.dir === "rtl";
+    let nextIdx = null;
+    if (event.key === "ArrowRight") {
+      nextIdx = isRtl ? (idx - 1 + tabs.length) % tabs.length : (idx + 1) % tabs.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIdx = isRtl ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+    } else if (event.key === "Home") {
+      nextIdx = 0;
+    } else if (event.key === "End") {
+      nextIdx = tabs.length - 1;
+    }
+    if (nextIdx !== null) {
+      event.preventDefault();
+      const nextMode = tabs[nextIdx].getAttribute("data-mode");
+      if (nextMode) onSelectMode(nextMode);
+    }
+  });
 }
 
 /* ==========================================================================
@@ -107,7 +133,7 @@ const SCRUB_PRESETS = {
       "2026-12-26T08:10:02Z INFO test_cache passed in 11ms",
       "2026-12-26T08:10:03Z INFO test_sync passed in 8ms",
       "2026-12-26T08:10:04Z INFO test_store passed in 12ms",
-      "CONTACT_EMAIL=demo@example.com",
+      "STRIPE_KEY=sk_test_51DemoSecretKey0987654321abcdef",
       "FAILED tests/test_vault.py::test_zeroize_key - AssertionError: buffer not cleared",
       "  File \"tests/test_vault.py\", line 88, in test_zeroize_key",
       "    assert key_buf == bytes(32)",
@@ -130,7 +156,7 @@ export function runAgentScrubSample(rawText, options = {}) {
     if (!redact) return line;
     const rules = [
       [/\bsk-(?:proj|demo|live|test)-[A-Za-z0-9_-]{12,}\b/g, "[REDACTED:OPENAI_KEY]"],
-      [/\bsk_live_[A-Za-z0-9]{12,}\b/g, "[REDACTED:STRIPE_KEY]"],
+      [/\bsk_(?:live|test|demo)_[A-Za-z0-9]{12,}\b/g, "[REDACTED:STRIPE_KEY]"],
       [/\bghp_[A-Za-z0-9]{16,}\b/g, "[REDACTED:GITHUB_TOKEN]"],
       [/\bAKIA[0-9A-Z]{16}\b/g, "[REDACTED:AWS_ACCESS_KEY]"],
       [/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{6,}\b/g, "[REDACTED:JWT]"],
@@ -250,13 +276,14 @@ function renderScrubLinesHtml(lines) {
     .join("\n");
 }
 
-export function mountAgentScrubArtifact(container, { getStrings, onCopyText }) {
+export function mountAgentScrubArtifact(container, { getLang, getStrings, onCopyText }) {
   if (!container) return { refresh: () => {} };
 
   let mode = "sourced";
   let presetKey = "cargo";
   let rawText = SCRUB_PRESETS.cargo.raw;
   const options = { redact: true, collapseProgress: true, dedupInfo: true };
+  const resolveLang = () => (getLang ? getLang() : document.documentElement.lang || "en");
 
   const patchLiveOutput = () => {
     const res = runAgentScrubSample(rawText, options);
@@ -267,9 +294,9 @@ export function mountAgentScrubArtifact(container, { getStrings, onCopyText }) {
     const outEl = container.querySelector("#scrub-output-code");
     if (summaryEl) {
       summaryEl.innerHTML = `
-        <span>${escapeHtml(t.metricLines)}: ${res.rawLines} → ${res.outLines}</span>
-        <span>${escapeHtml(t.metricTokens)}: -${res.savedPct}% (~${res.outTokens})</span>
-        <span>${escapeHtml(t.metricSecrets)}: ${res.secretsRedacted}</span>
+        <span>${escapeHtml(t.metricLines)}: <bdi dir="ltr">${res.rawLines} → ${res.outLines}</bdi></span>
+        <span>${escapeHtml(t.metricTokens)}: <bdi dir="ltr">-${res.savedPct}% (~${res.outTokens})</bdi></span>
+        <span>${escapeHtml(t.metricSecrets)}: <bdi dir="ltr">${res.secretsRedacted}</bdi></span>
       `;
     }
     if (rawTokEl) rawTokEl.textContent = `~${res.rawTokens} tok`;
@@ -278,14 +305,15 @@ export function mountAgentScrubArtifact(container, { getStrings, onCopyText }) {
   };
 
   const render = (focusSelector = null) => {
+    const lang = resolveLang();
     const t = getStrings().artifacts.agentscrub;
     const tabsMarkup = `
       <div class="artifact-header">
         <div class="artifact-tabs" role="tablist" aria-label="AgentScrub views">
-          <button type="button" role="tab" class="stage-tab ${mode === "sourced" ? "is-active" : ""}" aria-selected="${mode === "sourced"}" data-mode="sourced">
+          <button type="button" role="tab" class="stage-tab ${mode === "sourced" ? "is-active" : ""}" aria-selected="${mode === "sourced"}" tabindex="${mode === "sourced" ? "0" : "-1"}" data-mode="sourced">
             ${escapeHtml(t.tabSourced)}
           </button>
-          <button type="button" role="tab" class="stage-tab ${mode === "sample" ? "is-active" : ""}" aria-selected="${mode === "sample"}" data-mode="sample">
+          <button type="button" role="tab" class="stage-tab ${mode === "sample" ? "is-active" : ""}" aria-selected="${mode === "sample"}" tabindex="${mode === "sample" ? "0" : "-1"}" data-mode="sample">
             ${escapeHtml(t.tabSample)}
           </button>
         </div>
@@ -319,7 +347,7 @@ export function mountAgentScrubArtifact(container, { getStrings, onCopyText }) {
             </div>
             <div class="specimen-stderr">${escapeHtml(SOURCED_AGENTSCRUB_STDERR)}</div>
           </div>
-          <p class="artifact-figcaption">${escapeHtml(t.sourcedCaption)}</p>
+          <p class="artifact-figcaption"><span>${renderBidiHtml(t.sourcedCaption, lang)}</span></p>
         </div>
       `;
     } else {
@@ -327,7 +355,7 @@ export function mountAgentScrubArtifact(container, { getStrings, onCopyText }) {
       bodyMarkup = `
         <div class="artifact-frame">
           <div class="sandbox-body">
-            <p class="sandbox-note">${escapeHtml(t.sampleNote)}</p>
+            <p class="sandbox-note">${renderBidiHtml(t.sampleNote, lang)}</p>
             <div class="sandbox-controls">
               <div class="sandbox-group">
                 ${Object.entries(SCRUB_PRESETS)
@@ -356,9 +384,9 @@ export function mountAgentScrubArtifact(container, { getStrings, onCopyText }) {
               </button>
             </div>
             <div class="scrub-summary-line" id="scrub-summary-line">
-              <span>${escapeHtml(t.metricLines)}: ${res.rawLines} → ${res.outLines}</span>
-              <span>${escapeHtml(t.metricTokens)}: -${res.savedPct}% (~${res.outTokens})</span>
-              <span>${escapeHtml(t.metricSecrets)}: ${res.secretsRedacted}</span>
+              <span>${escapeHtml(t.metricLines)}: <bdi dir="ltr">${res.rawLines} → ${res.outLines}</bdi></span>
+              <span>${escapeHtml(t.metricTokens)}: <bdi dir="ltr">-${res.savedPct}% (~${res.outTokens})</bdi></span>
+              <span>${escapeHtml(t.metricSecrets)}: <bdi dir="ltr">${res.secretsRedacted}</bdi></span>
             </div>
             <div class="artifact-frame">
               <div class="specimen-split">
@@ -385,15 +413,17 @@ export function mountAgentScrubArtifact(container, { getStrings, onCopyText }) {
 
     container.innerHTML = `${tabsMarkup}${bodyMarkup}`;
 
+    const selectMode = (next) => {
+      if (next && next !== mode) {
+        mode = next;
+        render(`[data-mode="${next}"]`);
+      }
+    };
+
     container.querySelectorAll("[data-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const next = btn.getAttribute("data-mode");
-        if (next && next !== mode) {
-          mode = next;
-          render(`[data-mode="${next}"]`);
-        }
-      });
+      btn.addEventListener("click", () => selectMode(btn.getAttribute("data-mode")));
     });
+    wireArtifactTabKeyboard(container, selectMode);
 
     if (mode === "sample") {
       container.querySelectorAll("[data-preset]").forEach((btn) => {
@@ -476,12 +506,13 @@ function formatMib(mib) {
   return `${mib} MiB`;
 }
 
-export function mountBuildReapArtifact(container, { getStrings, onOpenLightbox }) {
+export function mountBuildReapArtifact(container, { getLang, getStrings, onOpenLightbox }) {
   if (!container) return { refresh: () => {} };
 
   let mode = "gui";
   const selectedIds = new Set(["hf", "rust", "lms"]);
   let planState = { status: "idle", digest: "", targetCount: 0, mib: 0 };
+  const resolveLang = () => (getLang ? getLang() : document.documentElement.lang || "en");
 
   const computeSelection = () => {
     const chosen = REAP_SAMPLE_TARGETS.filter((t) => !t.shielded && selectedIds.has(t.id));
@@ -533,19 +564,20 @@ export function mountBuildReapArtifact(container, { getStrings, onOpenLightbox }
   };
 
   const render = (focusSelector = null) => {
+    const lang = resolveLang();
     const t = getStrings().artifacts.buildreap;
     const p = getStrings().projects;
 
     const tabsMarkup = `
       <div class="artifact-header">
         <div class="artifact-tabs" role="tablist" aria-label="BuildReap views">
-          <button type="button" role="tab" class="stage-tab ${mode === "gui" ? "is-active" : ""}" aria-selected="${mode === "gui"}" data-mode="gui">
+          <button type="button" role="tab" class="stage-tab ${mode === "gui" ? "is-active" : ""}" aria-selected="${mode === "gui"}" tabindex="${mode === "gui" ? "0" : "-1"}" data-mode="gui">
             ${escapeHtml(t.tabGui)}
           </button>
-          <button type="button" role="tab" class="stage-tab ${mode === "tui" ? "is-active" : ""}" aria-selected="${mode === "tui"}" data-mode="tui">
+          <button type="button" role="tab" class="stage-tab ${mode === "tui" ? "is-active" : ""}" aria-selected="${mode === "tui"}" tabindex="${mode === "tui" ? "0" : "-1"}" data-mode="tui">
             ${escapeHtml(t.tabTui)}
           </button>
-          <button type="button" role="tab" class="stage-tab ${mode === "sample" ? "is-active" : ""}" aria-selected="${mode === "sample"}" data-mode="sample">
+          <button type="button" role="tab" class="stage-tab ${mode === "sample" ? "is-active" : ""}" aria-selected="${mode === "sample"}" tabindex="${mode === "sample" ? "0" : "-1"}" data-mode="sample">
             ${escapeHtml(t.tabSample)}
           </button>
         </div>
@@ -563,10 +595,10 @@ export function mountBuildReapArtifact(container, { getStrings, onOpenLightbox }
         <div class="artifact-frame">
           <figure class="artifact-figure">
             <button type="button" class="artifact-shot-trigger" data-shot-open aria-label="${escapeHtml(p.openFullSize)}: ${escapeHtml(caption)}">
-              <img class="artifact-shot-img" src="${src}" alt="${escapeHtml(caption)}" width="1280" height="760" loading="lazy">
+              <img class="artifact-shot-img" src="${src}" alt="${escapeHtml(caption)}" width="1280" height="760" loading="lazy" decoding="async">
             </button>
             <figcaption class="artifact-figcaption">
-              <span>${escapeHtml(caption)}</span>
+              <span>${renderBidiHtml(caption, lang)}</span>
               <button type="button" class="artifact-zoom-btn" data-shot-open>
                 ${escapeHtml(p.openFullSize)}
               </button>
@@ -580,7 +612,7 @@ export function mountBuildReapArtifact(container, { getStrings, onOpenLightbox }
       bodyMarkup = `
         <div class="artifact-frame">
           <div class="sandbox-body">
-            <p class="sandbox-note">${escapeHtml(t.sampleNote)}</p>
+            <p class="sandbox-note">${renderBidiHtml(t.sampleNote, lang)}</p>
             <div class="reap-summary-row">
               <span>${escapeHtml(t.selectedLabel)}</span>
               <strong class="measured" id="reap-selected-total" dir="ltr">${formatMib(totalMib)} (${chosen.length} ${escapeHtml(t.targetsUnit)})</strong>
@@ -633,15 +665,17 @@ export function mountBuildReapArtifact(container, { getStrings, onOpenLightbox }
 
     container.innerHTML = `${tabsMarkup}${bodyMarkup}`;
 
+    const selectMode = (next) => {
+      if (next && next !== mode) {
+        mode = next;
+        render(`[data-mode="${next}"]`);
+      }
+    };
+
     container.querySelectorAll("[data-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const next = btn.getAttribute("data-mode");
-        if (next && next !== mode) {
-          mode = next;
-          render(`[data-mode="${next}"]`);
-        }
-      });
+      btn.addEventListener("click", () => selectMode(btn.getAttribute("data-mode")));
     });
+    wireArtifactTabKeyboard(container, selectMode);
 
     if (mode === "gui" || mode === "tui") {
       const src =
@@ -764,6 +798,7 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
   };
 
   const patchSampleList = () => {
+    const lang = getLang ? getLang() : document.documentElement.lang || "en";
     const t = getStrings().artifacts.aegisfiles;
     const { countText, html } = renderRowsHtml(t);
     const listEl = container.querySelector("#aegis-file-list");
@@ -773,7 +808,7 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
     if (listEl) listEl.innerHTML = html;
     if (countEl) countEl.textContent = countText;
     if (journalEl) {
-      journalEl.textContent = t[journalKey] || t.journalIdle;
+      journalEl.innerHTML = renderBidiHtml(t[journalKey] || t.journalIdle, lang);
       journalEl.className = `aegis-journal-box${journalKey !== "journalIdle" ? " is-ready" : ""}`;
     }
     if (undoBtn) {
@@ -783,8 +818,9 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
   };
 
   const render = (focusSelector = null) => {
+    const lang = getLang ? getLang() : document.documentElement.lang || "en";
     if (!userPickedMode && getLang) {
-      mode = getLang() === "ar" ? "rtl" : "win11";
+      mode = lang === "ar" ? "rtl" : "win11";
     }
     const t = getStrings().artifacts.aegisfiles;
     const p = getStrings().projects;
@@ -792,13 +828,13 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
     const tabsMarkup = `
       <div class="artifact-header">
         <div class="artifact-tabs" role="tablist" aria-label="AegisFiles views">
-          <button type="button" role="tab" class="stage-tab ${mode === "win11" ? "is-active" : ""}" aria-selected="${mode === "win11"}" data-mode="win11">
+          <button type="button" role="tab" class="stage-tab ${mode === "win11" ? "is-active" : ""}" aria-selected="${mode === "win11"}" tabindex="${mode === "win11" ? "0" : "-1"}" data-mode="win11">
             ${escapeHtml(t.tabWin11)}
           </button>
-          <button type="button" role="tab" class="stage-tab ${mode === "rtl" ? "is-active" : ""}" aria-selected="${mode === "rtl"}" data-mode="rtl">
+          <button type="button" role="tab" class="stage-tab ${mode === "rtl" ? "is-active" : ""}" aria-selected="${mode === "rtl"}" tabindex="${mode === "rtl" ? "0" : "-1"}" data-mode="rtl">
             ${escapeHtml(t.tabRtl)}
           </button>
-          <button type="button" role="tab" class="stage-tab ${mode === "sample" ? "is-active" : ""}" aria-selected="${mode === "sample"}" data-mode="sample">
+          <button type="button" role="tab" class="stage-tab ${mode === "sample" ? "is-active" : ""}" aria-selected="${mode === "sample"}" tabindex="${mode === "sample" ? "0" : "-1"}" data-mode="sample">
             ${escapeHtml(t.tabSample)}
           </button>
         </div>
@@ -816,10 +852,10 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
         <div class="artifact-frame">
           <figure class="artifact-figure">
             <button type="button" class="artifact-shot-trigger" data-shot-open aria-label="${escapeHtml(p.openFullSize)}: ${escapeHtml(caption)}">
-              <img class="artifact-shot-img" src="${src}" alt="${escapeHtml(caption)}" width="1280" height="760">
+              <img class="artifact-shot-img" src="${src}" alt="${escapeHtml(caption)}" width="1280" height="760" loading="lazy" decoding="async">
             </button>
             <figcaption class="artifact-figcaption">
-              <span>${escapeHtml(caption)}</span>
+              <span>${renderBidiHtml(caption, lang)}</span>
               <button type="button" class="artifact-zoom-btn" data-shot-open>
                 ${escapeHtml(p.openFullSize)}
               </button>
@@ -832,7 +868,7 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
       bodyMarkup = `
         <div class="artifact-frame">
           <div class="sandbox-body">
-            <p class="sandbox-note">${escapeHtml(t.sampleNote)}</p>
+            <p class="sandbox-note">${renderBidiHtml(t.sampleNote, lang)}</p>
             <div class="aegis-search-row">
               <input
                 type="search"
@@ -857,7 +893,7 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
               <button type="button" class="sandbox-btn" id="aegis-undo-btn" ${undoStack.length === 0 ? "disabled" : ""}>${escapeHtml(t.undoBtn)} (${undoStack.length})</button>
             </div>
             <div class="aegis-journal-box ${journalKey !== "journalIdle" ? "is-ready" : ""}" id="aegis-journal-box">
-              ${escapeHtml(t[journalKey] || t.journalIdle)}
+              ${renderBidiHtml(t[journalKey] || t.journalIdle, lang)}
             </div>
           </div>
         </div>
@@ -866,16 +902,18 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
 
     container.innerHTML = `${tabsMarkup}${bodyMarkup}`;
 
+    const selectMode = (next) => {
+      if (next && next !== mode) {
+        userPickedMode = true;
+        mode = next;
+        render(`[data-mode="${next}"]`);
+      }
+    };
+
     container.querySelectorAll("[data-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const next = btn.getAttribute("data-mode");
-        if (next && next !== mode) {
-          userPickedMode = true;
-          mode = next;
-          render(`[data-mode="${next}"]`);
-        }
-      });
+      btn.addEventListener("click", () => selectMode(btn.getAttribute("data-mode")));
     });
+    wireArtifactTabKeyboard(container, selectMode);
 
     if (mode === "win11" || mode === "rtl") {
       const src =

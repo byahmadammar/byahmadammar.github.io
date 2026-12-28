@@ -60,6 +60,46 @@ export async function runI18nContentTests(repoRoot, distDir) {
     const arHtml = sanitizeMod.renderBidiHtml("عبر --stdin وملف .prproj", "ar");
     assert.ok(arHtml.includes('<bdi dir="ltr">--stdin</bdi>'));
     assert.ok(arHtml.includes('<bdi dir="ltr">.prproj</bdi>'));
+
+    // Trailing sentence punctuation (e.g. "RTL.") must stay outside <bdi dir="ltr"> and Unicode PDI.
+    const rtlPeriodHtml = sanitizeMod.renderBidiHtml("ودعم اللغة العربية RTL.", "ar");
+    assert.ok(
+      rtlPeriodHtml.includes('<bdi dir="ltr">RTL</bdi>.'),
+      `Expected trailing period outside <bdi>, got: ${rtlPeriodHtml}`
+    );
+    assert.equal(
+      rtlPeriodHtml.includes('<bdi dir="ltr">RTL.</bdi>'),
+      false,
+      "Trailing period must not be swallowed inside <bdi dir=\"ltr\">"
+    );
+
+    const rtlPeriodPlain = sanitizeMod.isolateBidiPlainText("ودعم اللغة العربية RTL.", "ar");
+    assert.ok(
+      rtlPeriodPlain.includes("\u2066RTL\u2069."),
+      `Expected trailing period outside PDI in plain text, got: ${rtlPeriodPlain}`
+    );
+
+    // Atomic compound tech tokens must receive class="bidi-token" so they never split across lines.
+    const atomicHtml = sanitizeMod.renderBidiHtml("تشفير AES-256-GCM وملفات Static-CRT محمولة.", "ar");
+    assert.ok(
+      atomicHtml.includes('<bdi class="bidi-token" dir="ltr">AES-256-GCM</bdi>'),
+      `Expected atomic .bidi-token for AES-256-GCM, got: ${atomicHtml}`
+    );
+    assert.ok(
+      atomicHtml.includes('<bdi class="bidi-token" dir="ltr">Static-CRT</bdi>'),
+      `Expected atomic .bidi-token for Static-CRT, got: ${atomicHtml}`
+    );
+
+    // Ensure no Arabic i18n string leaks trailing sentence punctuation inside a <bdi> tag.
+    const arFlatCheck = flattenKeys(i18nMod.TRANSLATIONS.ar);
+    for (const [key, value] of Object.entries(arFlatCheck)) {
+      const rendered = sanitizeMod.renderBidiHtml(value, "ar");
+      assert.equal(
+        /<bdi\b[^>]*>[^<]*[.,:;!?]<\/bdi>/.test(rendered),
+        false,
+        `ar.${key} leaked trailing punctuation inside <bdi>: ${rendered}`
+      );
+    }
   });
 
   add("i18n dictionary has 100% EN/AR key parity, WCAG 2.5.3 Label-in-Name, placeholder parity, and native Arabic", () => {
@@ -220,7 +260,10 @@ export async function runI18nContentTests(repoRoot, distDir) {
       "Arabic smart normalization must unify hamza and ta marbuta"
     );
 
-    // Ensure removed decorative widget scripts are not shipped in dist/
+    // Ensure editorial story.js ships while removed decorative widget scripts stay absent in dist/
+    const storyJsPath = path.join(distDir, "scripts/story.js");
+    assert.equal(fs.existsSync(storyJsPath), true, "Editorial dist/scripts/story.js must be shipped");
+    assert.ok(fs.statSync(storyJsPath).size > 0, "Editorial dist/scripts/story.js must be non-empty");
     assert.equal(
       fs.existsSync(path.join(distDir, "scripts/constellation.js")),
       false,

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Layout Architecture — Restrained Editorial Engineering Publication
-   Strict logical CSS properties only; calm 1120px editorial reading measure.
+   Layout Architecture — Editorial Scroll-Storytelling Cadence
+   100% logical CSS properties; sticky-ancestor safe; zero horizontal overflow.
    ========================================================================== */
 
 .container {
@@ -11,50 +11,38 @@
 }
 
 /* ==========================================================================
-   1. Hairline Header (56px, Unboxed Controls)
+   1. Contrast-Adaptive Hairline Header (56px, Unboxed Controls)
    ========================================================================== */
 .site-header {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--z-sticky-nav);
   block-size: var(--header-height);
-  background-color: var(--surface-header);
+  background-color: var(--header-bg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border-block-end: var(--rule-hair) solid var(--border);
+  color: var(--ink-primary);
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
 }
 
-@supports (backdrop-filter: blur(1px)) {
-  @media (forced-colors: none) {
-    .site-header {
-      background-color: color-mix(in srgb, var(--surface-header) 90%, transparent);
-      backdrop-filter: blur(8px);
-    }
-  }
-}
-
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .site-header::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-      inset-block-end: calc(-1 * var(--rule-hair));
-      block-size: 2px;
-      background-color: var(--accent);
-      pointer-events: none;
-      transform-origin: left center;
-      animation: reading-progress auto linear both;
-      animation-timeline: scroll(root block);
-    }
-
-    [dir="rtl"] .site-header::after {
-      transform-origin: right center;
-    }
-  }
-}
-
-@keyframes reading-progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+.site-header[data-header-tone="dark"] {
+  --surface-header: var(--obsidian-canvas);
+  --header-bg: var(--header-bg-dark);
+  --canvas: var(--obsidian-canvas);
+  --surface: var(--obsidian-surface);
+  --border: var(--obsidian-border);
+  --border-subtle: var(--obsidian-border-subtle);
+  --border-strong: var(--obsidian-border-strong);
+  --ink-primary: var(--obsidian-ink-primary);
+  --ink-secondary: var(--obsidian-ink-secondary);
+  --ink-tertiary: var(--obsidian-ink-tertiary);
+  --accent: var(--obsidian-accent);
+  --accent-hover: var(--obsidian-accent-hover);
+  --signal: var(--obsidian-signal);
 }
 
 .site-header-inner {
@@ -121,7 +109,9 @@
   text-decoration: none;
   white-space: nowrap;
   border-block-end: 1.5px solid transparent;
-  transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  transition:
+    color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
 }
 
 .nav-link:hover {
@@ -142,6 +132,20 @@
 
 .site-header .mobile-menu-btn {
   display: inline-flex;
+}
+
+@media (max-width: 380px) {
+  .site-header-inner {
+    gap: var(--space-xs);
+  }
+
+  .brand-name {
+    font-size: 0.9375rem;
+  }
+
+  .header-controls {
+    gap: 2px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -201,13 +205,13 @@
 }
 
 /* ==========================================================================
-   2. Editorial Masthead Hero (Name + Short Bio + Selected Project Links)
+   2. Band 1 — Editorial Masthead Hero (Warm Paper)
    ========================================================================== */
 .masthead {
-  padding-block-start: clamp(2rem, 4.2vw, 3.5rem);
-  padding-block-end: clamp(2.25rem, 4.5vw, 3.75rem);
+  background-color: var(--canvas);
+  padding-block-start: clamp(2.25rem, 5.2vw, 4.5rem);
+  padding-block-end: clamp(2.5rem, 5.5vw, 4.75rem);
   border-block-end: var(--rule-hair) solid var(--border);
-  background-image: linear-gradient(to bottom, var(--surface), var(--canvas));
 }
 
 .masthead-grid {
@@ -244,7 +248,7 @@
 }
 
 .masthead-bio {
-  max-inline-size: 52ch;
+  max-inline-size: 50ch;
   font-size: var(--text-lead);
   line-height: 1.56;
   color: var(--ink-secondary);
@@ -264,27 +268,9 @@
   border-block-start: var(--rule-hair) solid var(--border);
 }
 
-@media (max-width: 599px) {
-  .masthead {
-    padding-block-start: var(--space-lg);
-  }
-
-  .masthead-grid {
-    gap: var(--space-lg);
-  }
-
-  .masthead-intro {
-    gap: var(--space-sm);
-  }
-
-  .masthead-selected {
-    padding-block-start: var(--space-md);
-  }
-}
-
 @media (min-width: 900px) {
   .masthead-grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
     gap: var(--space-2xl);
   }
 
@@ -297,18 +283,251 @@
 }
 
 /* ==========================================================================
-   3. Section Cadence (Hairline-Structured Editorial Bands)
+   3. Band 2 — Scroll-Choreographed Ink-Curtain Positioning Split
+   ========================================================================== */
+.split-band {
+  position: relative;
+  background-color: var(--split-light-bg);
+  border-block-end: var(--rule-hair) solid var(--obsidian-border);
+  overflow: clip;
+}
+
+.split-band-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  inline-size: 100%;
+  background-color: var(--split-light-bg);
+}
+
+.split-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-inline-size: 0;
+  padding-block: clamp(40px, 5.5vw, 76px);
+  padding-inline: var(--container-pad);
+}
+
+.split-panel--light {
+  background-color: var(--split-light-bg);
+  color: var(--split-light-ink);
+  transform: translate3d(0, calc((1 - var(--reveal)) * 10px), 0);
+  will-change: transform;
+}
+
+.split-panel--obsidian {
+  background-color: var(--split-dark-bg);
+  color: var(--split-dark-ink);
+  clip-path: inset(calc((1 - var(--reveal)) * 24px) 0 0 0);
+  transform: translate3d(0, calc((1 - var(--reveal)) * 8px), 0);
+  will-change: clip-path, transform;
+}
+
+.split-kicker {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.split-kicker::before {
+  content: "";
+  display: inline-block;
+  inline-size: 18px;
+  block-size: 1px;
+  background-color: currentColor;
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+.split-panel--light .split-kicker {
+  color: var(--split-light-muted);
+}
+
+.split-panel--obsidian .split-kicker {
+  color: var(--split-dark-muted);
+}
+
+.split-statement {
+  font-family: var(--font-display);
+  font-size: var(--text-statement);
+  font-weight: var(--weight-medium);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-heading);
+  max-inline-size: 19ch;
+  color: inherit;
+  text-wrap: balance;
+}
+
+@media (min-width: 840px) {
+  .split-band-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-block-size: clamp(240px, 28vw, 352px);
+  }
+
+  .split-panel--light {
+    padding-inline-start: max(
+      var(--container-pad),
+      calc(100% - (var(--container-max) / 2) + var(--container-pad))
+    );
+    padding-inline-end: clamp(28px, 4vw, 56px);
+  }
+
+  .split-panel--obsidian {
+    padding-inline-start: clamp(28px, 4vw, 56px);
+    padding-inline-end: max(
+      var(--container-pad),
+      calc(100% - (var(--container-max) / 2) + var(--container-pad))
+    );
+    clip-path: inset(0 0 0 calc((1 - var(--reveal)) * 28px));
+  }
+}
+
+/* ==========================================================================
+   4. Band 3 — Cairo Window Story Reveal + Obsidian Editorial Intro
+   ========================================================================== */
+.window-band {
+  background-color: var(--obsidian-canvas);
+  color: var(--obsidian-ink-primary);
+}
+
+.window-stage {
+  position: relative;
+  background-color: var(--obsidian-canvas);
+  overflow: hidden;
+}
+
+.window-frame {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 1600px;
+  margin-inline: auto;
+  overflow: hidden;
+  clip-path: inset(
+    calc((1 - var(--window-progress)) * 2.5%)
+    calc((1 - var(--window-progress)) * 4%)
+    0
+    calc((1 - var(--window-progress)) * 4%)
+    round calc((1 - var(--window-progress)) * 6px)
+  );
+  will-change: clip-path;
+}
+
+.window-image {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  min-block-size: clamp(272px, 50vw, 760px);
+  object-fit: cover;
+  object-position: center 62%;
+  transform: scale(calc(1 + (1 - var(--window-progress)) * 0.04));
+  transform-origin: center 68%;
+  will-change: transform;
+}
+
+.window-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--window-scrim);
+  z-index: 1;
+}
+
+.window-caption-wrap {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: clamp(1rem, 3vw, 2.5rem);
+  z-index: 2;
+}
+
+.window-kicker {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--window-kicker-ink);
+  margin-block-end: var(--space-2xs);
+}
+
+.window-title {
+  font-family: var(--font-display);
+  font-size: var(--text-window-title);
+  font-weight: var(--weight-medium);
+  line-height: 1.08;
+  letter-spacing: var(--tracking-display);
+  color: var(--window-ink);
+  max-inline-size: 18ch;
+}
+
+@media (max-width: 639px) {
+  .window-scrim {
+    background: var(--window-scrim-mobile);
+  }
+
+  .window-title {
+    font-size: clamp(1.5rem, 6vw, 2.125rem);
+  }
+}
+
+.story-intro {
+  padding-block: clamp(44px, 5.5vw, 76px);
+  border-block-end: var(--rule-hair) solid var(--border);
+}
+
+.story-intro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+}
+
+@media (min-width: 840px) {
+  .story-intro-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--gap-columns);
+  }
+}
+
+.story-heading {
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  color: var(--ink-primary);
+}
+
+.story-lead {
+  font-size: var(--text-lead);
+  line-height: 1.62;
+  color: var(--ink-secondary);
+  max-inline-size: 56ch;
+}
+
+/* ==========================================================================
+   5. Editorial Surface Sections & Sticky Two-Column Cadence
    ========================================================================== */
 .section {
   padding-block: var(--section-gap);
   border-block-end: var(--rule-hair) solid var(--border);
 }
 
+.section--paper {
+  background-color: var(--canvas);
+}
+
+.section--sand,
 .section--surface {
   background-color: var(--surface);
 }
 
+.section--obsidian {
+  background-color: var(--canvas);
+  color: var(--ink-primary);
+}
+
 .section--contact {
+  background-color: var(--canvas);
   padding-block: var(--section-gap-sm);
   border-block-end: 0;
 }
@@ -357,25 +576,83 @@
   color: var(--ink-secondary);
 }
 
+/* Sticky 2-Column Editorial Bands (#archive, #open-source, #contact) */
+.sticky-band-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+.sticky-band-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-inline-size: 0;
+}
+
+.sticky-band-main {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+@media (min-width: 960px) {
+  .sticky-band-grid {
+    grid-template-columns: minmax(0, 4.2fr) minmax(0, 7.8fr);
+    gap: var(--gap-columns);
+  }
+
+  .sticky-band-aside {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-xl));
+    align-self: start;
+  }
+}
+
 /* ==========================================================================
-   4. Selected Engineering Work (Open Editorial Case Bands)
+   6. Band 4 — Horizontal Selected Works Showcase Rail (#case-studies)
    ========================================================================== */
+.case-rail {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  align-items: start;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) var(--canvas);
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+
+.case-slide {
+  position: relative;
+  flex: 0 0 100%;
+  min-inline-size: 100%;
+  max-inline-size: 100%;
+  scroll-snap-align: start;
+  padding-block-end: var(--space-sm);
+}
+
+/* Fallback stacked layout if .case-studies-stack is present */
 .case-studies-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xl);
+  gap: var(--space-2xl);
 }
 
 .case-study {
-  padding: clamp(1rem, 3vw, 1.75rem);
-  border: var(--rule-hair) solid var(--border);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-elevated);
-  scroll-margin-block-start: var(--space-xs);
+  padding-block-start: var(--space-xl);
+  border-block-start: var(--rule-hair) solid var(--border);
 }
 
-.case-study:target {
-  border-color: var(--accent);
+.case-study:first-child,
+.case-study.case-slide {
+  padding-block-start: 0;
+  border-block-start: 0;
 }
 
 .case-study-grid {
@@ -385,30 +662,15 @@
   align-items: start;
 }
 
-@supports (animation-timeline: view()) and (animation-range: entry 0% entry 45%) {
-  @media (prefers-reduced-motion: no-preference) {
-    .case-study .artifact-frame {
-      animation: project-image-drift auto linear both;
-      animation-timeline: view(block);
-      animation-range: entry 0% entry 45%;
-    }
-  }
-}
-
-@keyframes project-image-drift {
-  from { transform: translateY(18px); }
-  to { transform: translateY(0); }
-}
-
 @media (min-width: 960px) {
   .case-study-grid {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: var(--space-xl);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--gap-columns);
   }
 }
 
 /* ==========================================================================
-   5. Archive & Open-Source Toolbars + Ledgers
+   7. Archive & Open-Source Toolbars + Ledgers
    ========================================================================== */
 .explorer-toolbar,
 .oss-toolbar {
@@ -427,10 +689,14 @@
   gap: var(--space-xs) var(--space-md);
 }
 
+.sticky-band-aside .filter-bar {
+  gap: var(--space-2xs) var(--space-md);
+}
+
 .search-box {
   position: relative;
   inline-size: 100%;
-  max-inline-size: 21rem;
+  max-inline-size: 26rem;
 }
 
 .archive-index {
@@ -445,7 +711,7 @@
 }
 
 /* ==========================================================================
-   6. Contact & Single-Row Editorial Colophon Footer
+   8. Band 7 — Contact & Single-Row Editorial Colophon Footer
    ========================================================================== */
 .contact-grid {
   display: grid;
@@ -524,7 +790,7 @@
 }
 
 /* ==========================================================================
-   7. 404 Error Page
+   9. 404 Error Page
    ========================================================================== */
 .error-page {
   display: flex;

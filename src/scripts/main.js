@@ -1,9 +1,10 @@
 /**
  * Main Portfolio Controller — Ahmed Ammar (@byahmadammar)
- * - Editorial Masthead quick-index (Selected Projects above the fold).
- * - 3 Selected Work case studies leading with real screenshots & verified README capture.
- * - Searchable, filterable Project Archive ledger (remaining 7 projects).
- * - Deduplicated Open-Source Contributions ledger + Scoop distribution strip.
+ * - Editorial Masthead quick-index (Selected Projects wired to horizontal rail & archive).
+ * - Scroll-choreographed contrast split, Cairo window story reveal, and adaptive top bar via story.js.
+ * - 3 Selected Work slides inside deep obsidian horizontal rail leading with real screenshots & README capture.
+ * - Searchable, filterable Project Archive hairline accordions (remaining 7 projects).
+ * - Deduplicated Open-Source Contributions ledger (Shipped Fixes / Merged Listings / Open PRs) + Scoop strip.
  * - Accessible native <dialog> modals (architecture specs + full-size screenshot lightbox) & mobile drawer.
  */
 
@@ -31,28 +32,30 @@ import {
   mountBuildReapArtifact,
 } from "./playgrounds.js";
 import { escapeHtml, renderBidiHtml, safeHttpUrl } from "./sanitize.js";
+import { CHEVRON_DOWN_SVG, initStory, wireAccordion } from "./story.js";
 
 const FEATURED_PROJECTS = PROJECTS.filter((p) => p.featured);
 const ARCHIVE_PROJECTS = PROJECTS.filter((p) => !p.featured);
 const SELECTED_INDEX_IDS = ["aegisfiles", "buildreap", "agentscrub", "clipaegis"];
 
-function createLightbox({ dialog, uiIcons, getStrings }) {
+function createLightbox({ dialog, uiIcons, getLang, getStrings }) {
   if (!dialog) return { open: () => {}, close: () => {}, refresh: () => {} };
   let activeData = null;
   let lastTrigger = null;
 
   const render = () => {
     if (!activeData) return;
+    const lang = getLang();
     const p = getStrings().projects;
     const safeSrc = escapeHtml(activeData.src || "");
     const safeAlt = escapeHtml(activeData.alt || "");
-    const safeCaption = escapeHtml(activeData.caption || "");
+    const safeCaptionHtml = renderBidiHtml(activeData.caption || "", lang);
 
     dialog.setAttribute("aria-label", p.lightboxLabel);
     dialog.innerHTML = `
       <div class="lightbox-surface">
         <header class="lightbox-header">
-          <p class="lightbox-caption" id="lightbox-caption">${safeCaption}</p>
+          <p class="lightbox-caption" id="lightbox-caption">${safeCaptionHtml}</p>
           <div class="lightbox-header-actions">
             <a class="editorial-link editorial-link--muted" href="${safeSrc}" target="_blank" rel="noopener noreferrer">
               <span>${escapeHtml(p.lightboxOpenRaw)}</span>
@@ -139,6 +142,7 @@ function initPortfolio() {
   let activeScoopId = SCOOP_PACKAGES[0].id;
   let toastTimer = 0;
 
+  const expandedArchiveIds = new Set();
   const copyResetTimers = new WeakMap();
   const stageControllers = new Map();
 
@@ -249,6 +253,7 @@ function initPortfolio() {
   const lightbox = createLightbox({
     dialog: document.getElementById("lightbox-dialog"),
     uiIcons: UI_ICONS,
+    getLang,
     getStrings,
   });
 
@@ -259,34 +264,45 @@ function initPortfolio() {
     onAnnounce: announce,
   });
 
-  /* ------------------------------------------------------------------------
-     1. Masthead Selected Work Quick-Index
-     ------------------------------------------------------------------------ */
-  const selectedIndex = document.getElementById("selected-index-list");
-  const updateSelectedProject = () => {
-    for (const link of selectedIndex?.querySelectorAll(".selected-index-link") || []) {
-      if (link.hash === location.hash) {
-        link.setAttribute("aria-current", "location");
-      } else {
-        link.removeAttribute("aria-current");
-      }
-    }
-  };
-  window.addEventListener("hashchange", updateSelectedProject);
+  const story = initStory({
+    uiIcons: UI_ICONS,
+    onSlideChange: (slideIndex, total) => {
+      const project = FEATURED_PROJECTS[slideIndex];
+      if (!project) return;
+      announce(
+        getTranslation(getLang(), "projects.railSlideAnnounce", {
+          current: slideIndex + 1,
+          total,
+          name: project.name,
+        })
+      );
+    },
+  });
 
+  /* ------------------------------------------------------------------------
+     1. Masthead Selected Work Quick-Index (Wired to Horizontal Rail & Archive)
+     ------------------------------------------------------------------------ */
   const renderSelectedIndex = () => {
-    if (!selectedIndex) return;
+    const list = document.getElementById("selected-index-list");
+    if (!list) return;
     const lang = getLang();
 
     const items = SELECTED_INDEX_IDS.map((id) => PROJECTS.find((p) => p.id === id)).filter(Boolean);
-    selectedIndex.innerHTML = items
+    list.innerHTML = items
       .map((project, idx) => {
-        const href = project.featured ? `#case-${project.id}` : `#archive`;
+        const featuredIdx = FEATURED_PROJECTS.findIndex((p) => p.id === project.id);
+        const isFeaturedSlide = featuredIdx !== -1;
+        const href = isFeaturedSlide ? `#case-${project.id}` : "#archive";
         const desc = (project.shortDesc && project.shortDesc[lang]) || project.tagline[lang];
         const ver = project.status[lang];
         return `
           <li class="selected-index-item">
-            <a class="selected-index-link" href="${href}" data-index-project="${escapeHtml(project.id)}">
+            <a
+              class="selected-index-link"
+              href="${href}"
+              data-index-project="${escapeHtml(project.id)}"
+              ${isFeaturedSlide ? `data-rail-slide="${featuredIdx}"` : ""}
+            >
               <span class="selected-index-num measured" dir="ltr">0${idx + 1}</span>
               <span class="selected-index-main">
                 <span class="selected-index-title-row">
@@ -295,22 +311,50 @@ function initPortfolio() {
                 </span>
                 <span class="selected-index-desc">${renderBidiHtml(desc, lang)}</span>
               </span>
-              <span class="selected-index-arrow" aria-hidden="true">
-                <svg class="icon-directional" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-                  <path class="selected-index-arrow-shaft" d="M4 12h15"/>
-                  <path class="selected-index-arrow-tip" d="m13 6 6 6-6 6"/>
-                </svg>
-              </span>
+              <span class="selected-index-arrow" aria-hidden="true">${UI_ICONS.arrowRight}</span>
             </a>
           </li>
         `;
       })
       .join("");
-    updateSelectedProject();
+
+    list.querySelectorAll(".selected-index-link").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const slideAttr = link.getAttribute("data-rail-slide");
+        if (slideAttr !== null) {
+          event.preventDefault();
+          const slideIdx = Number.parseInt(slideAttr, 10);
+          if (!Number.isNaN(slideIdx)) {
+            story.goToSlide(slideIdx, { scrollToSection: true, announce: true });
+          }
+          return;
+        }
+
+        const projectId = link.getAttribute("data-index-project");
+        if (projectId === "clipaegis") {
+          event.preventDefault();
+          if (activeCategory !== "all" || projectSearchQuery.trim() !== "") {
+            activeCategory = "all";
+            projectSearchQuery = "";
+            const searchInput = document.getElementById("project-search");
+            if (searchInput) searchInput.value = "";
+            renderArchiveFilters();
+          }
+          expandedArchiveIds.add("clipaegis");
+          renderArchiveGrid();
+          const targetRow = document.getElementById("archive-clipaegis") || document.getElementById("archive");
+          if (targetRow) {
+            const reduced =
+              window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            targetRow.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+          }
+        }
+      });
+    });
   };
 
   /* ------------------------------------------------------------------------
-     2. Selected Engineering Work (#case-studies)
+     2. Selected Engineering Work Horizontal Rail (#case-studies)
      ------------------------------------------------------------------------ */
   const renderCaseStudies = () => {
     const container = document.getElementById("case-studies");
@@ -318,16 +362,19 @@ function initPortfolio() {
     const lang = getLang();
     const t = getStrings().projects;
 
-    // Build structure once, then update prose/meta and refresh artifacts in place
     if (!container.dataset.hydrated) {
       container.dataset.hydrated = "true";
       container.innerHTML = FEATURED_PROJECTS.map(
-        (project) => `
-          <article class="case-study" id="case-${escapeHtml(project.id)}" aria-labelledby="title-${escapeHtml(project.id)}">
-            <header class="case-header" id="header-${escapeHtml(project.id)}"></header>
+        (project, idx) => `
+          <article
+            class="case-study case-slide"
+            id="case-${escapeHtml(project.id)}"
+            role="tabpanel"
+            aria-labelledby="rail-tab-${idx}"
+          >
             <div class="case-study-grid">
-              <div class="case-artifact-col" id="stage-${escapeHtml(project.id)}"></div>
               <div class="case-prose-col" id="prose-${escapeHtml(project.id)}"></div>
+              <div class="case-artifact-col" id="stage-${escapeHtml(project.id)}"></div>
             </div>
           </article>
         `
@@ -344,6 +391,7 @@ function initPortfolio() {
       stageControllers.set(
         "buildreap",
         mountBuildReapArtifact(document.getElementById("stage-buildreap"), {
+          getLang,
           getStrings,
           onOpenLightbox: (data, trigger) => lightbox.open(data, trigger),
         })
@@ -351,6 +399,7 @@ function initPortfolio() {
       stageControllers.set(
         "agentscrub",
         mountAgentScrubArtifact(document.getElementById("stage-agentscrub"), {
+          getLang,
           getStrings,
           onCopyText: copyText,
         })
@@ -358,31 +407,30 @@ function initPortfolio() {
     }
 
     for (const project of FEATURED_PROJECTS) {
-      const headerEl = document.getElementById(`header-${project.id}`);
       const proseEl = document.getElementById(`prose-${project.id}`);
-      if (!headerEl || !proseEl) continue;
+      if (!proseEl) continue;
       const safeRepoUrl = safeHttpUrl(project.repoUrl);
       const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
       const cmd = project.id === "agentscrub" ? project.runSnippet : project.installSnippet;
       const credit = project.caseStudy?.upstreamCredit;
       const safeCreditUrl = credit ? safeHttpUrl(credit.url) : null;
 
-      headerEl.innerHTML = `
-        <div class="case-title-line">
-          <span class="case-num measured" dir="ltr">${escapeHtml(project.index)}</span>
-          <h3 class="project-title" id="title-${escapeHtml(project.id)}"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
-        </div>
-        <p class="case-meta measured" dir="ltr">${escapeHtml(project.stackLine)}</p>
-      `;
-
       proseEl.innerHTML = `
+        <header class="case-header">
+          <div class="case-title-line">
+            <span class="case-num measured" dir="ltr">${escapeHtml(project.index)}</span>
+            <h3 class="project-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
+          </div>
+          <p class="case-meta"><bdi dir="ltr">${escapeHtml(project.stackLine)}</bdi></p>
+        </header>
+
         <p class="case-prose">${renderBidiHtml(project.problemSolved[lang], lang)}</p>
 
         <p class="case-decision">${renderBidiHtml(project.caseStudy.decision[lang], lang)}</p>
 
         ${
           credit && safeCreditUrl
-            ? `<p class="case-credit">${renderBidiHtml(credit[lang], lang)} <a href="${escapeHtml(safeCreditUrl)}" target="_blank" rel="noopener noreferrer" dir="ltr">${escapeHtml(credit.repo)}</a></p>`
+            ? `<p class="case-credit">${renderBidiHtml(credit[lang], lang)} <a href="${escapeHtml(safeCreditUrl)}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">${escapeHtml(credit.repo)}</bdi></a></p>`
             : ""
         }
 
@@ -420,7 +468,7 @@ function initPortfolio() {
             safeReleasesUrl
               ? `
                 <a class="editorial-link editorial-link--muted" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
-                  <span>${escapeHtml(t.releaseBtn)} (${escapeHtml(project.status[lang])})<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+                  <span>${escapeHtml(t.releaseBtn)} (<bdi dir="ltr">${escapeHtml(project.status[lang])}</bdi>)<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
                   ${UI_ICONS.arrowUpRight}
                 </a>
               `
@@ -452,10 +500,11 @@ function initPortfolio() {
     }
 
     stageControllers.forEach((ctrl) => ctrl.refresh());
+    story.refreshRail();
   };
 
   /* ------------------------------------------------------------------------
-     3. Project Archive Ledger (#projects-grid)
+     3. Project Archive Hairline Accordions (#projects-grid — 7 Projects)
      ------------------------------------------------------------------------ */
   const filterArchiveProjects = () => {
     const q = projectSearchQuery.trim().toLowerCase();
@@ -499,7 +548,7 @@ function initPortfolio() {
           aria-pressed="${isActive}"
           data-category="${escapeHtml(cat.id)}"
         >
-          <span>${escapeHtml(cat[lang])}</span>
+          <span>${renderBidiHtml(cat[lang], lang)}</span>
           <span class="filter-count measured" aria-hidden="true">${count}</span>
         </button>
       `;
@@ -568,58 +617,105 @@ function initPortfolio() {
 
     grid.innerHTML = filtered
       .map((project) => {
+        const safeId = escapeHtml(project.id);
         const safeRepoUrl = safeHttpUrl(project.repoUrl);
         const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
+        const isExpanded = expandedArchiveIds.has(project.id);
+        const cmd = project.installSnippet || project.runSnippet;
+        const highlightsMarkup = project.highlights[lang]
+          .map((item) => `<li>${renderBidiHtml(item, lang)}</li>`)
+          .join("");
+
         return `
-          <article class="archive-row" id="archive-${escapeHtml(project.id)}">
-            <div class="archive-identity">
-              <h3 class="archive-title">
+          <article class="accordion-row" id="archive-${safeId}">
+            <h3 class="sr-only"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
+            <button
+              type="button"
+              class="accordion-trigger"
+              id="archive-trigger-${safeId}"
+              data-accordion-id="${safeId}"
+              aria-expanded="${isExpanded}"
+              aria-controls="archive-panel-${safeId}"
+            >
+              <span class="archive-identity">
+                <span class="archive-title"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></span>
+                <span class="archive-meta"><bdi dir="ltr">${escapeHtml(project.stackLine)}</bdi></span>
+              </span>
+              <span class="archive-summary">${renderBidiHtml(project.problemSolved[lang], lang)}</span>
+              <span class="accordion-chevron" aria-hidden="true">${CHEVRON_DOWN_SVG}</span>
+            </button>
+
+            <div
+              class="accordion-panel"
+              id="archive-panel-${safeId}"
+              role="region"
+              aria-labelledby="archive-trigger-${safeId}"
+              ${isExpanded ? "" : "hidden"}
+            >
+              <ul class="archive-highlights">${highlightsMarkup}</ul>
+
+              ${
+                cmd
+                  ? `
+                    <div class="snippet-bar">
+                      <code class="snippet-code">${escapeHtml(cmd)}</code>
+                      <button
+                        type="button"
+                        class="copy-btn"
+                        data-copy-cmd="${escapeHtml(cmd)}"
+                        aria-label="${escapeHtml(t.copyAriaPrefix)} ${escapeHtml(project.name)}"
+                      >
+                        ${UI_ICONS.copy}
+                        <span>${escapeHtml(t.copyBtn)}</span>
+                      </button>
+                    </div>
+                  `
+                  : ""
+              }
+
+              <div class="archive-actions">
+                ${
+                  safeRepoUrl
+                    ? `
+                      <a class="editorial-link" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
+                        <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+                        ${UI_ICONS.arrowUpRight}
+                      </a>
+                    `
+                    : `<span class="dialog-meta-line">${escapeHtml(t.privateBadgeNote)}</span>`
+                }
+                ${
+                  safeReleasesUrl
+                    ? `
+                      <a class="editorial-link editorial-link--muted" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
+                        <span>${escapeHtml(t.releaseBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+                        ${UI_ICONS.arrowUpRight}
+                      </a>
+                    `
+                    : ""
+                }
                 <button
                   type="button"
-                  class="archive-title-btn"
-                  data-open-spec="${escapeHtml(project.id)}"
+                  class="editorial-link editorial-link--muted"
+                  data-open-spec="${safeId}"
                 >
-                  <bdi dir="ltr">${escapeHtml(project.name)}</bdi>
+                  <span>${escapeHtml(t.inspectBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
                 </button>
-              </h3>
-              <p class="archive-meta measured" dir="ltr">${escapeHtml(project.stackLine)}</p>
-            </div>
-
-            <p class="archive-summary">${renderBidiHtml(project.problemSolved[lang], lang)}</p>
-
-            <div class="archive-actions">
-              ${
-                safeRepoUrl
-                  ? `
-                    <a class="editorial-link" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
-                      <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
-                      ${UI_ICONS.arrowUpRight}
-                    </a>
-                  `
-                  : ""
-              }
-              ${
-                safeReleasesUrl
-                  ? `
-                    <a class="editorial-link editorial-link--muted" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
-                      <span>${escapeHtml(t.releaseBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
-                      ${UI_ICONS.arrowUpRight}
-                    </a>
-                  `
-                  : ""
-              }
-              <button
-                type="button"
-                class="editorial-link editorial-link--muted"
-                data-open-spec="${escapeHtml(project.id)}"
-              >
-                <span>${escapeHtml(t.notesBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
-              </button>
+              </div>
             </div>
           </article>
         `;
       })
       .join("");
+
+    wireAccordion(grid, { expandedIds: expandedArchiveIds });
+
+    grid.querySelectorAll("[data-copy-cmd]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = btn.getAttribute("data-copy-cmd");
+        if (text) copyText(text, btn);
+      });
+    });
 
     grid.querySelectorAll("[data-open-spec]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -745,8 +841,10 @@ function initPortfolio() {
   const renderScoopStrip = () => {
     const container = document.getElementById("scoop-controls");
     if (!container) return;
+    const lang = getLang();
     const t = getStrings();
     const activePkg = SCOOP_PACKAGES.find((p) => p.id === activeScoopId) || SCOOP_PACKAGES[0];
+    const pkgLabel = (pkg) => (lang === "ar" && pkg.labelAr ? pkg.labelAr : pkg.label);
 
     container.innerHTML = `
       <div class="scoop-tabs" role="group" aria-label="${escapeHtml(t.oss.scoopTabsLabel)}">
@@ -758,7 +856,7 @@ function initPortfolio() {
               aria-pressed="${pkg.id === activePkg.id}"
               data-scoop-id="${escapeHtml(pkg.id)}"
             >
-              <span>${escapeHtml(pkg.label)}</span>
+              <span>${renderBidiHtml(pkgLabel(pkg), lang)}</span>
             </button>
           `
         ).join("")}
@@ -769,7 +867,7 @@ function initPortfolio() {
           type="button"
           class="copy-btn"
           id="scoop-copy-btn"
-          aria-label="${escapeHtml(t.projects.copyAriaPrefix)} ${escapeHtml(activePkg.label)}"
+          aria-label="${escapeHtml(t.projects.copyAriaPrefix)} ${escapeHtml(pkgLabel(activePkg))}"
         >
           ${UI_ICONS.copy}
           <span>${escapeHtml(t.projects.copyBtn)}</span>
@@ -860,7 +958,21 @@ function initPortfolio() {
   const renderChrome = () => {
     const lang = getLang();
     const t = getStrings();
+    const year = new Date().getFullYear();
     updateStaticTranslations(lang);
+
+    // Upgrade marked static prose nodes with <bdi> + atomic .bidi-token HTML in Arabic RTL.
+    document.querySelectorAll("[data-i18n][data-bidi-html]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (!key) return;
+      const raw = getTranslation(lang, key, { year });
+      el.innerHTML = renderBidiHtml(raw, lang);
+    });
+
+    const cairoImg = document.getElementById("cairo-window-img");
+    if (cairoImg && t.story?.imageAlt) {
+      cairoImg.setAttribute("alt", t.story.imageAlt);
+    }
 
     const brandName = document.getElementById("brand-name");
     if (brandName) brandName.textContent = SITE_PROFILE.name[lang];
@@ -878,6 +990,7 @@ function initPortfolio() {
     }
 
     themeController.refreshLabels();
+    story.refreshHeaderTone();
   };
 
   const renderAll = () => {
@@ -902,9 +1015,10 @@ function initPortfolio() {
     });
   }
 
-  // Subtle active section highlight in desktop nav
+  // Subtle active section highlight in desktop nav (clears cleanly when back at masthead/story)
   if (typeof IntersectionObserver === "function") {
     const navLinks = Array.from(document.querySelectorAll(".site-nav .nav-link"));
+    const clearNavActive = () => navLinks.forEach((a) => a.classList.remove("is-active"));
     const sectionMap = new Map(
       navLinks
         .map((a) => {
@@ -916,9 +1030,12 @@ function initPortfolio() {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting && sectionMap.has(entry.target.id)) {
-            navLinks.forEach((a) => a.classList.remove("is-active"));
+          if (!entry.isIntersecting) continue;
+          if (sectionMap.has(entry.target.id)) {
+            clearNavActive();
             sectionMap.get(entry.target.id).classList.add("is-active");
+          } else {
+            clearNavActive();
           }
         }
       },
@@ -928,6 +1045,22 @@ function initPortfolio() {
       const sec = document.getElementById(id);
       if (sec) observer.observe(sec);
     }
+    const topBands = [
+      document.querySelector(".masthead"),
+      document.getElementById("positioning"),
+      document.getElementById("story"),
+    ].filter(Boolean);
+    topBands.forEach((el) => observer.observe(el));
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if ((window.scrollY || window.pageYOffset || 0) <= 64) {
+          clearNavActive();
+        }
+      },
+      { passive: true }
+    );
   }
 
   renderAll();
