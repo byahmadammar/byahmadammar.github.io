@@ -1,7 +1,7 @@
-/* Design Tokens — Luminous White & Electric Blue (Light Default), Lively Midnight Navy (Dark)
+/* Design Tokens — Luminous Antigravity Sky Atmosphere & Frosted Glass System
  * Rooted in the @byahmadammar brand mark (#051026 navy, #0096FD electric blue, #FFFFFF white).
  * Light theme is the unconditional first-visit default; dark theme activates only via [data-theme="dark"].
- * WCAG 2.1 AAA primary ink (>= 7:1) and AA+ secondary/accent ink (>= 4.5:1) across all surfaces.
+ * WCAG 2.1 AAA primary ink (>= 7:1) and AA+ secondary/accent ink (>= 4.5:1) across sky stops & glass cards.
  */
 
 :root,
@@ -14,6 +14,56 @@
   --brand-sky: #E0F2FF;
   --brand-sky-deep: #B8E0FF;
 
+  /* Full-Page Daylight Sky Atmosphere (White -> Mist -> Haze #BBE2FF -> Cerulean #7CCBFF) */
+  --sky-stop-0: #FFFFFF;
+  --sky-stop-1: #EAF6FF;
+  --sky-stop-2: #BBE2FF;
+  --sky-stop-3: #7CCBFF;
+  --sky-atmosphere:
+    radial-gradient(ellipse 68% 58% at 22% 18%, rgba(255, 255, 255, 0.94) 0%, rgba(234, 246, 255, 0.72) 48%, rgba(234, 246, 255, 0) 78%),
+    radial-gradient(ellipse 62% 56% at 86% 24%, rgba(124, 203, 255, 0.62) 0%, rgba(187, 226, 255, 0.32) 48%, rgba(187, 226, 255, 0) 78%),
+    radial-gradient(ellipse 66% 54% at 82% 84%, rgba(124, 203, 255, 0.72) 0%, rgba(187, 226, 255, 0.36) 52%, rgba(187, 226, 255, 0) 82%),
+    radial-gradient(ellipse 52% 48% at 10% 88%, rgba(187, 226, 255, 0.65) 0%, rgba(234, 246, 255, 0.25) 56%, rgba(255, 255, 255, 0) 84%),
+    linear-gradient(155deg, #FFFFFF 0%, #EAF6FF 36%, #D2ECFF 68%, #9ED8FF 100%);
+  --page-sky: var(--sky-atmosphere);
+
+  /* Halftone Dot-Wave Edge Texture Tokens (Canvas Dots Only — Zero Connecting Lines) */
+  --dot-wave-color: #FFFFFF;
+  --dot-wave-accent: #0096FD;
+  --dot-wave-alpha: 0.62;
+  --dot-wave-accent-alpha: 0.20;
+
+  /* Frosted Glass Card System (Light Theme — >=16.6:1 primary ink even over deepest #7CCBFF stop) */
+  --glass-bg: rgba(255, 255, 255, 0.74);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.56);
+  --glass-border: rgba(255, 255, 255, 0.84);
+  --glass-border-outer: rgba(5, 16, 38, 0.08);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  --glass-shadow: 0 20px 50px -18px rgba(5, 16, 38, 0.14), 0 6px 20px -6px rgba(0, 150, 253, 0.14);
+  --glass-shadow-hover: 0 26px 60px -16px rgba(5, 16, 38, 0.18), 0 10px 28px -6px rgba(0, 150, 253, 0.22);
+  --glass-blur: 20px;
+  --glass-radius: 26px;
+  --glass-radius-sm: 18px;
+
+  /* Dark Frosted Glass Tokens (Selected Work Theater & Dark Modals in Light or Dark Mode) */
+  --glass-dark-bg: rgba(8, 27, 62, 0.80);
+  --glass-dark-bg-strong: rgba(8, 27, 62, 0.90);
+  --glass-dark-border: rgba(124, 203, 255, 0.24);
+  --glass-dark-highlight: inset 0 1px 0 rgba(187, 226, 255, 0.20), inset 0 0 0 1px rgba(124, 203, 255, 0.08);
+  --glass-dark-shadow: 0 28px 68px -20px rgba(5, 16, 38, 0.48), 0 8px 28px -8px rgba(0, 150, 253, 0.22);
+
+  /* Rising 3D Product Window Frame Tokens */
+  --window-bg: #071633;
+  --window-chrome: #0B1F45;
+  --window-border: rgba(255, 255, 255, 0.16);
+  --window-shadow: 0 36px 90px -20px rgba(5, 16, 38, 0.42), 0 12px 32px -10px rgba(0, 150, 253, 0.24);
+  --window-radius: 22px;
+
+  /* Giant Levitating Footer Wordmark Tokens */
+  --wordmark-ink: #051026;
+  --wordmark-shadow: 0 18px 40px rgba(0, 116, 224, 0.16);
+
   /* Luminous Bright-White & Airy Sky Light Surfaces */
   --canvas: #FFFFFF;
   --surface: #F2F8FF;
@@ -21,56 +71,56 @@
   --surface-active: #E6F2FF;
   --surface-muted: #EBF4FF;
   --surface-header: #FFFFFF;
-  --header-bg: rgba(255, 255, 255, 0.90);
-  --header-bg-dark: rgba(5, 16, 38, 0.92);
-  --header-bg-blue: rgba(0, 82, 184, 0.94);
+  --header-bg: rgba(255, 255, 255, 0.72);
+  --header-bg-dark: rgba(5, 16, 38, 0.88);
+  --header-bg-blue: rgba(0, 82, 184, 0.92);
 
   /* Code & Specimen Surfaces */
   --code-bg: #F2F8FF;
   --code-bar: #E6F2FF;
   --code-border: #C4DDF7;
   --code-fg: #051026;
-  --code-muted: #355070;
+  --code-muted: #29446B;
 
   /* Hairlines & Field Edges */
-  --border: #D4E6FA;
-  --border-subtle: #E6F1FC;
-  --border-strong: #5E7FA6;
+  --border: #CBE2FA;
+  --border-subtle: #E2F0FC;
+  --border-strong: #5376A0;
 
-  /* Ink Hierarchy (Crisp Logo Navy Family) */
+  /* Ink Hierarchy (Crisp Logo Navy Family — AAA on white/glass & AA+ directly on #7CCBFF sky) */
   --ink-primary: #051026;
-  --ink-secondary: #1E365C;
-  --ink-tertiary: #3E587D;
+  --ink-secondary: #152B4D;
+  --ink-tertiary: #29446B;
 
   /* Electric Cobalt Accent & Technical Signal */
-  --accent: #0062C4;
-  --accent-hover: #004B99;
+  --accent: #0055B3;
+  --accent-hover: #003F8A;
   --accent-subtle: #E0F1FF;
   --accent-border: #66BFFF;
   --ink-on-accent: #FFFFFF;
 
-  --signal: #006980;
+  --signal: #00647A;
   --signal-subtle: #DCF5FA;
   --signal-border: #6AC2D4;
 
-  --ok: #0D6E43;
+  --ok: #0C6B40;
   --ok-subtle: #DCF5E8;
   --ok-border: #6EC99D;
 
-  --warm: #0062C4;
+  --warm: #0055B3;
   --warm-subtle: #E0F1FF;
   --warm-border: #66BFFF;
 
-  --danger: #B81D38;
+  --danger: #B41B36;
   --danger-subtle: #FDE7EC;
   --danger-border: #E58C9D;
 
   --selection-bg: #C4E4FF;
-  --scrim: rgba(5, 16, 38, 0.58);
+  --scrim: rgba(5, 16, 38, 0.56);
 
-  /* Soft Ambient Daylight Sky Washes & Antigravity Blue-Lit Shadows (Zero Gloom) */
+  /* Soft Ambient Daylight Sky Washes & Antigravity Blue-Lit Shadows */
   --agy-haze-blue: #BBE2FF;
-  --agy-sky-wash: #EBF6FF;
+  --agy-sky-wash: #EAF6FF;
   --agy-shadow-ambient: 0 10px 30px -12px rgba(5, 16, 38, 0.14), 0 0 32px rgba(187, 226, 255, 0.55);
   --ambient-light-a: rgba(0, 150, 253, 0.09);
   --ambient-light-b: rgba(187, 226, 255, 0.42);
@@ -88,9 +138,9 @@
   --spotlight-glow: rgba(0, 150, 253, 0.045);
   --spotlight-border: rgba(0, 150, 253, 0.34);
 
-  /* Hero Antigravity Physics Playground Tokens (Light Theme — Pure White + Sky-Haze Blue Glow) */
+  /* Hero Accent / Tile Tokens (Retained for Surface & Test Compatibility) */
   --ag-tile-bg: #FFFFFF;
-  --ag-tile-border: rgba(5, 16, 38, 0.11);
+  --ag-tile-border: rgba(5, 16, 38, 0.10);
   --ag-tile-shadow: 0 10px 30px -12px rgba(5, 16, 38, 0.16), 0 0 28px rgba(187, 226, 255, 0.55);
   --ag-tile-shadow-lift: 0 18px 38px -8px rgba(0, 116, 224, 0.24), 0 0 36px rgba(187, 226, 255, 0.72);
   --ag-chip-blue-bg: #0096FD;
@@ -99,7 +149,7 @@
   --ag-shard-fill: #0096FD;
   --ag-shard-ink: #051026;
 
-  /* Joyful Full-Bleed Electric-Blue Sweep Curtain Tokens (AAA White Ink on Vivid Royal Blue) */
+  /* Electric-Blue Color-Block Tokens (AAA White Ink on Vivid Royal Blue) */
   --curtain-bg: #0052B8;
   --curtain-bg-end: #006BE0;
   --curtain-surface: #00469E;
@@ -128,8 +178,8 @@
   --obsidian-border-subtle: #122957;
   --obsidian-border-strong: #7397CC;
   --obsidian-ink-primary: #F5FAFF;
-  --obsidian-ink-secondary: #C9DCFA;
-  --obsidian-ink-tertiary: #96B3DB;
+  --obsidian-ink-secondary: #D0E2FF;
+  --obsidian-ink-tertiary: #9FC0E8;
   --obsidian-accent: #0096FD;
   --obsidian-accent-hover: #59BDFF;
   --obsidian-accent-subtle: #07224A;
@@ -157,15 +207,15 @@
   --obsidian-spotlight-glow: rgba(0, 150, 253, 0.05);
   --obsidian-spotlight-border: rgba(0, 150, 253, 0.46);
 
-  /* Split-Band Surface Pair (Light Theme — Pure White vs Joyful Electric Royal Blue #0052B8) */
+  /* Split-Band Surface Pair */
   --split-light-bg: #FFFFFF;
   --split-light-ink: #051026;
-  --split-light-muted: #3E587D;
+  --split-light-muted: #29446B;
   --split-dark-bg: #0052B8;
   --split-dark-ink: #FFFFFF;
   --split-dark-muted: #D9EEFF;
 
-  /* Kinetic Scroll & Swipe Choreography Defaults (Safe Static Parity for No-JS & Reduced Motion) */
+  /* Kinetic Scroll, Scrubbed Scene & Swipe Choreography Defaults (Safe Static Parity for No-JS) */
   --dir-sign: 1;
   --page-progress: 0;
   --hero-exit: 0;
@@ -183,10 +233,27 @@
   --gallery-runway-h: auto;
   --gallery-slide-max-h: none;
   --gallery-progress: 0;
+  --gallery-enter-p: 1;
   --track-x: 0px;
   --slide-offset: 0;
   --slide-abs: 0;
   --reveal-delay: 0ms;
+
+  /* Round 7 Pinned Product-Window & Scroll-Scrubbed Scene Defaults */
+  --win-p: 0;
+  --win-rx: 0deg;
+  --win-scale: 1;
+  --win-y: 0px;
+  --win-opacity: 1;
+  --card-p: 1;
+  --card-scale: 1;
+  --card-y: 0px;
+  --row-p: 1;
+  --word-p: 1;
+  --glyph-y: 0px;
+  --glyph-rot: 0deg;
+  --glyph-bob-delay: 0s;
+  --footer-levitate-p: 0;
 
   /* Pointer Halo, Spotlight, Magnetic, Drift & Footer Choreography Defaults */
   --z-halo: 250;
@@ -304,9 +371,54 @@
   --z-skip: 600;
 }
 
-/* Dark Theme — Lively Sapphire Navy (#071633) with Lifted Surfaces & Electric Blue Light */
+/* Dark Theme — Luminous Midnight Sapphire Stratosphere (#071633 -> #0A2A5C + Electric Blue Glow) */
 [data-theme="dark"] {
   color-scheme: dark;
+
+  /* Full-Page Dark Sapphire Sky Atmosphere (Flips Cleanly on Theme Toggle) */
+  --sky-stop-0: #051026;
+  --sky-stop-1: #071633;
+  --sky-stop-2: #0A2A5C;
+  --sky-stop-3: #0E3878;
+  --sky-atmosphere:
+    radial-gradient(ellipse 64% 52% at 24% 16%, rgba(10, 42, 92, 0.72) 0%, rgba(7, 22, 51, 0) 74%),
+    radial-gradient(ellipse 58% 54% at 86% 24%, rgba(0, 150, 253, 0.24) 0%, rgba(10, 42, 92, 0.34) 46%, rgba(7, 22, 51, 0) 78%),
+    radial-gradient(ellipse 62% 52% at 80% 84%, rgba(0, 150, 253, 0.28) 0%, rgba(14, 56, 120, 0.36) 50%, rgba(5, 16, 38, 0) 80%),
+    radial-gradient(ellipse 50% 46% at 12% 86%, rgba(14, 56, 120, 0.45) 0%, rgba(7, 22, 51, 0) 78%),
+    linear-gradient(155deg, #051026 0%, #071633 38%, #0A2452 72%, #0C316B 100%);
+  --page-sky: var(--sky-atmosphere);
+
+  /* Dark Halftone Dot-Wave Edge Texture Tokens */
+  --dot-wave-color: #7CCBFF;
+  --dot-wave-accent: #0096FD;
+  --dot-wave-alpha: 0.42;
+  --dot-wave-accent-alpha: 0.34;
+
+  /* Dark Frosted Sapphire Glass Card System (>=15.0:1 primary ink, >=5.1:1 electric accent) */
+  --glass-bg: rgba(8, 27, 62, 0.76);
+  --glass-bg-strong: rgba(8, 27, 62, 0.88);
+  --glass-bg-subtle: rgba(12, 37, 82, 0.56);
+  --glass-border: rgba(124, 203, 255, 0.22);
+  --glass-border-outer: rgba(0, 150, 253, 0.16);
+  --glass-highlight: inset 0 1px 0 rgba(187, 226, 255, 0.18), inset 0 0 0 1px rgba(124, 203, 255, 0.08);
+  --glass-shadow: 0 22px 54px -18px rgba(2, 8, 20, 0.62), 0 6px 24px -6px rgba(0, 150, 253, 0.22);
+  --glass-shadow-hover: 0 28px 64px -16px rgba(2, 8, 20, 0.72), 0 10px 32px -6px rgba(0, 150, 253, 0.34);
+
+  --glass-dark-bg: rgba(5, 16, 38, 0.82);
+  --glass-dark-bg-strong: rgba(5, 16, 38, 0.92);
+  --glass-dark-border: rgba(124, 203, 255, 0.26);
+  --glass-dark-highlight: inset 0 1px 0 rgba(187, 226, 255, 0.20), inset 0 0 0 1px rgba(124, 203, 255, 0.10);
+  --glass-dark-shadow: 0 28px 68px -20px rgba(2, 8, 20, 0.76), 0 8px 30px -6px rgba(0, 150, 253, 0.28);
+
+  /* Dark Rising Product Window Frame */
+  --window-bg: #051026;
+  --window-chrome: #0A1D42;
+  --window-border: rgba(124, 203, 255, 0.24);
+  --window-shadow: 0 36px 90px -20px rgba(2, 8, 20, 0.78), 0 0 56px rgba(0, 150, 253, 0.26);
+
+  /* Giant Levitating Footer Wordmark (Dark) */
+  --wordmark-ink: #F5FAFF;
+  --wordmark-shadow: 0 18px 44px rgba(0, 150, 253, 0.28);
 
   --canvas: #071633;
   --surface: #0A1D42;
@@ -314,23 +426,23 @@
   --surface-active: #0E244F;
   --surface-muted: #05122B;
   --surface-header: #071633;
-  --header-bg: rgba(7, 22, 51, 0.90);
-  --header-bg-dark: rgba(6, 20, 46, 0.94);
-  --header-bg-blue: rgba(0, 76, 168, 0.94);
+  --header-bg: rgba(7, 22, 51, 0.74);
+  --header-bg-dark: rgba(5, 16, 38, 0.88);
+  --header-bg-blue: rgba(0, 76, 168, 0.92);
 
   --code-bg: #05122B;
   --code-bar: #0A1D42;
   --code-border: #1E3D78;
   --code-fg: #F5FAFF;
-  --code-muted: #96B3DB;
+  --code-muted: #9FC0E8;
 
   --border: #1E3D78;
   --border-subtle: #122957;
   --border-strong: #7397CC;
 
   --ink-primary: #F5FAFF;
-  --ink-secondary: #C9DCFA;
-  --ink-tertiary: #96B3DB;
+  --ink-secondary: #D0E2FF;
+  --ink-tertiary: #9FC0E8;
 
   --accent: #0096FD;
   --accent-hover: #59BDFF;
@@ -373,7 +485,6 @@
   --spotlight-glow: var(--obsidian-spotlight-glow);
   --spotlight-border: var(--obsidian-spotlight-border);
 
-  /* Hero Antigravity Physics Playground Tokens (Dark Theme — Lifted Sapphire Tiles) */
   --ag-tile-bg: #0E234E;
   --ag-tile-border: #284D8F;
   --ag-tile-shadow: 0 10px 28px rgba(2, 8, 20, 0.45), 0 0 22px rgba(0, 150, 253, 0.18);
@@ -384,7 +495,6 @@
   --ag-shard-fill: #0096FD;
   --ag-shard-ink: #E8F4FF;
 
-  /* Vivid Electric-Blue Sweep Curtain (Dark Theme) */
   --curtain-bg: #004CA8;
   --curtain-bg-end: #0066D9;
   --curtain-surface: #003F8C;
@@ -403,7 +513,7 @@
   --obsidian-code-bar: #0A1D42;
   --obsidian-code-border: #1E3D78;
 
-  /* Split-Band Surface Pair (Dark Theme — Lively Cobalt-Navy vs Vivid Electric Blue) */
+  /* Split-Band Surface Pair */
   --split-light-bg: #122B5E;
   --split-light-ink: #F5FAFF;
   --split-light-muted: #A9C8F0;
@@ -488,5 +598,6 @@
     --gap-columns: 24px;
     --section-gap: 52px;
     --section-gap-sm: 44px;
+    --glass-radius: 22px;
   }
 }

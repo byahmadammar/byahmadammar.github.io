@@ -96,7 +96,12 @@
 [dir="rtl"] .aegis-search-input,
 [dir="rtl"] .kinetic-ribbon-line,
 [dir="rtl"] .ag-hint,
-[dir="rtl"] .ag-label {
+[dir="rtl"] .ag-label,
+[dir="rtl"] .product-caption,
+[dir="rtl"] .product-kicker,
+[dir="rtl"] .product-cta,
+[dir="rtl"] .footer-wordmark,
+[dir="rtl"] .footer-wordmark-seg {
   font-family: var(--font-arabic);
 }
 

@@ -750,7 +750,7 @@ function initPortfolio() {
           .join("");
 
         return `
-          <article class="accordion-row" id="archive-${safeId}" data-reveal="slide-alt">
+          <article class="accordion-row" id="archive-${safeId}" data-scrub-row>
             <h3 class="sr-only"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
             <button
               type="button"
@@ -922,11 +922,11 @@ function initPortfolio() {
       .map(
         (group) => `
           <div class="oss-group">
-            <header class="oss-group-header" data-reveal="pop">
+            <header class="oss-group-header">
               <h3 class="oss-group-title">${escapeHtml(group.title[lang])}</h3>
               <span class="oss-group-count measured" dir="ltr">${group.entries.length}</span>
             </header>
-            <p class="oss-group-summary" data-reveal="pop">${renderBidiHtml(group.summary[lang], lang)}</p>
+            <p class="oss-group-summary">${renderBidiHtml(group.summary[lang], lang)}</p>
             <div class="oss-list">
               ${group.entries
                 .map((entry) => {
@@ -934,7 +934,7 @@ function initPortfolio() {
                   const safeReleaseUrl = safeHttpUrl(entry.releaseUrl);
                   const repoUrl = safeHttpUrl(`https://github.com/${entry.repo}`);
                   return `
-                    <article class="oss-entry" data-reveal="deal">
+                    <article class="oss-entry" data-scrub-row>
                       <div class="oss-entry-head">
                         <div class="oss-entry-refs">
                           ${
@@ -1126,6 +1126,8 @@ function initPortfolio() {
     renderChrome();
     renderSelectedIndex();
     pointer.animateHeroEntrance({ replay: replayHero });
+    story.prepareScrubHeadings(document);
+    story.renderFooterWordmark(SITE_PROFILE.name[getLang()], getLang());
     renderCaseStudies();
     renderArchiveFilters();
     renderArchiveGrid();

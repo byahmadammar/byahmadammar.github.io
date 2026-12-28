@@ -2,10 +2,10 @@
   <path d="M11 10H37L39 12V41L37 43H11L9 41V12Z" stroke="var(--ink-primary, #051026)" stroke-width="2" stroke-linejoin="miter"/>
   <rect x="17.5" y="5.5" width="13" height="6.5" fill="var(--surface, #F2F8FF)" stroke="var(--ink-primary, #051026)" stroke-width="2" stroke-linejoin="miter"/>
   <path d="M21.5 8.75H26.5" stroke="var(--ink-primary, #051026)" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M14 16.5H28.5M14 20.5H23" stroke="var(--ink-tertiary, #3E587D)" stroke-width="1.75" stroke-linecap="square"/>
-  <rect x="31.5" y="15.25" width="3" height="3" fill="var(--ink-tertiary, #3E587D)"/>
-  <path d="M5 26H43M5 23V29M43 23V29" stroke="var(--accent, #0062C4)" stroke-width="2" stroke-linecap="square"/>
-  <path d="M24 22.5L27.5 26L24 29.5L20.5 26Z" fill="var(--surface, #F2F8FF)" stroke="var(--accent, #0062C4)" stroke-width="1.8" stroke-linejoin="miter"/>
+  <path d="M14 16.5H28.5M14 20.5H23" stroke="var(--ink-tertiary, #29446B)" stroke-width="1.75" stroke-linecap="square"/>
+  <rect x="31.5" y="15.25" width="3" height="3" fill="var(--ink-tertiary, #29446B)"/>
+  <path d="M5 26H43M5 23V29M43 23V29" stroke="var(--accent, #0055B3)" stroke-width="2" stroke-linecap="square"/>
+  <path d="M24 22.5L27.5 26L24 29.5L20.5 26Z" fill="var(--surface, #F2F8FF)" stroke="var(--accent, #0055B3)" stroke-width="1.8" stroke-linejoin="miter"/>
   <path d="M14 34H20.5M24 34H34" stroke="var(--signal, #006980)" stroke-width="2" stroke-linecap="square"/>
   <path d="M14 38.5H27.5" stroke="var(--ink-primary, #051026)" stroke-width="1.75" stroke-linecap="square"/>
   <rect x="31" y="37" width="3" height="3" fill="var(--signal, #006980)"/>

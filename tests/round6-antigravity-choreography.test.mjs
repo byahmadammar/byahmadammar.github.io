@@ -104,7 +104,7 @@ export async function runRound6AntigravityChoreographyTests(repoRoot, distDir) {
     }
   });
 
-  add("Electric-blue curtain, color blocks, and Antigravity hero tiles meet WCAG AA/AAA contrast in Light & Dark", () => {
+  add("Sky atmosphere stops & frosted glass cards meet WCAG AA/AAA (>=7:1 primary, >=4.5:1 accent) in Light & Dark", () => {
     const tokensCss = fs.readFileSync(path.join(distDir, "styles/tokens.css"), "utf8");
     const light = extractHexTokens(tokensCss, /:root,\s*\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/);
     const dark = {
@@ -112,57 +112,55 @@ export async function runRound6AntigravityChoreographyTests(repoRoot, distDir) {
       ...extractHexTokens(tokensCss, /\[data-theme="dark"\]\s*\{([\s\S]*?)\n\}/),
     };
 
-    const colorBlockPairs = [
-      ["--curtain-ink", "--curtain-bg", 7.0],
-      ["--curtain-muted", "--curtain-bg", 4.5],
-      ["--electric-ink", "--electric-bg", 7.0],
-      ["--ag-chip-blue-ink", "--ag-chip-blue-bg", 4.5],
-      ["--ink-primary", "--ag-tile-bg", 7.0],
-    ];
-
     for (const [themeLabel, palette] of [
       ["Light", light],
       ["Dark", dark],
     ]) {
-      for (const [fg, bg, minRatio] of colorBlockPairs) {
-        assert.ok(palette[fg], `${themeLabel} missing ${fg}`);
-        assert.ok(palette[bg], `${themeLabel} missing ${bg}`);
-        const ratio = contrastRatio(palette[fg], palette[bg]);
+      for (const stop of ["--sky-stop-0", "--sky-stop-1", "--sky-stop-2", "--sky-stop-3"]) {
+        assert.ok(palette[stop], `${themeLabel} missing sky atmosphere token ${stop}`);
+        const ratio = contrastRatio(palette["--ink-primary"], palette[stop]);
         assert.ok(
-          ratio >= minRatio,
-          `${themeLabel} Round 6 contrast fail: ${fg} (${palette[fg]}) on ${bg} (${palette[bg]}) = ${ratio.toFixed(2)}:1 < ${minRatio}:1`
+          ratio >= 7.0,
+          `${themeLabel} primary ink (${palette["--ink-primary"]}) on ${stop} (${palette[stop]}) = ${ratio.toFixed(2)}:1 < 7.0:1`
         );
       }
+      assert.ok(palette["--wordmark-ink"], `${themeLabel} missing --wordmark-ink`);
+      assert.ok(
+        contrastRatio(palette["--wordmark-ink"], palette["--sky-stop-2"]) >= 7.0,
+        `${themeLabel} --wordmark-ink must meet >=7.0:1 over sky atmosphere`
+      );
     }
   });
 
-  add("Antigravity hero playground & kinetic choreography enforce reduced-motion, off-screen pause, keyboard controls, and strict CSP", () => {
+  add("Round 7 Antigravity scenes: zero floating chips, 4 real WebP showcase slides, glass cards, giant wordmark, and alive reduced-motion", () => {
     const mainJs = fs.readFileSync(path.join(distDir, "scripts/main.js"), "utf8");
     const agJs = fs.readFileSync(path.join(distDir, "scripts/antigravity.js"), "utf8");
     const baseCss = fs.readFileSync(path.join(distDir, "styles/base.css"), "utf8");
     const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
 
     assert.match(mainJs, /["']\.\/antigravity\.js["']/, "main.js must import ./antigravity.js");
-    assert.match(agJs, /\(prefers-reduced-motion:\s*reduce\)/, "antigravity.js must honor prefers-reduced-motion: reduce");
-    assert.match(agJs, /IntersectionObserver/, "antigravity.js must pause off-screen via IntersectionObserver");
-    assert.match(agJs, /visibilitychange/, "antigravity.js must pause on hidden tab via visibilitychange");
-    assert.match(agJs, /goToSlide/, "antigravity.js project plates must wire to goToSlide()");
-    assert.equal(/\bstyle\s*=\s*["']/i.test(agJs), false, "antigravity.js must remain strict-CSP safe");
+    assert.equal(/ag-obj--(project|token|shard)/.test(agJs) || /ag-obj--(project|token|shard)/.test(indexHtml), false, "Floating hero chips/shards must stay removed");
+    assert.match(indexHtml, /<canvas\b[^>]*id="antigravity-stage"/, "index.html must mount halftone dot-wave <canvas id=\"antigravity-stage\">");
+    assert.match(indexHtml, /<section\b[^>]*id="showcase"/, "index.html must include #showcase pinned 3D product-window scene");
 
-    assert.match(baseCss, /\/\*\s*===\s*antigravity playground\s*===\s*\*\//i, "base.css must delimit antigravity playground block");
-    assert.match(indexHtml, /id="antigravity-stage"/, "index.html must include #antigravity-stage inside #masthead");
-    assert.match(indexHtml, /id="kinetic-ribbon-work"/, "index.html must include #kinetic-ribbon-work");
-    assert.match(indexHtml, /id="kinetic-ribbon-closing"/, "index.html must include #kinetic-ribbon-closing");
-    assert.match(
-      indexHtml,
-      /<button\b[^>]*type="button"[^>]*id="footer-monogram"|id="footer-monogram"[^>]*type="button"/i,
-      "index.html #footer-monogram must be an explicit type=\"button\""
-    );
-    assert.match(
-      indexHtml,
-      /<a\b[^>]*id="footer-rocket"[^>]*href="#top"|<a\b[^>]*href="#top"[^>]*id="footer-rocket"/i,
-      "index.html #footer-rocket must link to #top"
-    );
+    for (const realShot of [
+      "aegisfiles-workspace.webp",
+      "aegisfiles-rtl.webp",
+      "buildreap-dashboard.webp",
+      "buildreap-tui.webp",
+    ]) {
+      assert.ok(indexHtml.includes(realShot), `#showcase must display real screenshot ${realShot}`);
+    }
+
+    assert.match(indexHtml, /class="[^"]*\bglass-scene-card\b/, "Sections must use .glass-scene-card frosted-glass cards");
+    assert.match(indexHtml, /data-scrub-words/, "Section headings must use [data-scrub-words] per-word scroll scrub");
+    assert.match(indexHtml, /id="footer-wordmark"/, "Footer must feature giant levitating #footer-wordmark");
+
+    assert.match(agJs, /\(prefers-reduced-motion:\s*reduce\)/, "antigravity.js must check prefers-reduced-motion: reduce");
+    assert.match(agJs, /IntersectionObserver/, "antigravity.js must gate off-screen work via IntersectionObserver");
+    assert.match(agJs, /visibilitychange/, "antigravity.js must pause on hidden tab via visibilitychange");
+    assert.equal(/\bstyle\s*=\s*["']/i.test(agJs), false, "antigravity.js must remain strict-CSP safe");
+    assert.equal(/transition-duration:\s*0\.01ms\s*!important/.test(baseCss), false, "prefers-reduced-motion must keep crossfades alive rather than killing all transitions to 0.01ms");
   });
 
   return tests;

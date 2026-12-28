@@ -2411,18 +2411,19 @@ a.contact-row:active {
 .oss-entry {
   padding-block: 14px;
   padding-inline: var(--space-md);
-  border: var(--rule-hair) solid var(--border);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-elevated);
+  border: var(--rule-hair) solid var(--glass-border-outer);
+  border-radius: var(--glass-radius-sm);
+  background-color: var(--glass-bg-subtle);
   overflow: clip;
   transition:
     border-color var(--dur-short) var(--ease-out),
     box-shadow var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out),
     transform 320ms var(--ease-spring);
 }
 
 .oss-entry:last-child {
-  border-block-end: var(--rule-hair) solid var(--border);
+  border-block-end: var(--rule-hair) solid var(--glass-border-outer);
 }
 
 .oss-entry > * {
@@ -2449,7 +2450,8 @@ a.contact-row:active {
 
 @media (hover: hover) and (pointer: fine) {
   .oss-entry:hover,
-  html.has-motion .oss-entry.is-revealed:hover {
+  html.has-motion:not(.is-reduced-motion) .oss-entry[data-scrub-row]:hover {
+    background-color: var(--glass-bg-strong);
     border-color: var(--spotlight-border);
     box-shadow: var(--agy-shadow-ambient);
     transform: translate3d(0, -3px, 0) scale(1.006);
@@ -2460,16 +2462,19 @@ a.contact-row:active {
   }
 }
 
-/* Contact Rows: Big Expressive Magnetic Hover Moment */
+/* Contact Rows: Big Expressive Magnetic Hover Moment Inside Glass Card */
 .contact-rows {
-  padding-block-start: var(--space-xs);
-  gap: var(--space-2xs);
+  padding-block-start: var(--space-2xs);
+  gap: var(--space-xs);
+  border-block-start: 0;
 }
 
 a.contact-row {
   padding-block: clamp(16px, 2vw, 22px);
   padding-inline: var(--space-md);
-  border-radius: var(--radius-md);
+  border: var(--rule-hair) solid var(--glass-border-outer);
+  border-radius: var(--glass-radius-sm);
+  background-color: var(--glass-bg-subtle);
   transition:
     border-color var(--dur-short) var(--ease-out),
     background-color var(--dur-short) var(--ease-out),
@@ -2488,8 +2493,8 @@ a.contact-row {
   inline-size: 38px;
   block-size: 38px;
   border-radius: 999px;
-  border: var(--rule-hair) solid var(--border);
-  background-color: var(--surface);
+  border: var(--rule-hair) solid var(--glass-border-outer);
+  background-color: var(--glass-bg-strong);
   transition:
     color var(--dur-micro) var(--ease-out),
     background-color var(--dur-short) var(--ease-out),
@@ -2500,11 +2505,11 @@ a.contact-row {
 
 @media (hover: hover) and (pointer: fine) {
   a.contact-row:hover,
-  html.has-motion a.contact-row.is-revealed:hover,
-  html.has-motion a.contact-row.is-magnetic-active {
-    background-color: var(--accent-subtle);
-    border-block-end-color: var(--accent);
-    box-shadow: var(--agy-shadow-ambient);
+  html.has-motion:not(.is-reduced-motion) a.contact-row[data-scrub-row]:hover,
+  html.has-motion:not(.is-reduced-motion) a.contact-row.is-magnetic-active {
+    background-color: var(--glass-bg-strong);
+    border-color: var(--accent);
+    box-shadow: var(--glass-shadow-hover);
     transform: translate3d(var(--mag-x), var(--mag-y), 0) scale(1.012);
   }
 

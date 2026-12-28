@@ -275,30 +275,12 @@ export function initPointerEffects({ getInkSweep } = {}) {
     haloLayer.style.setProperty("--halo-opacity", String(opacity));
   };
 
-  const detectHaloTone = (target, x, y) => {
+  const detectHaloTone = (target) => {
     if (rootEl.dataset.theme === "dark") return "dark";
 
     const probe = target && target.nodeType === 1 ? target : null;
     if (probe && typeof probe.closest === "function") {
       if (probe.closest(DARK_SURFACE_SELECTOR)) return "dark";
-
-      const inkStage = probe.closest("#ink-sticky-stage");
-      if (inkStage) {
-        const sweep = typeof getInkSweep === "function" ? getInkSweep() : 0.5;
-        if (sweep >= 0.96) return "dark";
-        if (sweep <= 0.04) return "light";
-        const vw = window.innerWidth || 1280;
-        if (vw >= 840) {
-          if (isRtlDoc()) {
-            return x <= vw * sweep ? "dark" : "light";
-          }
-          return x >= vw * (1 - sweep) ? "dark" : "light";
-        }
-        const vh = window.innerHeight || 800;
-        const headerH = 56;
-        const stageH = Math.max(480, vh - headerH);
-        return y >= headerH + stageH * (1 - sweep) ? "dark" : "light";
-      }
     }
 
     return "light";

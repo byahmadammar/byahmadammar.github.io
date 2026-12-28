@@ -159,411 +159,400 @@
   </nav>
 
   <main id="main-content" tabindex="-1">
-    <!-- Band 1: Editorial Masthead (Warm Paper) -->
-    <section class="masthead" id="masthead" data-nav-tone="light" aria-labelledby="hero-title">
-      <div
-        class="ag-stage"
-        id="antigravity-stage"
-        role="region"
-        aria-label="Interactive hero playground — click a project tile to jump to its case study, or drag and fling floating elements"
-      ></div>
-      <div class="container masthead-inner">
-        <div class="masthead-grid">
-          <div class="masthead-intro">
-            <p class="masthead-byline">
-              <span class="measured" dir="ltr">@byahmadammar</span>
-              <span aria-hidden="true">·</span>
-              <span data-i18n="masthead.location">Egypt</span>
-            </p>
-            <h1 class="masthead-heading" id="hero-title" data-i18n="masthead.title">Ahmed Ammar</h1>
-            <p class="masthead-bio" data-i18n="masthead.bio" data-bidi-html>
-              High school student in Egypt building local-first Rust tools for Windows internals, security, developer workflows, and Arabic RTL. Releases ship as portable static-CRT binaries with offline verification and no cloud dependencies.
-            </p>
+    <!-- Band 1: Full-Viewport Luminous Sky Hero & Edge Halftone Dot-Wave -->
+    <section class="masthead ag-hero" id="masthead" data-nav-tone="light" aria-labelledby="hero-title">
+      <canvas class="ag-dotwave" id="antigravity-stage" aria-hidden="true"></canvas>
+      <div class="container masthead-inner ag-hero-inner" id="hero-stage-copy">
+        <p class="masthead-byline ag-hero-rise ag-hero-rise--1">
+          <span class="measured" dir="ltr">@byahmadammar</span>
+          <span aria-hidden="true">·</span>
+          <span data-i18n="masthead.location">Egypt</span>
+        </p>
+        <h1 class="masthead-heading ag-hero-rise ag-hero-rise--2" id="hero-title" data-i18n="masthead.title">Ahmed Ammar</h1>
+        <p class="masthead-bio ag-hero-rise ag-hero-rise--3" data-i18n="masthead.bio" data-bidi-html>
+          High school student in Egypt building local-first Rust tools for Windows internals, security, developer workflows, and Arabic RTL. Releases ship as portable static-CRT binaries with offline verification and no cloud dependencies.
+        </p>
 
-            <div class="masthead-links">
-              <a
-                class="editorial-link"
-                href="https://github.com/byahmadammar"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span data-i18n="masthead.githubLink" data-bidi-html>GitHub (@byahmadammar)</span>
-                <span data-icon-slot="arrowUpRight" aria-hidden="true"></span>
-              </a>
-              <a
-                class="editorial-link editorial-link--muted"
-                href="https://github.com/byahmadammar/scoop-bucket"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span data-i18n="masthead.scoopLink" data-bidi-html>Scoop Bucket</span>
-                <span data-icon-slot="arrowUpRight" aria-hidden="true"></span>
-              </a>
-              <a
-                class="editorial-link editorial-link--muted"
-                href="https://x.com/byahmadammar"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span data-i18n="masthead.xLink" data-bidi-html>X / Twitter</span>
-                <span data-icon-slot="arrowUpRight" aria-hidden="true"></span>
-              </a>
-            </div>
-          </div>
-
-          <aside class="masthead-selected" id="selected-index" aria-labelledby="selected-index-heading">
-            <p class="selected-index-label" id="selected-index-heading" data-i18n="masthead.selectedLabel">
-              Selected projects
-            </p>
-            <ol class="selected-index" id="selected-index-list">
-              <li class="selected-index-item">
-                <a class="selected-index-link" href="#case-aegisfiles" data-index-project="aegisfiles" data-rail-slide="0">
-                  <span class="selected-index-num measured" dir="ltr">01</span>
-                  <span class="selected-index-main">
-                    <span class="selected-index-title-row">
-                      <span class="selected-index-name"><bdi dir="ltr">AegisFiles</bdi></span>
-                      <span class="selected-index-ver measured" dir="ltr">v1.3.2</span>
-                    </span>
-                    <span class="selected-index-desc">Portable Win11 file manager, Arabic RTL &amp; crash-recovery journals</span>
-                  </span>
-                </a>
-              </li>
-              <li class="selected-index-item">
-                <a class="selected-index-link" href="#case-buildreap" data-index-project="buildreap" data-rail-slide="1">
-                  <span class="selected-index-num measured" dir="ltr">02</span>
-                  <span class="selected-index-main">
-                    <span class="selected-index-title-row">
-                      <span class="selected-index-name"><bdi dir="ltr">BuildReap</bdi></span>
-                      <span class="selected-index-ver measured" dir="ltr">v1.1.0</span>
-                    </span>
-                    <span class="selected-index-desc">NTFS build-artifact &amp; local AI cache reclaimer across 74 rules</span>
-                  </span>
-                </a>
-              </li>
-              <li class="selected-index-item">
-                <a class="selected-index-link" href="#case-agentscrub" data-index-project="agentscrub" data-rail-slide="2">
-                  <span class="selected-index-num measured" dir="ltr">03</span>
-                  <span class="selected-index-main">
-                    <span class="selected-index-title-row">
-                      <span class="selected-index-name"><bdi dir="ltr">AgentScrub</bdi></span>
-                      <span class="selected-index-ver measured" dir="ltr">MIT</span>
-                    </span>
-                    <span class="selected-index-desc">Terminal log compressor &amp; secret redactor for coding agents</span>
-                  </span>
-                </a>
-              </li>
-              <li class="selected-index-item">
-                <a class="selected-index-link" href="#case-clipaegis" data-index-project="clipaegis" data-rail-slide="3">
-                  <span class="selected-index-num measured" dir="ltr">04</span>
-                  <span class="selected-index-main">
-                    <span class="selected-index-title-row">
-                      <span class="selected-index-name"><bdi dir="ltr">ClipAegis</bdi></span>
-                      <span class="selected-index-ver measured" dir="ltr">v1.1.0</span>
-                    </span>
-                    <span class="selected-index-desc">DPAPI + AES-256-GCM Windows clipboard vault &amp; secret filter</span>
-                  </span>
-                </a>
-              </li>
-            </ol>
-            <div class="selected-index-footer">
-              <a class="editorial-link editorial-link--muted" href="#open-source">
-                <span data-i18n="masthead.selectedFooter" data-bidi-html>10 projects · 3 upstream fixes in RustyFiles</span>
-                <span data-icon-slot="arrowRight" aria-hidden="true"></span>
-              </a>
-            </div>
-          </aside>
-        </div>
-
-        <div class="masthead-cue-row">
-          <a class="masthead-scroll-cue" href="#positioning">
-            <span class="scroll-cue-line" aria-hidden="true"></span>
-            <span data-i18n="masthead.scrollCue">Scroll to explore</span>
-            <span class="scroll-cue-chevron" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 6.25L8 9.75L11.5 6.25"/></svg>
-            </span>
+        <div class="masthead-links ag-hero-rise ag-hero-rise--4">
+          <a
+            class="ag-cta ag-cta--primary"
+            href="https://github.com/byahmadammar"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span data-i18n="masthead.githubLink" data-bidi-html>GitHub (@byahmadammar)</span>
+            <span data-icon-slot="arrowUpRight" aria-hidden="true"></span>
+          </a>
+          <a
+            class="ag-cta ag-cta--glass"
+            href="https://github.com/byahmadammar/scoop-bucket"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span data-i18n="masthead.scoopLink" data-bidi-html>Scoop Bucket</span>
+            <span data-icon-slot="arrowUpRight" aria-hidden="true"></span>
+          </a>
+          <a
+            class="ag-cta ag-cta--ghost"
+            href="https://x.com/byahmadammar"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span data-i18n="masthead.xLink" data-bidi-html>X / Twitter</span>
+            <span data-icon-slot="arrowUpRight" aria-hidden="true"></span>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- Band 2: Sticky Scroll-Scrubbed Organic Ink Curtain & Obsidian Shift -->
+    <!-- Band 2: Pinned Scroll-Scrubbed 3D Product-Window Showcase (4 Real Screenshots) -->
     <section
-      class="ink-runway"
-      id="positioning"
-      data-nav-tone="dynamic"
-      aria-labelledby="positioning-heading"
+      class="ag-showcase"
+      id="showcase"
+      data-nav-tone="light"
+      aria-labelledby="showcase-heading"
     >
-      <div class="ink-sticky-stage" id="ink-sticky-stage">
-        <div class="ink-paper-bg" aria-hidden="true"></div>
-
-        <!-- Organic Obsidian Ink Curtain (sweeps inline on desktop, upward on mobile) -->
-        <div class="ink-curtain" aria-hidden="true">
-          <svg
-            class="ink-curtain-wave ink-curtain-wave--inline"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 80 1000"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path d="M80 0 L80 1000 L44 1000 C8 820 72 640 34 490 C-4 340 68 180 42 0 Z" fill="currentColor" />
-          </svg>
-          <svg
-            class="ink-curtain-wave ink-curtain-wave--block"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 1000 60"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path d="M0 60 L1000 60 L1000 28 C820 4 640 48 490 26 C340 4 180 46 0 24 Z" fill="currentColor" />
-          </svg>
-          <div class="ink-curtain-fill"></div>
-        </div>
-
-        <div class="ink-seam-rule" aria-hidden="true"></div>
-
-        <!-- Phase A: 50/50 Light Paper <-> Obsidian Split Statements -->
-        <div class="ink-split-layer" id="ink-split-layer">
-          <div class="split-panel split-panel--light">
-            <p class="split-kicker" data-i18n="split.lightKicker">Approach</p>
-            <p class="split-statement" data-i18n="split.lightStatement" data-bidi-html>
-              Local-first Rust for Windows internals.
-            </p>
-            <p class="split-note" data-i18n="split.lightNote" data-bidi-html>
-              Zero telemetry, portable executables, and deterministic local verification.
-            </p>
-          </div>
-          <div class="split-panel split-panel--obsidian" data-surface="electric">
-            <p class="split-kicker" data-i18n="split.darkKicker">Delivery</p>
-            <p class="split-statement" data-i18n="split.darkStatement" data-bidi-html>
-              Portable static-CRT binaries. Verified offline.
-            </p>
-            <p class="split-note" data-i18n="split.darkNote" data-bidi-html>
-              Compiled with +crt-static and tested against real Win32 and NTFS edge cases.
-            </p>
-          </div>
-        </div>
-
-        <!-- Phase B: Full Electric-Blue Manifesto Reveal (emerges as curtain floods to 100%) -->
-        <div class="ink-manifesto-layer" id="ink-manifesto-layer" data-surface="electric">
-          <div class="container ink-manifesto-grid">
-            <div class="ink-manifesto-head">
-              <p class="ink-manifesto-kicker" data-i18n="story.kicker">Engineering Posture</p>
-              <h2 class="story-heading" id="positioning-heading" data-i18n="story.introHeading">
-                Built in Egypt. Engineered to inspect.
-              </h2>
-            </div>
-            <div class="ink-manifesto-body">
-              <p class="story-lead" data-i18n="story.introLead" data-bidi-html>
-                Every utility here starts from a concrete Windows or developer friction point: slow search, bloated build caches, leaky agent logs, or fragile Arabic RTL handling. Each ships with readable Rust source, deterministic offline checks, and zero telemetry.
-              </p>
-              <p class="ink-continue-hint">
-                <span class="measured" dir="ltr">01</span>
-                <span data-i18n="story.continueHint">Scroll into Selected Work</span>
-              </p>
+      <h2 class="sr-only" id="showcase-heading" data-i18n="showcase.regionLabel">Featured software preview</h2>
+      <div class="ag-showcase-sticky" id="showcase-sticky">
+        <div class="container ag-showcase-layout">
+          <div class="ag-window-perspective">
+            <div class="ag-window-frame" id="showcase-window">
+              <div class="ag-window-viewport">
+                <figure class="ag-window-slide is-active" data-ag-slide="0">
+                  <img
+                    class="ag-window-img"
+                    src="./assets/screenshots/aegisfiles-workspace.webp"
+                    alt="AegisFiles v1.3.2 portable dark workspace on Windows 11"
+                    width="1023"
+                    height="607"
+                    loading="eager"
+                    decoding="async"
+                  >
+                </figure>
+                <figure class="ag-window-slide" data-ag-slide="1">
+                  <img
+                    class="ag-window-img"
+                    src="./assets/screenshots/aegisfiles-rtl.webp"
+                    alt="AegisFiles v1.3.2 native Arabic RTL layout on Windows 11"
+                    width="1023"
+                    height="607"
+                    loading="eager"
+                    decoding="async"
+                  >
+                </figure>
+                <figure class="ag-window-slide" data-ag-slide="2">
+                  <img
+                    class="ag-window-img"
+                    src="./assets/screenshots/buildreap-dashboard.webp"
+                    alt="BuildReap v1.1.0 egui desktop GUI showing NTFS physical and hardlink accounting"
+                    width="1120"
+                    height="700"
+                    loading="eager"
+                    decoding="async"
+                  >
+                </figure>
+                <figure class="ag-window-slide" data-ag-slide="3">
+                  <img
+                    class="ag-window-img"
+                    src="./assets/screenshots/buildreap-tui.webp"
+                    alt="BuildReap v1.1.0 ratatui terminal UI with hardlink-deduped disk accounting"
+                    width="992"
+                    height="574"
+                    loading="eager"
+                    decoding="async"
+                  >
+                </figure>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Minimal Tactile Stage Hairline Progress -->
-        <div class="ink-stage-meter" aria-hidden="true">
-          <span class="ink-stage-meter-track">
-            <span class="ink-stage-meter-fill"></span>
-          </span>
-        </div>
-      </div>
-    </section>
+          <div class="ag-showcase-deck" id="showcase-deck">
+            <div class="ag-caption-stack" aria-live="polite">
+              <div class="ag-caption-item is-active" data-ag-caption="0">
+                <div class="ag-caption-head">
+                  <span class="ag-caption-index measured" dir="ltr">01 / 04</span>
+                  <span class="ag-caption-ver measured" dir="ltr">v1.3.2 · Rust + GPUI</span>
+                </div>
+                <h3 class="ag-caption-title" data-ag-cap-title="0">AegisFiles</h3>
+                <p class="ag-caption-desc" data-ag-cap-desc="0">
+                  Portable Windows 11 file manager with Everything IPC search and crash-recovery journals.
+                </p>
+                <button type="button" class="ag-caption-link" data-showcase-goto="0">
+                  <span data-ag-cap-cta>Explore in Selected Work</span>
+                  <span data-icon-slot="arrowRight" aria-hidden="true"></span>
+                </button>
+              </div>
 
-    <!-- Band 3: Deep Obsidian Scroll-Driven & Touch-Swipe Selected Works Gallery (#projects) -->
-    <section
-      class="gallery-runway section--obsidian"
-      id="projects"
-      data-nav-tone="dark"
-      data-surface="obsidian"
-      tabindex="-1"
-      aria-labelledby="projects-heading"
-    >
-      <div class="gallery-sticky-stage" id="gallery-sticky-stage">
-        <div class="container gallery-chrome">
-          <header class="section-header section-header--gallery">
-            <div class="section-heading-group">
-              <span class="section-index measured" dir="ltr">01</span>
-              <h2 class="section-title" id="projects-heading" data-i18n="projects.title">Selected Work</h2>
+              <div class="ag-caption-item" data-ag-caption="1" aria-hidden="true">
+                <div class="ag-caption-head">
+                  <span class="ag-caption-index measured" dir="ltr">02 / 04</span>
+                  <span class="ag-caption-ver measured" dir="ltr">v1.3.2 · Arabic RTL</span>
+                </div>
+                <h3 class="ag-caption-title" data-ag-cap-title="1">AegisFiles · Arabic RTL</h3>
+                <p class="ag-caption-desc" data-ag-cap-desc="1">
+                  Native Arabic right-to-left workspace with smart search normalization and F2 BiDi cleanup.
+                </p>
+                <button type="button" class="ag-caption-link" data-showcase-goto="0" tabindex="-1">
+                  <span data-ag-cap-cta>Explore in Selected Work</span>
+                  <span data-icon-slot="arrowRight" aria-hidden="true"></span>
+                </button>
+              </div>
+
+              <div class="ag-caption-item" data-ag-caption="2" aria-hidden="true">
+                <div class="ag-caption-head">
+                  <span class="ag-caption-index measured" dir="ltr">03 / 04</span>
+                  <span class="ag-caption-ver measured" dir="ltr">v1.1.0 · egui + NTFS</span>
+                </div>
+                <h3 class="ag-caption-title" data-ag-cap-title="2">BuildReap · Desktop GUI</h3>
+                <p class="ag-caption-desc" data-ag-cap-desc="2">
+                  NTFS build-artifact and local AI cache reclaimer with hardlink-deduped math across 74 rules.
+                </p>
+                <button type="button" class="ag-caption-link" data-showcase-goto="1" tabindex="-1">
+                  <span data-ag-cap-cta>Explore in Selected Work</span>
+                  <span data-icon-slot="arrowRight" aria-hidden="true"></span>
+                </button>
+              </div>
+
+              <div class="ag-caption-item" data-ag-caption="3" aria-hidden="true">
+                <div class="ag-caption-head">
+                  <span class="ag-caption-index measured" dir="ltr">04 / 04</span>
+                  <span class="ag-caption-ver measured" dir="ltr">v1.1.0 · ratatui TUI</span>
+                </div>
+                <h3 class="ag-caption-title" data-ag-cap-title="3">BuildReap · Terminal TUI</h3>
+                <p class="ag-caption-desc" data-ag-cap-desc="3">
+                  Single static-CRT binary uniting egui desktop, ratatui TUI, CLI, and guarded stdio MCP.
+                </p>
+                <button type="button" class="ag-caption-link" data-showcase-goto="1" tabindex="-1">
+                  <span data-ag-cap-cta>Explore in Selected Work</span>
+                  <span data-icon-slot="arrowRight" aria-hidden="true"></span>
+                </button>
+              </div>
             </div>
-            <p class="section-subtitle" data-i18n="projects.subtitle" data-bidi-html>
-              Four Rust tools with release captures, architecture notes, and optional browser checks — scroll or swipe across.
-            </p>
-          </header>
 
-          <div class="rail-toolbar">
             <div
-              class="rail-tabs"
-              id="rail-tabs"
+              class="ag-showcase-dots"
+              id="showcase-dots"
               role="tablist"
-              data-i18n-aria="projects.railTabsLabel"
-              aria-label="Selected work slides"
+              aria-label="Switch featured screenshot"
             >
               <button
                 type="button"
                 role="tab"
-                class="rail-tab is-active"
-                id="rail-tab-0"
+                class="ag-dot is-active"
+                data-ag-dot="0"
                 aria-selected="true"
-                aria-controls="case-aegisfiles"
-                data-rail-target="0"
-                tabindex="0"
+                aria-label="01: AegisFiles"
               >
-                <span class="rail-tab-num measured" dir="ltr">01</span>
-                <bdi dir="ltr">AegisFiles</bdi>
+                <span class="ag-dot-track" aria-hidden="true"><span class="ag-dot-fill"></span></span>
               </button>
               <button
                 type="button"
                 role="tab"
-                class="rail-tab"
-                id="rail-tab-1"
+                class="ag-dot"
+                data-ag-dot="1"
                 aria-selected="false"
-                aria-controls="case-buildreap"
-                data-rail-target="1"
-                tabindex="-1"
+                aria-label="02: AegisFiles Arabic RTL"
               >
-                <span class="rail-tab-num measured" dir="ltr">02</span>
-                <bdi dir="ltr">BuildReap</bdi>
+                <span class="ag-dot-track" aria-hidden="true"><span class="ag-dot-fill"></span></span>
               </button>
               <button
                 type="button"
                 role="tab"
-                class="rail-tab"
-                id="rail-tab-2"
+                class="ag-dot"
+                data-ag-dot="2"
                 aria-selected="false"
-                aria-controls="case-agentscrub"
-                data-rail-target="2"
-                tabindex="-1"
+                aria-label="03: BuildReap Desktop GUI"
               >
-                <span class="rail-tab-num measured" dir="ltr">03</span>
-                <bdi dir="ltr">AgentScrub</bdi>
+                <span class="ag-dot-track" aria-hidden="true"><span class="ag-dot-fill"></span></span>
               </button>
               <button
                 type="button"
                 role="tab"
-                class="rail-tab"
-                id="rail-tab-3"
+                class="ag-dot"
+                data-ag-dot="3"
                 aria-selected="false"
-                aria-controls="case-clipaegis"
-                data-rail-target="3"
-                tabindex="-1"
+                aria-label="04: BuildReap Terminal TUI"
               >
-                <span class="rail-tab-num measured" dir="ltr">04</span>
-                <bdi dir="ltr">ClipAegis</bdi>
+                <span class="ag-dot-track" aria-hidden="true"><span class="ag-dot-fill"></span></span>
               </button>
             </div>
-
-            <div class="rail-nav">
-              <span class="rail-swipe-hint">
-                <span data-i18n="projects.swipeHint">Scroll or swipe</span>
-                <span data-icon-slot="arrowRight" aria-hidden="true"></span>
-              </span>
-              <button
-                type="button"
-                class="rail-arrow"
-                id="rail-prev"
-                data-i18n-aria="projects.railPrev"
-                aria-label="Previous project"
-              ></button>
-              <span class="rail-counter measured" id="rail-counter" dir="ltr">01 / 04</span>
-              <button
-                type="button"
-                class="rail-arrow"
-                id="rail-next"
-                data-i18n-aria="projects.railNext"
-                aria-label="Next project"
-              ></button>
-            </div>
-          </div>
-
-          <div class="rail-progress" id="rail-progress" aria-hidden="true">
-            <span class="rail-progress-fill" id="rail-progress-fill"></span>
-          </div>
-        </div>
-
-        <div
-          class="case-rail"
-          id="case-studies"
-          tabindex="0"
-          role="region"
-          data-i18n-aria="projects.railRegionLabel"
-          aria-label="Selected engineering case studies"
-        >
-          <div class="gallery-track" id="gallery-track">
-            <!-- Static SEO & no-JS fallback (hydrated by main.js) -->
-            <article class="case-study case-slide" id="case-aegisfiles" role="tabpanel" aria-labelledby="rail-tab-0">
-              <h3 class="project-title"><bdi dir="ltr">AegisFiles</bdi></h3>
-              <p class="case-prose">
-                Portable Windows 11 file manager built on MIT-licensed gelenmedya/rustyfiles with Everything IPC search, Arabic RTL, and crash-recovery journals.
-              </p>
-            </article>
-            <article class="case-study case-slide" id="case-buildreap" role="tabpanel" aria-labelledby="rail-tab-1">
-              <h3 class="project-title"><bdi dir="ltr">BuildReap</bdi></h3>
-              <p class="case-prose">
-                Portable Windows Rust binary combining egui GUI, ratatui TUI, CLI, and MCP with 74 verified artifact rules and NTFS hardlink accounting.
-              </p>
-            </article>
-            <article class="case-study case-slide" id="case-agentscrub" role="tabpanel" aria-labelledby="rail-tab-2">
-              <h3 class="project-title"><bdi dir="ltr">AgentScrub</bdi></h3>
-              <p class="case-prose">
-                Cross-platform Rust CLI and optional MCP stdio server that strips ANSI spam, collapses repetitive build output, and redacts credentials.
-              </p>
-            </article>
-            <article class="case-study case-slide" id="case-clipaegis" role="tabpanel" aria-labelledby="rail-tab-3">
-              <h3 class="project-title"><bdi dir="ltr">ClipAegis</bdi></h3>
-              <p class="case-prose">
-                Encrypted Windows clipboard vault with DPAPI + AES-256-GCM, 65-rule in-memory secret firewall, offline OCR, and a redacting MCP server.
-              </p>
-            </article>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Kinetic Editorial Drift Ribbon 1 (Counter-Drifting Scroll Typography) -->
-    <div class="kinetic-ribbon" id="kinetic-ribbon-work" data-nav-tone="light" aria-hidden="true">
-      <div class="kinetic-track kinetic-track--a">
-        <span class="kinetic-phrase" data-i18n="kinetic.ribbonA" data-bidi-html>Local-first · Rust · Windows Internals · Static-CRT</span>
-        <span class="kinetic-dot" aria-hidden="true">·</span>
-        <span class="kinetic-phrase" data-i18n="kinetic.ribbonA" data-bidi-html>Local-first · Rust · Windows Internals · Static-CRT</span>
-        <span class="kinetic-dot" aria-hidden="true">·</span>
-        <span class="kinetic-phrase" data-i18n="kinetic.ribbonA" data-bidi-html>Local-first · Rust · Windows Internals · Static-CRT</span>
-      </div>
-      <div class="kinetic-track kinetic-track--b">
-        <span class="kinetic-phrase" data-i18n="kinetic.ribbonB" data-bidi-html>Offline Verified · Zero Telemetry · Arabic RTL · Open Source</span>
-        <span class="kinetic-dot" aria-hidden="true">·</span>
-        <span class="kinetic-phrase" data-i18n="kinetic.ribbonB" data-bidi-html>Offline Verified · Zero Telemetry · Arabic RTL · Open Source</span>
-        <span class="kinetic-dot" aria-hidden="true">·</span>
-        <span class="kinetic-phrase" data-i18n="kinetic.ribbonB" data-bidi-html>Offline Verified · Zero Telemetry · Arabic RTL · Open Source</span>
-      </div>
-    </div>
-
-    <!-- Band 4: Searchable Project Archive (Luminous White, Sticky 2-Col + Smooth Hairline Accordions) -->
+    <!-- Band 3: Rounded Dark Frosted-Glass Gallery Theater (#projects — Scroll-Scrub + Touch Swipe) -->
     <section
-      class="section section--paper"
+      class="gallery-runway"
+      id="projects"
+      data-nav-tone="light"
+      tabindex="-1"
+      aria-labelledby="projects-heading"
+    >
+      <div class="gallery-sticky-stage" id="gallery-sticky-stage">
+        <div class="gallery-glass-shell" id="gallery-glass-shell" data-surface="obsidian">
+          <div class="container gallery-chrome">
+            <header class="section-header section-header--gallery">
+              <div class="section-heading-group">
+                <span class="section-index measured" dir="ltr">01</span>
+                <h2 class="section-title" id="projects-heading" data-i18n="projects.title" data-scrub-words>Selected Work</h2>
+              </div>
+              <p class="section-subtitle" data-i18n="projects.subtitle" data-bidi-html>
+                Four Rust tools with release captures, architecture notes, and optional browser checks — scroll or swipe across.
+              </p>
+            </header>
+
+            <div class="rail-toolbar">
+              <div
+                class="rail-tabs"
+                id="rail-tabs"
+                role="tablist"
+                data-i18n-aria="projects.railTabsLabel"
+                aria-label="Selected work slides"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  class="rail-tab is-active"
+                  id="rail-tab-0"
+                  aria-selected="true"
+                  aria-controls="case-aegisfiles"
+                  data-rail-target="0"
+                  tabindex="0"
+                >
+                  <span class="rail-tab-num measured" dir="ltr">01</span>
+                  <bdi dir="ltr">AegisFiles</bdi>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="rail-tab"
+                  id="rail-tab-1"
+                  aria-selected="false"
+                  aria-controls="case-buildreap"
+                  data-rail-target="1"
+                  tabindex="-1"
+                >
+                  <span class="rail-tab-num measured" dir="ltr">02</span>
+                  <bdi dir="ltr">BuildReap</bdi>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="rail-tab"
+                  id="rail-tab-2"
+                  aria-selected="false"
+                  aria-controls="case-agentscrub"
+                  data-rail-target="2"
+                  tabindex="-1"
+                >
+                  <span class="rail-tab-num measured" dir="ltr">03</span>
+                  <bdi dir="ltr">AgentScrub</bdi>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="rail-tab"
+                  id="rail-tab-3"
+                  aria-selected="false"
+                  aria-controls="case-clipaegis"
+                  data-rail-target="3"
+                  tabindex="-1"
+                >
+                  <span class="rail-tab-num measured" dir="ltr">04</span>
+                  <bdi dir="ltr">ClipAegis</bdi>
+                </button>
+              </div>
+
+              <div class="rail-nav">
+                <span class="rail-swipe-hint">
+                  <span data-i18n="projects.swipeHint">Scroll or swipe</span>
+                  <span data-icon-slot="arrowRight" aria-hidden="true"></span>
+                </span>
+                <button
+                  type="button"
+                  class="rail-arrow"
+                  id="rail-prev"
+                  data-i18n-aria="projects.railPrev"
+                  aria-label="Previous project"
+                ></button>
+                <span class="rail-counter measured" id="rail-counter" dir="ltr">01 / 04</span>
+                <button
+                  type="button"
+                  class="rail-arrow"
+                  id="rail-next"
+                  data-i18n-aria="projects.railNext"
+                  aria-label="Next project"
+                ></button>
+              </div>
+            </div>
+
+            <div class="rail-progress" id="rail-progress" aria-hidden="true">
+              <span class="rail-progress-fill" id="rail-progress-fill"></span>
+            </div>
+          </div>
+
+          <div
+            class="case-rail"
+            id="case-studies"
+            tabindex="0"
+            role="region"
+            data-i18n-aria="projects.railRegionLabel"
+            aria-label="Selected engineering case studies"
+          >
+            <div class="gallery-track" id="gallery-track">
+              <!-- Static SEO & no-JS fallback (hydrated by main.js) -->
+              <article class="case-study case-slide" id="case-aegisfiles" role="tabpanel" aria-labelledby="rail-tab-0">
+                <h3 class="project-title"><bdi dir="ltr">AegisFiles</bdi></h3>
+                <p class="case-prose">
+                  Portable Windows 11 file manager built on MIT-licensed gelenmedya/rustyfiles with Everything IPC search, Arabic RTL, and crash-recovery journals.
+                </p>
+              </article>
+              <article class="case-study case-slide" id="case-buildreap" role="tabpanel" aria-labelledby="rail-tab-1">
+                <h3 class="project-title"><bdi dir="ltr">BuildReap</bdi></h3>
+                <p class="case-prose">
+                  Portable Windows Rust binary combining egui GUI, ratatui TUI, CLI, and MCP with 74 verified artifact rules and NTFS hardlink accounting.
+                </p>
+              </article>
+              <article class="case-study case-slide" id="case-agentscrub" role="tabpanel" aria-labelledby="rail-tab-2">
+                <h3 class="project-title"><bdi dir="ltr">AgentScrub</bdi></h3>
+                <p class="case-prose">
+                  Cross-platform Rust CLI and optional MCP stdio server that strips ANSI spam, collapses repetitive build output, and redacts credentials.
+                </p>
+              </article>
+              <article class="case-study case-slide" id="case-clipaegis" role="tabpanel" aria-labelledby="rail-tab-3">
+                <h3 class="project-title"><bdi dir="ltr">ClipAegis</bdi></h3>
+                <p class="case-prose">
+                  Encrypted Windows clipboard vault with DPAPI + AES-256-GCM, 65-rule in-memory secret firewall, offline OCR, and a redacting MCP server.
+                </p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 4: Searchable Project Archive (Scroll-Scrubbed Frosted-Glass Card over Sky Atmosphere) -->
+    <section
+      class="section section--sky-scene"
       id="archive"
       data-nav-tone="light"
       tabindex="-1"
       aria-labelledby="archive-heading"
     >
       <div class="container sticky-band-grid">
-        <header class="sticky-band-aside" data-reveal="pop">
+        <header class="sticky-band-aside">
           <div class="section-heading-group">
             <span class="section-index measured" dir="ltr">02</span>
-            <h2 class="section-title" id="archive-heading" data-i18n="projects.archiveTitle">Project Archive</h2>
+            <h2 class="section-title" id="archive-heading" data-i18n="projects.archiveTitle" data-scrub-words>Project Archive</h2>
           </div>
           <p class="section-subtitle" data-i18n="projects.archiveSubtitle" data-bidi-html>
             Six additional Windows security utilities, developer tools, Scoop manifests, and private work.
           </p>
         </header>
 
-        <div class="sticky-band-main">
-          <div class="explorer-toolbar" data-reveal="pop">
+        <div class="sticky-band-main glass-scene-card">
+          <div class="explorer-toolbar">
             <div
               class="filter-bar"
               id="project-filters"
@@ -636,19 +625,19 @@
       </div>
     </section>
 
-    <!-- Band 5: Open Source & Scoop (Airy Sky Surface, Sticky 2-Col) -->
+    <!-- Band 5: Open Source & Scoop (Scroll-Scrubbed Frosted-Glass Card over Sky Atmosphere) -->
     <section
-      class="section section--sand"
+      class="section section--sky-scene"
       id="open-source"
       data-nav-tone="light"
       tabindex="-1"
       aria-labelledby="oss-heading"
     >
       <div class="container sticky-band-grid">
-        <div class="sticky-band-aside" data-reveal="pop">
+        <div class="sticky-band-aside">
           <div class="section-heading-group">
             <span class="section-index measured" dir="ltr">03</span>
-            <h2 class="section-title" id="oss-heading" data-i18n="oss.title">Open Source</h2>
+            <h2 class="section-title" id="oss-heading" data-i18n="oss.title" data-scrub-words>Open Source</h2>
           </div>
           <p class="section-subtitle" data-i18n="oss.subtitle" data-bidi-html>
             Upstream bug fixes shipped in releases, merged directory listings, and open pull requests — linked directly to GitHub.
@@ -671,7 +660,7 @@
           <p class="results-count" id="oss-filter-status">Showing 8 of 8 contributions</p>
         </div>
 
-        <div class="sticky-band-main">
+        <div class="sticky-band-main glass-scene-card">
           <div class="oss-wall" id="oss-wall">
             <div class="oss-group">
               <header class="oss-group-header">
@@ -679,7 +668,7 @@
                 <span class="oss-group-count measured" dir="ltr">3</span>
               </header>
               <div class="oss-list">
-                <article class="oss-entry" data-reveal="deal">
+                <article class="oss-entry" data-scrub-row>
                   <div class="oss-entry-head">
                     <div class="oss-entry-refs">
                       <a class="oss-repo" href="https://github.com/gelenmedya/rustyfiles" target="_blank" rel="noopener noreferrer">gelenmedya/rustyfiles</a>
@@ -694,7 +683,7 @@
             </div>
           </div>
 
-          <aside class="scoop-strip" id="scoop-panel" data-reveal="spring-up" aria-labelledby="scoop-heading">
+          <aside class="scoop-strip" id="scoop-panel" aria-labelledby="scoop-heading">
             <div class="scoop-copy">
               <h3 class="scoop-title" id="scoop-heading" data-i18n="oss.scoopNoteTitle" data-bidi-html>Portable Scoop Distribution</h3>
               <p class="scoop-desc" data-i18n="oss.scoopNoteDesc" data-bidi-html>
@@ -720,49 +709,30 @@
       </div>
     </section>
 
-    <!-- Kinetic Editorial Drift Ribbon 2 (Electric-Sky Accent Ribbon) -->
-    <div class="kinetic-ribbon kinetic-ribbon--accent" id="kinetic-ribbon-closing" data-nav-tone="light" aria-hidden="true">
-      <div class="kinetic-track kinetic-track--a">
-        <span class="kinetic-phrase" data-i18n="kinetic.ribbonC" data-bidi-html>Build · Inspect · Reclaim · Protect · Ship</span>
-        <span class="kinetic-dot" aria-hidden="true">·</span>
-        <span class="kinetic-phrase" data-i18n="kinetic.ribbonC" data-bidi-html>Build · Inspect · Reclaim · Protect · Ship</span>
-        <span class="kinetic-dot" aria-hidden="true">·</span>
-        <span class="kinetic-phrase" data-i18n="kinetic.ribbonC" data-bidi-html>Build · Inspect · Reclaim · Protect · Ship</span>
-      </div>
-      <div class="kinetic-track kinetic-track--b">
-        <span class="kinetic-phrase" data-i18n="kinetic.ribbonD" data-bidi-html>10 Local Tools · 3 Upstream Fixes · Egypt</span>
-        <span class="kinetic-dot" aria-hidden="true">·</span>
-        <span class="kinetic-phrase" data-i18n="kinetic.ribbonD" data-bidi-html>10 Local Tools · 3 Upstream Fixes · Egypt</span>
-        <span class="kinetic-dot" aria-hidden="true">·</span>
-        <span class="kinetic-phrase" data-i18n="kinetic.ribbonD" data-bidi-html>10 Local Tools · 3 Upstream Fixes · Egypt</span>
-      </div>
-    </div>
-
-    <!-- Band 6: Contact & Code (Luminous White, Big Magnetic Hover Contact Rows) -->
+    <!-- Band 6: Contact & Code (Scroll-Scrubbed Frosted-Glass Card + Big Magnetic Rows) -->
     <section
-      class="section section--paper section--contact"
+      class="section section--sky-scene section--contact"
       id="contact"
       data-nav-tone="light"
       tabindex="-1"
       aria-labelledby="contact-heading"
     >
       <div class="container sticky-band-grid">
-        <div class="sticky-band-aside" data-reveal="pop">
+        <div class="sticky-band-aside">
           <div class="section-heading-group">
             <span class="section-index measured" dir="ltr">04</span>
-            <h2 class="section-title" id="contact-heading" data-i18n="contact.title">Contact &amp; Code</h2>
+            <h2 class="section-title" id="contact-heading" data-i18n="contact.title" data-scrub-words>Contact &amp; Code</h2>
           </div>
           <p class="contact-lead" data-i18n="contact.lead" data-bidi-html>
             All public source code, release checksums, and upstream pull requests live on GitHub. Open an issue or reach out to discuss Rust, Windows internals, or Arabic RTL.
           </p>
         </div>
 
-        <div class="sticky-band-main">
+        <div class="sticky-band-main glass-scene-card glass-scene-card--contact">
           <div class="contact-rows">
             <a
               class="contact-row"
-              data-reveal="spring-up"
-              data-reveal-stagger
+              data-scrub-row
               href="https://github.com/byahmadammar"
               target="_blank"
               rel="noopener noreferrer"
@@ -773,8 +743,7 @@
             </a>
             <a
               class="contact-row"
-              data-reveal="spring-up"
-              data-reveal-stagger
+              data-scrub-row
               href="https://github.com/byahmadammar/scoop-bucket"
               target="_blank"
               rel="noopener noreferrer"
@@ -785,8 +754,7 @@
             </a>
             <a
               class="contact-row"
-              data-reveal="spring-up"
-              data-reveal-stagger
+              data-scrub-row
               href="https://x.com/byahmadammar"
               target="_blank"
               rel="noopener noreferrer"
@@ -801,7 +769,10 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" data-nav-tone="light">
+    <div class="container footer-wordmark-wrap">
+      <div class="footer-wordmark" id="footer-wordmark" aria-hidden="true">Ahmed Ammar</div>
+    </div>
     <div class="container footer-meta">
       <div class="footer-brand-cluster">
         <button

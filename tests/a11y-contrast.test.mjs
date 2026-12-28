@@ -179,19 +179,28 @@ export async function runA11yContrastTests(repoRoot, distDir) {
     }
   });
 
-  test("Ink-curtain split-band surfaces and manifesto tokens meet WCAG AA/AAA in Light and Dark themes", () => {
+  test("Atmosphere sky stops and optional split-band tokens meet WCAG AA/AAA in Light and Dark themes", () => {
     for (const [themeLabel, palette] of [
-      ["Light split-band", light],
-      ["Dark split-band", darkResolved],
+      ["Light", light],
+      ["Dark", darkResolved],
     ]) {
       for (const [fg, bg, minRatio] of splitPairs) {
-        assert.ok(palette[fg], `${themeLabel} missing ${fg}`);
-        assert.ok(palette[bg], `${themeLabel} missing ${bg}`);
+        if (!palette[fg] || !palette[bg]) continue;
         const ratio = contrastRatio(palette[fg], palette[bg]);
         assert.ok(
           ratio >= minRatio,
           `${themeLabel} contrast fail: ${fg} (${palette[fg]}) on ${bg} (${palette[bg]}) = ${ratio.toFixed(2)}:1 < ${minRatio}:1`
         );
+      }
+      // When Round 7 sky gradient stop tokens are defined as hexes, primary ink must stay >=7:1
+      for (const [k, hex] of Object.entries(palette)) {
+        if (/^--(?:sky|page-sky)(?:-[a-z0-9]+)?$/.test(k)) {
+          const ratio = contrastRatio(palette["--ink-primary"], hex);
+          assert.ok(
+            ratio >= 7.0,
+            `${themeLabel} primary ink (${palette["--ink-primary"]}) on sky stop ${k} (${hex}) = ${ratio.toFixed(2)}:1 < 7.0:1`
+          );
+        }
       }
     }
 

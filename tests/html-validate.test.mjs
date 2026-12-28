@@ -126,11 +126,11 @@ export async function runHtmlValidationTests(repoRoot, distDir) {
     assert.match(indexHtml, /<nav\b[^>]*class="site-nav"/, "index.html: missing primary nav landmark");
     assert.match(indexHtml, /<dialog\b[^>]*id="project-dialog"/, "index.html: missing project dialog");
     assert.match(indexHtml, /<dialog\b[^>]*id="lightbox-dialog"/, "index.html: missing screenshot lightbox dialog");
-    assert.match(indexHtml, /id="selected-index"/, "index.html: missing masthead selected-work index");
     assert.equal(/id="hero-console"/.test(indexHtml), false, "index.html: decorative hero-console should be removed");
     assert.equal(/id="command-palette"/.test(indexHtml), false, "index.html: decorative command-palette should be removed");
-    assert.match(indexHtml, /<section\b[^>]*class="ink-runway"[^>]*id="positioning"/, "index.html: missing #positioning ink-runway band");
-    assert.match(indexHtml, /id="ink-sticky-stage"/, "index.html: missing #ink-sticky-stage");
+    assert.equal(/id="selected-index"/.test(indexHtml), false, "index.html: removed #selected-index hero sidebar must stay absent");
+    assert.equal(/id="positioning"/.test(indexHtml), false, "index.html: removed #positioning ink-curtain section must stay absent");
+    assert.match(indexHtml, /<section\b[^>]*id="showcase"/, "index.html: missing #showcase pinned 3D product-window section");
     assert.equal(/id="story"/.test(indexHtml), false, "index.html: removed #story Cairo window band must stay absent");
     assert.equal(/cairo-window\.webp/.test(indexHtml), false, "index.html: removed cairo-window.webp must stay absent");
     assert.match(indexHtml, /<section\b[^>]*class="gallery-runway[^"]*"[^>]*id="projects"/, "index.html: missing #projects gallery-runway section");

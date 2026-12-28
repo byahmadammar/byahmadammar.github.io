@@ -57,6 +57,27 @@ export const TRANSLATIONS = {
       ribbonC: "Build · Inspect · Reclaim · Protect · Ship",
       ribbonD: "10 Local Tools · 3 Upstream Fixes · Egypt",
     },
+    showcase: {
+      sectionLabel: "Interactive software showcase",
+      regionLabel: "Featured software preview",
+      progressLabel: "Product preview slides",
+      dotsLabel: "Switch featured screenshot",
+      openProject: "Explore in Selected Work",
+      slideStatus: "Preview {current} of {total}: {name}",
+      windowTitle: "Live release captures",
+      aegisWinTitle: "AegisFiles",
+      aegisWinDesc:
+        "Portable Windows 11 file manager with Everything IPC search and crash-recovery journals.",
+      aegisRtlTitle: "AegisFiles · Arabic RTL",
+      aegisRtlDesc:
+        "Native Arabic right-to-left workspace with smart search normalization and F2 BiDi cleanup.",
+      buildGuiTitle: "BuildReap · Desktop GUI",
+      buildGuiDesc:
+        "NTFS build-artifact and local AI cache reclaimer with hardlink-deduped math across 74 rules.",
+      buildTuiTitle: "BuildReap · Terminal TUI",
+      buildTuiDesc:
+        "Single static-CRT binary uniting egui desktop, ratatui TUI, CLI, and guarded stdio MCP.",
+    },
     split: {
       sectionLabel: "Engineering principles",
       lightKicker: "Approach",
@@ -283,6 +304,27 @@ export const TRANSLATIONS = {
       ribbonB: "تحقق محلي · بدون تتبّع · واجهات عربية RTL · مصدر مفتوح",
       ribbonC: "بناء · فحص · استعادة · حماية · إطلاق",
       ribbonD: "10 أدوات محلية · 3 إصلاحات مدمجة · مصر",
+    },
+    showcase: {
+      sectionLabel: "استعراض تفاعلي للتطبيقات",
+      regionLabel: "استعراض البرامج المختارة",
+      progressLabel: "شرائح معاينة التطبيقات",
+      dotsLabel: "تبديل لقطة البرنامج",
+      openProject: "استكشف في الأعمال المختارة",
+      slideStatus: "معاينة {current} من {total}: {name}",
+      windowTitle: "لقطات فعلية من الإصدارات",
+      aegisWinTitle: "AegisFiles · مدير الملفات",
+      aegisWinDesc:
+        "مدير ملفات محمول لنظام Windows 11 مع بحث Everything IPC وسجلات استرداد ضد الأعطال.",
+      aegisRtlTitle: "AegisFiles · العربية RTL",
+      aegisRtlDesc:
+        "واجهة عربية RTL أصيلة مع بحث عربي ذكي وتنظيف علامات BiDi عند إعادة التسمية.",
+      buildGuiTitle: "BuildReap · واجهة سطح المكتب",
+      buildGuiDesc:
+        "أداة تنظيف مخلفات البناء وكاش النماذج المحلية على NTFS بحساب دقيق للروابط الصلبة عبر 74 قاعدة.",
+      buildTuiTitle: "BuildReap · الواجهة الطرفية",
+      buildTuiDesc:
+        "ملف Static-CRT محمول واحد يجمع واجهة egui وواجهة ratatui الطرفية و CLI وخادم MCP عبر stdio.",
     },
     split: {
       sectionLabel: "المبادئ الهندسية",
