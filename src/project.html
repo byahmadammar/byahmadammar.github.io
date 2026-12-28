@@ -46,14 +46,23 @@
   <!-- Icons & Manifest -->
   <link rel="icon" type="image/svg+xml" href="{{BASE_PATH}}/assets/svg/favicon.svg">
   <link rel="manifest" href="{{BASE_PATH}}/manifest.webmanifest">
+  {{LCP_PRELOAD_HTML}}
 
-  <!-- Fonts -->
+  <!-- Fonts (non-blocking; switched to media="all" by bootstrap.js under strict CSP) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     rel="stylesheet"
+    id="google-fonts-css"
+    media="print"
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
   >
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    >
+  </noscript>
 
   <!-- External Pre-Paint Theme, Language & Motion Bootstrap (Strict CSP compliant) -->
   <script src="{{BASE_PATH}}/scripts/bootstrap.js"></script>
@@ -242,7 +251,7 @@
     >
       <div class="container">
         <div class="section-header">
-          <p class="section-eyebrow" data-i18n="project.page.howItWorksSubtitle">Architecture &amp; core safeguards</p>
+          <p class="section-eyebrow" data-i18n="project.page.howItWorksSubtitle">What the tool does and how it stays safe locally.</p>
           <h2 class="section-title" id="steps-heading" data-scrub-words data-i18n="project.page.howItWorksTitle">
             How it works
           </h2>
@@ -264,9 +273,9 @@
     >
       <div class="container">
         <div class="section-header">
-          <p class="section-eyebrow" id="details-subtitle" data-i18n="project.page.detailsSubtitle">Verified facts, interfaces &amp; security posture</p>
+          <p class="section-eyebrow" id="details-subtitle" data-i18n="project.page.detailsSubtitle">Interfaces, packaging, safety checks, and run commands.</p>
           <h2 class="section-title" id="details-heading" data-scrub-words data-i18n="project.page.detailsTitle">
-            Technical details
+            Details &amp; Setup
           </h2>
         </div>
 
@@ -284,7 +293,7 @@
       aria-labelledby="next-project-heading"
     >
       <div class="container">
-        <h2 class="sr-only" id="next-project-heading" data-i18n="project.page.nextProjectLabel">Next project</h2>
+        <h2 class="sr-only" id="next-project-heading" data-i18n="project.page.nextProjectLabel">Next</h2>
         <a
           class="glass-scene-card project-next-card"
           id="project-next-link"
@@ -325,7 +334,7 @@
           id="footer-rocket"
           href="#top"
           data-i18n-aria="footer.rocketAria"
-          aria-label="Launch back to top"
+          aria-label="Back to top"
         >
           <span class="footer-rocket-icon" aria-hidden="true">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14.5V3.5M4.75 7.75L9 3.5L13.25 7.75"/></svg>
@@ -334,7 +343,7 @@
         </a>
       </div>
       <p class="footer-note" data-i18n="footer.domainNote" data-bidi-html>
-        Static build · EN / العربية
+        Static site · EN / العربية
       </p>
     </div>
   </footer>

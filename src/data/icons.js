@@ -35,11 +35,11 @@ export const UI_ICONS = {
 
   moon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16.2 12.1A6.6 6.6 0 0 1 7.9 3.8A6.6 6.6 0 1 0 16.2 12.1Z"/></svg>`,
 
-  motion: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 13.5C5.6 13.5 6.8 6.5 10 6.5C13.2 6.5 14.4 13.5 17 13.5"/><circle cx="10" cy="4.25" r="1.4" fill="currentColor" stroke="none"/></svg>`,
+  motion: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12C3.8 6 6.2 6 8 11C9.2 14 10.8 14 12 11C13.8 6 16.2 6 18 12"/></svg>`,
 
-  motionFull: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 13.5C5.6 13.5 6.8 6.5 10 6.5C13.2 6.5 14.4 13.5 17 13.5"/><circle cx="10" cy="4.25" r="1.4" fill="currentColor" stroke="none"/></svg>`,
+  motionFull: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12C3.8 6 6.2 6 8 11C9.2 14 10.8 14 12 11C13.8 6 16.2 6 18 12"/></svg>`,
 
-  motionCalm: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5H17"/><path d="M6.5 14H13.5" opacity="0.65"/></svg>`,
+  motionCalm: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 8.5H17.5"/><path d="M5 12.5H15"/></svg>`,
 
   globe: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25"/><path d="M2.75 10H17.25M10 2.75C12.2 5 13 7.4 13 10C13 12.6 12.2 15 10 17.25C7.8 15 7 12.6 7 10C7 7.4 7.8 5 10 2.75Z"/></svg>`,
 

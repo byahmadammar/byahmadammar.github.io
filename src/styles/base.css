@@ -634,6 +634,12 @@ body::before {
     aspect-ratio: 16 / 10;
     max-block-size: 40svh;
   }
+
+  .ag-window-viewport:has(.ag-window-specimen) {
+    aspect-ratio: auto;
+    min-block-size: 380px;
+    max-block-size: 62svh;
+  }
 }
 
 .ag-window-slide {
@@ -673,7 +679,7 @@ body::before {
   justify-content: space-between;
   gap: var(--space-sm);
   padding-block: 10px;
-  padding-inline: 16px;
+  padding-inline: 14px;
   background-color: var(--obsidian-surface);
   border-block-end: var(--rule-hair) solid var(--obsidian-border);
   font-family: var(--font-mono);
@@ -682,10 +688,18 @@ body::before {
   flex-shrink: 0;
 }
 
+.ag-specimen-bar > span:first-child {
+  min-inline-size: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .ag-specimen-badge {
-  color: var(--brand-blue);
+  color: var(--obsidian-accent-hover);
   font-weight: var(--weight-semibold);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .ag-specimen-grid {
@@ -715,6 +729,33 @@ body::before {
   overflow: hidden;
 }
 
+@media (max-width: 719px) {
+  .ag-specimen-bar {
+    padding-block: 7px;
+    padding-inline: 12px;
+    font-size: 0.6875rem;
+  }
+
+  .ag-specimen-pane {
+    padding-block: 8px;
+    padding-inline: 12px;
+  }
+
+  .ag-specimen-pane-head {
+    padding-block-end: 5px;
+    margin-block-end: 5px;
+  }
+
+  .ag-specimen-pre {
+    font-size: 0.65625rem;
+    line-height: 1.42;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+  }
+}
+
 .ag-specimen-pane-head {
   display: flex;
   align-items: center;
@@ -730,11 +771,19 @@ body::before {
   letter-spacing: 0.04em;
 }
 
+[dir="rtl"] .ag-specimen-pane-head {
+  direction: rtl;
+  font-family: var(--font-arabic);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.75rem;
+}
+
 .ag-specimen-pre {
   margin: 0;
   font-family: var(--font-mono);
   font-size: clamp(0.6875rem, 0.35vw + 0.58rem, 0.78125rem);
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--obsidian-ink-primary);
   white-space: pre-wrap;
   word-break: break-word;
@@ -743,7 +792,7 @@ body::before {
 
 .ag-specimen-foot {
   padding-block: 8px;
-  padding-inline: 16px;
+  padding-inline: 14px;
   background-color: var(--obsidian-muted);
   border-block-start: var(--rule-hair) solid var(--obsidian-border);
   font-family: var(--font-mono);
@@ -919,7 +968,7 @@ body::before {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-inline-size: 40px;
+  min-inline-size: var(--hit-target);
   min-block-size: var(--hit-target);
   padding-inline: 4px;
   border-radius: var(--radius-sm);

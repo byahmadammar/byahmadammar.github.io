@@ -293,7 +293,8 @@
   --footer-mark-rot: 0deg;
 
   /* Editorial Typography — Newsreader + IBM Plex Superfamily */
-  --font-display: "Newsreader", "Iowan Old Style", "Bitstream Charter", Georgia, "Times New Roman", serif;
+  --font-display-latin: "Newsreader", "Iowan Old Style", "Bitstream Charter", Georgia, "Times New Roman", serif;
+  --font-display: var(--font-display-latin);
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Liberation Sans", sans-serif;
   --font-arabic: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "DejaVu Sans", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;

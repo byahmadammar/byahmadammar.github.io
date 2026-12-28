@@ -31,6 +31,24 @@
     if (metaTheme) {
       metaTheme.setAttribute("content", theme === "dark" ? "#071633" : "#FFFFFF");
     }
+
+    var activateFonts = function () {
+      var fontLink = document.getElementById("google-fonts-css");
+      if (!fontLink) return;
+      if (fontLink.sheet) {
+        fontLink.media = "all";
+      } else {
+        fontLink.addEventListener(
+          "load",
+          function () {
+            fontLink.media = "all";
+          },
+          { once: true }
+        );
+      }
+    };
+    activateFonts();
+    document.addEventListener("DOMContentLoaded", activateFonts, { once: true });
   } catch (e) {
     // Fallback gracefully to default attributes.
   }

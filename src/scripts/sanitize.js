@@ -34,7 +34,7 @@ export function safeHttpUrl(raw) {
  * inside Arabic RTL text so UAX #9 never inverts leading symbols (@, --, ., +, ~, %)
  * and NEVER consumes trailing sentence punctuation (.,:;!?) into an LTR run.
  */
-const LATIN_WORD = String.raw`[A-Za-z][A-Za-z0-9_]*(?:[./&+-][A-Za-z0-9_]+)*(?:\([A-Za-z0-9_]+\))?\/?`;
+const LATIN_WORD = String.raw`[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F0-9_]*(?:[./&+-][A-Za-z\u00C0-\u024F0-9_]+)*(?:\([A-Za-z0-9_]+\))?\/?`;
 const CONTINUATION_ATOM = String.raw`(?:${LATIN_WORD}|\d+(?:\.\d+)*)`;
 
 const BIDI_TECH_TOKEN_RE = new RegExp(

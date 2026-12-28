@@ -1040,8 +1040,8 @@ html.has-motion:not(.is-reduced-motion) .masthead.is-hero-animated .hero-word {
     transform: translate3d(0, var(--glyph-y), 0) rotate(var(--glyph-rot));
   }
   50% {
-    transform: translate3d(0, calc(var(--glyph-y) - 6px), 0)
-      rotate(calc(var(--glyph-rot) + 1deg));
+    transform: translate3d(0, calc(var(--glyph-y) - 4px), 0)
+      rotate(var(--glyph-rot));
   }
 }
 
@@ -1096,7 +1096,7 @@ html.has-motion:not(.is-reduced-motion) .masthead.is-hero-animated .hero-word {
 }
 
 html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .footer-wordmark.is-levitating .wordmark-glyph {
-  animation: wordmarkBob 3.2s var(--ease-ambient) var(--glyph-bob-delay) infinite;
+  animation: wordmarkBob 3.6s var(--ease-ambient) var(--glyph-bob-delay) infinite;
 }
 
 .footer-meta {
@@ -1145,14 +1145,28 @@ html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .footer-wordmark.i
 }
 
 /* ==========================================================================
-   9. 404 Error Page
+   9. 404 Error Page (Flex Column Fit — Zero Footer Clip at 390x844 & 1440x900)
    ========================================================================== */
+body:has(.error-page) {
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+body:has(.error-page) .site-footer {
+  padding-block: var(--space-md);
+}
+
+body:has(.error-page) .footer-meta {
+  padding-block-start: var(--space-sm);
+}
+
 .error-page {
+  flex: 1 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-block-size: calc(100dvh - var(--header-height) - 96px);
-  padding-block: var(--space-2xl);
+  padding-block: var(--space-lg);
   padding-inline: var(--container-pad);
 }
 
@@ -1232,24 +1246,6 @@ html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .footer-wordmark.i
 
 [data-scrub-row]:focus-within {
   opacity: 1;
-}
-
-/* Mobile Touch-Swipe Active Slide Spring Pop */
-@media (max-width: 959px) {
-  html.has-motion:not([data-motion="calm"]) .case-slide {
-    transform: scale(0.975);
-    opacity: 0.86;
-    transition:
-      transform 420ms var(--ease-spring),
-      opacity 280ms var(--ease-reveal),
-      border-color var(--dur-short) var(--ease-out),
-      background-color var(--dur-short) var(--ease-out);
-  }
-
-  html.has-motion:not([data-motion="calm"]) .case-slide.is-active-slide {
-    transform: scale(1);
-    opacity: 1;
-  }
 }
 
 /* OS prefers-reduced-motion: ONLY stop autoplay/idle loops (scroll-linked choreography stays FULL!) */
@@ -1374,8 +1370,7 @@ html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .footer-wordmark.i
 }
 
 .project-meta-chip {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
   padding-block: 5px;
   padding-inline: 12px;
   border-radius: 999px;
@@ -1390,7 +1385,7 @@ html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .footer-wordmark.i
 .project-install-bar,
 .project-install-wrap {
   inline-size: 100%;
-  max-inline-size: 40rem;
+  max-inline-size: min(50rem, 92vw);
   margin-inline: auto;
   margin-block-start: var(--space-2xs);
 }
@@ -1418,51 +1413,6 @@ html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .footer-wordmark.i
   gap: var(--space-xs);
   max-inline-size: 48rem;
   margin-block-end: clamp(24px, 3.2vw, 40px);
-}
-
-/* Specimen slides inside #showcase for CLI / Vault projects (AgentScrub & ClipAegis) */
-.ag-window-specimen {
-  inline-size: 100%;
-  block-size: 100%;
-  min-block-size: clamp(240px, 34vw, 440px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding: clamp(16px, 2.4vw, 28px);
-  background-color: var(--obsidian-canvas);
-  color: var(--obsidian-ink-primary);
-  text-align: start;
-  overflow: hidden;
-}
-
-.ag-window-specimen-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-xs);
-  padding-block-end: var(--space-xs);
-  border-block-end: var(--rule-hair) solid var(--obsidian-border);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--obsidian-ink-secondary);
-}
-
-.ag-window-specimen-badge {
-  color: var(--obsidian-signal);
-}
-
-.ag-window-specimen-pre {
-  margin: 0;
-  flex: 1 1 auto;
-  font-family: var(--font-mono);
-  font-size: clamp(0.72rem, 0.25vw + 0.68rem, 0.84rem);
-  line-height: 1.56;
-  color: var(--obsidian-ink-primary);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  overflow-y: auto;
 }
 
 /* Section 3: Numbered "How It Works" Scrubbed Glass Step Cards */
@@ -1522,18 +1472,20 @@ html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .footer-wordmark.i
   margin: 0;
 }
 
-/* Section 4: Details Grid, Architecture Summary, MCP Tools & Upstream Credits */
+/* Section 4: Details Grid, Architecture Summary, MCP Tools & Upstream Credits (Flat Hairline Ledger) */
 .project-details-card {
   display: flex;
   flex-direction: column;
-  gap: clamp(20px, 2.8vw, 32px);
+  gap: clamp(20px, 2.6vw, 28px);
 }
 
 .project-facts-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-sm);
+  gap: var(--space-md) var(--space-lg);
   margin: 0;
+  padding-block-end: var(--space-lg);
+  border-block-end: var(--rule-hair) solid var(--border);
 }
 
 @media (min-width: 640px) {
@@ -1552,10 +1504,10 @@ html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .footer-wordmark.i
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 16px 18px;
-  border-radius: var(--glass-radius-sm);
-  background-color: var(--glass-bg-subtle);
-  border: var(--rule-hair) solid var(--glass-border-outer);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
 }
 
 .project-fact-label {
@@ -1589,8 +1541,8 @@ html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .footer-wordmark.i
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  padding-inline-start: var(--space-md);
-  border-inline-start: 2px solid var(--accent);
+  padding: 0;
+  border: 0;
 }
 
 .project-detail-subhead {
@@ -1611,30 +1563,19 @@ html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .footer-wordmark.i
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  padding: 18px 20px;
-  border-radius: var(--glass-radius-sm);
-  background-color: var(--glass-bg-subtle);
-  border: var(--rule-hair) solid var(--glass-border-outer);
-}
-
-.project-mcp-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
   padding: 0;
-  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
 }
 
-.project-mcp-item {
+.project-mcp-inline {
+  margin: 0;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+  line-height: 1.7;
   color: var(--ink-primary);
-  background-color: var(--glass-bg-strong);
-  border: var(--rule-hair) solid var(--glass-border-outer);
-  border-radius: var(--radius-sm);
-  padding-block: 4px;
-  padding-inline: 10px;
+  overflow-wrap: anywhere;
 }
 
 .project-credits-box {
@@ -1642,11 +1583,13 @@ html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .footer-wordmark.i
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm) var(--space-md);
-  padding: 16px 20px;
-  border-radius: var(--glass-radius-sm);
-  background-color: var(--glass-bg-subtle);
-  border: var(--rule-hair) solid var(--glass-border-outer);
+  gap: var(--space-xs) var(--space-md);
+  padding-block-start: var(--space-md);
+  padding-inline: 0;
+  border: 0;
+  border-block-start: var(--rule-hair) solid var(--border);
+  border-radius: 0;
+  background-color: transparent;
 }
 
 .project-credits-copy {
@@ -1657,6 +1600,9 @@ html.has-motion:not([data-motion="calm"]):not(.is-os-reduced) .footer-wordmark.i
 }
 
 .project-credits-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--hit-target);
   color: var(--accent);
   font-family: var(--font-mono);
   font-size: var(--text-sm);

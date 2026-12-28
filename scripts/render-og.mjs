@@ -52,7 +52,7 @@ function formatArabicSvgTspans(text) {
     if (match.index > last) {
       out += escapeXml(text.slice(last, match.index));
     }
-    out += `<tspan direction="ltr" unicode-bidi="isolate">${escapeXml(match[0])}</tspan>`;
+    out += `\u2066${escapeXml(match[0])}\u2069`;
     last = match.index + match[0].length;
   }
   if (last < text.length) {
@@ -174,36 +174,40 @@ function buildHomeOgCardSvg(config) {
   <!-- Core Disciplines -->
   <text x="96" y="338" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="23" font-weight="400" fill="#C3D4ED">Rust · Windows Internals · Local-First Security · Arabic RTL</text>
 
-  <!-- Featured Software Ledger Chips -->
+  <!-- Featured Software Ledger Chips (4 Selected Work first, all public repos) -->
   <g font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500">
-    <!-- Row 1 -->
+    <!-- Row 1: 4 Selected Work projects -->
     <rect x="96" y="378" width="122" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="108" y="391" width="6" height="6" fill="#4CD4E8"/>
+    <rect x="108" y="391" width="6" height="6" fill="#0096FD"/>
     <text x="122" y="399" fill="#F4F8FF">AegisFiles</text>
 
     <rect x="230" y="378" width="114" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="242" y="391" width="6" height="6" fill="#0096FD"/>
+    <rect x="242" y="391" width="6" height="6" fill="#4CD4E8"/>
     <text x="256" y="399" fill="#F4F8FF">BuildReap</text>
 
-    <rect x="356" y="378" width="114" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="368" y="391" width="6" height="6" fill="#4AD696"/>
-    <text x="382" y="399" fill="#F4F8FF">ClipAegis</text>
+    <rect x="356" y="378" width="124" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="368" y="391" width="6" height="6" fill="#0096FD"/>
+    <text x="382" y="399" fill="#F4F8FF">AgentScrub</text>
 
-    <rect x="482" y="378" width="142" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="494" y="391" width="6" height="6" fill="#0096FD"/>
-    <text x="508" y="399" fill="#F4F8FF">PersistWatch</text>
+    <rect x="492" y="378" width="116" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="504" y="391" width="6" height="6" fill="#4CD4E8"/>
+    <text x="518" y="399" fill="#F4F8FF">ClipAegis</text>
 
-    <!-- Row 2 -->
-    <rect x="96" y="422" width="122" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="108" y="435" width="6" height="6" fill="#4CD4E8"/>
-    <text x="122" y="443" fill="#C3D4ED">AgentScrub</text>
+    <!-- Row 2: Public Rust tools + bilingual tag -->
+    <rect x="96" y="422" width="140" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="108" y="435" width="6" height="6" fill="#90A9CE"/>
+    <text x="122" y="443" fill="#C3D4ED">PersistWatch</text>
 
-    <rect x="230" y="422" width="194" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="242" y="435" width="6" height="6" fill="#90A9CE"/>
-    <text x="256" y="443" fill="#C3D4ED">XPS Command Center</text>
+    <rect x="248" y="422" width="116" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="260" y="435" width="6" height="6" fill="#90A9CE"/>
+    <text x="274" y="443" fill="#C3D4ED">NetLedger</text>
 
-    <rect x="436" y="422" width="188" height="32" rx="3" fill="#082247" stroke="#12529C" stroke-width="1"/>
-    <text x="530" y="443" text-anchor="middle" fill="#4DB8FF">BILINGUAL · EN / AR</text>
+    <rect x="376" y="422" width="132" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="388" y="435" width="6" height="6" fill="#90A9CE"/>
+    <text x="402" y="443" fill="#C3D4ED">InstallDiff</text>
+
+    <rect x="520" y="422" width="186" height="32" rx="3" fill="#082247" stroke="#12529C" stroke-width="1"/>
+    <text x="613" y="443" text-anchor="middle" fill="#4DB8FF">BILINGUAL · EN / AR</text>
   </g>
 
   <!-- Vertical Architectural Column Rule -->
@@ -215,7 +219,7 @@ function buildHomeOgCardSvg(config) {
     <path d="M0 10V0H10M276 0H286V10M0 352V362H10M276 362H286V352" stroke="#365A94" stroke-width="1.4" stroke-linecap="square"/>
 
     <!-- Plate Header Index -->
-    <text x="18" y="26" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.4" fill="#90A9CE">CRAFT ARCHITECTURE</text>
+    <text x="18" y="26" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.4" fill="#90A9CE">SYSTEM LAYERS</text>
     <text x="268" y="26" text-anchor="end" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" fill="#0096FD">01–04</text>
     <line x1="0" y1="38" x2="286" y2="38" stroke="#172D56" stroke-width="1"/>
 
@@ -235,7 +239,6 @@ function buildHomeOgCardSvg(config) {
     <!-- Layer 02: Memory-Safe Rust (Electric Blue Focus) -->
     <text x="22" y="160" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#0096FD">02</text>
     <rect x="46" y="130" width="194" height="52" fill="#082247" stroke="#12529C" stroke-width="1"/>
-    <rect x="46" y="130" width="3" height="52" fill="#0096FD"/>
     <path d="M64 146H96V161L91 166H59V151Z" fill="#0A1936" stroke="#FFFFFF" stroke-width="1.5"/>
     <rect x="66" y="153.5" width="5" height="5" fill="#0096FD"/>
     <line x1="96" y1="156" x2="128" y2="156" stroke="#0096FD" stroke-width="1.6"/>
@@ -250,7 +253,6 @@ function buildHomeOgCardSvg(config) {
     <!-- Layer 03: Defensive Security -->
     <text x="22" y="232" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#4CD4E8">03</text>
     <rect x="46" y="202" width="194" height="52" fill="#0A1936" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="46" y="202" width="3" height="52" fill="#4CD4E8"/>
     <line x1="60" y1="228" x2="94" y2="228" stroke="#90A9CE" stroke-width="1.4" stroke-dasharray="4 3"/>
     <path d="M98 228L108 217H132L142 228L132 239H108Z" stroke="#F4F8FF" stroke-width="1.5"/>
     <path d="M120 221L127 228L120 235L113 228Z" stroke="#4CD4E8" stroke-width="1.4"/>
@@ -267,7 +269,7 @@ function buildHomeOgCardSvg(config) {
     <circle cx="79" cy="301" r="2" fill="#F4F8FF"/>
     <rect x="108" y="287" width="60" height="26" stroke="#F4F8FF" stroke-width="1.4"/>
     <path d="M126 287V313M126 300H168" stroke="#365A94" stroke-width="1.2"/>
-    <rect x="113" y="292" width="8" height="4" fill="#4AD696"/>
+    <rect x="113" y="292" width="8" height="4" fill="#0096FD"/>
     <path d="M133 293.5H160M133 306.5H151" stroke="#F4F8FF" stroke-width="1.3" stroke-linecap="square"/>
     <path d="M180 293H224M180 301H224M180 309H224" stroke="#365A94" stroke-width="1.4"/>
     <rect x="192" y="290" width="5" height="5" fill="#F4F8FF"/>
@@ -314,9 +316,9 @@ function buildProjectOgCardSvg(config, project) {
   const badgeText = `${project.status?.en || project.license || "MIT"} · ${project.license || "MIT"}`
     .replace(/^MIT · MIT$/, "MIT · RUST");
 
-  // Layout grounded tag chips dynamically without overflow
+  // Layout grounded tag chips dynamically without overflow (brand navy/blue/cyan palette only)
   const tagChips = (project.tags || []).slice(0, 4);
-  const chipDots = ["#0096FD", "#4CD4E8", "#4AD696", "#90A9CE"];
+  const chipDots = ["#0096FD", "#4CD4E8", "#0096FD", "#90A9CE"];
   let chipX = 96;
   const chipSvg = tagChips
     .map((tag, idx) => {
@@ -389,9 +391,8 @@ function buildProjectOgCardSvg(config, project) {
   <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">${escapeXml(enLines[0] || "")}</text>
   ${enLines[1] ? `<text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">${escapeXml(enLines[1])}</text>` : ""}
 
-  <!-- Arabic RTL Pitch Plate (Connected HarfBuzz Shaping + Isolated Latin Tokens) -->
+  <!-- Arabic RTL Pitch Plate (Connected HarfBuzz Shaping + Unicode LRI/PDI Isolation, Clean Uniform Border) -->
   <rect x="96" y="340" width="662" height="58" rx="6" fill="#082247" stroke="#155CB0" stroke-width="1"/>
-  <rect x="754" y="340" width="4" height="58" rx="1" fill="#0096FD"/>
   <text x="736" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="${arFontSize}" font-weight="500" fill="#F4F8FF">${arFormatted}</text>
 
   <!-- Grounded Tag Chips -->

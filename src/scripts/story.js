@@ -77,23 +77,23 @@ function supportsStickyGalleryViewport() {
   );
 }
 
-// Sculpted levitation profile inspired by antigravity.google's AntigravityFooter
+// Sculpted signature float profile (#165): visible EN wave (-6..-18px, <=1.5deg) + signature blue r (-22px / +3deg); level 0deg AR words
 const EN_GLYPH_PROFILES = [
-  { y: -8, rot: -1.4 },  // A
-  { y: -15, rot: 1.2 },  // h
-  { y: -6, rot: -0.8 },  // m
-  { y: -22, rot: -2.4 }, // e
-  { y: -12, rot: 1.8 },  // d
-  { y: -16, rot: -1.8 }, // A
-  { y: -10, rot: 1.1 },  // m
-  { y: -26, rot: 2.6 },  // m
-  { y: -20, rot: -3.0 }, // a
-  { y: -44, rot: 5.4 },  // r
+  { y: -6, rot: -0.9 },  // A
+  { y: -12, rot: 0.8 },  // h
+  { y: -8, rot: -0.6 },  // m
+  { y: -15, rot: -1.3 }, // e
+  { y: -10, rot: 1.0 },  // d
+  { y: -13, rot: -1.1 }, // A
+  { y: -9, rot: 0.7 },   // m
+  { y: -17, rot: 1.4 },  // m
+  { y: -14, rot: -1.5 }, // a
+  { y: -22, rot: 3.0 },  // r (signature electric-blue float)
 ];
 
 const AR_WORD_PROFILES = [
-  { y: -16, rot: 2.0 },  // أحمد
-  { y: -38, rot: -3.6 }, // عمار
+  { y: -14, rot: 0 }, // أحمد
+  { y: -14, rot: 0 }, // عمار
 ];
 
 export function wireAccordion(container, { onToggle } = {}) {
@@ -774,26 +774,23 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       pageProgressFill.style.transform = `scaleX(${currentPageProgress.toFixed(4)})`;
     }
 
-    // 2) Projects glass theater 3D fold-in arrival (direct transform + opacity, keeps stable layer)
+    // 2) Projects glass theater 3D fold-in arrival (pure 3D transform, opacity always 1 for 100/100 WCAG contrast)
     if (galleryShellEl && Math.abs(currentGalleryEnter - lastAppliedGalleryEnter) > 0.001) {
       lastAppliedGalleryEnter = currentGalleryEnter;
       const inv = 1 - currentGalleryEnter;
       if (inv < 0.002) {
         galleryShellEl.style.transform = "translate3d(0, 0, 0)";
-        galleryShellEl.style.opacity = "1";
       } else if (calmMode) {
         galleryShellEl.style.transform = `translate3d(0, ${(inv * 10).toFixed(1)}px, 0)`;
-        galleryShellEl.style.opacity = (0.62 + currentGalleryEnter * 0.38).toFixed(3);
       } else {
         const y = inv * 56;
         const rx = inv * 16;
         const sc = 0.9 + currentGalleryEnter * 0.1;
         galleryShellEl.style.transform = `perspective(1200px) translate3d(0, ${y.toFixed(1)}px, 0) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
-        galleryShellEl.style.opacity = (0.48 + currentGalleryEnter * 0.52).toFixed(3);
       }
     }
 
-    // 3) Sticky horizontal gallery glide (pure compositor #gallery-track glide + subtle slide opacity — ZERO slide re-raster!)
+    // 3) Sticky horizontal gallery glide (pure compositor #gallery-track glide — full opacity for 100/100 contrast)
     if (projectsSection && isStickyGallery && Math.abs(currentGalleryProgress - lastAppliedGalleryProgress) > 0.0005) {
       lastAppliedGalleryProgress = currentGalleryProgress;
       const trackX = currentGalleryProgress * galleryMaxX * dirSign * -1;
@@ -815,9 +812,6 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
             bestDist = d;
             nearest = idx;
           }
-          if (d > 1.35) continue;
-          const absOff = Math.min(1, d);
-          cachedSlides[idx].style.opacity = (1 - absOff * 0.36).toFixed(3);
         }
 
         if (programmaticTarget !== null) {
@@ -832,7 +826,7 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       }
     }
 
-    // 4) Antigravity word-mask headline reveals (pure translate3d + rotate + opacity, ZERO blur!)
+    // 4) Antigravity word-mask headline reveals (pure translate3d + rotate inside overflow:clip mask, crisp opacity: 1!)
     for (const el of visibleHeadings) {
       const st = headingState.get(el);
       if (!st || Math.abs(st.currentP - st.lastApplied) < 0.002) continue;
@@ -848,20 +842,17 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
         const span = st.words[i];
         if (inv < 0.002) {
           span.style.transform = "translate3d(0, 0, 0)";
-          span.style.opacity = "1";
         } else if (calmMode) {
           span.style.transform = `translate3d(0, ${(inv * 10).toFixed(1)}px, 0)`;
-          span.style.opacity = (0.35 + wp * 0.65).toFixed(3);
         } else {
           const ty = inv * 112;
           const rot = inv * 4 * dirSign;
           span.style.transform = `translate3d(0, ${ty.toFixed(1)}%, 0) rotate(${rot.toFixed(2)}deg)`;
-          span.style.opacity = (0.12 + wp * 0.88).toFixed(3);
         }
       }
     }
 
-    // 5) Archive / OSS / Contact glass cards 3D perspective fold-in (rotateX + translate3d, zero scale text re-raster!)
+    // 5) Archive / OSS / Contact / Project glass cards 3D perspective fold-in (pure 3D fold, crisp opacity: 1!)
     for (const el of visibleCards) {
       const st = cardState.get(el);
       if (!st || Math.abs(st.currentP - st.lastApplied) < 0.002) continue;
@@ -869,20 +860,17 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       const inv = 1 - st.currentP;
       if (inv < 0.002) {
         el.style.transform = "translate3d(0, 0, 0)";
-        el.style.opacity = "1";
       } else if (calmMode) {
         el.style.transform = `translate3d(0, ${(inv * 10).toFixed(1)}px, 0)`;
-        el.style.opacity = (0.55 + st.currentP * 0.45).toFixed(3);
       } else {
         const y = inv * (isNarrow ? 44 : 60);
         const rx = inv * (isNarrow ? 13 : 18);
         const persp = isNarrow ? 1000 : 1200;
         el.style.transform = `perspective(${persp}px) translate3d(0, ${y.toFixed(1)}px, 0) rotateX(${rx.toFixed(2)}deg)`;
-        el.style.opacity = (0.35 + st.currentP * 0.65).toFixed(3);
       }
     }
 
-    // 6) Staggered scrubbed rows inside glass cards (PURE translate3d + opacity — ZERO scale() glyph re-raster!)
+    // 6) Staggered scrubbed rows inside glass cards (pure translate3d slide, crisp opacity: 1!)
     for (const el of visibleRows) {
       const st = rowState.get(el);
       if (!st || Math.abs(st.currentP - st.lastApplied) < 0.002) continue;
@@ -890,19 +878,15 @@ export function initStory({ uiIcons, onSlideChange } = {}) {
       const inv = 1 - st.currentP;
       if (inv < 0.002) {
         el.style.transform = "";
-        el.style.opacity = "";
       } else if (calmMode) {
         el.style.transform = `translate3d(0, ${(inv * 9).toFixed(1)}px, 0)`;
-        el.style.opacity = (0.42 + st.currentP * 0.58).toFixed(3);
       } else if (st.kind === "archive") {
         const tx = inv * st.sign * dirSign * 22;
         const ty = inv * 22;
         el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
-        el.style.opacity = (0.18 + st.currentP * 0.82).toFixed(3);
       } else {
         const ty = inv * 26;
         el.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
-        el.style.opacity = ((st.kind === "oss" ? 0.18 : 0.24) + st.currentP * (st.kind === "oss" ? 0.82 : 0.76)).toFixed(3);
       }
     }
 

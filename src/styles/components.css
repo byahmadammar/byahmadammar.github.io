@@ -457,8 +457,8 @@
   font-size: var(--text-sm);
   color: var(--ink-secondary);
   line-height: var(--leading-body);
-  padding-inline-start: var(--space-md);
-  border-inline-start: 2px solid var(--border-strong);
+  padding-block-start: var(--space-xs);
+  border-block-start: var(--rule-hair) solid var(--border);
 }
 
 .case-credit {
@@ -468,8 +468,12 @@
 }
 
 .case-credit a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--hit-target);
   color: var(--signal);
   text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .case-credit a:hover {
@@ -735,7 +739,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-block-size: 36px;
+  min-block-size: var(--hit-target);
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
   color: var(--ink-primary);
@@ -923,7 +927,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-block-size: 40px;
+  min-block-size: var(--hit-target);
   padding-inline: var(--space-md);
   border-radius: var(--radius-sm);
   border: var(--rule-hair) solid var(--border-strong);
@@ -2159,34 +2163,11 @@ a.contact-row::before {
   );
 }
 
-/* Razor-Thin Electric-Blue Start-Edge Indicator on Archive & OSS Rows */
-.accordion-row::after,
-.oss-entry::before {
-  content: "";
-  position: absolute;
-  inset-block: var(--space-xs);
-  inset-inline-start: 0;
-  inline-size: 2px;
-  z-index: 2;
-  background-color: var(--accent);
-  pointer-events: none;
-  opacity: 0;
-  transform: scaleY(0.25);
-  transform-origin: 50% 50%;
-  transition:
-    opacity var(--dur-short) var(--ease-out),
-    transform var(--dur-short) var(--ease-out);
-}
-
 .oss-entry {
   position: relative;
-  padding-inline-start: var(--space-xs);
-  transition: border-color var(--dur-micro) var(--ease-out);
-}
-
-.accordion-row:has(.accordion-panel.is-open)::after {
-  opacity: 1;
-  transform: scaleY(1);
+  transition:
+    border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out);
 }
 
 /* Gallery Screenshot Hover Scale, Restrained 3D Tilt (<= 3deg) & Specular Glint */
@@ -2403,27 +2384,26 @@ a.contact-row:active {
   scale: 0.988;
 }
 
-/* Open Source Dealt-Card Elevation & Localized Spotlight */
+/* Open Source Flat Hairline Ledger Rows Inside Outer Glass Card */
 .oss-list {
-  gap: var(--space-xs);
+  gap: 0;
 }
 
 .oss-entry {
-  padding-block: 14px;
-  padding-inline: var(--space-md);
-  border: var(--rule-hair) solid var(--glass-border-outer);
-  border-radius: var(--glass-radius-sm);
-  background-color: var(--glass-bg-subtle);
+  padding-block: 16px;
+  padding-inline: var(--space-xs);
+  border: 0;
+  border-block-end: var(--rule-hair) solid var(--border);
+  border-radius: 0;
+  background-color: transparent;
   overflow: clip;
   transition:
     border-color var(--dur-short) var(--ease-out),
-    box-shadow var(--dur-short) var(--ease-out),
-    background-color var(--dur-short) var(--ease-out),
-    transform 320ms var(--ease-spring);
+    background-color var(--dur-short) var(--ease-out);
 }
 
 .oss-entry:last-child {
-  border-block-end: var(--rule-hair) solid var(--glass-border-outer);
+  border-block-end: 0;
 }
 
 .oss-entry > * {
@@ -2442,7 +2422,7 @@ a.contact-row:active {
   background: radial-gradient(
     320px circle at var(--mx) var(--my),
     var(--spotlight-glow) 0%,
-    color-mix(in srgb, var(--spotlight-glow) 34%, transparent) 46%,
+    color-mix(in srgb, var(--spotlight-glow) 28%, transparent) 46%,
     transparent 74%
   );
   transition: opacity 260ms var(--ease-out);
@@ -2451,10 +2431,7 @@ a.contact-row:active {
 @media (hover: hover) and (pointer: fine) {
   .oss-entry:hover,
   html.has-motion:not(.is-reduced-motion) .oss-entry[data-scrub-row]:hover {
-    background-color: var(--glass-bg-strong);
-    border-color: var(--spotlight-border);
-    box-shadow: var(--agy-shadow-ambient);
-    transform: translate3d(0, -3px, 0) scale(1.006);
+    background-color: var(--glass-bg-subtle);
   }
 
   .oss-entry:hover::after {
@@ -2462,25 +2439,29 @@ a.contact-row:active {
   }
 }
 
-/* Contact Rows: Big Expressive Magnetic Hover Moment Inside Glass Card */
+/* Contact Rows: Clean Hairline Ledger Rows with Magnetic Hover Inside Glass Card */
 .contact-rows {
-  padding-block-start: var(--space-2xs);
-  gap: var(--space-xs);
+  padding-block-start: 0;
+  gap: 0;
   border-block-start: 0;
 }
 
 a.contact-row {
   padding-block: clamp(16px, 2vw, 22px);
-  padding-inline: var(--space-md);
-  border: var(--rule-hair) solid var(--glass-border-outer);
-  border-radius: var(--glass-radius-sm);
-  background-color: var(--glass-bg-subtle);
+  padding-inline: var(--space-xs);
+  border: 0;
+  border-block-end: var(--rule-hair) solid var(--border);
+  border-radius: 0;
+  background-color: transparent;
   transition:
     border-color var(--dur-short) var(--ease-out),
     background-color var(--dur-short) var(--ease-out),
-    box-shadow var(--dur-short) var(--ease-out),
     transform 420ms var(--ease-spring),
     scale 120ms var(--ease-out);
+}
+
+a.contact-row:last-child {
+  border-block-end: 0;
 }
 
 .contact-row-label {
@@ -2507,17 +2488,14 @@ a.contact-row {
   a.contact-row:hover,
   html.has-motion:not(.is-reduced-motion) a.contact-row[data-scrub-row]:hover,
   html.has-motion:not(.is-reduced-motion) a.contact-row.is-magnetic-active {
-    background-color: var(--glass-bg-strong);
-    border-color: var(--accent);
-    box-shadow: var(--glass-shadow-hover);
-    transform: translate3d(var(--mag-x), var(--mag-y), 0) scale(1.012);
+    background-color: var(--glass-bg-subtle);
+    transform: translate3d(var(--mag-x), var(--mag-y), 0);
   }
 
   a.contact-row.is-magnetic-active {
     transition:
       border-color var(--dur-short) var(--ease-out),
       background-color var(--dur-short) var(--ease-out),
-      box-shadow var(--dur-short) var(--ease-out),
       scale 120ms var(--ease-out);
   }
 

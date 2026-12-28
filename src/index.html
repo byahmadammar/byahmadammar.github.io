@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ahmed Ammar (@byahmadammar) — Rust, Windows Internals &amp; Local-First Tools</title>
+  <title>Ahmed Ammar (@byahmadammar) | Rust &amp; Windows Tools</title>
   <meta
     name="description"
-    content="Portfolio of Ahmed Ammar (byahmadammar), a high school student in Egypt building local-first Rust tools for Windows internals, security, developer workflows, and Arabic RTL."
+    content="Ahmed Ammar (@byahmadammar), high-school student in Egypt building local-first Rust tools for Windows, security, and Arabic RTL."
   >
   <meta name="author" content="Ahmed Ammar (@byahmadammar)">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -27,41 +27,50 @@
   <!-- OpenGraph Metadata -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ahmed Ammar">
-  <meta property="og:title" content="Ahmed Ammar (@byahmadammar) — Rust, Windows Internals &amp; Local-First Tools">
+  <meta property="og:title" content="Ahmed Ammar (@byahmadammar) | Rust &amp; Windows Tools">
   <meta
     property="og:description"
-    content="Portfolio of Ahmed Ammar (byahmadammar), a high school student in Egypt building local-first Rust tools for Windows internals, security, developer workflows, and Arabic RTL."
+    content="Ahmed Ammar (@byahmadammar), high-school student in Egypt building local-first Rust tools for Windows, security, and Arabic RTL."
   >
   <meta property="og:url" content="{{CANONICAL_URL}}">
   <meta property="og:image" content="{{OG_IMAGE_URL}}">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ahmed Ammar (@byahmadammar): Rust, Windows Internals, Local-First Software, and Arabic RTL">
+  <meta property="og:image:alt" content="Ahmed Ammar (@byahmadammar): local-first Rust tools for Windows, security, and Arabic RTL">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ar_EG">
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@byahmadammar">
-  <meta name="twitter:title" content="Ahmed Ammar (@byahmadammar) — Rust, Windows Internals &amp; Local-First Tools">
+  <meta name="twitter:title" content="Ahmed Ammar (@byahmadammar) | Rust &amp; Windows Tools">
   <meta
     name="twitter:description"
-    content="Portfolio of Ahmed Ammar (byahmadammar), a high school student in Egypt building local-first Rust tools for Windows internals, security, developer workflows, and Arabic RTL."
+    content="Ahmed Ammar (@byahmadammar), high-school student in Egypt building local-first Rust tools for Windows, security, and Arabic RTL."
   >
   <meta name="twitter:image" content="{{OG_IMAGE_URL}}">
 
-  <!-- Icons & Web App Manifest -->
+  <!-- Icons, Manifest & LCP Preload -->
   <link rel="icon" type="image/svg+xml" href="./assets/svg/favicon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" as="image" href="./assets/screenshots/aegisfiles-workspace.webp" fetchpriority="high">
 
-  <!-- Editorial Typography: Newsreader + IBM Plex Sans / Mono / Arabic -->
+  <!-- Editorial Typography: Newsreader + IBM Plex Sans / Mono / Arabic (non-blocking) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     rel="stylesheet"
+    id="google-fonts-css"
+    media="print"
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
   >
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    >
+  </noscript>
 
   <!-- Anti-FOUC Theme & Language Bootstrap -->
   <script src="./scripts/bootstrap.js"></script>
@@ -180,7 +189,7 @@
         </p>
         <h1 class="masthead-heading ag-hero-rise ag-hero-rise--2" id="hero-title" data-i18n="masthead.title">Ahmed Ammar</h1>
         <p class="masthead-bio ag-hero-rise ag-hero-rise--3" data-i18n="masthead.bio" data-bidi-html>
-          High school student in Egypt building local-first Rust tools for Windows internals, security, developer workflows, and Arabic RTL. Releases ship as portable static-CRT binaries with offline verification and no cloud dependencies.
+          High-school student in Egypt. I build local-first Rust tools for Windows, security, dev workflows, and Arabic RTL. Everything ships as a portable static-CRT binary that runs offline with no cloud dependency.
         </p>
 
         <div class="masthead-links ag-hero-rise ag-hero-rise--4">
@@ -222,7 +231,7 @@
       data-nav-tone="light"
       aria-labelledby="showcase-heading"
     >
-      <h2 class="sr-only" id="showcase-heading" data-i18n="showcase.regionLabel">Featured software preview</h2>
+      <h2 class="sr-only" id="showcase-heading" data-i18n="showcase.regionLabel">Featured software screenshots</h2>
       <div class="ag-showcase-sticky" id="showcase-sticky">
         <div class="container ag-showcase-layout">
           <div class="ag-window-perspective">
@@ -236,6 +245,7 @@
                     width="1023"
                     height="607"
                     loading="eager"
+                    fetchpriority="high"
                     decoding="async"
                   >
                 </figure>
@@ -243,10 +253,10 @@
                   <img
                     class="ag-window-img"
                     src="./assets/screenshots/aegisfiles-rtl.webp"
-                    alt="AegisFiles v1.3.2 native Arabic RTL layout on Windows 11"
+                    alt="AegisFiles v1.3.2 Arabic RTL layout on Windows 11"
                     width="1023"
                     height="607"
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                   >
                 </figure>
@@ -254,10 +264,10 @@
                   <img
                     class="ag-window-img"
                     src="./assets/screenshots/buildreap-dashboard.webp"
-                    alt="BuildReap v1.1.0 egui desktop GUI showing NTFS physical and hardlink accounting"
+                    alt="BuildReap v1.1.0 egui desktop GUI showing NTFS physical and hardlink sizes"
                     width="1120"
                     height="700"
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                   >
                 </figure>
@@ -265,10 +275,10 @@
                   <img
                     class="ag-window-img"
                     src="./assets/screenshots/buildreap-tui.webp"
-                    alt="BuildReap v1.1.0 ratatui terminal UI with hardlink-deduped disk accounting"
+                    alt="BuildReap v1.1.0 ratatui terminal UI with hardlink-deduped disk sizes"
                     width="992"
                     height="574"
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                   >
                 </figure>
@@ -294,7 +304,7 @@
                     <span data-icon-slot="arrowUpRight" aria-hidden="true"></span>
                   </a>
                   <button type="button" class="ag-caption-link" data-showcase-goto="0">
-                    <span data-ag-cap-cta>Explore in Selected Work</span>
+                    <span data-ag-cap-cta>Jump to details</span>
                     <span data-icon-slot="arrowRight" aria-hidden="true"></span>
                   </button>
                 </div>
@@ -307,7 +317,7 @@
                 </div>
                 <h3 class="ag-caption-title" data-ag-cap-title="1">AegisFiles · Arabic RTL</h3>
                 <p class="ag-caption-desc" data-ag-cap-desc="1">
-                  Native Arabic right-to-left workspace with smart search normalization and F2 BiDi cleanup.
+                  Right-to-left Arabic layout with smart Arabic search and F2 BiDi cleanup.
                 </p>
                 <div class="ag-caption-actions">
                   <a class="ag-caption-page-link" href="./aegisfiles/" tabindex="-1">
@@ -315,7 +325,7 @@
                     <span data-icon-slot="arrowUpRight" aria-hidden="true"></span>
                   </a>
                   <button type="button" class="ag-caption-link" data-showcase-goto="0" tabindex="-1">
-                    <span data-ag-cap-cta>Explore in Selected Work</span>
+                    <span data-ag-cap-cta>Jump to details</span>
                     <span data-icon-slot="arrowRight" aria-hidden="true"></span>
                   </button>
                 </div>
@@ -328,7 +338,7 @@
                 </div>
                 <h3 class="ag-caption-title" data-ag-cap-title="2">BuildReap · Desktop GUI</h3>
                 <p class="ag-caption-desc" data-ag-cap-desc="2">
-                  NTFS build-artifact and local AI cache reclaimer with hardlink-deduped math across 74 rules.
+                  Cleans NTFS build artifacts and local AI caches across 74 rules without miscounting hardlinks.
                 </p>
                 <div class="ag-caption-actions">
                   <a class="ag-caption-page-link" href="./buildreap/" tabindex="-1">
@@ -336,7 +346,7 @@
                     <span data-icon-slot="arrowUpRight" aria-hidden="true"></span>
                   </a>
                   <button type="button" class="ag-caption-link" data-showcase-goto="1" tabindex="-1">
-                    <span data-ag-cap-cta>Explore in Selected Work</span>
+                    <span data-ag-cap-cta>Jump to details</span>
                     <span data-icon-slot="arrowRight" aria-hidden="true"></span>
                   </button>
                 </div>
@@ -349,7 +359,7 @@
                 </div>
                 <h3 class="ag-caption-title" data-ag-cap-title="3">BuildReap · Terminal TUI</h3>
                 <p class="ag-caption-desc" data-ag-cap-desc="3">
-                  Single static-CRT binary uniting egui desktop, ratatui TUI, CLI, and guarded stdio MCP.
+                  One static-CRT binary with an egui GUI, ratatui TUI, CLI, and stdio MCP server.
                 </p>
                 <div class="ag-caption-actions">
                   <a class="ag-caption-page-link" href="./buildreap/" tabindex="-1">
@@ -357,7 +367,7 @@
                     <span data-icon-slot="arrowUpRight" aria-hidden="true"></span>
                   </a>
                   <button type="button" class="ag-caption-link" data-showcase-goto="1" tabindex="-1">
-                    <span data-ag-cap-cta>Explore in Selected Work</span>
+                    <span data-ag-cap-cta>Jump to details</span>
                     <span data-icon-slot="arrowRight" aria-hidden="true"></span>
                   </button>
                 </div>
@@ -368,7 +378,7 @@
               class="ag-showcase-dots"
               id="showcase-dots"
               role="tablist"
-              aria-label="Switch featured screenshot"
+              aria-label="Switch screenshot"
             >
               <button
                 type="button"
@@ -433,7 +443,7 @@
                 <h2 class="section-title" id="projects-heading" data-i18n="projects.title" data-scrub-words>Selected Work</h2>
               </div>
               <p class="section-subtitle" data-i18n="projects.subtitle" data-bidi-html>
-                Four Rust tools with release captures, architecture notes, and optional browser checks — scroll or swipe across.
+                Four Rust tools with release screenshots, notes, and small browser checks. Scroll or swipe across.
               </p>
             </header>
 
@@ -533,7 +543,7 @@
             tabindex="0"
             role="region"
             data-i18n-aria="projects.railRegionLabel"
-            aria-label="Selected engineering case studies"
+            aria-label="Selected projects"
           >
             <div class="gallery-track" id="gallery-track">
               <!-- Static SEO & no-JS fallback (hydrated by main.js) -->
@@ -546,19 +556,19 @@
               <article class="case-study case-slide" id="case-buildreap" role="tabpanel" aria-labelledby="rail-tab-1">
                 <h3 class="project-title"><bdi dir="ltr">BuildReap</bdi></h3>
                 <p class="case-prose">
-                  Portable Windows Rust binary combining egui GUI, ratatui TUI, CLI, and MCP with 74 verified artifact rules and NTFS hardlink accounting.
+                  One static-CRT Windows binary with an egui GUI, ratatui TUI, CLI, and MCP across 74 rules and NTFS hardlink size math.
                 </p>
               </article>
               <article class="case-study case-slide" id="case-agentscrub" role="tabpanel" aria-labelledby="rail-tab-2">
                 <h3 class="project-title"><bdi dir="ltr">AgentScrub</bdi></h3>
                 <p class="case-prose">
-                  Cross-platform Rust CLI and optional MCP stdio server that strips ANSI spam, collapses repetitive build output, and redacts credentials.
+                  Cross-platform Rust CLI and optional MCP stdio server that strips ANSI spam, collapses repeated build output, and redacts credentials.
                 </p>
               </article>
               <article class="case-study case-slide" id="case-clipaegis" role="tabpanel" aria-labelledby="rail-tab-3">
                 <h3 class="project-title"><bdi dir="ltr">ClipAegis</bdi></h3>
                 <p class="case-prose">
-                  Encrypted Windows clipboard vault with DPAPI + AES-256-GCM, 65-rule in-memory secret firewall, offline OCR, and a redacting MCP server.
+                  Encrypted Windows clipboard vault with DPAPI + AES-256-GCM, 65-rule in-memory secret filter, offline OCR, and a redacting MCP server.
                 </p>
               </article>
             </div>
@@ -582,7 +592,7 @@
             <h2 class="section-title" id="archive-heading" data-i18n="projects.archiveTitle" data-scrub-words>Project Archive</h2>
           </div>
           <p class="section-subtitle" data-i18n="projects.archiveSubtitle" data-bidi-html>
-            Six additional Windows security utilities, developer tools, Scoop manifests, and private work.
+            Six more projects: Windows security tools, CLI utilities, a Scoop bucket, and one private app.
           </p>
         </header>
 
@@ -593,7 +603,7 @@
               id="project-filters"
               role="group"
               data-i18n-aria="projects.filterLabel"
-              aria-label="Filter archive projects by domain"
+              aria-label="Filter archive by category"
             >
               <button type="button" class="filter-btn is-active" aria-pressed="true">
                 <span>All</span>
@@ -607,21 +617,21 @@
                 type="search"
                 id="project-search"
                 class="search-input"
-                placeholder="Filter by name, Rust, DPAPI, SQLite, Win32…"
-                aria-label="Search archive projects by keyword"
+                placeholder="Search by name, Rust, DPAPI, SQLite, Win32…"
+                aria-label="Search archive projects"
                 autocomplete="off"
               >
               <button
                 type="button"
                 id="project-search-clear"
                 class="search-clear-btn"
-                aria-label="Clear archive search"
+                aria-label="Clear search"
                 hidden
               ></button>
             </div>
           </div>
 
-          <p class="results-count" id="projects-filter-status">Showing 6 of 6 archive projects</p>
+          <p class="results-count" id="projects-filter-status">Showing 6 of 6 projects</p>
 
           <div class="archive-index" id="projects-grid">
             <article class="accordion-row" id="archive-persistwatch" data-reveal="slide-alt">
@@ -675,7 +685,7 @@
             <h2 class="section-title" id="oss-heading" data-i18n="oss.title" data-scrub-words>Open Source</h2>
           </div>
           <p class="section-subtitle" data-i18n="oss.subtitle" data-bidi-html>
-            Upstream bug fixes shipped in releases, merged directory listings, and open pull requests — linked directly to GitHub.
+            Bug fixes shipped in upstream releases, merged directory listings, and open pull requests on GitHub.
           </p>
 
           <div class="oss-toolbar">
@@ -684,7 +694,7 @@
               id="oss-filters"
               role="group"
               data-i18n-aria="oss.filterLabel"
-              aria-label="Filter open-source contributions by category"
+              aria-label="Filter open-source contributions"
             >
               <button type="button" class="filter-btn is-active" aria-pressed="true">
                 <span>All</span>
@@ -720,9 +730,9 @@
 
           <aside class="scoop-strip" id="scoop-panel" aria-labelledby="scoop-heading">
             <div class="scoop-copy">
-              <h3 class="scoop-title" id="scoop-heading" data-i18n="oss.scoopNoteTitle" data-bidi-html>Portable Scoop Distribution</h3>
+              <h3 class="scoop-title" id="scoop-heading" data-i18n="oss.scoopNoteTitle" data-bidi-html>Install with Scoop</h3>
               <p class="scoop-desc" data-i18n="oss.scoopNoteDesc" data-bidi-html>
-                Install AegisFiles, BuildReap, and ClipAegis on Windows with pinned SHA-256 release digests and isolated portable data folders.
+                Install AegisFiles, BuildReap, and ClipAegis on Windows with pinned SHA-256 hashes and isolated portable data folders.
               </p>
               <a
                 class="editorial-link"
@@ -759,7 +769,7 @@
             <h2 class="section-title" id="contact-heading" data-i18n="contact.title" data-scrub-words>Contact &amp; Code</h2>
           </div>
           <p class="contact-lead" data-i18n="contact.lead" data-bidi-html>
-            All public source code, release checksums, and upstream pull requests live on GitHub. Open an issue or reach out to discuss Rust, Windows internals, or Arabic RTL.
+            All my public code, release hashes, and pull requests are on GitHub. Open an issue or message me about Rust, Windows internals, or Arabic RTL.
           </p>
         </div>
 
@@ -833,7 +843,7 @@
           id="footer-rocket"
           href="#top"
           data-i18n-aria="footer.rocketAria"
-          aria-label="Launch back to top"
+          aria-label="Back to top"
         >
           <span class="footer-rocket-icon" aria-hidden="true">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14.5V3.5M4.75 7.75L9 3.5L13.25 7.75"/></svg>
@@ -842,7 +852,7 @@
         </a>
       </div>
       <p class="footer-note" data-i18n="footer.domainNote" data-bidi-html>
-        Static build · EN / العربية
+        Static site · EN / العربية
       </p>
     </div>
   </footer>

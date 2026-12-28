@@ -108,6 +108,17 @@
   font-family: var(--font-arabic);
 }
 
+/* Keep Newsreader display serif for Latin product brand titles (AegisFiles, BuildReap, etc.) in RTL */
+[dir="rtl"] .project-hero-title,
+[dir="rtl"] .project-title,
+[dir="rtl"] .case-title,
+[dir="rtl"] .archive-title,
+[dir="rtl"] .project-next-title,
+[dir="rtl"] .dialog-title,
+[dir="rtl"] .ag-caption-title {
+  font-family: var(--font-display-latin), var(--font-arabic);
+}
+
 [dir="rtl"] .masthead-byline,
 [dir="rtl"] .masthead-scroll-cue,
 [dir="rtl"] .selected-index-label,

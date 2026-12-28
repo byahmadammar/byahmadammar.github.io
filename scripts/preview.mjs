@@ -14,10 +14,23 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import zlib from "node:zlib";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DEFAULT_DIST_DIR = path.resolve(__dirname, "..", "dist");
+
+const COMPRESSIBLE_EXTS = new Set([
+  ".html",
+  ".css",
+  ".js",
+  ".mjs",
+  ".json",
+  ".webmanifest",
+  ".svg",
+  ".xml",
+  ".txt",
+]);
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -92,6 +105,28 @@ function getContentType(filePath) {
   return MIME_TYPES[ext] || "application/octet-stream";
 }
 
+function acceptsGzip(req) {
+  const header = req && req.headers ? String(req.headers["accept-encoding"] || "") : "";
+  return /\bgzip\b/i.test(header);
+}
+
+function sendFileBuffer(req, res, statusCode, filePath, rawBuffer, isHead) {
+  const ext = path.extname(filePath).toLowerCase();
+  const shouldGzip = rawBuffer.length >= 256 && COMPRESSIBLE_EXTS.has(ext) && acceptsGzip(req);
+  const payload = shouldGzip ? zlib.gzipSync(rawBuffer, { level: 6 }) : rawBuffer;
+  const headers = {
+    ...SECURITY_HEADERS,
+    "Content-Type": getContentType(filePath),
+    "Content-Length": payload.length,
+    Vary: "Accept-Encoding",
+  };
+  if (shouldGzip) {
+    headers["Content-Encoding"] = "gzip";
+  }
+  res.writeHead(statusCode, headers);
+  res.end(isHead ? undefined : payload);
+}
+
 function sendText(res, statusCode, text, isHead, extraHeaders = {}) {
   const body = Buffer.from(text, "utf8");
   res.writeHead(statusCode, {
@@ -121,17 +156,12 @@ function resolveRealContainedFile(filePath, realRoot) {
   }
 }
 
-function send404(res, realRoot, isHead) {
+function send404(req, res, realRoot, isHead) {
   const custom404 = resolveRealContainedFile(path.join(realRoot, "404.html"), realRoot);
   if (custom404) {
     try {
       const body = fs.readFileSync(custom404);
-      res.writeHead(404, {
-        ...SECURITY_HEADERS,
-        "Content-Type": "text/html; charset=utf-8",
-        "Content-Length": body.length,
-      });
-      res.end(isHead ? undefined : body);
+      sendFileBuffer(req, res, 404, custom404, body, isHead);
       return;
     } catch {
       // Fall through cleanly to plain text 404 on unreadable custom 404.html.
@@ -200,7 +230,7 @@ export function createPreviewServer(rootDir = DEFAULT_DIST_DIR) {
       candidateLstat = fs.lstatSync(candidate);
     } catch (err) {
       if (err && (err.code === "ENOENT" || err.code === "ENOTDIR")) {
-        send404(res, realRoot, isHead);
+        send404(req, res, realRoot, isHead);
       } else {
         sendText(res, 500, "500 Internal Server Error\n", isHead);
       }
@@ -241,12 +271,12 @@ export function createPreviewServer(rootDir = DEFAULT_DIST_DIR) {
         return;
       }
       if (!fs.statSync(realTarget).isFile()) {
-        send404(res, realRoot, isHead);
+        send404(req, res, realRoot, isHead);
         return;
       }
     } catch (err) {
       if (err && (err.code === "ENOENT" || err.code === "ENOTDIR")) {
-        send404(res, realRoot, isHead);
+        send404(req, res, realRoot, isHead);
       } else if (err && err.code === "EACCES") {
         sendText(res, 403, "403 Forbidden\n", isHead);
       } else {
@@ -257,17 +287,12 @@ export function createPreviewServer(rootDir = DEFAULT_DIST_DIR) {
 
     try {
       const body = fs.readFileSync(realTarget);
-      res.writeHead(200, {
-        ...SECURITY_HEADERS,
-        "Content-Type": getContentType(realTarget),
-        "Content-Length": body.length,
-      });
-      res.end(isHead ? undefined : body);
+      sendFileBuffer(req, res, 200, realTarget, body, isHead);
     } catch (err) {
       if (err && err.code === "EACCES") {
         sendText(res, 403, "403 Forbidden\n", isHead);
       } else if (err && err.code === "ENOENT") {
-        send404(res, realRoot, isHead);
+        send404(req, res, realRoot, isHead);
       } else {
         sendText(res, 500, "500 Internal Server Error\n", isHead);
       }

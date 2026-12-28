@@ -25,8 +25,8 @@ const FINE_POINTER_MQ = "(hover: hover) and (pointer: fine)";
 const MOTION_STORAGE_KEY = "motion";
 const MOBILE_BREAKPOINT = 900;
 
-const FALLBACK_MOTION_FULL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10c2.2-4.2 4.8-4.2 7 0s4.8 4.2 7 0"/><circle cx="10" cy="10" r="1.4" fill="currentColor" stroke="none"/></svg>`;
-const FALLBACK_MOTION_CALM_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 10h13"/><circle cx="10" cy="10" r="1.6" fill="currentColor" stroke="none"/></svg>`;
+const FALLBACK_MOTION_FULL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12C3.8 6 6.2 6 8 11C9.2 14 10.8 14 12 11C13.8 6 16.2 6 18 12"/></svg>`;
+const FALLBACK_MOTION_CALM_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 8.5H17.5"/><path d="M5 12.5H15"/></svg>`;
 
 const SHOWCASE_SLIDES = [
   {
@@ -37,7 +37,7 @@ const SHOWCASE_SLIDES = [
     titleEn: "AegisFiles",
     titleAr: "AegisFiles",
     descEn: "Portable Windows 11 file manager with Everything IPC search and crash-recovery journals.",
-    descAr: "مدير ملفات محمول لنظام Windows 11 مع بحث Everything IPC وسجلات استرداد الأعطال.",
+    descAr: "مدير ملفات محمول لنظام Windows 11، ببحث سريع عبر Everything وسجلات استرداد عند الأعطال.",
     dotEn: "01: AegisFiles",
     dotAr: "01: AegisFiles",
   },
@@ -48,8 +48,8 @@ const SHOWCASE_SLIDES = [
     descKey: "showcase.aegisRtlDesc",
     titleEn: "AegisFiles · Arabic RTL",
     titleAr: "AegisFiles · واجهة عربية RTL",
-    descEn: "Native Arabic right-to-left workspace with smart search normalization and F2 BiDi cleanup.",
-    descAr: "واجهة عربية RTL أصيلة مع توحيد أحرف البحث العربي وتنظيف علامات BiDi عند إعادة التسمية.",
+    descEn: "Right-to-left Arabic layout with smart Arabic search and F2 BiDi cleanup.",
+    descAr: "واجهة عربية RTL كاملة، مع بحث ذكي يوحد الحروف وتنظيف علامات BiDi عند إعادة التسمية.",
     dotEn: "02: AegisFiles Arabic RTL",
     dotAr: "02: AegisFiles بالعربية RTL",
   },
@@ -60,8 +60,8 @@ const SHOWCASE_SLIDES = [
     descKey: "showcase.buildGuiDesc",
     titleEn: "BuildReap · Desktop GUI",
     titleAr: "BuildReap · واجهة سطح المكتب",
-    descEn: "NTFS build-artifact and local AI cache reclaimer with hardlink-deduped math across 74 rules.",
-    descAr: "منظّف مخلفات البناء وكاش النماذج المحلية على NTFS مع حساب الروابط الصلبة عبر 74 قاعدة.",
+    descEn: "Cleans NTFS build artifacts and local AI caches across 74 rules without miscounting hardlinks.",
+    descAr: "ينظف مخلفات البناء وكاش نماذج الذكاء الاصطناعي على NTFS عبر 74 قاعدة، بحساب دقيق للروابط الصلبة.",
     dotEn: "03: BuildReap Desktop GUI",
     dotAr: "03: واجهة BuildReap",
   },
@@ -72,8 +72,8 @@ const SHOWCASE_SLIDES = [
     descKey: "showcase.buildTuiDesc",
     titleEn: "BuildReap · Terminal TUI",
     titleAr: "BuildReap · واجهة الطرفية TUI",
-    descEn: "Single static-CRT binary uniting egui desktop, ratatui TUI, CLI, and guarded stdio MCP.",
-    descAr: "ملف محمول واحد بـ Static-CRT يجمع واجهة egui و ratatui TUI و CLI وخادم MCP محمي.",
+    descEn: "One static-CRT binary with an egui GUI, ratatui TUI, CLI, and stdio MCP server.",
+    descAr: "ملف واحد محمول (Static-CRT) فيه واجهة egui و ratatui TUI و CLI وخادم MCP عبر stdio.",
     dotEn: "04: BuildReap Terminal TUI",
     dotAr: "04: طرفية BuildReap TUI",
   },
@@ -352,8 +352,16 @@ export function initAntigravityExperience() {
   let canvasDirty = true;
   let dotMotionEnergy = 0;
 
-  // Hero-scoped halftone dot-wave Canvas (dots only, zero lines, never renders during showcase pin)
-  const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+  // Hero-scoped halftone dot-wave Canvas (lazy-initialized after first paint to cut boot TBT)
+  let ctx = null;
+  let canvasBooted = false;
+  let canvasBootTimer = 0;
+  const ensureCanvasContext = () => {
+    if (!ctx && canvas && canvas.getContext) {
+      ctx = canvas.getContext("2d");
+    }
+    return ctx;
+  };
   let canvasW = 0;
   let canvasH = 0;
   let canvasDpr = 1;
@@ -386,7 +394,7 @@ export function initAntigravityExperience() {
      2. Build Lean Edge Halftone Dot-Wave Field (Scoped Strictly to #masthead)
      ------------------------------------------------------------------------ */
   const rebuildDotField = () => {
-    if (!canvas || !ctx) return;
+    if (!canvas || !ensureCanvasContext()) return;
     const coarse = isMobile || !finePointer;
     canvasDpr = coarse ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     canvasW = Math.max(1, Math.round(heroW));
@@ -563,8 +571,8 @@ export function initAntigravityExperience() {
     const ctaText = resolveText(
       lang,
       "showcase.openProject",
-      "Explore in Selected Work",
-      "استكشف في الأعمال المختارة"
+      "Jump to details",
+      "الانتقال للتفاصيل"
     );
     showcase.querySelectorAll("[data-ag-cap-cta]").forEach((span) => {
       span.textContent = ctaText;
@@ -604,93 +612,36 @@ export function initAntigravityExperience() {
         document.body?.dataset?.projectSlug ||
         ""
       ).toLowerCase();
-      const projectSlides = {
-        aegisfiles: [
-          {
-            titleEn: "AegisFiles · Windows 11 Workspace",
-            titleAr: "AegisFiles · مساحة عمل Windows 11",
-            descEn:
-              "Portable GPUI + Direct3D 11 workspace with Everything WM_COPYDATA search, streaming SHA-256 verification, and zero Registry writes.",
-            descAr:
-              "مساحة عمل محمولة بـ GPUI و Direct3D 11 مع بحث Everything IPC والتحقق المباشر بـ SHA-256 بدون أي كتابة في Registry.",
-          },
-          {
-            titleEn: "AegisFiles · Native Arabic RTL",
-            titleAr: "AegisFiles · واجهة عربية RTL أصيلة",
-            descEn:
-              "Mirrored right-to-left interface with Smart Arabic search normalization, F2 BiDi isolate-mark cleanup, and .rnj v2 recovery journals.",
-            descAr:
-              "واجهة عربية RTL أصيلة مع توحيد أحرف البحث العربي وتنظيف علامات BiDi عند F2 وسجلات استرداد .rnj v2.",
-          },
-        ],
-        buildreap: [
-          {
-            titleEn: "BuildReap · Desktop GUI",
-            titleAr: "BuildReap · واجهة سطح المكتب",
-            descEn:
-              "Bilingual EN/AR egui interface reporting true physical NTFS reclaim bytes across 74 verified ecosystem and local AI cache rules.",
-            descAr:
-              "واجهة egui ثنائية اللغة تحسب المساحة الفعلية على NTFS عبر 74 قاعدة موثّقة لمخلفات البناء وكاش النماذج المحلية.",
-          },
-          {
-            titleEn: "BuildReap · Terminal TUI",
-            titleAr: "BuildReap · واجهة الطرفية TUI",
-            descEn:
-              "Single static-CRT binary uniting egui desktop, ratatui TUI, clap CLI, and guarded stdio MCP with SHA-256 signed dry-run plans.",
-            descAr:
-              "ملف محمول واحد بـ Static-CRT يجمع egui و ratatui TUI و CLI وخادم MCP مع خطط معاينة موقّعة بـ SHA-256.",
-          },
-        ],
-        agentscrub: [
-          {
-            titleEn: "Terminal Log Compression & Redaction",
-            titleAr: "ضغط سجلات الطرفية وإخفاء الأسرار",
-            descEn:
-              "Strips ANSI spinner floods and collapses repetitive INFO bursts while keeping compiler diagnostics intact and redacting leaked credentials.",
-            descAr:
-              "يزيل ضوضاء ANSI وشرائط التقدم ويضغط سطور INFO المتكررة مع الحفاظ على أخطاء البناء وإخفاء مفاتيح API وبيانات الدخول.",
-          },
-          {
-            titleEn: "Guarded MCP stdio Server & Safety Rules",
-            titleAr: "خادم MCP عبر stdio وقواعد الأمان",
-            descEn:
-              "Optional local stdio MCP server with 25+ secret rules + Shannon entropy checks, zero runtime dependencies, and opt-in execution (--allow-exec).",
-            descAr:
-              "خادم MCP محلي اختياري عبر stdio مع أكثر من 25 قاعدة لكشف الأسرار وتحليل Entropy وسياسة forbid(unsafe_code) وتنفيذ اختياري عبر --allow-exec.",
-          },
-        ],
-        clipaegis: [
-          {
-            titleEn: "RAM-Only Secret Firewall & Encrypted Vault",
-            titleAr: "فلتر أسرار بالذاكرة وخزنة مشفرة",
-            descEn:
-              "Filters 65 secret patterns plus Luhn and BIP-39 in RAM before disk persistence, wrapping vault keys with Windows DPAPI + AES-256-GCM.",
-            descAr:
-              "يفلتر 65 نمطًا من الأسرار مع Luhn و BIP-39 في الذاكرة قبل الحفظ على القرص ويشفر الخزنة بـ DPAPI و AES-256-GCM مع مسح طارئ في 9.52 ms.",
-          },
-          {
-            titleEn: "Redacting Local MCP Server",
-            titleAr: "خادم MCP محلي مع إخفاء الأسرار",
-            descEn:
-              "Exposes encrypted clipboard search over local stdio with zero open ports while ensuring raw secrets are never persisted or returned to agents.",
-            descAr:
-              "يوفر بحثًا محليًا في الحافظة المشفرة عبر stdio بدون منافذ مفتوحة مع ضمان عدم حفظ أو إرجاع أي سر خام لوكلاء البرمجة.",
-          },
-        ],
-      }[slug];
-
-      if (projectSlides) {
-        projectSlides.forEach((ps, idx) => {
+      if (slug) {
+        for (let idx = 0; idx < slideEls.length; idx += 1) {
+          const titleKey = `project.page.slides.${slug}.slide${idx}Title`;
+          const descKey = `project.page.slides.${slug}.slide${idx}Desc`;
           const titleEl = showcase.querySelector(`[data-project-slide-title="${idx}"]`);
           const descEl = showcase.querySelector(`[data-project-slide-desc="${idx}"]`);
           const dotBtn = dotBtns[idx];
-          const title = lang === "ar" ? ps.titleAr : ps.titleEn;
-          const desc = lang === "ar" ? ps.descAr : ps.descEn;
-          if (titleEl) titleEl.innerHTML = renderBidiHtml(title, lang);
-          if (descEl) descEl.innerHTML = renderBidiHtml(desc, lang);
-          if (dotBtn) dotBtn.setAttribute("aria-label", `0${idx + 1}: ${title}`);
-        });
+          const title = getTranslation(lang, titleKey);
+          const desc = getTranslation(lang, descKey);
+
+          if (titleEl && title && title !== titleKey) {
+            titleEl.innerHTML = renderBidiHtml(title, lang);
+          }
+          if (descEl && desc && desc !== descKey) {
+            descEl.innerHTML = renderBidiHtml(desc, lang);
+          }
+          if (dotBtn && title && title !== titleKey) {
+            dotBtn.setAttribute("aria-label", `0${idx + 1}: ${title}`);
+          }
+        }
       }
+
+      showcase.querySelectorAll("[data-specimen-label]").forEach((labelEl) => {
+        const key = labelEl.getAttribute("data-specimen-label");
+        if (!key) return;
+        const localized = getTranslation(lang, key);
+        if (localized && localized !== key) {
+          labelEl.innerHTML = renderBidiHtml(localized, lang);
+        }
+      });
     }
 
     motionToggle.refreshLabels();
@@ -699,7 +650,7 @@ export function initAntigravityExperience() {
   /* ------------------------------------------------------------------------
      4. Measure Layout Geometry (Init & ResizeObserver ONLY — Zero Reads in rAF)
      ------------------------------------------------------------------------ */
-  const measureGeometry = () => {
+  const measureGeometry = ({ skipCanvas = false } = {}) => {
     vw = window.innerWidth || 1280;
     vh = window.innerHeight || 800;
     isMobile = vw < MOBILE_BREAKPOINT;
@@ -725,9 +676,11 @@ export function initAntigravityExperience() {
     foldEndY = Math.max(pinStartY, Math.round(vh * (isMobile ? 0.8 : 0.84)));
     pinScrollable = Math.max(300, showcaseH - stickyH);
 
-    rebuildDotField();
     applyScrollVisuals();
-    renderDotWave(1 / 60, false);
+    if (!skipCanvas && canvasBooted) {
+      rebuildDotField();
+      renderDotWave(1 / 60, false);
+    }
   };
 
   /* ------------------------------------------------------------------------
@@ -814,7 +767,7 @@ export function initAntigravityExperience() {
     if (calmMode) {
       const yPx = (1 - foldEase) * 10 - releaseP * 8;
       nextWinT = `translate3d(0, ${yPx.toFixed(2)}px, 0)`;
-      nextWinO = clamp01(0.78 + foldEase * 0.22 - releaseP * 0.14).toFixed(3);
+      nextWinO = "1";
     } else {
       const maxRotX = isMobile ? 32 : 42;
       const startScale = isMobile ? 0.78 : 0.72;
@@ -827,7 +780,7 @@ export function initAntigravityExperience() {
       nextWinT =
         `perspective(1100px) translate3d(0, ${totalY.toFixed(2)}px, 0) ` +
         `rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
-      nextWinO = clamp01(0.92 + foldEase * 0.08).toFixed(3);
+      nextWinO = "1";
 
       nextShO = clamp01((1 - foldEase * 0.62) * (1 - releaseP)).toFixed(3);
       nextShT = `scale3d(${(0.78 + foldEase * 0.18).toFixed(3)}, 1, 1)`;
@@ -1145,11 +1098,20 @@ export function initAntigravityExperience() {
     fineMq.addEventListener("change", syncCapabilities);
   }
 
-  // Boot cleanly
-  syncDotColors();
+  // Boot cleanly: apply initial 3D fold layout immediately, defer 2D canvas init off the boot task (cuts TBT)
   syncLocalization();
-  measureGeometry();
+  measureGeometry({ skipCanvas: true });
   masthead.classList.add("is-ag-ready");
+
+  const bootCanvas = () => {
+    canvasBootTimer = 0;
+    if (canvasBooted) return;
+    canvasBooted = true;
+    syncDotColors();
+    rebuildDotField();
+    renderDotWave(1 / 60, false);
+  };
+  canvasBootTimer = window.setTimeout(bootCanvas, 0);
 
   if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
     document.fonts.ready.then(scheduleMeasure);
@@ -1162,6 +1124,7 @@ export function initAntigravityExperience() {
       scheduleMeasure();
     },
     destroy: () => {
+      if (canvasBootTimer) window.clearTimeout(canvasBootTimer);
       if (unregisterShared) unregisterShared();
       if (fallbackRafId) window.cancelAnimationFrame(fallbackRafId);
       if (resizeRaf) window.cancelAnimationFrame(resizeRaf);

@@ -1,8 +1,7 @@
 /**
- * Grounded Portfolio Data — Ahmed Ammar (@byahmadammar)
- * Every public repository URL, release version, license, screenshot, CLI/GUI interface,
- * and upstream PR citation is verified directly against live GitHub repositories.
- * Private / unindexed projects (XPS Command Center) carry zero fabricated URLs or releases.
+ * Portfolio Data — Ahmed Ammar (@byahmadammar)
+ * Public repo URLs, release versions, licenses, interfaces, and upstream PR links
+ * match the live GitHub repositories. XPS Command Center stays private with null URLs.
  */
 
 export const SITE_PROFILE = {
@@ -16,7 +15,7 @@ export const SITE_PROFILE = {
     ar: "أحمد عمار",
   },
   role: {
-    en: "High School Student",
+    en: "High-School Student",
     ar: "طالب ثانوي",
   },
   location: {
@@ -27,8 +26,8 @@ export const SITE_PROFILE = {
 
 export const PROJECT_CATEGORIES = [
   { id: "all", en: "All", ar: "الكل" },
-  { id: "security", en: "Security", ar: "الأمن السيبراني" },
-  { id: "systems", en: "Systems & Windows", ar: "الأنظمة و Windows" },
+  { id: "security", en: "Security", ar: "الأمان" },
+  { id: "systems", en: "Systems & Windows", ar: "أنظمة Windows" },
   { id: "devtools", en: "CLI & Packages", ar: "أدوات وحزم" },
 ];
 
@@ -55,16 +54,16 @@ export const PROJECTS = [
       tone: "signal",
     },
     shortDesc: {
-      en: "Portable Win11 file manager, Arabic RTL & crash-recovery journals",
-      ar: "مدير ملفات محمول لنظام Windows 11 بدعم العربية RTL وسجلات استرداد",
+      en: "Portable Win11 file manager with Arabic RTL and crash recovery",
+      ar: "مدير ملفات محمول لنظام Windows 11 مع العربية RTL وسجلات استرداد",
     },
     tagline: {
-      en: "Portable Windows 11 file manager with crash-recovery journals & Arabic RTL",
-      ar: "مدير ملفات محمول لنظام Windows 11 بسجلات استرداد للأعطال ودعم أصيل للعربية RTL",
+      en: "Portable Windows 11 file manager with Arabic RTL and crash-recovery journals",
+      ar: "مدير ملفات محمول لنظام Windows 11 بدعم العربية RTL وسجلات استرداد عند الأعطال",
     },
     problemSolved: {
-      en: "Portable GPUI + Direct3D 11 Windows 11 file manager built on MIT-licensed gelenmedya/rustyfiles, adding Everything WM_COPYDATA search, Arabic normalization, .rnj v2 / .jrn crash-recovery journals, streaming SHA-256 verification, and a read-only MCP server.",
-      ar: "مدير ملفات محمول بواجهة GPUI و Direct3D 11 لنظام Windows 11 مبني على مشروع gelenmedya/rustyfiles المرخّص بموجب MIT، مع بحث Everything IPC وبحث عربي ذكي وسجلات استرداد .rnj v2 و .jrn وفحص SHA-256 وخادم MCP للقراءة فقط.",
+      en: "Portable GPUI + D3D11 file manager for Windows 11 built on MIT-licensed gelenmedya/rustyfiles. Adds Everything IPC search, Arabic RTL, .rnj v2 recovery journals, SHA-256 checks, and a read-only MCP server.",
+      ar: "مدير ملفات محمول لنظام Windows 11 بواجهة GPUI و Direct3D 11، مبني على gelenmedya/rustyfiles (رخصة MIT). يضيف بحث Everything IPC، ودعم العربية RTL، وسجلات استرداد .rnj v2، وفحص SHA-256، وخادم MCP للقراءة فقط.",
     },
     caseStudy: {
       evidence: {
@@ -72,45 +71,45 @@ export const PROJECTS = [
         ar: "v1.3.2 · Static CRT · بدون كتابة في Registry · استرداد .rnj v2",
       },
       problem: {
-        en: "Windows File Explorer struggles with instant drive-wide search, scatters state across the Registry and %APPDATA%, and can leave interrupted batch renames half-applied.",
-        ar: "يعاني مستكشف Windows من بطء البحث الشامل وتبعثر الإعدادات في Registry و %APPDATA%، ولا يسترد عمليات إعادة التسمية الجماعية عند انقطاعها.",
+        en: "Windows File Explorer is slow at full-drive search, scatters settings across the Registry and %APPDATA%, and can leave interrupted batch renames half-finished.",
+        ar: "مستكشف Windows بطيء في البحث الشامل، ويوزّع إعداداته بين Registry و %APPDATA%، ولو انقطعت إعادة تسمية عدة ملفات يتركها ناقصة.",
       },
       contribution: {
-        en: "Built on MIT-licensed gelenmedya/rustyfiles (incorporating 11 ported upstream security, crash, and RTL fixes) and extended for portable Windows 11 use with Everything WM_COPYDATA search, Arabic normalization, crash-recovery journals, SHA-256 sidecar checks, --ce-doctor, and a read-only MCP server.",
-        ar: "مبني بشفافية على مشروع gelenmedya/rustyfiles المرخّص بموجب MIT (مع دمج 11 إصلاحًا من المصدر الأصلي للأمان والاستقرار و RTL) ومطوّر للعمل المحمول على Windows 11 مع بحث Everything IPC وتوحيد أحرف البحث العربي وسجلات الاسترداد وفحص SHA-256 وخادم MCP للقراءة فقط.",
+        en: "Built on MIT-licensed gelenmedya/rustyfiles (with 11 ported upstream security, crash, and RTL fixes). Added portable Windows 11 mode, Everything WM_COPYDATA search, Arabic normalization, recovery journals, SHA-256 sidecar checks, --ce-doctor, and a read-only MCP server.",
+        ar: "بنيته فوق مشروع gelenmedya/rustyfiles (رخصة MIT) مع نقل 11 إصلاحًا من المشروع الأصلي للأمان والاستقرار و RTL. أضفت وضع التشغيل المحمول لنظام Windows 11، وبحث Everything IPC، والبحث العربي المرن، وسجلات الاسترداد، وفحص SHA-256، وأمر --ce-doctor، وخادم MCP للقراءة فقط.",
       },
       decision: {
-        en: "Compiled with static CRT (+crt-static) so portable mode keeps all config and .rnj v2 / .jrn recovery journals beside the binary with zero Registry writes, binds Ctrl+Z copy undo to the open file handle identity, and strips F2 BiDi isolate marks cleanly in Arabic RTL.",
-        ar: "مبني بخيار Static-CRT (+crt-static) لحفظ الإعدادات وسجلات الاسترداد .rnj v2 و .jrn بجانب الملف التنفيذي بدون أي كتابة في Registry، مع ربط التراجع عن النسخ بمعرّف الملف المفتوح وتنظيف علامات BiDi عند إعادة التسمية بالعربية.",
+        en: "Compiled with static CRT (+crt-static) so portable mode keeps config and .rnj v2 / .jrn journals next to the executable with zero Registry writes. Ctrl+Z copy undo checks the open file handle identity, and F2 rename strips stray BiDi marks in Arabic.",
+        ar: "بنيته بخيار Static-CRT (+crt-static) حتى يحفظ الإعدادات وسجلات .rnj v2 و .jrn بجانب الملف التنفيذي بدون أي كتابة في Registry. كما يربط التراجع عبر Ctrl+Z بهوية الملف المفتوح، وينظّف علامات BiDi الزائدة عند إعادة التسمية عبر F2.",
       },
       upstreamCredit: {
         repo: "gelenmedya/rustyfiles",
         url: "https://github.com/gelenmedya/rustyfiles",
-        en: "Built on Özer Güzel's MIT-licensed codebase (11 ported fixes; 3 of Ahmed's fixes merged upstream):",
-        ar: "مبني على المشروع الأصلي المرخّص بموجب MIT، مع دمج 11 إصلاحًا منه و3 إصلاحات من أحمد في مستودع:",
+        en: "Built on Özer Güzel's MIT-licensed codebase (11 ported fixes; 3 of my fixes merged upstream):",
+        ar: "مبني على كود Özer Güzel برخصة MIT (نقلت 11 إصلاحًا منه ودُمجت 3 من إصلاحاتي فيه):",
       },
     },
     summary: {
-      en: "Built on MIT-licensed gelenmedya/rustyfiles as a single portable Rust + GPUI Windows 11 workspace compiled with static CRT so portable mode writes nothing to the Registry or %APPDATA%. Adds Everything IPC search, smart Arabic normalization, transactional rename/copy recovery journals, streaming SHA-256 verification, and a read-only MCP server.",
-      ar: "مبني على مشروع gelenmedya/rustyfiles المرخّص بـ MIT كمساحة عمل محمولة بلغة Rust و GPUI مبنية بـ Static-CRT بدون كتابة في Registry أو %APPDATA%، مع بحث Everything IPC وتوحيد أحرف البحث العربي وسجلات الاسترداد وخادم MCP للقراءة فقط.",
+      en: "Extends MIT-licensed gelenmedya/rustyfiles into a self-contained Windows 11 binary that keeps every setting and journal beside the .exe instead of touching the Registry or %APPDATA%.",
+      ar: "يبني فوق مشروع gelenmedya/rustyfiles (رخصة MIT) ملفًا محمولًا مستقلًا لنظام Windows 11 يحفظ كل الإعدادات والسجلات بجانب البرنامج بدون تعديل Registry أو %APPDATA%.",
     },
     highlights: {
       en: [
-        "Built transparently on MIT-licensed gelenmedya/rustyfiles with 11 ported upstream v1.3.2 to v1.3.4 security, crash, and RTL fixes",
-        "Portable static-CRT (+crt-static) GPUI + Direct3D 11 binary keeping config and journals beside the executable",
-        "Everything WM_COPYDATA IPC search with native fallback, Smart Arabic normalization, and F2 BiDi isolate-mark cleanup",
-        "Transactional .rnj v2 batch-rename and .jrn copy/move recovery journals, handle-bound Recycle-Bin Copy Undo, and strictly read-only MCP server (3 tools)",
+        "Instant Everything search via WM_COPYDATA IPC, with a built-in native fallback when Everything is not running",
+        "Arabic RTL layout with hamza and ta-marbuta search normalization (أ/إ/آ -> ا, ة -> ه, ى -> ي) and F2 BiDi mark cleanup",
+        "Crash-safe .rnj v2 batch-rename and .jrn copy/move journals, plus handle-bound Recycle-Bin Copy Undo (Ctrl+Z)",
+        "Streaming SHA-256 sidecar verification, zero-write --ce-doctor diagnostics, and a read-only MCP server (3 tools)",
       ],
       ar: [
-        "مبني بشفافية على مشروع gelenmedya/rustyfiles المرخّص بـ MIT مع دمج 11 إصلاحًا من الإصدارات v1.3.2 إلى v1.3.4 للأمان والاستقرار و RTL",
-        "ملف تنفيذي محمول بـ GPUI و Direct3D 11 مبني بـ Static-CRT يحفظ الإعدادات والسجلات بجانب البرنامج",
-        "بحث عبر Everything WM_COPYDATA IPC مع مسار بديل وبحث عربي ذكي وتنظيف علامات BiDi عند الضغط على F2",
-        "استرداد آمن ضد الأعطال عبر سجلات .rnj v2 و .jrn وتراجع نسخ مرتبط بمعرّف الملف وخادم MCP للقراءة فقط (3 أدوات)",
+        "بحث فوري عبر Everything WM_COPYDATA IPC مع بديل مدمج يعمل تلقائيًا عند إيقاف Everything",
+        "واجهة عربية RTL كاملة مع بحث مرن يوحّد الهمزات والتاء المربوطة، وتنظيف علامات BiDi الزائدة عند إعادة التسمية عبر F2",
+        "سجلات استرداد .rnj v2 لإعادة التسمية الجماعية و .jrn للنسخ والنقل، مع تراجع Ctrl+Z مرتبط بهوية الملف المفتوح",
+        "فحص مباشر لبصمات SHA-256، وأمر --ce-doctor لفحص الوضع المحمول بدون كتابة، وخادم MCP للقراءة فقط (3 أدوات)",
       ],
     },
     architectureNote: {
-      en: "Built transparently on MIT-licensed gelenmedya/rustyfiles by Özer Güzel and updated with 11 ported upstream security, crash, and RTL fixes plus a zero-write Portable Health Doctor (--ce-doctor) and Scoop manifest.",
-      ar: "مبني بشفافية فوق مشروع gelenmedya/rustyfiles المرخّص بـ MIT ومحدّث بإصلاحات الأمان والاستقرار و RTL مع أداة فحص الوضع المحمول (--ce-doctor).",
+      en: "Ported 11 upstream security, crash, and RTL fixes from gelenmedya/rustyfiles v1.3.2 to v1.3.4, added --ce-doctor for read-only portable health checks, and packaged releases via Scoop.",
+      ar: "نقلت 11 إصلاحًا للأمان والاستقرار و RTL من إصدارات gelenmedya/rustyfiles من v1.3.2 إلى v1.3.4، وأضفت أمر --ce-doctor لفحص الوضع المحمول بدون تعديل القرص، مع حزمة تثبيت عبر Scoop.",
     },
     tags: [
       { en: "Rust", ar: "Rust", isTech: true },
@@ -121,7 +120,7 @@ export const PROJECTS = [
     mcpTools: ["search_everything", "ce_doctor", "verify_sha256"],
     facts: {
       interface: { en: "GPUI Desktop, CLI, MCP", ar: "واجهة GPUI · سطر أوامر · MCP" },
-      distribution: { en: "Portable ZIP, Scoop", ar: "حزمة محمولة ZIP · Scoop" },
+      distribution: { en: "Portable ZIP, Scoop", ar: "ملف ZIP محمول · Scoop" },
       safety: { en: "Portable Mode, Read-Only MCP", ar: "وضع محمول · MCP للقراءة فقط" },
     },
   },
@@ -147,56 +146,56 @@ export const PROJECTS = [
       tone: "signal",
     },
     shortDesc: {
-      en: "NTFS build-artifact & local AI cache reclaimer across 74 rules",
-      ar: "تنظيف مخلفات البناء وكاش النماذج المحلية على NTFS عبر 74 قاعدة",
+      en: "NTFS build and local AI cache cleaner across 74 rules",
+      ar: "تنظيف مخلفات البناء وكاش نماذج AI على NTFS عبر 74 قاعدة",
     },
     tagline: {
-      en: "Windows developer build-artifact & local AI cache cleaner with NTFS safeguards",
-      ar: "أداة تنظيف آمنة لمخلفات البناء وكاش نماذج الذكاء الاصطناعي المحلية على Windows",
+      en: "Windows build-artifact and local AI cache cleaner with NTFS safeguards",
+      ar: "تنظيف آمن لمخلفات البناء وكاش نماذج AI المحلية على Windows",
     },
     problemSolved: {
-      en: "Single static-CRT Windows binary uniting an EN/AR egui GUI, ratatui TUI, clap CLI, and stdio MCP server across 74 verified artifact and local AI cache rules (56 automated tests).",
-      ar: "ملف تنفيذي محمول واحد لـ Windows يجمع واجهة egui ثنائية اللغة، وواجهة ratatui، و CLI، وخادم MCP عبر 74 قاعدة موثقة لمخلفات البناء وكاش النماذج المحلية (56 اختبارًا آليًا).",
+      en: "One static-CRT Windows binary with an EN/AR egui GUI, ratatui TUI, clap CLI, and stdio MCP server across 74 build-artifact and local AI cache rules (56 tests).",
+      ar: "ملف محمول واحد لنظام Windows يجمع واجهة egui بالعربية والإنجليزية، وواجهة ratatui، و CLI، وخادم MCP عبر 74 قاعدة لمخلفات البناء وكاش AI (56 اختبارًا).",
     },
     caseStudy: {
       evidence: {
-        en: "v1.1.0 · 74 verified rules · 56 tests · NTFS hardlink dedup",
-        ar: "v1.1.0 · 74 قاعدة موثقة · 56 اختبارًا · حساب دقيق لروابط NTFS",
+        en: "v1.1.0 · 74 rules · 56 tests · NTFS hardlink dedup",
+        ar: "v1.1.0 · 74 قاعدة · 56 اختبارًا · حساب دقيق لروابط NTFS",
       },
       problem: {
-        en: "Stale target/, node_modules, .venv, and local LLM caches silently fill developer SSDs, while naive cleaners risk deleting active Git work or misreporting NTFS hardlinked stores like pnpm.",
-        ar: "تستهلك مخلفات target/ و node_modules و .venv وكاش النماذج المحلية مساحة القرص، بينما تخاطر أدوات التنظيف العادية بحذف شغل Git النشط أو تُخطئ في حساب الروابط الصلبة (Hardlinks) في NTFS مثل pnpm.",
+        en: "Old target/, node_modules, .venv, and local LLM caches fill up SSDs fast, while simple cleaners can wipe active Git work or miscount NTFS hardlinked stores like pnpm.",
+        ar: "مجلدات target/ و node_modules و .venv وكاش النماذج المحلية تملأ القرص بسرعة، وأدوات التنظيف العادية قد تحذف تعديلات Git غير المحفوظة أو تخطئ في حساب روابط NTFS الصلبة مثل pnpm.",
       },
       contribution: {
-        en: "Built a single static-CRT Windows Rust binary uniting an EN/AR egui desktop UI, ratatui TUI, clap CLI, and stdio MCP server with 74 verified artifact/AI cache rules and 56 automated tests.",
-        ar: "بنيتُ ملفًا تنفيذيًا محمولًا واحدًا لـ Windows بلغة Rust يجمع واجهة egui ثنائية اللغة، وواجهة ratatui، و CLI، وخادم MCP مع 74 قاعدة موثقة و56 اختبارًا آليًا.",
+        en: "Built a single static-CRT Rust binary for Windows with an EN/AR egui desktop UI, ratatui TUI, clap CLI, and stdio MCP server covering 74 artifact and AI cache rules with 56 tests.",
+        ar: "بنيت ملفًا محمولًا واحدًا بلغة Rust لنظام Windows يضم واجهة egui ثنائية اللغة، وواجهة ratatui، و CLI، وخادم MCP مع 74 قاعدة لمخلفات البناء وكاش AI و56 اختبارًا آليًا.",
       },
       decision: {
-        en: "Queries Win32 GetCompressedFileSizeW and GetFileInformationByHandle (vol_serial, file_index, nNumberOfLinks) to deduplicate true physical reclaim bytes, shields dirty Git repos and open Restart Manager handles, and signs dry-run plans with SHA-256 + TOCTOU file-ID locks.",
-        ar: "يستخدم Win32 GetCompressedFileSizeW و GetFileInformationByHandle لحساب المساحة الفعلية بعد استبعاد تكرار الروابط الصلبة (Hardlinks)، ويحمي مستودعات Git المعدّلة والملفات المفتوحة عبر Restart Manager، ويوقّع خطط المعاينة (Dry-Run) بـ SHA-256 وأقفال TOCTOU.",
+        en: "Uses Win32 GetCompressedFileSizeW and GetFileInformationByHandle (vol_serial, file_index, nNumberOfLinks) to calculate real reclaimed bytes across hardlinks, blocks dirty Git repos and open Restart Manager handles, and signs dry-run plans with SHA-256 and TOCTOU file-ID locks.",
+        ar: "يستدعي Win32 GetCompressedFileSizeW و GetFileInformationByHandle لحساب المساحة الفعلية بعد استبعاد تكرار الروابط الصلبة (Hardlinks)، ويحمي مستودعات Git ذات التعديلات غير المحفوظة والملفات المفتوحة عبر Restart Manager، ويوقّع خطط Dry-Run عبر SHA-256 وأقفال TOCTOU.",
       },
     },
     summary: {
-      en: "One portable Rust executable bundling an egui desktop UI (EN/AR), ratatui TUI, clap CLI, and MCP server. Scans 74 verified ecosystem & AI cache rules, computes true physical NTFS bytes, shields dirty Git repos and open handles, and signs cleanup plans with SHA-256 + TOCTOU file-ID locks.",
-      ar: "ملف تنفيذي محمول بلغة Rust يجمع واجهة egui ثنائية اللغة، وواجهة ratatui، وأداة CLI، وخادم MCP. يفحص 74 قاعدة ويحمي المشاريع النشطة بخطط SHA-256 وأقفال TOCTOU.",
+      en: "Built to reclaim gigabytes of stale developer folders without risking active work: every scan measures physical NTFS disk space first, locks live projects, and requires a signed plan before deleting a single file.",
+      ar: "مصمم لاستعادة جيجابايت من مجلدات البناء القديمة بدون مخاطرة بملفاتك النشطة: كل فحص يقيس المساحة الفعلية على NTFS أولًا، ويقفل المشاريع قيد العمل، ويطلب خطة موقّعة قبل حذف أي ملف.",
     },
     highlights: {
       en: [
-        "74 verified rules covering manifest-anchored project artifacts, package caches, and local AI caches (HuggingFace, Ollama, LM Studio, PyTorch)",
-        "NTFS hardlink & pnpm deduplicated reclaim math via GetCompressedFileSizeW and GetFileInformationByHandle",
-        "Active-project shield locking dirty Git repositories, open Win32 handles (Restart Manager), and pinned keep_list.json entries",
-        "SHA-256 dry-run plans, TOCTOU file-ID checks, and NTFS junction guards verified by 56 automated tests",
+        "74 manifest-anchored rules covering build outputs (target/, node_modules, .venv), package caches, and local AI caches (HuggingFace, Ollama, LM Studio, PyTorch)",
+        "True NTFS physical-byte math via GetCompressedFileSizeW and GetFileInformationByHandle so pnpm hardlinks are never double-counted",
+        "Active-project shield locking dirty Git repos, open Win32 handles (Restart Manager), and pinned keep_list.json paths",
+        "SHA-256 signed dry-run plans, TOCTOU file-ID re-checks before delete, and NTFS junction guards covered by 56 automated tests",
       ],
       ar: [
-        "74 قاعدة موثقة تغطي مخلفات المشاريع وكاش الحزم والذكاء الاصطناعي المحلية (HuggingFace و Ollama و LM Studio)",
-        "حساب دقيق للمساحة الفعلية مع استبعاد تكرار الروابط الصلبة (Hardlinks) في NTFS و pnpm عبر GetCompressedFileSizeW",
-        "درع حماية للمشاريع النشطة يقفل مستودعات Git المعدّلة والملفات المفتوحة عبر Restart Manager",
-        "خطط معاينة موقّعة بـ SHA-256 وفحوصات TOCTOU وحماية وصلات NTFS Junction مختبرة بـ 56 اختبارًا آليًا",
+        "74 قاعدة مرتبطة بملفات المشاريع تغطي مخلفات البناء (target/ و node_modules و .venv) وكاش الحزم ونماذج AI المحلية (HuggingFace و Ollama و LM Studio و PyTorch)",
+        "حساب دقيق للمساحة الفعلية على NTFS عبر GetCompressedFileSizeW و GetFileInformationByHandle حتى لا تُحسب روابط pnpm الصلبة مرتين",
+        "حماية للمشاريع النشطة تقفل مستودعات Git ذات التعديلات غير المحفوظة، والملفات المفتوحة عبر Restart Manager، والمسارات المثبتة في keep_list.json",
+        "خطط معاينة موقّعة عبر SHA-256، وإعادة فحص TOCTOU لهوية الملف قبل الحذف، وحماية وصلات NTFS Junction عبر 56 اختبارًا آليًا",
       ],
     },
     architectureNote: {
-      en: "Unifies an egui GPU desktop interface (EN/AR RTL), ratatui TUI, clap CLI with redacted shareable HTML reports, and a guarded stdio MCP server in one static-CRT portable binary.",
-      ar: "يجمع في ملف محمول واحد بين واجهة egui ثنائية اللغة، وواجهة ratatui الطرفية، وأداة CLI، وخادم MCP عبر stdio.",
+      en: "Ships as a single portable .exe via GitHub Releases and Scoop, including redacted shareable HTML reports (buildreap scan --html) and bilingual EN/AR RTL desktop screens.",
+      ar: "يصدر كملف .exe محمول واحد عبر GitHub Releases و Scoop، مع تقارير HTML قابلة للمشاركة بدون مسارات حساسة عبر buildreap scan --html وواجهة سطح مكتب عربية وإنجليزية.",
     },
     tags: [
       { en: "Rust", ar: "Rust", isTech: true },
@@ -233,56 +232,56 @@ export const PROJECTS = [
       tone: "signal",
     },
     shortDesc: {
-      en: "Terminal log compressor & secret redactor for coding agents",
-      ar: "ضاغط سجلات الطرفية وإخفاء الأسرار لوكلاء البرمجة",
+      en: "Terminal log compressor and secret redactor for coding agents",
+      ar: "ضغط سجلات الطرفية وإخفاء الأسرار لوكلاء البرمجة",
     },
     tagline: {
-      en: "Log compressor & secret redactor for AI coding-agent terminal workflows",
-      ar: "ضاغط سجلات الطرفية وإخفاء الأسرار لسير عمل وكلاء البرمجة بالذكاء الاصطناعي",
+      en: "Terminal log compressor and secret redactor for coding agents",
+      ar: "أداة لضغط سجلات الطرفية وإخفاء الأسرار قبل إرسالها لوكلاء البرمجة",
     },
     problemSolved: {
-      en: "Cross-platform Rust CLI and optional stdio MCP server that strips ANSI spinner floods, preserves compiler error context windows, and redacts credentials across 25+ rules plus Shannon entropy checks (248 to 15 lines in the README benchmark).",
-      ar: "أداة CLI متعددة المنصات بلغة Rust وخادم MCP اختياري عبر stdio تزيل ضوضاء ANSI وشرائط التقدم وتحافظ على سياق أخطاء البناء وتخفي الأسرار عبر أكثر من 25 قاعدة مع تحليل Entropy (تقليص 248 إلى 15 سطرًا في مثال README).",
+      en: "Cross-platform Rust CLI and optional stdio MCP server that strips ANSI spinner floods, keeps compiler errors intact, and redacts credentials across 25+ rules plus Shannon entropy checks (248 down to 15 lines in the README example).",
+      ar: "أداة CLI بلغة Rust تعمل على كل الأنظمة مع خادم MCP اختياري عبر stdio. تزيل رموز ANSI وشرائط التقدم وتحتفظ بأخطاء البناء وتخفي الأسرار عبر أكثر من 25 قاعدة مع تحليل Entropy (قلّصت 248 سطرًا إلى 15 في مثال README).",
     },
     caseStudy: {
       evidence: {
-        en: "README capture · 248 -> 15 lines (-97.1% tokens) · 2 secrets redacted",
-        ar: "لقطة README · 248 ← 15 سطرًا (-97.1% توكنات) · إخفاء سرّين",
+        en: "README example · 248 -> 15 lines (-97.1% tokens) · 2 secrets redacted",
+        ar: "مثال README · 248 ← 15 سطرًا (-97.1% توكنات) · إخفاء سرّين",
       },
       problem: {
-        en: "Coding agents running cargo, npm, pytest, or docker ingest huge ANSI spinner/progress floods and risk leaking API keys or database URLs printed to stdout.",
-        ar: "تستهلك مخرجات cargo و npm و docker نافذة سياق وكلاء البرمجة برموز ANSI وشرائط التقدم وتعرّض مفاتيح API وروابط قواعد البيانات للتسرب.",
+        en: "Coding agents running cargo, npm, pytest, or docker waste context on ANSI progress floods and risk sending API keys or database URLs printed to stdout.",
+        ar: "عندما يشغّل وكيل البرمجة cargo أو npm أو pytest أو docker، تستهلك رموز ANSI وشرائط التقدم نافذة السياق وقد تسرّب مفاتيح API أو روابط قواعد البيانات في المخرجات.",
       },
       contribution: {
-        en: "Designed and built a cross-platform Rust CLI and optional stdio MCP server (scrub_log, scrub_file, analyze_secrets, opt-in run_and_scrub) with zero external runtime dependencies.",
-        ar: "صممتُ وبنيتُ أداة CLI متعددة المنصات بلغة Rust وخادم MCP اختياريًا عبر stdio بدون تبعيات تشغيل خارجية.",
+        en: "Built a cross-platform Rust CLI and optional stdio MCP server (scrub_log, scrub_file, analyze_secrets, opt-in run_and_scrub) with no external runtime dependencies.",
+        ar: "بنيت أداة CLI بلغة Rust وخادم MCP اختياريًا عبر stdio (بأدوات scrub_log و scrub_file و analyze_secrets و run_and_scrub الاختيارية) بدون أي مكتبات تشغيل خارجية.",
       },
       decision: {
-        en: "Compiled with #![forbid(unsafe_code)]. Compiler errors and stack-trace context windows are marked before deduplication so diagnostics survive aggressive log collapse, stats write strictly to stderr, and MCP execution requires explicit --allow-exec.",
-        ar: "مبني بسياسة #![forbid(unsafe_code)]. تُحمى أخطاء البناء وتتبع الأخطاء (Stack Trace) قبل إزالة التكرار حتى لا تضيع التشخيصات، وتُطبع الإحصاءات على stderr فقط مع تعطيل تنفيذ الأوامر في MCP إلا بخيار --allow-exec.",
+        en: "Compiled with #![forbid(unsafe_code)]. Compiler errors and stack traces are pinned before deduplication so real diagnostics survive compression. Stats print to stderr only, and MCP command execution stays off unless --allow-exec is passed.",
+        ar: "مبني بسياسة #![forbid(unsafe_code)]. يثبّت أخطاء البناء وسجل الخطأ (Stack Trace) قبل ضغط التكرار حتى لا تضيع تفاصيل الخطأ. تطبع الإحصاءات على stderr فقط، وتنفيذ الأوامر في MCP مغلق ما لم يُمرَّر --allow-exec.",
       },
     },
     summary: {
-      en: "Cross-platform Rust CLI and optional MCP stdio server compiled with forbid(unsafe_code). Strips ANSI codes, collapses progress/spinner floods while preserving real compiler errors, and redacts credentials via 25+ regex rules plus Shannon entropy detection.",
-      ar: "أداة CLI متعددة المنصات بلغة Rust وخادم MCP عبر stdio بسياسة forbid(unsafe_code). تزيل رموز ANSI وتضغط التكرار مع الحفاظ على أخطاء البناء وإخفاء الأسرار.",
+      en: "Sits in a shell pipe or local MCP loop between noisy build tools and coding agents, cutting thousands of redundant tokens down to the lines that actually explain what failed.",
+      ar: "يعمل داخل أنبوب الأوامر (pipe) أو خادم MCP المحلي بين أدوات البناء ووكيل البرمجة، فيحذف الضوضاء المتكررة ويبقي الأسطر التي تشرح سبب الخطأ فعلًا.",
     },
     highlights: {
       en: [
-        "Normalizes ANSI CSI/OSC sequences, \\r overwrites, Braille spinners, and repetitive INFO bursts while protecting diagnostics",
-        "Redacts API keys, database URL credentials, JWTs, PEM blocks, and emails via 25+ rules + Shannon entropy checks",
-        "README benchmark example: trims a 248-line noisy build log to 15 lines (~9,908 to ~290 tokens, -97.1%) with 2 secrets redacted",
-        "Compiled with #![forbid(unsafe_code)], optional MCP stdio server (agentscrub mcp), and zero external runtime dependencies",
+        "Strips ANSI CSI/OSC codes, \\r overwrites, Braille spinners, and repeated INFO bursts while pinning compiler errors and stack traces",
+        "Redacts API keys, database URL credentials, JWTs, PEM blocks, and emails via 25+ pattern rules plus Shannon entropy checks",
+        "README example: trims a 248-line noisy build log to 15 lines (~9,908 down to ~290 tokens, -97.1%) with 2 secrets redacted",
+        "Compiled with #![forbid(unsafe_code)] and zero external runtime dependencies, with optional local stdio MCP (agentscrub mcp)",
       ],
       ar: [
-        "ينظف تسلسلات ANSI وتكرارات \\r ومؤشرات التقدم ورسائل INFO المتكررة مع الحفاظ على أخطاء البناء",
-        "يخفي مفاتيح API وبيانات قواعد البيانات ورموز JWT ومفاتيح السحابة عبر أكثر من 25 قاعدة مع تحليل Entropy",
-        "مثال موثق في README: تقليص سجل من 248 سطرًا إلى 15 سطرًا (~9,908 إلى ~290 توكن، -97.1%) مع إخفاء سرّين",
-        "مبني بسياسة #![forbid(unsafe_code)] مع خادم MCP اختياري عبر stdio وبدون تبعيات تشغيل خارجية",
+        "يزيل رموز ANSI وتكرارات \\r ومؤشرات التحميل ورسائل INFO المتكررة مع تثبيت أخطاء البناء وسجل الخطأ (Stack Trace)",
+        "يخفي مفاتيح API وبيانات قواعد البيانات ورموز JWT وملفات PEM وعناوين البريد عبر أكثر من 25 قاعدة مع تحليل Entropy",
+        "مثال من README: قلّص سجل بناء من 248 سطرًا إلى 15 سطرًا (~9,908 إلى ~290 توكن، -97.1%) مع إخفاء سرّين",
+        "مبني بسياسة #![forbid(unsafe_code)] بدون مكتبات تشغيل خارجية، مع خادم MCP اختياري عبر stdio عبر الأمر agentscrub mcp",
       ],
     },
     architectureNote: {
-      en: "Built for Claude Code, Codex, Cursor, Aider, Antigravity, and Copilot CLI pipelines; stderr reports never pollute piped stdout, and MCP command execution is strictly opt-in (--allow-exec).",
-      ar: "مصمم لبيئات وكلاء البرمجة الحديثة؛ تقارير الإحصاءات تُطبع على stderr دون تلويث stdout، وتنفيذ الأوامر في وضع MCP معطّل افتراضيًا.",
+      en: "Works across Windows, macOS, and Linux with Claude Code, Codex, Cursor, Aider, Antigravity, and Copilot CLI pipelines without needing a daemon or background service.",
+      ar: "يعمل على Windows و macOS و Linux مع Claude Code و Codex و Cursor و Aider و Antigravity و Copilot CLI بدون أي خدمة خلفية أو إعدادات معقدة.",
     },
     tags: [
       { en: "Rust", ar: "Rust", isTech: true },
@@ -315,16 +314,16 @@ export const PROJECTS = [
     runSnippet: "clipaegis mcp",
     status: { en: "v1.1.0", ar: "v1.1.0", tone: "signal" },
     shortDesc: {
-      en: "DPAPI + AES-256-GCM Windows clipboard vault & secret filter",
-      ar: "خزنة حافظة مشفرة لـ Windows بـ DPAPI و AES-256-GCM",
+      en: "DPAPI + AES-256-GCM Windows clipboard vault and secret filter",
+      ar: "خزنة حافظة مشفرة لنظام Windows بتشفير DPAPI و AES-256-GCM",
     },
     tagline: {
-      en: "Encrypted Windows clipboard vault with in-memory secret filtering",
-      ar: "خزنة حافظة مشفرة لـ Windows بفلتر أسرار في الذاكرة ودعم OCR محلي",
+      en: "Encrypted Windows clipboard vault with an in-memory secret filter",
+      ar: "خزنة حافظة مشفرة لنظام Windows مع فلتر أسرار في الذاكرة و OCR محلي",
     },
     problemSolved: {
       en: "Encrypts Windows clipboard history with DPAPI + AES-256-GCM while keeping 65 secret patterns off disk, with 30s auto-clear, offline WinRT OCR, 9.52 ms Panic Wipe, and a redacting MCP server (78 tests).",
-      ar: "يشفّر سجل حافظة Windows بـ DPAPI و AES-256-GCM ويمنع كتابة 65 نمطًا من الأسرار على القرص، مع مسح تلقائي بعد 30 ثانية و OCR محلي ومسح طارئ وخادم MCP بفلترة الأسرار (78 اختبارًا).",
+      ar: "يشفّر سجل الحافظة في Windows بتشفير DPAPI و AES-256-GCM ويمنع حفظ 65 نمطًا من الأسرار على القرص، مع مسح تلقائي بعد 30 ثانية و OCR محلي ومسح طارئ في 9.52 ms وخادم MCP بفلترة الأسرار (78 اختبارًا).",
     },
     caseStudy: {
       evidence: {
@@ -332,39 +331,39 @@ export const PROJECTS = [
         ar: "v1.1.0 · 65 قاعدة DFA · مسح طارئ 9.52 ms · 78 اختبارًا",
       },
       problem: {
-        en: "Clipboard managers routinely persist copied API keys, tokens, and passwords in plaintext SQLite files or sync them to cloud storage.",
-        ar: "تحفظ معظم برامج الحافظة مفاتيح API والتوكنات وكلمات المرور كنص عادي على القرص أو ترفعها للسحابة.",
+        en: "Most clipboard managers store copied API keys, tokens, and passwords in plaintext SQLite files or sync them to the cloud.",
+        ar: "أغلب برامج الحافظة تحفظ مفاتيح API والتوكنات وكلمات المرور كنص عادي في SQLite أو ترفعها للسحابة.",
       },
       contribution: {
-        en: "Built a single portable Windows Rust binary uniting an Alt+V HUD, EN/AR egui UI, CLI, offline WinRT OCR, and a redacting stdio MCP server verified by 78 automated tests.",
-        ar: "بنيتُ ملفًا تنفيذيًا محمولًا واحدًا لـ Windows بلغة Rust يجمع واجهة Alt+V HUD وواجهة egui ثنائية اللغة و CLI و OCR محلي وخادم MCP بفلترة الأسرار مختبر بـ 78 اختبارًا آليًا.",
+        en: "Built a single portable Rust binary for Windows with an Alt+V HUD, EN/AR egui UI, CLI, offline WinRT OCR, and a redacting stdio MCP server covered by 78 automated tests.",
+        ar: "بنيت ملفًا محمولًا واحدًا بلغة Rust لنظام Windows يضم قائمة Alt+V وواجهة egui ثنائية اللغة و CLI و OCR محلي وخادم MCP بفلترة الأسرار، مع 78 اختبارًا آليًا.",
       },
       decision: {
-        en: "Runs a 65-rule DFA Secret Firewall plus Luhn/BIP-39 checks in RAM before disk persistence, wraps vault keys with Windows DPAPI + AES-256-GCM (Zeroizing schedules, atomic MoveFileExW writes), and honors Windows 11 clipboard exclusion flags.",
-        ar: "يشغّل فلتر أسرار بـ 65 قاعدة DFA وفحوصات Luhn و BIP-39 في الذاكرة قبل الحفظ، ويحمي المفاتيح بـ DPAPI و AES-256-GCM مع مسح المفاتيح من الذاكرة والحفظ الآمن عبر MoveFileExW واحترام إعدادات استثناء الحافظة في Windows 11.",
+        en: "Checks 65 DFA secret patterns plus Luhn and BIP-39 in RAM before writing anything to disk, encrypts vault keys with Windows DPAPI + AES-256-GCM (Zeroizing key buffers and atomic MoveFileExW writes), and respects Windows 11 clipboard exclusion flags.",
+        ar: "يفحص 65 نمطًا من الأسرار عبر DFA مع Luhn و BIP-39 في الذاكرة قبل حفظ أي شيء على القرص، ويشفّر المفاتيح بتشفير DPAPI و AES-256-GCM مع تصفير المفاتيح من الذاكرة وحفظ آمن عبر MoveFileExW واحترام استثناءات حافظة Windows 11.",
       },
     },
     summary: {
-      en: "Portable Windows clipboard vault encrypting history with DPAPI + AES-256-GCM while keeping 65 secret patterns out of disk storage with 30s auto-clear, offline WinRT OCR, panic wipe, and a redacting MCP server.",
-      ar: "خزنة حافظة محمولة لـ Windows تشفر السجل بـ DPAPI و AES-256-GCM وتمنع كتابة 65 نمطًا من الأسرار على القرص مع مسح تلقائي، و OCR محلي، وخادم MCP بفلترة الأسرار.",
+      en: "Watches the Windows clipboard in memory first so secrets never touch disk, while normal text and images are encrypted into a portable local vault you can search offline or share safely with coding agents.",
+      ar: "يفحص ما تنسخه في الذاكرة أولًا حتى لا يصل أي سر إلى القرص، بينما تُشفَّر النصوص والصور العادية داخل خزنة محلية محمولة يمكنك البحث فيها بدون إنترنت أو مشاركتها بأمان مع وكلاء البرمجة.",
     },
     highlights: {
       en: [
-        "65-rule DFA Secret Firewall + Luhn, BIP-39 & URL-auth checks keeping matched secrets off disk with 30s OS auto-clear",
-        "DPAPI (CryptProtectData) + AES-256-GCM portable vault with Zeroizing key schedules and atomic MoveFileExW writes",
-        "Offline Windows.Media.Ocr (EN & AR), Smart Paste Sanitizer (Ctrl+Shift+R), and Panic Wipe (9.52 ms measured in v1.1.0)",
-        "Redacting stdio MCP server (5 tools) and password-manager exclusion rules verified by 78 tests",
+        "65-rule DFA secret filter plus Luhn, BIP-39, and URL-auth checks run in RAM so matched credentials never hit disk and auto-clear after 30s",
+        "Portable DPAPI (CryptProtectData) + AES-256-GCM vault with Zeroizing key schedules and atomic MoveFileExW writes",
+        "Offline Windows.Media.Ocr for English and Arabic, Ctrl+Shift+R paste sanitizer, and 9.52 ms Panic Wipe (measured in v1.1.0)",
+        "Redacting stdio MCP server (5 tools) with Windows 11 clipboard exclusions and password-manager ignore rules, verified by 78 tests",
       ],
       ar: [
-        "فلتر أسرار بـ 65 قاعدة DFA مع فحوصات Luhn و BIP-39 يمنع كتابة الأسرار على القرص ويمسحها بعد 30 ثانية",
-        "خزنة محمولة بتشفير DPAPI + AES-256-GCM مع مسح للمفاتيح من الذاكرة وحفظ آمن عبر MoveFileExW",
-        "قراءة نصوص محلية (OCR) عبر Windows.Media.Ocr للعربية والإنجليزية ومنظف لصق ذكي ومسح طارئ (9.52 ms)",
-        "خادم MCP عبر stdio لإخفاء الأسرار (5 أدوات) وتجاهل تلقائي لمديري كلمات المرور، مختبر بـ 78 اختبارًا",
+        "فلتر أسرار في الذاكرة عبر 65 قاعدة DFA مع فحوصات Luhn و BIP-39 وروابط الدخول يمنع حفظ الأسرار على القرص ويمسحها بعد 30 ثانية",
+        "خزنة محمولة بتشفير DPAPI (CryptProtectData) و AES-256-GCM مع تصفير المفاتيح من الذاكرة وحفظ آمن عبر MoveFileExW",
+        "استخراج النص من الصور محليًا (OCR) عبر Windows.Media.Ocr للعربية والإنجليزية، ومنظّف لصق عبر Ctrl+Shift+R، ومسح طارئ في 9.52 ms",
+        "خادم MCP عبر stdio بفلترة الأسرار (5 أدوات) مع احترام استثناءات Windows 11 وتجاهل برامج كلمات المرور، عبر 78 اختبارًا",
       ],
     },
     architectureNote: {
-      en: "Honors Windows 11 clipboard exclusion flags and ignores major password managers. Ships as a single portable binary combining Alt+V HUD, EN/AR egui UI, CLI, and MCP server.",
-      ar: "يحترم إعدادات استثناء الحافظة في Windows 11 ويتجاهل مديري كلمات المرور الشائعين في ملف تنفيذي محمول واحد.",
+      en: "Ignores major password managers automatically and bundles the Alt+V quick HUD, EN/AR egui desktop window, CLI, offline WinRT OCR, and stdio MCP server into one portable .exe.",
+      ar: "يتجاهل برامج كلمات المرور الشائعة تلقائيًا، ويجمع قائمة Alt+V السريعة وواجهة egui ثنائية اللغة و CLI و WinRT OCR وخادم stdio MCP في ملف .exe محمول واحد.",
     },
     tags: [
       { en: "Rust", ar: "Rust", isTech: true },
@@ -395,34 +394,34 @@ export const PROJECTS = [
     runSnippet: "persistwatch tui --demo --baseline-demo",
     status: { en: "Public Source", ar: "مفتوح المصدر", tone: "signal" },
     tagline: {
-      en: "Read-only Windows persistence & autostart security auditor",
-      ar: "أداة فحص أمني للقراءة فقط لنقاط التشغيل التلقائي (Persistence) في Windows",
+      en: "Read-only Windows startup and persistence auditor",
+      ar: "فاحص للقراءة فقط لنقاط التشغيل التلقائي (Persistence) في Windows",
     },
     problemSolved: {
-      en: "Audits 7 Windows autostart vectors read-only (KEY_READ) with native WinVerifyTrust Authenticode checks, MITRE ATT&CK risk scoring, and baseline drift diffing.",
-      ar: "يفحص 7 مسارات للتشغيل التلقائي في Windows بوضع القراءة فقط (KEY_READ) مع تحقق WinVerifyTrust وتقييم MITRE ATT&CK ومقارنة التغييرات مع الحالة الأساسية.",
+      en: "Audits 7 Windows autostart vectors read-only (KEY_READ) with WinVerifyTrust Authenticode checks, MITRE ATT&CK risk scoring, and baseline drift diffs.",
+      ar: "يفحص 7 مسارات للتشغيل التلقائي في Windows بوضع القراءة فقط (KEY_READ) مع فحص توقيعات WinVerifyTrust وتقييم MITRE ATT&CK ورصد التغييرات.",
     },
     summary: {
-      en: "Read-only Rust CLI and ratatui TUI inspecting 7 Windows persistence surfaces with native WinVerifyTrust Authenticode checks, explainable MITRE ATT&CK scoring, and baseline drift diffing.",
-      ar: "أداة CLI وواجهة ratatui للقراءة فقط تفحص 7 مسارات تشغيل تلقائي في Windows مع تحقق WinVerifyTrust وتقييم MITRE ATT&CK.",
+      en: "Read-only Rust CLI and ratatui TUI inspecting 7 Windows persistence surfaces with WinVerifyTrust Authenticode checks, MITRE ATT&CK scoring, and baseline drift diffing.",
+      ar: "أداة CLI وواجهة ratatui للقراءة فقط تفحص 7 مسارات للتشغيل التلقائي في Windows مع فحص WinVerifyTrust وتقييم MITRE ATT&CK.",
     },
     highlights: {
       en: [
         "7 read-only collectors: Run/RunOnce, pure-Rust .lnk/.url parser, Tasks XML, Services, Winlogon, IFEO, and browser extensions",
-        "Native Win32 WinVerifyTrust + CryptCATAdmin Authenticode verification with streaming SHA-256 hashing",
+        "Win32 WinVerifyTrust and CryptCATAdmin Authenticode checks with streaming SHA-256 hashing",
         "Explainable MITRE ATT&CK risk scoring and schema-versioned baseline drift diffs",
-        "Strict KEY_READ / GENERIC_READ posture with cross-platform --offline-root auditing and HTML/JSON reports",
+        "Read-only KEY_READ / GENERIC_READ access with --offline-root disk-image auditing and HTML/JSON reports",
       ],
       ar: [
-        "7 وحدات فحص للقراءة فقط: Run/RunOnce، ومحلل .lnk/.url بـ Rust، والمهام المجدولة والخدمات و Winlogon و IFEO وإضافات المتصفح",
-        "تحقق أصيل للتوقيعات الرقمية عبر WinVerifyTrust و CryptCATAdmin مع بصمة SHA-256 مباشرة",
-        "تقييم مخاطر واضح مرتبط بـ MITRE ATT&CK ومقارنة التغييرات عن الحالة الأساسية",
-        "وضع قراءة فقط صارم (KEY_READ و GENERIC_READ) مع فحص صور الأقراص وتقارير HTML/JSON",
+        "7 وحدات فحص للقراءة فقط: Run/RunOnce، ومحلل .lnk/.url بلغة Rust، وملفات المهام XML، والخدمات، و Winlogon، و IFEO، وإضافات المتصفح",
+        "فحص التوقيعات الرقمية عبر WinVerifyTrust و CryptCATAdmin مع حساب بصمة SHA-256",
+        "تقييم واضح للمخاطر وفق MITRE ATT&CK ورصد التغييرات عن الحالة الأساسية",
+        "قراءة فقط (KEY_READ و GENERIC_READ) مع فحص صور الأقراص عبر --offline-root وتقارير HTML و JSON",
       ],
     },
     architectureNote: {
-      en: "Supports --offline-root image auditing and --demo mode without executing audited files or calling mutating SCM/schtasks APIs.",
-      ar: "يدعم فحص صور الأقراص عبر --offline-root ووضع --demo بدون تشغيل الملفات المفحوصة.",
+      en: "Supports --offline-root image auditing and --demo mode without running audited binaries or calling mutating SCM/schtasks APIs.",
+      ar: "يدعم فحص صور الأقراص عبر --offline-root ووضع --demo بدون تشغيل أي ملف مفحوص أو تعديل خدمات النظام.",
     },
     tags: [
       { en: "Rust", ar: "Rust", isTech: true },
@@ -453,34 +452,34 @@ export const PROJECTS = [
     runSnippet: "netledger --no-dns watch --json",
     status: { en: "Public Source", ar: "مفتوح المصدر", tone: "signal" },
     tagline: {
-      en: "Driverless, read-only Windows outbound connection logger & SQLite baseline",
-      ar: "مسجل محلي للاتصالات الصادرة في Windows بدون Kernel Driver مع SQLite",
+      en: "Driverless, read-only Windows outbound connection logger with SQLite baselines",
+      ar: "مسجّل للقراءة فقط للاتصالات الصادرة في Windows بدون Kernel Driver مع SQLite",
     },
     problemSolved: {
       en: "Logs outbound Windows TCPv4/TCPv6 sockets via IP Helper APIs without kernel drivers or firewall edits, hashing owning binaries and tracking per-process SQLite WAL baselines.",
-      ar: "يسجّل اتصالات TCPv4/TCPv6 الصادرة عبر Windows IP Helper بدون تعريفات نواة (Kernel Driver)، ويحسب بصمة الملفات التنفيذية ويبني سجل أساس في SQLite WAL.",
+      ar: "يسجّل اتصالات TCPv4/TCPv6 الصادرة عبر Windows IP Helper بدون Kernel Driver ولا تعديل للجدار الناري، ويحسب بصمة كل برنامج ويتابع تغييراته في SQLite WAL.",
     },
     summary: {
-      en: "Read-only Rust monitor using Windows IP Helper APIs to log outbound TCPv4/TCPv6 sockets, hash owning binaries, verify cached Authenticode signatures offline, learn SQLite baselines, and export CSV/JSON.",
-      ar: "مراقب للقراءة فقط يستخدم واجهات Windows IP Helper لتسجيل اتصالات TCPv4/TCPv6 الصادرة وحساب بصمة الملفات وبناء سجل أساس في SQLite.",
+      en: "Read-only Rust monitor using Windows IP Helper APIs to log outbound TCPv4/TCPv6 sockets, hash owning binaries, check cached Authenticode signatures offline, track SQLite baselines, and export CSV/JSON.",
+      ar: "أداة مراقبة للقراءة فقط تستخدم Windows IP Helper لتسجيل اتصالات TCPv4/TCPv6 الصادرة وحساب بصمة الملفات وبناء سجل أساس في SQLite.",
     },
     highlights: {
       en: [
-        "No kernel drivers, no packet capture engine, and no firewall/socket mutation (never imports SetTcpEntry)",
-        "Maps active outbound TCPv4/TCPv6 sockets to owning executables and SHA-256 digests",
+        "No kernel drivers, no packet capture engine, and no firewall or socket edits (never imports SetTcpEntry)",
+        "Maps active outbound TCPv4/TCPv6 sockets to owning executables and SHA-256 hashes",
         "Offline-safe WinVerifyTrust checks (WTD_CACHE_ONLY_URL_RETRIEVAL) plus air-gap --no-dns mode",
-        "SQLite WAL per-process baseline alerts with live ratatui TUI and CSV/JSON/NDJSON exports",
+        "SQLite WAL per-process baseline alerts with a live ratatui TUI and CSV/JSON/NDJSON exports",
       ],
       ar: [
-        "بدون Kernel Driver أو تعديل على الاتصالات أو الجدار الناري (لا يستورد SetTcpEntry)",
-        "يربط اتصالات TCPv4/TCPv6 الصادرة بالملف التنفيذي المالك وبصمة SHA-256",
-        "تحقق محلي آمن من WinVerifyTrust بدون استعلامات شبكة غير متوقعة مع وضع --no-dns",
-        "تنبيهات لكل عملية في SQLite WAL مع واجهة ratatui وتصدير CSV/JSON/NDJSON",
+        "بدون Kernel Driver أو التقاط حزم أو تعديل في الجدار الناري (لا يستورد SetTcpEntry أصلًا)",
+        "يربط اتصالات TCPv4/TCPv6 الصادرة بالملف التنفيذي المسؤول عنها وبصمة SHA-256",
+        "فحص WinVerifyTrust محليًا بدون اتصالات شبكة إضافية، مع وضع --no-dns للعمل المعزول",
+        "تنبيهات لكل عملية في SQLite WAL مع واجهة ratatui وتصدير CSV و JSON و NDJSON",
       ],
     },
     architectureNote: {
-      en: "Uses PROCESS_QUERY_LIMITED_INFORMATION with read-only CreateToolhelp32Snapshot fallback for protected/PPL system processes.",
-      ar: "يستخدم PROCESS_QUERY_LIMITED_INFORMATION مع مسار قراءة فقط بديل عبر CreateToolhelp32Snapshot للعمليات المحمية.",
+      en: "Uses PROCESS_QUERY_LIMITED_INFORMATION with a read-only CreateToolhelp32Snapshot fallback for protected/PPL system processes.",
+      ar: "يستخدم PROCESS_QUERY_LIMITED_INFORMATION مع بديل للقراءة فقط عبر CreateToolhelp32Snapshot للعمليات المحمية (PPL).",
     },
     tags: [
       { en: "Rust", ar: "Rust", isTech: true },
@@ -511,32 +510,32 @@ export const PROJECTS = [
     runSnippet: "installdiff watch -- .\\MyAppSetup.exe /S",
     status: { en: "Public Source", ar: "مفتوح المصدر", tone: "signal" },
     tagline: {
-      en: "Before/after Windows installer differ & reviewable rollback .reg generator",
-      ar: "أداة لمقارنة حالة Windows قبل وبعد تثبيت البرامج وتوليد ملفات تراجع .reg",
+      en: "Before/after Windows installer differ and reviewable rollback .reg generator",
+      ar: "مقارنة Windows قبل التثبيت وبعده وتوليد ملفات تراجع .reg للمراجعة",
     },
     problemSolved: {
-      en: "Snapshots 8 Windows scopes before and after running an installer, filters OS cache noise (MuiCache, BagMRU), diffs PATH/hosts semantically, and exports reviewable undo .reg scripts.",
-      ar: "يلتقط لقطات لـ 8 نطاقات في Windows قبل وبعد التثبيت، ويستبعد ضوضاء النظام المؤقتة، ويصدّر ملفات .reg قابلة للمراجعة للتراجع.",
+      en: "Snapshots 8 Windows scopes before and after an installer runs, filters OS cache noise (MuiCache, BagMRU), diffs PATH and hosts semantically, and writes reviewable undo .reg scripts.",
+      ar: "يقارن 8 أماكن في Windows قبل التثبيت وبعده، ويستبعد ضوضاء النظام المؤقتة (MuiCache و BagMRU)، ويعرض فروق PATH و hosts، ويولّد ملفات .reg للتراجع.",
     },
     summary: {
-      en: "Windows Rust CLI that snapshots 8 system scopes before and after running an installer, filters OS cache noise automatically, diffs semantic PATH/hosts entries, and exports reviewable rollback .reg files.",
-      ar: "أداة سطر أوامر لـ Windows بلغة Rust تلتقط لقطات لـ 8 نطاقات قبل وبعد التثبيت، وتستبعد ضوضاء النظام تلقائيًا، وتصدّر ملفات تراجع .reg.",
+      en: "Windows Rust CLI that snapshots 8 system scopes before and after running an installer, filters OS cache noise, diffs PATH and hosts semantically, and exports reviewable rollback .reg files.",
+      ar: "أداة CLI بلغة Rust لنظام Windows تقارن 8 أماكن في النظام قبل التثبيت وبعده، وتستبعد ضوضاء النظام، وتصدر ملفات .reg قابلة للمراجعة للتراجع.",
     },
     highlights: {
       en: [
         "Snapshots 8 scopes: Uninstall keys (64/32-bit), services, locale-independent Tasks XML, startup hooks, registry, PATH/env, hosts, and folders",
-        "Automatically filters noisy OS caches (MuiCache, BagMRU, UserAssist, RecentDocs) and transient mtime ticks",
+        "Filters noisy OS caches (MuiCache, BagMRU, UserAssist, RecentDocs) and transient mtime ticks",
         "Semantic PATH and hosts diffing plus reviewable rollback .reg generation",
       ],
       ar: [
-        "يلتقط لقطات لـ 8 نطاقات: البرامج، والخدمات، والمهام المجدولة بـ XML، والتشغيل التلقائي، و Registry، و PATH، و hosts، والمجلدات",
-        "يستبعد تلقائيًا ضوضاء النظام المؤقتة (MuiCache و BagMRU و UserAssist و RecentDocs)",
-        "مقارنة ذكية لـ PATH و hosts مع توليد ملفات تراجع .reg قابلة للمراجعة",
+        "يفحص 8 أماكن: قائمة البرامج (64/32-bit)، والخدمات، والمهام المجدولة XML، والتشغيل التلقائي، و Registry، و PATH، و hosts، والمجلدات",
+        "يستبعد ضوضاء النظام المؤقتة (MuiCache و BagMRU و UserAssist و RecentDocs) وتغيرات الوقت العابرة",
+        "مقارنة واضحة لتعديلات PATH و hosts مع توليد ملفات .reg قابلة للمراجعة قبل التطبيق",
       ],
     },
     architectureNote: {
-      en: "Supports custom --reg-path recursion bounds and --only/--skip scope filters with zero Clippy warnings.",
-      ar: "يدعم مسارات Registry مخصصة مع تحديد العمق وتصفية النطاقات بدون أي تحذيرات Clippy.",
+      en: "Supports custom --reg-path recursion limits and --only/--skip scope filters with zero Clippy warnings.",
+      ar: "يدعم تحديد عمق فحص Registry عبر --reg-path وتصفية النطاقات عبر --only و --skip بدون تحذيرات Clippy.",
     },
     tags: [
       { en: "Rust 2024", ar: "Rust 2024", isTech: true },
@@ -567,32 +566,32 @@ export const PROJECTS = [
     runSnippet: "projmedic inspect MyEdit.prproj --search-dir /media/raid --lang ar",
     status: { en: "Public Source", ar: "مفتوح المصدر", tone: "signal" },
     tagline: {
-      en: "Offline Adobe Premiere Pro (.prproj) inspector, smart relinker & safe repair tool",
-      ar: "أداة فحص وإعادة ربط وإصلاح آمن لمشاريع Adobe Premiere Pro بدون فتح البرنامج",
+      en: "Offline Adobe Premiere Pro (.prproj) inspector, relinker, and safe repair tool",
+      ar: "فحص وإعادة ربط وإصلاح ملفات Adobe Premiere Pro (.prproj) بدون فتح البرنامج",
     },
     problemSolved: {
       en: "Inspects .prproj XML offline with #![forbid(unsafe_code)], relinks moved footage via partial BLAKE3 hashes, and patches targeted XML byte spans with verified backups and an EN/AR egui GUI.",
-      ar: "يفحص ملفات .prproj محليًا بسياسة #![forbid(unsafe_code)]، ويعيد ربط اللقطات المنقولة ببصمات BLAKE3 الجزئية مع تعديل دقيق محدد بالبايت وواجهة egui ثنائية اللغة.",
+      ar: "يفحص ملفات .prproj محليًا بدون unsafe_code، ويعيد ربط اللقطات المنقولة ببصمات BLAKE3 الجزئية، ويعدّل نطاقات XML محددة بالبايت مع نسخ احتياطية وواجهة egui ثنائية اللغة.",
     },
     summary: {
-      en: "Compiled with forbid(unsafe_code) in Rust 2024 to inspect gzip/XML .prproj timelines offline, smart-relink moved or renamed footage via partial BLAKE3 hashes, and perform byte-span XML repairs with verified backups.",
-      ar: "مبنية بلغة Rust 2024 مع منع الكود غير الآمن لفحص ملفات .prproj محليًا وإعادة ربط اللقطات ببصمات BLAKE3 الجزئية.",
+      en: "Built in Rust 2024 with forbid(unsafe_code) to inspect gzip/XML .prproj timelines offline, relink moved or renamed footage via partial BLAKE3 hashes, and run byte-span XML repairs with verified backups.",
+      ar: "مبني بلغة Rust 2024 بدون unsafe_code لفحص ملفات .prproj محليًا، وإعادة ربط اللقطات المنقولة ببصمات BLAKE3، وإصلاح XML بدقة مع نسخ احتياطية.",
     },
     highlights: {
       en: [
         "Parses gzip and plain .prproj XML offline, normalizing Windows, macOS, Linux, and relative media paths",
-        "Parallel Smart Relinker (rayon + walkdir) matching moved or renamed footage via partial BLAKE3 fingerprints",
-        "Non-destructive byte-span XML patching with BLAKE3-verified backups plus EN/AR RTL egui desktop GUI",
+        "Parallel relinker (rayon + walkdir) matching moved or renamed footage with partial BLAKE3 hashes",
+        "Byte-span XML patching with BLAKE3-verified backups plus an EN/AR RTL egui desktop UI",
       ],
       ar: [
-        "يحلل ملفات .prproj المضغوطة والنصية محليًا ويوحّد مسارات Windows و macOS و Linux",
-        "إعادة ربط متوازية تطابق اللقطات المنقولة أو المعاد تسميتها ببصمات BLAKE3 الجزئية",
-        "تعديل دقيق محدد بالبايت مع نسخ احتياطية موثقة بـ BLAKE3 وواجهة egui عربية/إنجليزية RTL",
+        "يقرأ ملفات .prproj المضغوطة والنصية محليًا، ويوحّد مسارات Windows و macOS و Linux والمسارات النسبية",
+        "إعادة ربط سريعة ومتوازية (rayon + walkdir) تطابق اللقطات المنقولة أو المعاد تسميتها ببصمات BLAKE3 الجزئية",
+        "تعديل محدد بالبايت مع نسخ احتياطية مفحوصة عبر BLAKE3 وواجهة egui بالعربية RTL والإنجليزية",
       ],
     },
     architectureNote: {
-      en: "Preserves untouched Adobe XML verbatim during repair, writes atomically, re-parses to validate, and exports standalone HTML5/Markdown/JSON reports.",
-      ar: "يحافظ على أجزاء XML غير المعدّلة حرفيًا أثناء الإصلاح مع حفظ آمن وتصدير تقارير مستقلة.",
+      en: "Leaves untouched Adobe XML verbatim during repair, writes atomically, re-parses to verify, and exports standalone HTML5, Markdown, and JSON reports.",
+      ar: "يترك باقي ملف XML كما هو حرفيًا أثناء الإصلاح، ويحفظ بأمان ويعيد القراءة للتحقق، ويصدّر تقارير HTML5 و Markdown و JSON.",
     },
     tags: [
       { en: "Rust 2024", ar: "Rust 2024", isTech: true },
@@ -623,32 +622,32 @@ export const PROJECTS = [
     runSnippet: "scoop install byahmadammar/aegisfiles byahmadammar/buildreap byahmadammar/clipaegis",
     status: { en: "Active Bucket", ar: "مستودع حزم نشط", tone: "signal" },
     tagline: {
-      en: "Official Windows Scoop bucket with SHA-256 verification & portable data persistence",
-      ar: "مستودع Scoop الرسمي لتثبيت أدوات Rust المحمولة بتحقق SHA-256 مثبّت",
+      en: "Windows Scoop bucket with pinned SHA-256 hashes and portable data folders",
+      ar: "مستودع Scoop لتثبيت أدواتي المحمولة على Windows ببصمة SHA-256 ثابتة",
     },
     problemSolved: {
-      en: "Distributes AegisFiles v1.3.2, BuildReap v1.1.0, and ClipAegis v1.1.0 on Windows with pinned SHA-256 release digests and isolated persistent data\\ directories.",
-      ar: "يوزّع AegisFiles v1.3.2 و BuildReap v1.1.0 و ClipAegis v1.1.0 على Windows ببصمات SHA-256 مثبّتة ومجلدات بيانات محمولة معزولة.",
+      en: "Distributes AegisFiles v1.3.2, BuildReap v1.1.0, and ClipAegis v1.1.0 on Windows with pinned SHA-256 hashes and isolated persistent data\\ folders.",
+      ar: "يوزّع AegisFiles v1.3.2 و BuildReap v1.1.0 و ClipAegis v1.1.0 على Windows ببصمات SHA-256 ثابتة ومجلدات data\\ محمولة منفصلة.",
     },
     summary: {
-      en: "Scoop manifest repository distributing AegisFiles (v1.3.2), BuildReap (v1.1.0), and ClipAegis (v1.1.0) with pinned release hashes and persistent isolated data\\ directories.",
-      ar: "مستودع حزم Scoop يوزع AegisFiles و BuildReap و ClipAegis ببصمات SHA-256 مثبّتة ومجلدات بيانات معزولة.",
+      en: "Scoop manifest repo distributing AegisFiles (v1.3.2), BuildReap (v1.1.0), and ClipAegis (v1.1.0) with pinned release hashes and persistent isolated data\\ directories.",
+      ar: "مستودع حزم Scoop يوزّع AegisFiles و BuildReap و ClipAegis ببصمات SHA-256 ثابتة ومجلدات بيانات محمولة.",
     },
     highlights: {
       en: [
-        "Packages AegisFiles v1.3.2, BuildReap v1.1.0, and ClipAegis v1.1.0 for single-command Windows installs",
-        "Enforces pinned SHA-256 checksums against verified GitHub Release artifacts",
-        "Preserves portable data\\ folders cleanly across upgrades without registry clutter",
+        "Packages AegisFiles v1.3.2, BuildReap v1.1.0, and ClipAegis v1.1.0 for one-command Windows installs",
+        "Pins SHA-256 hashes against GitHub Release archives",
+        "Keeps portable data\\ folders intact across upgrades without touching the Registry",
       ],
       ar: [
-        "يحزم AegisFiles v1.3.2 و BuildReap v1.1.0 و ClipAegis v1.1.0 للتثبيت السريع على Windows",
-        "يفرض تحقق SHA-256 مثبّتًا مطابقًا لحزم إصدارات GitHub الموثقة",
-        "يحافظ على مجلدات data\\ المحمولة بسلاسة أثناء التحديث بدون تعديل Registry",
+        "يوفّر AegisFiles v1.3.2 و BuildReap v1.1.0 و ClipAegis v1.1.0 للتثبيت بأمر واحد على Windows",
+        "يتحقق من بصمة SHA-256 لكل إصدار على GitHub قبل التثبيت",
+        "يحافظ على مجلدات data\\ المحمولة عند التحديث بدون كتابة في Registry",
       ],
     },
     architectureNote: {
-      en: "Pairs autoupdate manifests with pinned SHA-256 checks and Scoop persist mappings so tools remain portable.",
-      ar: "يربط ملفات الحزم بتحقق SHA-256 وإعدادات persist في Scoop لضمان بقاء الأدوات محمولة.",
+      en: "Pairs autoupdate manifests with pinned SHA-256 checks and Scoop persist mappings so tools stay portable.",
+      ar: "يربط ملفات التحديث التلقائي بفحص SHA-256 وإعدادات persist في Scoop لتبقى كل أداة محمولة.",
     },
     tags: [
       { en: "Scoop", ar: "Scoop", isTech: true },
@@ -658,7 +657,7 @@ export const PROJECTS = [
     facts: {
       interface: { en: "Scoop CLI Manifests", ar: "ملفات حزم Scoop CLI" },
       distribution: { en: "GitHub Scoop Bucket, MIT", ar: "مستودع Scoop · MIT" },
-      safety: { en: "Pinned SHA-256, Isolated Persist", ar: "SHA-256 مثبّت · بيانات معزولة" },
+      safety: { en: "Pinned SHA-256, Isolated Persist", ar: "SHA-256 ثابت · بيانات منفصلة" },
     },
   },
   {
@@ -678,32 +677,32 @@ export const PROJECTS = [
     runSnippet: null,
     status: { en: "Private (In Development)", ar: "خاص (قيد التطوير)", tone: "neutral" },
     tagline: {
-      en: "Lightweight Windows thermal & power control utility for Dell XPS laptops",
-      ar: "أداة تحكم خفيفة لأنماط التبريد والطاقة لأجهزة Dell XPS على Windows",
+      en: "Lightweight Windows thermal and power utility for Dell XPS laptops",
+      ar: "أداة خفيفة للتحكم في التبريد والطاقة لأجهزة Dell XPS على Windows",
     },
     problemSolved: {
-      en: "Private, not-yet-published Windows utility for Dell XPS thermal-profile switching and battery charge limits without heavy OEM background services.",
-      ar: "أداة Windows خاصة غير منشورة بعد لتبديل أنماط التبريد وحدود شحن البطارية لأجهزة Dell XPS بدون خدمات خلفية ثقيلة.",
+      en: "Private Windows tool I am building for Dell XPS thermal profiles and battery charge limits without heavy OEM background services.",
+      ar: "أداة Windows خاصة أعمل عليها حاليًا لتبديل أنماط التبريد وحدود شحن البطارية على Dell XPS بدون خدمات الشركة الخلفية الثقيلة.",
     },
     summary: {
-      en: "Private Windows systems utility focused on fast thermal-profile switching, battery charge policies, and local hardware monitoring without OEM background services. Repository is private and not publicly indexed on GitHub.",
-      ar: "مشروع أنظمة Windows خاص يركّز على التبديل السريع لأنماط الحرارة وحدود شحن البطارية ومراقبة حرارة وطاقة الجهاز محليًا. المستودع خاص ولم يُنشر علنًا بعد على GitHub.",
+      en: "Private Windows utility for quick thermal-profile switching, battery charge limits, and local hardware monitoring without OEM background services. The repo is private and not on GitHub yet.",
+      ar: "أداة خاصة لنظام Windows لتبديل أنماط التبريد وحدود الشحن ومراقبة الحرارة والطاقة محليًا بدون خدمات خلفية ثقيلة. المستودع خاص ولم أنشره على GitHub بعد.",
     },
     highlights: {
       en: [
-        "Direct thermal-profile switching, power plan control, and battery charge-limit controls for Dell XPS hardware",
-        "Designed for minimal memory overhead and zero OEM background telemetry suites",
-        "Currently developed in a private repository (not yet published on GitHub)",
+        "Direct thermal-profile switching, power plan control, and battery charge limits for Dell XPS laptops",
+        "Low memory use with zero OEM background telemetry services",
+        "In development in a private repository (not published on GitHub yet)",
       ],
       ar: [
         "تحكم مباشر في أنماط التبريد وخطط الطاقة وحدود شحن البطارية لأجهزة Dell XPS",
-        "مصمم لاستهلاك منخفض للذاكرة بدون خدمات خلفية ثقيلة",
-        "قيد التطوير حاليًا في مستودع خاص ولم يُنشر بعد على GitHub",
+        "استهلاك خفيف للذاكرة بدون خدمات خلفية أو تتبّع من الشركة المصنّعة",
+        "قيد التطوير في مستودع خاص ولم أنشره على GitHub بعد",
       ],
     },
     architectureNote: {
-      en: "Not yet publicly indexed on github.com/byahmadammar. Listed transparently as an active private project without fabricated links or releases.",
-      ar: "غير منشور علنًا بعد على github.com/byahmadammar؛ معروض بشفافية كمشروع خاص قيد التطوير.",
+      en: "Still in a private repo and not published on github.com/byahmadammar yet.",
+      ar: "المشروع ما زال في مستودع خاص ولم يُنشر على github.com/byahmadammar بعد.",
     },
     tags: [
       { en: "Windows Systems", ar: "أنظمة Windows", isTech: false },
@@ -711,9 +710,9 @@ export const PROJECTS = [
     ],
     mcpTools: [],
     facts: {
-      interface: { en: "Native Windows Utility", ar: "أداة Windows أصيلة" },
+      interface: { en: "Windows Desktop Utility", ar: "أداة سطح مكتب على Windows" },
       distribution: { en: "Private Repository", ar: "مستودع خاص" },
-      safety: { en: "Local-Only Design", ar: "تصميم محلي فقط" },
+      safety: { en: "Local-Only", ar: "محلي بالكامل" },
     },
   },
 ];
@@ -736,8 +735,8 @@ export const OSS_GROUPS = [
     },
     repositoryUrl: "https://github.com/gelenmedya/rustyfiles",
     summary: {
-      en: "Upstream reliability and FLAC codec fixes merged into gelenmedya/rustyfiles and shipped in releases v1.3.1 to v1.3.3.",
-      ar: "إصلاحات استقرار وترميز FLAC مدمجة في gelenmedya/rustyfiles ومنشورة ضمن الإصدارات v1.3.1 إلى v1.3.3.",
+      en: "Bug fixes merged into gelenmedya/rustyfiles and shipped in v1.3.1 through v1.3.3.",
+      ar: "إصلاحات استقرار وصوت FLAC دُمجت في gelenmedya/rustyfiles ونزلت في الإصدارات v1.3.1 إلى v1.3.3.",
     },
     entries: [
       {
@@ -749,8 +748,8 @@ export const OSS_GROUPS = [
         prUrl: "https://github.com/gelenmedya/rustyfiles/pull/4546",
         releaseUrl: "https://github.com/gelenmedya/rustyfiles/releases/tag/v1.3.3",
         desc: {
-          en: "Prevented unreadable bookmarks files from being silently overwritten on the next save, protecting user data against partial-read corruption.",
-          ar: "منع الكتابة فوق ملفات الإشارات المرجعية غير القابلة للقراءة عند الحفظ التالي لحماية بيانات المستخدم من التلف الصامت.",
+          en: "Stopped unreadable bookmarks files from being overwritten on the next save, preventing silent data loss on partial reads.",
+          ar: "منع الكتابة فوق ملف Bookmarks غير المقروء عند الحفظ التالي حتى لا تضيع بيانات المستخدم بصمت.",
         },
       },
       {
@@ -762,8 +761,8 @@ export const OSS_GROUPS = [
         prUrl: "https://github.com/gelenmedya/rustyfiles/pull/4236",
         releaseUrl: "https://github.com/gelenmedya/rustyfiles/releases/tag/v1.3.2",
         desc: {
-          en: "Guarded unreadable tags files from being clobbered on subsequent writes, preserving tag metadata on I/O or parse errors.",
-          ar: "حماية ملفات الوسوم (Tags) غير القابلة للقراءة من المسح عند عمليات الحفظ اللاحقة للحفاظ على البيانات الوصفية عند أخطاء القراءة.",
+          en: "Stopped unreadable tags files from being wiped on later writes when I/O or parse errors happen.",
+          ar: "حماية ملفات Tags غير المقروءة من المسح عند الحفظ اللاحق لو حصل خطأ في القراءة أو التحليل.",
         },
       },
       {
@@ -775,8 +774,8 @@ export const OSS_GROUPS = [
         prUrl: "https://github.com/gelenmedya/rustyfiles/pull/3911",
         releaseUrl: "https://github.com/gelenmedya/rustyfiles/releases/tag/v1.3.1",
         desc: {
-          en: "Fixed FLAC audio conversion failing when the final audio block contained fewer than 16 frames.",
-          ar: "إصلاح فشل تحويل الصوت إلى صيغة FLAC عندما تحتوي الكتلة الأخيرة على أقل من 16 إطارًا.",
+          en: "Fixed FLAC audio conversion failing when the final audio block had fewer than 16 frames.",
+          ar: "إصلاح فشل التحويل لصيغة FLAC عندما تحتوي آخر كتلة صوتية على أقل من 16 إطارًا.",
         },
       },
     ],
@@ -787,12 +786,12 @@ export const OSS_GROUPS = [
     repository: "Community Directories",
     title: {
       en: "Merged Directory Listings",
-      ar: "إدراجات مدمجة في أدلة المجتمع",
+      ar: "إدراجات في أدلة المجتمع",
     },
     repositoryUrl: "https://github.com/byahmadammar",
     summary: {
-      en: "Curated Rust and MCP directory entries adding Ahmed's tools (tracked separately from upstream code fixes).",
-      ar: "إدراجات مقبولة لأدوات أحمد في أدلة Rust و MCP (منفصلة عن إصلاحات الكود).",
+      en: "Accepted entries for my tools in Rust and MCP directories (kept separate from code fixes).",
+      ar: "إدراجات مقبولة لأدواتي في أدلة Rust و MCP (منفصلة عن إصلاحات الكود).",
     },
     entries: [
       {
@@ -805,7 +804,7 @@ export const OSS_GROUPS = [
         releaseUrl: null,
         desc: {
           en: "Added BuildReap, ClipAegis, and AegisFiles MCP servers to TensorBlock/awesome-mcp-servers.",
-          ar: "إدراج خوادم MCP لمشاريع BuildReap و ClipAegis و AegisFiles في دليل TensorBlock/awesome-mcp-servers.",
+          ar: "إضافة خوادم MCP لمشاريع BuildReap و ClipAegis و AegisFiles في دليل TensorBlock/awesome-mcp-servers.",
         },
       },
       {
@@ -818,7 +817,7 @@ export const OSS_GROUPS = [
         releaseUrl: null,
         desc: {
           en: "Added AegisFiles, BuildReap, and ClipAegis to jaywcjlove/awesome-rust-apps.",
-          ar: "إدراج AegisFiles و BuildReap و ClipAegis في دليل jaywcjlove/awesome-rust-apps.",
+          ar: "إضافة AegisFiles و BuildReap و ClipAegis في دليل jaywcjlove/awesome-rust-apps.",
         },
       },
     ],
@@ -828,13 +827,13 @@ export const OSS_GROUPS = [
     statusType: "open",
     repository: "Open Upstream PRs",
     title: {
-      en: "Open Pull Requests (Pending Review)",
-      ar: "طلبات دمج مفتوحة (قيد المراجعة)",
+      en: "Open Pull Requests",
+      ar: "طلبات دمج مفتوحة",
     },
     repositoryUrl: "https://github.com/byahmadammar",
     summary: {
-      en: "Active upstream pull requests currently open and awaiting maintainer review (not yet merged).",
-      ar: "طلبات دمج نشطة مفتوحة حاليًا وبانتظار مراجعة المشرفين (لم تُدمج بعد).",
+      en: "Upstream pull requests currently open and waiting for maintainer review (not merged yet).",
+      ar: "طلبات دمج مفتوحة حاليًا وتنتظر مراجعة مطوري المشاريع (لم تُدمج بعد).",
     },
     entries: [
       {
@@ -846,8 +845,8 @@ export const OSS_GROUPS = [
         prUrl: "https://github.com/jj-vcs/jj/pull/11020",
         releaseUrl: null,
         desc: {
-          en: "Jujutsu VCS (Rust): pass git fetch refspecs via --stdin to avoid OS command-line length limits.",
-          ar: "نظام Jujutsu VCS (بلغة Rust): تمرير معاملات git fetch refspecs عبر --stdin لتفادي حدود طول سطر الأوامر.",
+          en: "Jujutsu VCS (Rust): pass git fetch refspecs over --stdin to avoid OS command-line length limits.",
+          ar: "مشروع Jujutsu VCS (بلغة Rust): تمرير معاملات git fetch refspecs عبر --stdin لتجنّب حد طول سطر الأوامر.",
         },
       },
       {
@@ -859,8 +858,8 @@ export const OSS_GROUPS = [
         prUrl: "https://github.com/google/osv-scalibr/pull/2818",
         releaseUrl: null,
         desc: {
-          en: "Google OSV-SCALIBR: fix TOML header trailing-comment parsing in Python lockfile extractors.",
-          ar: "مكتبة Google OSV-SCALIBR: إصلاح تحليل التعليقات اللاحقة في ترويسات TOML ضمن مستخرجات ملفات قفل Python.",
+          en: "Google OSV-SCALIBR: fix trailing-comment parsing on TOML headers in Python lockfile extractors.",
+          ar: "مكتبة Google OSV-SCALIBR: إصلاح قراءة التعليقات في نهاية ترويسات TOML داخل أداة فحص lockfiles لمشاريع Python.",
         },
       },
       {
@@ -873,7 +872,7 @@ export const OSS_GROUPS = [
         releaseUrl: null,
         desc: {
           en: "osquery: escape apt_sources list filenames consistently with URItoFileName and strip embedded URI credentials.",
-          ar: "مشروع osquery: معالجة أسماء ملفات apt_sources بدقة وإزالة بيانات الدخول المضمّنة في الروابط لمنع تسربها.",
+          ar: "مشروع osquery: ضبط معالجة أسماء ملفات apt_sources مع URItoFileName وإزالة بيانات الدخول من الروابط حتى لا تتسرب.",
         },
       },
     ],

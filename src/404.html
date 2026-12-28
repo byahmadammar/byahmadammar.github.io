@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404: Page Not Found | Ahmed Ammar</title>
-  <meta name="description" content="The requested page could not be found on Ahmed Ammar's portfolio.">
+  <meta name="description" content="This page does not exist on Ahmed Ammar's site.">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta
@@ -23,8 +23,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     rel="stylesheet"
+    id="google-fonts-css"
+    media="print"
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
   >
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    >
+  </noscript>
 
   <script src="{{BASE_PATH}}/scripts/bootstrap.js"></script>
 
@@ -45,7 +53,7 @@
           <img src="{{BASE_PATH}}/assets/svg/monogram.svg" alt="" width="26" height="26">
         </span>
         <span class="brand-name" id="brand-name">Ahmed Ammar</span>
-        <span class="sr-only" data-i18n="nav.portfolioHomeSuffix"> return to portfolio home</span>
+        <span class="sr-only" data-i18n="nav.portfolioHomeSuffix"> back to home</span>
       </a>
 
       <div class="header-controls">
@@ -53,8 +61,8 @@
           type="button"
           class="control-btn lang-toggle"
           id="lang-toggle"
-          aria-label="العربية: switch language to Arabic"
-          title="العربية: switch language to Arabic"
+          aria-label="العربية: switch to Arabic"
+          title="العربية: switch to Arabic"
         >
           <span lang="ar">العربية</span>
         </button>
@@ -77,15 +85,15 @@
       <p class="error-code measured" data-i18n="error404.code">404</p>
       <h1 class="error-title" id="error-title" data-i18n="error404.title">Page not found</h1>
       <p class="error-desc" data-i18n="error404.desc" data-bidi-html>
-        The page or file you requested does not exist at this address. Return to the portfolio home to inspect projects and open-source work.
+        Nothing is at this URL. Head back to the home page to see my projects and open-source work.
       </p>
       <div class="error-actions">
         <a class="editorial-link" href="{{BASE_PATH}}/">
-          <span data-i18n="error404.homeBtn">Return to Portfolio</span>
+          <span data-i18n="error404.homeBtn">Back to home</span>
           <span id="error-home-icon" aria-hidden="true"></span>
         </a>
         <a class="editorial-link editorial-link--muted" href="https://github.com/byahmadammar" target="_blank" rel="noopener noreferrer">
-          <span data-i18n="error404.githubBtn" data-bidi-html>GitHub Profile</span>
+          <span data-i18n="error404.githubBtn" data-bidi-html>GitHub profile</span>
           <span id="error-github-icon" aria-hidden="true"></span>
         </a>
       </div>
@@ -98,7 +106,7 @@
         © 2026 Ahmed Ammar (@byahmadammar)
       </p>
       <p class="footer-note" data-i18n="footer.domainNote" data-bidi-html>
-        Static build · EN / العربية
+        Static site · EN / العربية
       </p>
     </div>
   </footer>

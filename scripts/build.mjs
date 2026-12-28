@@ -588,10 +588,10 @@ const GROUNDED_SPECIMEN_SLIDES = {
     {
       index: "01 / 02",
       ver: "README capture · -97.1% tokens",
-      title: "Terminal Log Compression & Redaction",
-      desc: "Strips ANSI spinner floods and collapses repetitive INFO bursts while keeping compiler diagnostics intact and redacting leaked credentials.",
       barLeft: "cargo test 2>&1 | agentscrub --stats --summary-footer",
       barRight: "248 -> 15 lines · 2 redacted",
+      leftKey: "project.page.slides.agentscrub.slide0LeftHead",
+      leftProp: "slide0LeftHead",
       leftHead: "Raw terminal input",
       leftTag: "248 lines · 21,524 B",
       leftBody: [
@@ -605,6 +605,8 @@ const GROUNDED_SPECIMEN_SLIDES = {
         "error[E0382]: borrow of moved value: `payload`",
         "  --> src/worker.rs:42:18",
       ].join("\n"),
+      rightKey: "project.page.slides.agentscrub.slide0RightHead",
+      rightProp: "slide0RightHead",
       rightHead: "Scrubbed stdout",
       rightTag: "15 lines · 701 B",
       rightBody: [
@@ -623,10 +625,10 @@ const GROUNDED_SPECIMEN_SLIDES = {
     {
       index: "02 / 02",
       ver: "MIT · #![forbid(unsafe_code)]",
-      title: "Guarded MCP stdio Server & Safety Rules",
-      desc: "Optional local stdio MCP server with 25+ secret rules + Shannon entropy checks, zero runtime dependencies, and opt-in execution (--allow-exec).",
       barLeft: "byahmadammar/agentscrub · agentscrub mcp",
       barRight: "4 MCP tools · zero unsafe",
+      leftKey: "project.page.slides.agentscrub.slide1LeftHead",
+      leftProp: "slide1LeftHead",
       leftHead: "MCP stdio tools",
       leftTag: "agentscrub mcp",
       leftBody: [
@@ -635,7 +637,9 @@ const GROUNDED_SPECIMEN_SLIDES = {
         "analyze_secrets -> inspect 25+ patterns + Shannon entropy",
         "run_and_scrub   -> disabled unless --allow-exec is passed",
       ].join("\n"),
-      rightHead: "Engineering posture",
+      rightKey: "project.page.slides.agentscrub.slide1RightHead",
+      rightProp: "slide1RightHead",
+      rightHead: "Safety & build",
       rightTag: "Rust · Cross-platform",
       rightBody: [
         "Memory safety : #![forbid(unsafe_code)] enforced crate-wide",
@@ -650,20 +654,22 @@ const GROUNDED_SPECIMEN_SLIDES = {
     {
       index: "01 / 02",
       ver: "v1.1.0 · 65 DFA rules · 9.52 ms wipe",
-      title: "RAM-Only Secret Firewall & Encrypted Vault",
-      desc: "Filters 65 secret patterns plus Luhn and BIP-39 in RAM before disk persistence, wrapping vault keys with Windows DPAPI + AES-256-GCM.",
       barLeft: "byahmadammar/clipaegis · v1.1.0",
-      barRight: "65 DFA rules · 9.52 ms Panic Wipe",
-      leftHead: "In-memory secret firewall",
+      barRight: "65 DFA rules · 9.52 ms wipe",
+      leftKey: "project.page.slides.clipaegis.slide0LeftHead",
+      leftProp: "slide0LeftHead",
+      leftHead: "In-memory secret filter",
       leftTag: "RAM-only",
       leftBody: [
         "1. Win32 clipboard hook (ignores Win11 exclusion flags & password managers)",
-        "2. 65-rule DFA Secret Firewall in RAM + Luhn, BIP-39 & URL-auth checks",
+        "2. 65-rule DFA secret filter in RAM + Luhn, BIP-39 & URL-auth checks",
         "3. Matched secret -> kept off disk, OS clipboard auto-cleared after 30s",
-        "4. Ctrl+Shift+R Smart Paste Sanitizer strips sensitive values on paste",
-        "5. Panic Wipe clears vault & clipboard memory (9.52 ms measured in v1.1.0)",
+        "4. Ctrl+Shift+R paste sanitizer strips sensitive values on paste",
+        "5. Panic wipe clears vault & clipboard memory (9.52 ms measured in v1.1.0)",
       ].join("\n"),
-      rightHead: "Portable DPAPI + AES-256-GCM vault",
+      rightKey: "project.page.slides.clipaegis.slide0RightHead",
+      rightProp: "slide0RightHead",
+      rightHead: "DPAPI + AES-256-GCM vault",
       rightTag: "DPAPI + AES-256-GCM",
       rightBody: [
         "Encryption : DPAPI (CryptProtectData) + AES-256-GCM portable vault",
@@ -677,10 +683,10 @@ const GROUNDED_SPECIMEN_SLIDES = {
     {
       index: "02 / 02",
       ver: "v1.1.0 · 5 stdio tools · 78 tests",
-      title: "Redacting Local MCP Server",
-      desc: "Exposes encrypted clipboard search over local stdio with zero open ports while ensuring raw secrets are never persisted or returned to agents.",
       barLeft: "clipaegis mcp · local stdio transport",
       barRight: "5 tools · zero open ports",
+      leftKey: "project.page.slides.clipaegis.slide1LeftHead",
+      leftProp: "slide1LeftHead",
       leftHead: "Redacting MCP tools",
       leftTag: "clipaegis mcp",
       leftBody: [
@@ -688,12 +694,14 @@ const GROUNDED_SPECIMEN_SLIDES = {
         "search_clips          -> local query across encrypted history",
         "get_clip_redacted     -> masks tokens before returning to agent",
         "sanitize_text_for_ai  -> runs 65-rule DFA redactor over arbitrary text",
-        "vault_security_status -> reports DPAPI/AES posture & firewall counts",
+        "vault_security_status -> reports DPAPI/AES status & filter counts",
       ].join("\n"),
+      rightKey: "project.page.slides.clipaegis.slide1RightHead",
+      rightProp: "slide1RightHead",
       rightHead: "Security & distribution",
       rightTag: "Redacted stdio",
       rightBody: [
-        "Transport   : Local stdio MCP server (clipaegis mcp) — zero open ports",
+        "Transport   : Local stdio MCP server (clipaegis mcp), zero open ports",
         "Secret gate : Raw secrets never persisted and never returned over MCP",
         "Exclusions  : Honors Win11 exclusion flags & major password managers",
         "Install     : scoop install clipaegis (isolated portable data/ folder)",
@@ -705,6 +713,7 @@ const GROUNDED_SPECIMEN_SLIDES = {
 
 function buildProjectShowcaseMarkup(project, basePath) {
   const prefix = basePath || "";
+  const slideI18n = TRANSLATIONS?.en?.project?.page?.slides?.[project.id] || {};
   let slidesHtml = "";
   let captionsHtml = "";
   let dotsHtml = "";
@@ -721,44 +730,44 @@ function buildProjectShowcaseMarkup(project, basePath) {
               h: 607,
               index: "01 / 02",
               ver: "v1.3.2 · Rust + GPUI",
-              title: "AegisFiles · Windows 11 Workspace",
-              desc: "Portable GPUI + Direct3D 11 workspace with Everything WM_COPYDATA search, streaming SHA-256 verification, and zero Registry writes.",
-              dotLabel: "01: AegisFiles Windows 11 Workspace",
+              title: slideI18n.slide0Title || "AegisFiles · Windows 11 Workspace",
+              desc: slideI18n.slide0Desc || project.tagline.en,
+              dotLabel: `01: ${slideI18n.slide0Title || "AegisFiles"}`,
             },
             {
               src: `${prefix}/assets/screenshots/aegisfiles-rtl.webp`,
-              alt: "AegisFiles v1.3.2 native Arabic RTL layout on Windows 11",
+              alt: "AegisFiles v1.3.2 Arabic RTL layout on Windows 11",
               w: 1023,
               h: 607,
               index: "02 / 02",
               ver: "v1.3.2 · Arabic RTL",
-              title: "AegisFiles · Native Arabic RTL",
-              desc: "Mirrored right-to-left interface with Smart Arabic search normalization, F2 BiDi isolate-mark cleanup, and .rnj v2 recovery journals.",
-              dotLabel: "02: AegisFiles Arabic RTL",
+              title: slideI18n.slide1Title || "AegisFiles · Arabic RTL",
+              desc: slideI18n.slide1Desc || project.tagline.en,
+              dotLabel: `02: ${slideI18n.slide1Title || "AegisFiles Arabic RTL"}`,
             },
           ]
         : [
             {
               src: `${prefix}/assets/screenshots/buildreap-dashboard.webp`,
-              alt: "BuildReap v1.1.0 egui desktop GUI showing NTFS physical and hardlink accounting",
+              alt: "BuildReap v1.1.0 egui desktop GUI showing NTFS physical and hardlink sizes",
               w: 1120,
               h: 700,
               index: "01 / 02",
               ver: "v1.1.0 · egui + NTFS",
-              title: "BuildReap · Desktop GUI",
-              desc: "Bilingual EN/AR egui interface reporting true physical NTFS reclaim bytes across 74 verified ecosystem and local AI cache rules.",
-              dotLabel: "01: BuildReap Desktop GUI",
+              title: slideI18n.slide0Title || "BuildReap · Desktop GUI",
+              desc: slideI18n.slide0Desc || project.tagline.en,
+              dotLabel: `01: ${slideI18n.slide0Title || "BuildReap Desktop GUI"}`,
             },
             {
               src: `${prefix}/assets/screenshots/buildreap-tui.webp`,
-              alt: "BuildReap v1.1.0 ratatui terminal UI with hardlink-deduped disk accounting",
+              alt: "BuildReap v1.1.0 ratatui terminal UI with hardlink-deduped disk sizes",
               w: 992,
               h: 574,
               index: "02 / 02",
               ver: "v1.1.0 · ratatui TUI",
-              title: "BuildReap · Terminal TUI",
-              desc: "Single static-CRT binary uniting egui desktop, ratatui TUI, clap CLI, and guarded stdio MCP with SHA-256 signed dry-run plans.",
-              dotLabel: "02: BuildReap Terminal TUI",
+              title: slideI18n.slide1Title || "BuildReap · Terminal TUI",
+              desc: slideI18n.slide1Desc || project.tagline.en,
+              dotLabel: `02: ${slideI18n.slide1Title || "BuildReap Terminal TUI"}`,
             },
           ];
 
@@ -772,7 +781,7 @@ function buildProjectShowcaseMarkup(project, basePath) {
                     alt="${escapeHtmlAttr(m.alt)}"
                     width="${m.w}"
                     height="${m.h}"
-                    loading="eager"
+                    loading="${idx === 0 ? "eager" : "lazy"}"${idx === 0 ? '\n                    fetchpriority="high"' : ""}
                     decoding="async"
                   >
                 </figure>`
@@ -820,15 +829,15 @@ function buildProjectShowcaseMarkup(project, basePath) {
                     <div class="ag-specimen-grid">
                       <div class="ag-specimen-pane">
                         <div class="ag-specimen-pane-head">
-                          <span>${escapeHtmlText(sp.leftHead)}</span>
-                          <span>${escapeHtmlText(sp.leftTag)}</span>
+                          <span data-specimen-label="${escapeHtmlAttr(sp.leftKey)}">${escapeHtmlText(slideI18n[sp.leftProp] || sp.leftHead)}</span>
+                          <span dir="ltr">${escapeHtmlText(sp.leftTag)}</span>
                         </div>
                         <pre class="ag-specimen-pre">${escapeHtmlText(sp.leftBody)}</pre>
                       </div>
                       <div class="ag-specimen-pane">
                         <div class="ag-specimen-pane-head">
-                          <span>${escapeHtmlText(sp.rightHead)}</span>
-                          <span>${escapeHtmlText(sp.rightTag)}</span>
+                          <span data-specimen-label="${escapeHtmlAttr(sp.rightKey)}">${escapeHtmlText(slideI18n[sp.rightProp] || sp.rightHead)}</span>
+                          <span dir="ltr">${escapeHtmlText(sp.rightTag)}</span>
                         </div>
                         <pre class="ag-specimen-pre">${escapeHtmlText(sp.rightBody)}</pre>
                       </div>
@@ -840,31 +849,34 @@ function buildProjectShowcaseMarkup(project, basePath) {
       .join("\n");
 
     captionsHtml = specs
-      .map(
-        (sp, idx) => `              <div class="ag-caption-item${idx === 0 ? " is-active" : ""}" data-ag-caption="${idx}"${idx === 0 ? "" : ' aria-hidden="true"'}>
+      .map((sp, idx) => {
+        const title = slideI18n[`slide${idx}Title`] || project.name;
+        const desc = slideI18n[`slide${idx}Desc`] || project.tagline.en;
+        return `              <div class="ag-caption-item${idx === 0 ? " is-active" : ""}" data-ag-caption="${idx}"${idx === 0 ? "" : ' aria-hidden="true"'}>
                 <div class="ag-caption-head">
                   <span class="ag-caption-index measured" dir="ltr">${escapeHtmlText(sp.index)}</span>
                   <span class="ag-caption-ver measured" dir="ltr">${escapeHtmlText(sp.ver)}</span>
                 </div>
-                <h3 class="ag-caption-title" data-project-slide-title="${idx}">${escapeHtmlText(sp.title)}</h3>
-                <p class="ag-caption-desc" data-project-slide-desc="${idx}">${escapeHtmlText(sp.desc)}</p>
-              </div>`
-      )
+                <h3 class="ag-caption-title" data-project-slide-title="${idx}">${escapeHtmlText(title)}</h3>
+                <p class="ag-caption-desc" data-project-slide-desc="${idx}">${escapeHtmlText(desc)}</p>
+              </div>`;
+      })
       .join("\n");
 
     dotsHtml = specs
-      .map(
-        (sp, idx) => `              <button
+      .map((sp, idx) => {
+        const title = slideI18n[`slide${idx}Title`] || project.name;
+        return `              <button
                 type="button"
                 role="tab"
                 class="ag-dot${idx === 0 ? " is-active" : ""}"
                 data-ag-dot="${idx}"
                 aria-selected="${idx === 0 ? "true" : "false"}"
-                aria-label="${escapeHtmlAttr(`${sp.index.slice(0, 2)}: ${sp.title}`)}"
+                aria-label="${escapeHtmlAttr(`${sp.index.slice(0, 2)}: ${title}`)}"
               >
                 <span class="ag-dot-track" aria-hidden="true"><span class="ag-dot-fill"></span></span>
-              </button>`
-      )
+              </button>`;
+      })
       .join("\n");
   }
 
@@ -877,10 +889,10 @@ function renderProjectTokens(config, project, nextProject) {
   const ogImageUrl = `${config.siteUrl}/${project.ogImage || `assets/og-${project.id}.png`}`;
   const metaEn = TRANSLATIONS?.en?.project?.page?.meta?.[project.id];
 
-  const pageTitle = metaEn?.title || `${project.name} — ${project.tagline.en} | Ahmed Ammar`;
+  const pageTitle = metaEn?.title || `${project.name} | ${project.tagline.en} · Ahmed Ammar`;
   const metaDescription = metaEn?.description || project.problemSolved.en || project.tagline.en;
   const ogImageAlt =
-    metaEn?.ogAlt || `${project.name} — ${project.shortDesc?.en || project.tagline.en} by Ahmed Ammar`;
+    metaEn?.ogAlt || `${project.name}: ${project.shortDesc?.en || project.tagline.en} by Ahmed Ammar`;
 
   const markSvg = PROJECT_MARKS[project.id] || "";
 
@@ -926,23 +938,14 @@ function renderProjectTokens(config, project, nextProject) {
 
   const showcase = buildProjectShowcaseMarkup(project, basePath);
 
-  const stepLabels = [
-    { key: "project.page.problemLabel", fallback: "Problem" },
-    { key: "project.page.contributionLabel", fallback: "Engineering" },
-    { key: "project.page.decisionLabel", fallback: "Key Decision" },
-    { key: "project.page.detailsEyebrow", fallback: "Safeguards" },
-  ];
-
   const stepsSource = project.highlights?.en || [];
   const stepsHtml = stepsSource
     .slice(0, 4)
     .map((text, idx) => {
       const num = String(idx + 1).padStart(2, "0");
-      const meta = stepLabels[idx] || stepLabels[3];
       return `          <article class="glass-scene-card project-step-card" data-fold-stagger="${idx}">
             <div class="project-step-head">
               <span class="project-step-num measured" dir="ltr">${num}</span>
-              <span class="project-step-kicker" data-project-step-kicker="${idx}">${escapeHtmlText(meta.fallback)}</span>
             </div>
             <p class="project-step-body" data-project-step-body="${idx}">${escapeHtmlText(text)}</p>
           </article>`;
@@ -1038,12 +1041,23 @@ ${creditsHtml}`;
             <span class="project-next-arrow" data-icon-slot="arrowRight" aria-hidden="true"></span>
           </div>`;
 
+  const lcpPreloadSrc =
+    project.id === "aegisfiles"
+      ? `${basePath}/assets/screenshots/aegisfiles-workspace.webp`
+      : project.id === "buildreap"
+        ? `${basePath}/assets/screenshots/buildreap-dashboard.webp`
+        : "";
+  const lcpPreloadHtml = lcpPreloadSrc
+    ? `<link rel="preload" as="image" href="${escapeHtmlAttr(lcpPreloadSrc)}" fetchpriority="high">`
+    : "";
+
   return {
     SITE_URL: escapeHtmlAttr(config.siteUrl),
     BASE_PATH: escapeHtmlAttr(basePath),
     CANONICAL_URL: escapeHtmlAttr(canonicalUrl),
     OG_IMAGE_URL: escapeHtmlAttr(ogImageUrl),
     OG_IMAGE_ALT: escapeHtmlAttr(ogImageAlt),
+    LCP_PRELOAD_HTML: lcpPreloadHtml,
     PAGE_TITLE: escapeHtmlText(pageTitle),
     OG_TITLE: escapeHtmlAttr(pageTitle),
     META_DESCRIPTION: escapeHtmlAttr(metaDescription),
@@ -1285,10 +1299,10 @@ export function fingerprintHtmlAssets(html, assetHash) {
  */
 export function localizeIndexHtmlToArabic(rawIndexHtml, config, tokens) {
   const arTitle =
-    config.titleAr || "أحمد عمار (@byahmadammar) — Rust وأنظمة Windows والأدوات المحلية";
+    config.titleAr || "أحمد عمار (@byahmadammar) | أدوات Rust و Windows";
   const arDesc =
     config.descriptionAr ||
-    "الموقع الشخصي لأحمد عمار (byahmadammar)، طالب ثانوي في مصر يطوّر أدوات محلية بلغة Rust لأنظمة Windows والأمن السيبراني وسير عمل المطورين والواجهات العربية RTL.";
+    "الموقع الشخصي لأحمد عمار (@byahmadammar)، طالب ثانوي في مصر يبني أدوات محلية بلغة Rust لنظام Windows والأمان ودعم العربية RTL.";
 
   const arTokens = {
     ...tokens,

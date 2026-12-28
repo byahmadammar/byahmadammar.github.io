@@ -36,13 +36,12 @@
   <line x1="204" y1="239.5" x2="758" y2="239.5" stroke="#172D56" stroke-width="1"/>
 
   <!-- English One-Line Pitch -->
-  <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">Portable Windows 11 file manager with</text>
-  <text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">crash-recovery journals &amp; Arabic RTL</text>
+  <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">Portable Windows 11 file manager with Arabic RTL</text>
+  <text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">and crash-recovery journals</text>
 
-  <!-- Arabic RTL Pitch Plate (Connected HarfBuzz Shaping + Isolated Latin Tokens) -->
+  <!-- Arabic RTL Pitch Plate (Connected HarfBuzz Shaping + Unicode LRI/PDI Isolation, Clean Uniform Border) -->
   <rect x="96" y="340" width="662" height="58" rx="6" fill="#082247" stroke="#155CB0" stroke-width="1"/>
-  <rect x="754" y="340" width="4" height="58" rx="1" fill="#0096FD"/>
-  <text x="736" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="17.5" font-weight="500" fill="#F4F8FF">مدير ملفات محمول لنظام <tspan direction="ltr" unicode-bidi="isolate">Windows 11</tspan> بدعم العربية <tspan direction="ltr" unicode-bidi="isolate">RTL</tspan> وسجلات استرداد</text>
+  <text x="736" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="17.5" font-weight="500" fill="#F4F8FF">مدير ملفات محمول لنظام ⁦Windows 11⁩ مع العربية ⁦RTL⁩ وسجلات استرداد</text>
 
   <!-- Grounded Tag Chips -->
   <g font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">
@@ -53,7 +52,7 @@
     <rect x="212" y="437" width="6" height="6" fill="#4CD4E8"/>
     <text x="226" y="445" fill="#F4F8FF">GPUI / D3D11</text>
     <rect x="360" y="424" width="121" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="372" y="437" width="6" height="6" fill="#4AD696"/>
+    <rect x="372" y="437" width="6" height="6" fill="#0096FD"/>
     <text x="386" y="445" fill="#F4F8FF">Win32 IPC</text>
     <rect x="493" y="424" width="130" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
     <rect x="505" y="437" width="6" height="6" fill="#90A9CE"/>

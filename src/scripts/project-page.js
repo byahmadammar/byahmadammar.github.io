@@ -105,16 +105,16 @@ function bootProjectPage() {
       howItWorksSubtitle:
         pp.howItWorksSubtitle ||
         (isAr
-          ? "تفاصيل التصميم المعماري والضمانات المحلية المبنية داخل الأداة."
-          : "Core architecture decisions and local-first safeguards built into the binary."),
+          ? "أبرز القرارات المعمارية وخطوات العمل داخل البرنامج."
+          : "Key architecture decisions and local safeguards inside the binary."),
       stepLabel: pp.stepLabel || (isAr ? "الخطوة {num}" : "Step {num}"),
-      detailsEyebrow: pp.detailsEyebrow || (isAr ? "المواصفات والتحقق" : "Verification & Specs"),
-      detailsTitle: pp.detailsTitle || (isAr ? "التفاصيل والتحقق" : "Details & verification"),
+      detailsEyebrow: pp.detailsEyebrow || (isAr ? "المواصفات والتحقق" : "Specs & verification"),
+      detailsTitle: pp.detailsTitle || (isAr ? "التفاصيل والتحقق" : "Details & checks"),
       detailsSubtitle:
         pp.detailsSubtitle ||
         (isAr
-          ? "معلومات المنصة والأمان والاختبارات والتوزيع الموثّقة في المستودع."
-          : "Platform, security, testing, and distribution facts grounded in the repository."),
+          ? "معلومات المنصة والأمان والاختبارات والتوزيع."
+          : "Platform, security, testing, and distribution facts."),
       decisionHeading: pp.decisionLabel || (isAr ? "القرار الهندسي" : "Engineering decision"),
       architectureHeading:
         pp.architectureHeading || pr.dialogArchitectureTitle || (isAr ? "ملاحظة معمارية" : "Architecture"),
@@ -128,8 +128,8 @@ function bootProjectPage() {
       mitLicenseNote:
         pp.mitLicenseNote ||
         (isAr
-          ? "مفتوح المصدر بموجب رخصة MIT — الكود الكامل وإصدارات المشروع متاحة على GitHub:"
-          : "Open-source software under the MIT license — full source code and releases live on GitHub:"),
+          ? "مفتوح المصدر برخصة MIT، والكود الكامل والإصدارات متاحة على GitHub:"
+          : "Open source under the MIT license. Full source code and releases live on GitHub:"),
       meta: pp.meta?.[project.id] || null,
     };
   };
@@ -404,14 +404,10 @@ function bootProjectPage() {
     grid.innerHTML = highlights
       .map((text, idx) => {
         const num = `0${idx + 1}`;
-        const label = ps.stepLabel.includes("{num}")
-          ? ps.stepLabel.replace("{num}", num)
-          : `${ps.stepLabel} ${num}`;
         return `
           <article class="glass-scene-card project-step-card" data-fold-stagger="${idx}">
             <header class="project-step-head">
               <span class="project-step-num measured" dir="ltr">${num}</span>
-              <span class="project-step-kicker">${renderBidiHtml(label, lang)}</span>
             </header>
             <p class="project-step-body">${renderBidiHtml(text, lang)}</p>
           </article>
@@ -444,11 +440,7 @@ function bootProjectPage() {
         ? `
           <div class="project-tools-block">
             <h3 class="project-detail-subhead">${escapeHtml(ps.mcpHeading)}</h3>
-            <ul class="project-mcp-list">
-              ${project.mcpTools
-                .map((tool) => `<li class="project-mcp-item"><bdi dir="ltr">${escapeHtml(tool)}</bdi></li>`)
-                .join("")}
-            </ul>
+            <p class="project-mcp-inline"><bdi dir="ltr">${escapeHtml(project.mcpTools.join(" · "))}</bdi></p>
             ${
               project.runSnippet
                 ? `

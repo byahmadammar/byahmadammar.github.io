@@ -396,22 +396,20 @@ export function mountAgentScrubArtifact(container, { getLang, getStrings, onCopy
               <span>${escapeHtml(t.metricTokens)}: <bdi dir="ltr">-${res.savedPct}% (~${res.outTokens})</bdi></span>
               <span>${escapeHtml(t.metricSecrets)}: <bdi dir="ltr">${res.secretsRedacted}</bdi></span>
             </div>
-            <div class="artifact-frame">
-              <div class="specimen-split">
-                <div class="specimen-pane">
-                  <div class="scrub-pane-head">
-                    <label for="scrub-input">${escapeHtml(t.inputLabel)}</label>
-                    <span id="scrub-raw-tok">~${res.rawTokens} tok</span>
-                  </div>
-                  <textarea id="scrub-input" class="scrub-textarea" spellcheck="false" dir="ltr">${escapeHtml(rawText)}</textarea>
+            <div class="specimen-split">
+              <div class="specimen-pane">
+                <div class="scrub-pane-head">
+                  <label for="scrub-input">${escapeHtml(t.inputLabel)}</label>
+                  <span id="scrub-raw-tok">~${res.rawTokens} tok</span>
                 </div>
-                <div class="specimen-pane">
-                  <div class="scrub-pane-head">
-                    <span>${escapeHtml(t.outputLabel)}</span>
-                    <span id="scrub-out-tok">~${res.outTokens} tok</span>
-                  </div>
-                  <pre class="scrub-output" id="scrub-output-code" dir="ltr">${renderScrubLinesHtml(res.lines)}</pre>
+                <textarea id="scrub-input" class="scrub-textarea" spellcheck="false" dir="ltr">${escapeHtml(rawText)}</textarea>
+              </div>
+              <div class="specimen-pane">
+                <div class="scrub-pane-head">
+                  <span>${escapeHtml(t.outputLabel)}</span>
+                  <span id="scrub-out-tok">~${res.outTokens} tok</span>
                 </div>
+                <pre class="scrub-output" id="scrub-output-code" dir="ltr">${renderScrubLinesHtml(res.lines)}</pre>
               </div>
             </div>
           </div>
@@ -990,9 +988,9 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
    ========================================================================== */
 const CLIPAEGIS_FIREWALL_SPEC = [
   "1. Win32 clipboard hook (ignores Win11 exclusion flags & password managers)",
-  "2. 65-rule DFA Secret Firewall in RAM + Luhn, BIP-39 & URL-auth checks",
+  "2. 65-rule DFA secret filter in RAM + Luhn, BIP-39 & URL-auth checks",
   "3. Matched secret -> kept off disk, OS clipboard auto-cleared after 30s",
-  "4. Ctrl+Shift+R Smart Paste Sanitizer strips sensitive values on paste",
+  "4. Ctrl+Shift+R paste sanitizer strips sensitive values on paste",
   "5. Panic Wipe clears vault & clipboard memory (9.52 ms measured in v1.1.0)",
 ].join("\n");
 
@@ -1009,11 +1007,11 @@ const CLIPAEGIS_MCP_TOOLS_SPEC = [
   "search_clips           -> local query across encrypted history",
   "get_clip_redacted      -> masks tokens before returning to agent",
   "sanitize_text_for_ai   -> runs 65-rule DFA redactor over arbitrary text",
-  "vault_security_status  -> reports DPAPI/AES posture & firewall counts",
+  "vault_security_status  -> reports DPAPI/AES status & firewall counts",
 ].join("\n");
 
 const CLIPAEGIS_MCP_GUARANTEES_SPEC = [
-  "Transport  : Local stdio MCP server (clipaegis mcp) — zero open ports",
+  "Transport  : Local stdio MCP server (clipaegis mcp), zero open ports",
   "Secret gate: Raw secrets never persisted and never returned over MCP",
   "Interfaces : Alt+V HUD · EN/AR egui UI · CLI · stdio MCP in 1 binary",
   "Install    : scoop install clipaegis (isolated portable data/ folder)",

@@ -36,13 +36,12 @@
   <line x1="204" y1="239.5" x2="758" y2="239.5" stroke="#172D56" stroke-width="1"/>
 
   <!-- English One-Line Pitch -->
-  <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">Log compressor &amp; secret redactor for AI</text>
-  <text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">coding-agent terminal workflows</text>
+  <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">Terminal log compressor and secret redactor for</text>
+  <text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">coding agents</text>
 
-  <!-- Arabic RTL Pitch Plate (Connected HarfBuzz Shaping + Isolated Latin Tokens) -->
+  <!-- Arabic RTL Pitch Plate (Connected HarfBuzz Shaping + Unicode LRI/PDI Isolation, Clean Uniform Border) -->
   <rect x="96" y="340" width="662" height="58" rx="6" fill="#082247" stroke="#155CB0" stroke-width="1"/>
-  <rect x="754" y="340" width="4" height="58" rx="1" fill="#0096FD"/>
-  <text x="736" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="19" font-weight="500" fill="#F4F8FF">ضاغط سجلات الطرفية وإخفاء الأسرار لوكلاء البرمجة</text>
+  <text x="736" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="19" font-weight="500" fill="#F4F8FF">ضغط سجلات الطرفية وإخفاء الأسرار لوكلاء البرمجة</text>
 
   <!-- Grounded Tag Chips -->
   <g font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">
@@ -53,7 +52,7 @@
     <rect x="212" y="437" width="6" height="6" fill="#4CD4E8"/>
     <text x="226" y="445" fill="#F4F8FF">forbid(unsafe_code)</text>
     <rect x="425" y="424" width="121" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="437" y="437" width="6" height="6" fill="#4AD696"/>
+    <rect x="437" y="437" width="6" height="6" fill="#0096FD"/>
     <text x="451" y="445" fill="#F4F8FF">MCP stdio</text>
     <rect x="558" y="424" width="185" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
     <rect x="570" y="437" width="6" height="6" fill="#90A9CE"/>
