@@ -14,7 +14,7 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
   >
-  <meta name="theme-color" content="#F5F1EB">
+  <meta name="theme-color" content="#F7FAFE">
   <meta name="color-scheme" content="light dark">
   <meta name="build-date" content="{{BUILD_DATE}}">
 
@@ -80,12 +80,16 @@
   <a class="skip-link" href="#main-content" data-i18n="skipLink">Skip to main content</a>
   <div id="a11y-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="copy-toast" class="toast" aria-hidden="true"></div>
+  <div id="cursor-halo" class="cursor-halo-layer" data-halo-tone="light" aria-hidden="true">
+    <span class="cursor-halo-outer"></span>
+    <span class="cursor-halo-core"></span>
+  </div>
 
   <header class="site-header" id="top" data-header-tone="light">
     <div class="container site-header-inner">
       <a class="brand-link" href="#top">
         <span class="brand-mark" data-monogram-slot aria-hidden="true">
-          <img src="./assets/svg/monogram.svg" alt="" width="20" height="20">
+          <img src="./assets/svg/monogram.svg" alt="" width="26" height="26">
         </span>
         <span class="brand-name" id="brand-name">Ahmed Ammar</span>
         <span class="sr-only" data-i18n="nav.homeSuffix"> back to top</span>

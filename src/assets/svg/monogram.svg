@@ -1,6 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
-  <rect x="2.5" y="2.5" width="43" height="43" rx="9" stroke="var(--ink-primary, #050811)" stroke-width="2.2"/>
-  <path d="M8.5 35.5L15.6 12.5H19.8L26.8 35.5H22.6L21 29.8H14.2L12.6 35.5H8.5ZM15.1 26.4H20.1L17.6 18L15.1 26.4Z" fill="var(--ink-primary, #050811)"/>
-  <path d="M23.2 35.5L30.3 12.5H34.5L41.5 35.5H37.3L35.7 29.8H28.9L27.3 35.5H23.2ZM29.8 26.4H34.8L32.3 18L29.8 26.4Z" fill="var(--accent, #0052CC)"/>
-  <rect x="37.2" y="7.5" width="3.5" height="3.5" rx="0.8" fill="var(--signal, #047857)"/>
+  <style>
+    :root {
+      --mono-tile: #FFFFFF;
+      --mono-border: #C5D5E8;
+      --mono-primary: #051026;
+      --mono-accent: #0074E0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --mono-tile: #051026;
+        --mono-border: #1E3A6D;
+        --mono-primary: #FFFFFF;
+        --mono-accent: #0096FD;
+      }
+    }
+  </style>
+  <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="9" fill="var(--logo-tile, var(--mono-tile))" stroke="var(--logo-tile-border, var(--mono-border))" stroke-width="1.5"/>
+  <path d="M17.62 11.95L31.03 36.05L26.14 36.05L17.62 20.73L14.00 27.26L20.67 27.26L18.62 30.95L11.94 30.95L9.11 36.05L4.22 36.05Z" fill="var(--logo-primary, var(--mono-primary))"/>
+  <path d="M30.38 11.95L43.78 36.05L38.89 36.05L36.06 30.95L29.38 30.95L27.33 27.26L34.00 27.26L30.38 20.73L27.04 26.73L24.60 22.34Z M20.96 28.88L23.40 33.27L21.86 36.05L16.97 36.05Z" fill="var(--logo-accent, var(--mono-accent))"/>
 </svg>

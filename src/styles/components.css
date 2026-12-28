@@ -2043,3 +2043,346 @@ a.contact-row:hover .contact-row-arrow {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* ==========================================================================
+   12. Pointer Spotlights, Magnetic Hover, Gallery Tilt, Focus Polish & Touch Ripples
+   ========================================================================== */
+
+/* Rail Progress 4-Stop Ticks, Glow & Counter Micro-Tick */
+.rail-progress {
+  background-image: linear-gradient(
+    90deg,
+    transparent calc(25% - 1px),
+    var(--canvas) calc(25% - 1px),
+    var(--canvas) 25%,
+    transparent 25%,
+    transparent calc(50% - 1px),
+    var(--canvas) calc(50% - 1px),
+    var(--canvas) 50%,
+    transparent 50%,
+    transparent calc(75% - 1px),
+    var(--canvas) calc(75% - 1px),
+    var(--canvas) 75%,
+    transparent 75%
+  );
+}
+
+.rail-progress-fill {
+  box-shadow: 0 0 10px var(--obsidian-halo-glow);
+}
+
+@keyframes counterTick {
+  0% {
+    opacity: 0.45;
+    transform: translate3d(0, 4px, 0);
+    color: var(--accent);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.rail-counter {
+  display: inline-block;
+}
+
+.rail-counter.is-ticking {
+  animation: counterTick 210ms var(--ease-out) both;
+}
+
+.rail-arrow:hover:not(:disabled) {
+  box-shadow: 0 0 14px var(--obsidian-spotlight-glow);
+}
+
+/* Spotlight Surface Layering (Spotlights Always Render Beneath Content at z-index: 0) */
+.selected-index-link,
+.accordion-row,
+.scoop-strip,
+a.contact-row {
+  position: relative;
+}
+
+.selected-index-link {
+  padding-inline: var(--space-xs);
+  border-radius: var(--radius-sm);
+}
+
+.selected-index-link > *,
+.accordion-row > .accordion-trigger,
+.accordion-row > .accordion-panel,
+.scoop-strip > *,
+a.contact-row > * {
+  position: relative;
+  z-index: 1;
+}
+
+.accordion-row .accordion-trigger {
+  padding-inline: var(--space-sm);
+}
+
+.accordion-row .accordion-panel-body {
+  padding-inline: var(--space-sm);
+}
+
+a.contact-row {
+  padding-inline: var(--space-xs);
+  border-radius: var(--radius-xs);
+}
+
+.selected-index-link::before,
+.accordion-row::before,
+.scoop-strip::before,
+a.contact-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--mx) var(--my),
+    var(--spotlight-glow) 0%,
+    color-mix(in srgb, var(--spotlight-glow) 34%, transparent) 44%,
+    transparent 74%
+  );
+  transition: opacity 260ms var(--ease-out);
+}
+
+.scoop-strip::before {
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    var(--spotlight-glow) 0%,
+    color-mix(in srgb, var(--spotlight-glow) 30%, transparent) 46%,
+    transparent 74%
+  );
+}
+
+/* Razor-Thin Electric-Blue Start-Edge Indicator on Archive & OSS Rows */
+.accordion-row::after,
+.oss-entry::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-xs);
+  inset-inline-start: 0;
+  inline-size: 2px;
+  z-index: 2;
+  background-color: var(--accent);
+  pointer-events: none;
+  opacity: 0;
+  transform: scaleY(0.25);
+  transform-origin: 50% 50%;
+  transition:
+    opacity var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
+}
+
+.oss-entry {
+  position: relative;
+  padding-inline-start: var(--space-xs);
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+
+.accordion-row:has(.accordion-panel.is-open)::after {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+/* Gallery Screenshot Hover Scale, Restrained 3D Tilt (<= 3deg) & Specular Glint */
+.artifact-frame {
+  position: relative;
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    transform 420ms var(--ease-out);
+}
+
+.artifact-shot-img {
+  scale: var(--img-scale);
+  transition: scale 420ms var(--ease-out);
+}
+
+.artifact-shot-trigger::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    300px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--obsidian-accent) 16%, transparent) 0%,
+    transparent 68%
+  );
+  transition: opacity 280ms var(--ease-out);
+}
+
+/* Fine-Pointer Interactive Layer (Desktop Mouse / Trackpad Only) */
+@media (hover: hover) and (pointer: fine) {
+  .selected-index-link:hover::before,
+  .accordion-row:hover::before,
+  .scoop-strip:hover::before,
+  a.contact-row:hover::before {
+    opacity: var(--spotlight-opacity);
+  }
+
+  .accordion-row:hover::after,
+  .oss-entry:hover::before {
+    opacity: 0.9;
+    transform: scaleY(1);
+  }
+
+  .oss-entry:hover {
+    border-block-end-color: var(--border-strong);
+  }
+
+  /* Magnetic Hover Controls (Smooth Return, Instant 60fps Tracking When Active) */
+  .masthead-links .editorial-link,
+  .rail-arrow,
+  .rail-tab,
+  .control-btn,
+  .masthead-scroll-cue,
+  .btn--primary,
+  .btn--secondary,
+  .sandbox-btn--primary {
+    transform: translate3d(var(--mag-x), var(--mag-y), 0);
+    transition:
+      color var(--dur-micro) var(--ease-out),
+      background-color var(--dur-micro) var(--ease-out),
+      border-color var(--dur-micro) var(--ease-out),
+      text-decoration-color var(--dur-micro) var(--ease-out),
+      box-shadow var(--dur-short) var(--ease-out),
+      transform 340ms var(--ease-out);
+  }
+
+  .is-magnetic-active {
+    will-change: transform;
+    transition:
+      color var(--dur-micro) var(--ease-out),
+      background-color var(--dur-micro) var(--ease-out),
+      border-color var(--dur-micro) var(--ease-out),
+      text-decoration-color var(--dur-micro) var(--ease-out),
+      box-shadow var(--dur-short) var(--ease-out);
+  }
+
+  /* Restrained Gallery Screenshot Tilt (<= 2.2deg) & Hover Zoom */
+  .case-slide .artifact-frame {
+    transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y))
+      translate3d(0, var(--tilt-lift), 0);
+  }
+
+  .case-slide .artifact-frame.is-tilt-active {
+    border-color: var(--spotlight-border);
+    box-shadow:
+      0 14px 36px -16px var(--scrim),
+      0 0 0 1px var(--spotlight-border);
+    will-change: transform;
+    transition:
+      border-color var(--dur-short) var(--ease-out),
+      box-shadow var(--dur-short) var(--ease-out);
+  }
+
+  .artifact-shot-trigger:hover .artifact-shot-img {
+    --img-scale: 1.018;
+  }
+
+  .artifact-shot-trigger:hover::after {
+    opacity: var(--spotlight-opacity);
+  }
+}
+
+/* Polished Keyboard Focus States on New Navy + Electric Blue Tokens */
+.selected-index-link:focus-visible,
+.accordion-trigger:focus-visible,
+a.contact-row:focus-visible {
+  background-color: var(--accent-subtle);
+  outline-offset: -2px;
+}
+
+.rail-arrow:focus-visible,
+.control-btn:focus-visible {
+  border-color: var(--accent);
+  background-color: var(--surface);
+}
+
+.rail-tab:focus-visible,
+.filter-btn:focus-visible,
+.stage-tab:focus-visible {
+  color: var(--ink-primary);
+}
+
+.editorial-link:focus-visible {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+/* Mobile / Touch Tap Ripple (Touch-Appropriate Equivalent, Disabled Under Reduced Motion) */
+.has-tap-ripple {
+  position: relative;
+  overflow: clip;
+}
+
+@keyframes tapRippleExpand {
+  0% {
+    opacity: 0.34;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(11);
+  }
+}
+
+.tap-ripple {
+  position: absolute;
+  inset-block-start: var(--ripple-y);
+  inset-inline-start: var(--ripple-x);
+  inline-size: 24px;
+  block-size: 24px;
+  margin-block-start: -12px;
+  margin-inline-start: -12px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    var(--halo-color) 0%,
+    color-mix(in srgb, var(--halo-color) 42%, transparent) 55%,
+    transparent 74%
+  );
+  pointer-events: none;
+  z-index: 3;
+  will-change: transform, opacity;
+  animation: tapRippleExpand 540ms var(--ease-out) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selected-index-link::before,
+  .accordion-row::before,
+  .scoop-strip::before,
+  a.contact-row::before,
+  .artifact-shot-trigger::after,
+  .tap-ripple {
+    display: none !important;
+  }
+
+  .masthead-links .editorial-link,
+  .rail-arrow,
+  .rail-tab,
+  .control-btn,
+  .masthead-scroll-cue,
+  .btn--primary,
+  .btn--secondary,
+  .sandbox-btn--primary,
+  .case-slide .artifact-frame {
+    transform: none !important;
+  }
+
+  .artifact-shot-img {
+    scale: 1 !important;
+  }
+
+  .rail-counter.is-ticking {
+    animation: none !important;
+  }
+}
+

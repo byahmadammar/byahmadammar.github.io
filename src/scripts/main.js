@@ -33,6 +33,7 @@ import {
   mountClipAegisArtifact,
 } from "./playgrounds.js";
 import { escapeHtml, renderBidiHtml, safeHttpUrl } from "./sanitize.js";
+import { initPointerEffects } from "./pointer.js";
 import { CHEVRON_DOWN_SVG, initStory, wireAccordion } from "./story.js";
 
 const FEATURED_PROJECTS = PROJECTS.filter((p) => p.featured);
@@ -283,6 +284,10 @@ function initPortfolio() {
         })
       );
     },
+  });
+
+  const pointer = initPointerEffects({
+    getInkSweep: () => story.getInkSweep(),
   });
 
   /* ------------------------------------------------------------------------
@@ -1113,9 +1118,10 @@ function initPortfolio() {
     story.refreshHeaderTone();
   };
 
-  const renderAll = () => {
+  const renderAll = ({ replayHero = false } = {}) => {
     renderChrome();
     renderSelectedIndex();
+    pointer.animateHeroEntrance({ replay: replayHero });
     renderCaseStudies();
     renderArchiveFilters();
     renderArchiveGrid();
@@ -1125,13 +1131,14 @@ function initPortfolio() {
     modal.refresh();
     lightbox.refresh();
     story.observeReveals(document);
+    pointer.refresh();
   };
 
   if (langToggle) {
     langToggle.addEventListener("click", () => {
       const nextLang = currentLang === "en" ? "ar" : "en";
       currentLang = applyLanguageAttributes(nextLang, { persist: true, syncUrl: true });
-      renderAll();
+      renderAll({ replayHero: true });
       announce(getStrings().controls.langAnnounce);
     });
   }

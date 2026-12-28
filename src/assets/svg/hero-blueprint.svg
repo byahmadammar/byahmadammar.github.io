@@ -1,83 +1,83 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 320" width="440" height="320" fill="none">
   <!-- Outer Architectural Plate & Registration Brackets -->
-  <rect x="12" y="12" width="416" height="296" stroke="var(--border, #D8D2C5)" stroke-width="1"/>
-  <path d="M12 22V12H22M418 12H428V22M12 298V308H22M418 308H428V298" stroke="var(--border-strong, #BDB5A5)" stroke-width="1.5" stroke-linecap="square"/>
-  <path d="M60 12V16M100 12V16M140 12V16M180 12V16M220 12V16M260 12V16M300 12V16M340 12V16M380 12V16M60 304V308M100 304V308M140 304V308M180 304V308M220 304V308M260 304V308M300 304V308M340 304V308M380 304V308" stroke="var(--border, #D8D2C5)" stroke-width="1"/>
-  <path d="M62 28V292" stroke="var(--border-subtle, #E6E1D6)" stroke-width="1"/>
+  <rect x="12" y="12" width="416" height="296" stroke="var(--border, #D1DFEE)" stroke-width="1"/>
+  <path d="M12 22V12H22M418 12H428V22M12 298V308H22M418 308H428V298" stroke="var(--border-strong, #6B80A0)" stroke-width="1.5" stroke-linecap="square"/>
+  <path d="M60 12V16M100 12V16M140 12V16M180 12V16M220 12V16M260 12V16M300 12V16M340 12V16M380 12V16M60 304V308M100 304V308M140 304V308M180 304V308M220 304V308M260 304V308M300 304V308M340 304V308M380 304V308" stroke="var(--border, #D1DFEE)" stroke-width="1"/>
+  <path d="M62 28V292" stroke="var(--border-subtle, #E2ECF7)" stroke-width="1"/>
 
   <!-- Layer 01: Kernel & NTFS -->
-  <text x="46" y="67" text-anchor="end" font-family="var(--font-mono, 'IBM Plex Mono', 'Liberation Mono', monospace)" font-size="11" font-weight="500" fill="var(--ink-tertiary, #635E56)">01</text>
-  <rect x="76" y="38" width="280" height="50" fill="var(--surface, #FCFBF8)" stroke="var(--border, #D8D2C5)" stroke-width="1"/>
-  <rect x="96" y="54" width="28" height="18" stroke="var(--ink-primary, #171614)" stroke-width="1.4"/>
-  <path d="M102 63H118" stroke="var(--ink-tertiary, #635E56)" stroke-width="1.2"/>
-  <path d="M124 63H148" stroke="var(--border-strong, #BDB5A5)" stroke-width="1.2"/>
-  <rect x="148" y="54" width="28" height="18" stroke="var(--ink-primary, #171614)" stroke-width="1.4"/>
-  <path d="M154 63H170" stroke="var(--ink-tertiary, #635E56)" stroke-width="1.2"/>
-  <path d="M176 63H200" stroke="var(--border-strong, #BDB5A5)" stroke-width="1.2"/>
-  <rect x="200" y="54" width="28" height="18" fill="var(--surface-muted, #EFECE4)" stroke="var(--ink-primary, #171614)" stroke-width="1.4"/>
-  <path d="M228 63H258" stroke="var(--ink-primary, #171614)" stroke-width="1.4"/>
-  <path d="M262 50V76M267 50V76" stroke="var(--signal, #1B6657)" stroke-width="1.4"/>
-  <path d="M271 63H286" stroke="var(--signal, #1B6657)" stroke-width="1.4"/>
-  <path d="M291 53H336V69L331 74H286V58Z" fill="var(--surface, #FCFBF8)" stroke="var(--ink-primary, #171614)" stroke-width="1.5"/>
-  <rect x="295" y="60.5" width="5" height="5" fill="var(--signal, #1B6657)"/>
-  <path d="M306 63H328" stroke="var(--ink-secondary, #4F4B44)" stroke-width="1.4"/>
+  <text x="46" y="67" text-anchor="end" font-family="var(--font-mono, 'IBM Plex Mono', 'Liberation Mono', monospace)" font-size="11" font-weight="500" fill="var(--ink-tertiary, #435878)">01</text>
+  <rect x="76" y="38" width="280" height="50" fill="var(--surface, #EDF3FA)" stroke="var(--border, #D1DFEE)" stroke-width="1"/>
+  <rect x="96" y="54" width="28" height="18" stroke="var(--ink-primary, #051026)" stroke-width="1.4"/>
+  <path d="M102 63H118" stroke="var(--ink-tertiary, #435878)" stroke-width="1.2"/>
+  <path d="M124 63H148" stroke="var(--border-strong, #6B80A0)" stroke-width="1.2"/>
+  <rect x="148" y="54" width="28" height="18" stroke="var(--ink-primary, #051026)" stroke-width="1.4"/>
+  <path d="M154 63H170" stroke="var(--ink-tertiary, #435878)" stroke-width="1.2"/>
+  <path d="M176 63H200" stroke="var(--border-strong, #6B80A0)" stroke-width="1.2"/>
+  <rect x="200" y="54" width="28" height="18" fill="var(--surface-muted, #E1EBF7)" stroke="var(--ink-primary, #051026)" stroke-width="1.4"/>
+  <path d="M228 63H258" stroke="var(--ink-primary, #051026)" stroke-width="1.4"/>
+  <path d="M262 50V76M267 50V76" stroke="var(--signal, #00647A)" stroke-width="1.4"/>
+  <path d="M271 63H286" stroke="var(--signal, #00647A)" stroke-width="1.4"/>
+  <path d="M291 53H336V69L331 74H286V58Z" fill="var(--surface, #EDF3FA)" stroke="var(--ink-primary, #051026)" stroke-width="1.5"/>
+  <rect x="295" y="60.5" width="5" height="5" fill="var(--signal, #00647A)"/>
+  <path d="M306 63H328" stroke="var(--ink-secondary, #233554)" stroke-width="1.4"/>
 
   <!-- Layer 02: Memory-Safe Rust (Primary Accent Focus) -->
-  <text x="46" y="131" text-anchor="end" font-family="var(--font-mono, 'IBM Plex Mono', 'Liberation Mono', monospace)" font-size="11" font-weight="600" fill="var(--accent, #A83B17)">02</text>
-  <rect x="76" y="102" width="280" height="50" fill="var(--accent-subtle, rgba(168, 59, 23, 0.08))" stroke="var(--accent-border, rgba(168, 59, 23, 0.28))" stroke-width="1"/>
-  <rect x="76" y="102" width="3" height="50" fill="var(--accent, #A83B17)"/>
-  <path d="M101 116H144V133L139 138H96V121Z" fill="var(--surface, #FCFBF8)" stroke="var(--ink-primary, #171614)" stroke-width="1.6"/>
-  <rect x="104" y="124.5" width="5" height="5" fill="var(--accent, #A83B17)"/>
-  <path d="M115 127H134" stroke="var(--ink-primary, #171614)" stroke-width="1.4"/>
-  <path d="M144 127H190" stroke="var(--accent, #A83B17)" stroke-width="1.6"/>
-  <path d="M174 122L179 127L174 132" stroke="var(--accent, #A83B17)" stroke-width="1.6" stroke-linecap="square"/>
-  <path d="M204 115L216 127L204 139L192 127Z" fill="var(--surface, #FCFBF8)" stroke="var(--accent, #A83B17)" stroke-width="1.6"/>
-  <rect x="202" y="125" width="4" height="4" fill="var(--accent, #A83B17)"/>
-  <path d="M216 127H280" stroke="var(--accent, #A83B17)" stroke-width="1.6"/>
-  <path d="M248 122L253 127L248 132" stroke="var(--accent, #A83B17)" stroke-width="1.6" stroke-linecap="square"/>
-  <path d="M286 116H336V138H286Z" fill="var(--surface, #FCFBF8)" stroke="var(--ink-primary, #171614)" stroke-width="1.6"/>
-  <path d="M295 123H320M295 131H312" stroke="var(--ink-primary, #171614)" stroke-width="1.4" stroke-linecap="square"/>
-  <rect x="325" y="121.5" width="4" height="4" fill="var(--accent, #A83B17)"/>
+  <text x="46" y="131" text-anchor="end" font-family="var(--font-mono, 'IBM Plex Mono', 'Liberation Mono', monospace)" font-size="11" font-weight="600" fill="var(--accent, #0062B8)">02</text>
+  <rect x="76" y="102" width="280" height="50" fill="var(--accent-subtle, #E3F0FF)" stroke="var(--accent-border, #7DB6F7)" stroke-width="1"/>
+  <rect x="76" y="102" width="3" height="50" fill="var(--accent, #0062B8)"/>
+  <path d="M101 116H144V133L139 138H96V121Z" fill="var(--surface, #EDF3FA)" stroke="var(--ink-primary, #051026)" stroke-width="1.6"/>
+  <rect x="104" y="124.5" width="5" height="5" fill="var(--accent, #0062B8)"/>
+  <path d="M115 127H134" stroke="var(--ink-primary, #051026)" stroke-width="1.4"/>
+  <path d="M144 127H190" stroke="var(--accent, #0062B8)" stroke-width="1.6"/>
+  <path d="M174 122L179 127L174 132" stroke="var(--accent, #0062B8)" stroke-width="1.6" stroke-linecap="square"/>
+  <path d="M204 115L216 127L204 139L192 127Z" fill="var(--surface, #EDF3FA)" stroke="var(--accent, #0062B8)" stroke-width="1.6"/>
+  <rect x="202" y="125" width="4" height="4" fill="var(--accent, #0062B8)"/>
+  <path d="M216 127H280" stroke="var(--accent, #0062B8)" stroke-width="1.6"/>
+  <path d="M248 122L253 127L248 132" stroke="var(--accent, #0062B8)" stroke-width="1.6" stroke-linecap="square"/>
+  <path d="M286 116H336V138H286Z" fill="var(--surface, #EDF3FA)" stroke="var(--ink-primary, #051026)" stroke-width="1.6"/>
+  <path d="M295 123H320M295 131H312" stroke="var(--ink-primary, #051026)" stroke-width="1.4" stroke-linecap="square"/>
+  <rect x="325" y="121.5" width="4" height="4" fill="var(--accent, #0062B8)"/>
 
   <!-- Layer 03: Defensive Security -->
-  <text x="46" y="195" text-anchor="end" font-family="var(--font-mono, 'IBM Plex Mono', 'Liberation Mono', monospace)" font-size="11" font-weight="600" fill="var(--signal, #1B6657)">03</text>
-  <rect x="76" y="166" width="280" height="50" fill="var(--surface, #FCFBF8)" stroke="var(--border-strong, #BDB5A5)" stroke-width="1"/>
-  <rect x="76" y="166" width="3" height="50" fill="var(--signal, #1B6657)"/>
-  <path d="M96 191H156" stroke="var(--ink-tertiary, #635E56)" stroke-width="1.5" stroke-dasharray="4 3"/>
-  <path d="M164 191L176 179H204L216 191L204 203H176Z" stroke="var(--ink-primary, #171614)" stroke-width="1.6"/>
-  <path d="M190 183L198 191L190 199L182 191Z" stroke="var(--signal, #1B6657)" stroke-width="1.5"/>
-  <rect x="188.25" y="189.25" width="3.5" height="3.5" fill="var(--signal, #1B6657)"/>
-  <path d="M216 191H244L250 183L257 199L263 188L267 191H336" stroke="var(--signal, #1B6657)" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"/>
-  <path d="M228 176V206M225 176H231M225 206H231" stroke="var(--accent, #A83B17)" stroke-width="1.5" stroke-linecap="square"/>
+  <text x="46" y="195" text-anchor="end" font-family="var(--font-mono, 'IBM Plex Mono', 'Liberation Mono', monospace)" font-size="11" font-weight="600" fill="var(--signal, #00647A)">03</text>
+  <rect x="76" y="166" width="280" height="50" fill="var(--surface, #EDF3FA)" stroke="var(--border-strong, #6B80A0)" stroke-width="1"/>
+  <rect x="76" y="166" width="3" height="50" fill="var(--signal, #00647A)"/>
+  <path d="M96 191H156" stroke="var(--ink-tertiary, #435878)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M164 191L176 179H204L216 191L204 203H176Z" stroke="var(--ink-primary, #051026)" stroke-width="1.6"/>
+  <path d="M190 183L198 191L190 199L182 191Z" stroke="var(--signal, #00647A)" stroke-width="1.5"/>
+  <rect x="188.25" y="189.25" width="3.5" height="3.5" fill="var(--signal, #00647A)"/>
+  <path d="M216 191H244L250 183L257 199L263 188L267 191H336" stroke="var(--signal, #00647A)" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M228 176V206M225 176H231M225 206H231" stroke="var(--accent, #0062B8)" stroke-width="1.5" stroke-linecap="square"/>
 
   <!-- Layer 04: Native Creator Tools -->
-  <text x="46" y="259" text-anchor="end" font-family="var(--font-mono, 'IBM Plex Mono', 'Liberation Mono', monospace)" font-size="11" font-weight="500" fill="var(--ink-tertiary, #635E56)">04</text>
-  <rect x="76" y="230" width="280" height="50" fill="var(--surface, #FCFBF8)" stroke="var(--border, #D8D2C5)" stroke-width="1"/>
-  <path d="M104 263A14 14 0 1 1 128 263" stroke="var(--border-strong, #BDB5A5)" stroke-width="1.8"/>
-  <path d="M104 263A14 14 0 0 1 126.5 247" stroke="var(--accent, #A83B17)" stroke-width="2"/>
-  <path d="M116 256L123 249" stroke="var(--ink-primary, #171614)" stroke-width="1.6" stroke-linecap="square"/>
-  <circle cx="116" cy="256" r="2" fill="var(--ink-primary, #171614)"/>
-  <rect x="154" y="242" width="84" height="26" stroke="var(--ink-primary, #171614)" stroke-width="1.4"/>
-  <path d="M178 242V268M178 255H238" stroke="var(--border-strong, #BDB5A5)" stroke-width="1.2"/>
-  <rect x="160" y="247" width="12" height="4" fill="var(--signal, #1B6657)"/>
-  <path d="M160 256H172M160 261H169" stroke="var(--ink-tertiary, #635E56)" stroke-width="1.2"/>
-  <path d="M186 248.5H228M186 261.5H214" stroke="var(--ink-primary, #171614)" stroke-width="1.4" stroke-linecap="square"/>
-  <path d="M262 247H336M262 255H336M262 263H336" stroke="var(--border-strong, #BDB5A5)" stroke-width="1.4"/>
-  <rect x="282" y="244" width="6" height="6" fill="var(--ink-primary, #171614)"/>
-  <rect x="308" y="252" width="6" height="6" fill="var(--accent, #A83B17)"/>
-  <rect x="272" y="260" width="6" height="6" fill="var(--signal, #1B6657)"/>
+  <text x="46" y="259" text-anchor="end" font-family="var(--font-mono, 'IBM Plex Mono', 'Liberation Mono', monospace)" font-size="11" font-weight="500" fill="var(--ink-tertiary, #435878)">04</text>
+  <rect x="76" y="230" width="280" height="50" fill="var(--surface, #EDF3FA)" stroke="var(--border, #D1DFEE)" stroke-width="1"/>
+  <path d="M104 263A14 14 0 1 1 128 263" stroke="var(--border-strong, #6B80A0)" stroke-width="1.8"/>
+  <path d="M104 263A14 14 0 0 1 126.5 247" stroke="var(--accent, #0062B8)" stroke-width="2"/>
+  <path d="M116 256L123 249" stroke="var(--ink-primary, #051026)" stroke-width="1.6" stroke-linecap="square"/>
+  <circle cx="116" cy="256" r="2" fill="var(--ink-primary, #051026)"/>
+  <rect x="154" y="242" width="84" height="26" stroke="var(--ink-primary, #051026)" stroke-width="1.4"/>
+  <path d="M178 242V268M178 255H238" stroke="var(--border-strong, #6B80A0)" stroke-width="1.2"/>
+  <rect x="160" y="247" width="12" height="4" fill="var(--signal, #00647A)"/>
+  <path d="M160 256H172M160 261H169" stroke="var(--ink-tertiary, #435878)" stroke-width="1.2"/>
+  <path d="M186 248.5H228M186 261.5H214" stroke="var(--ink-primary, #051026)" stroke-width="1.4" stroke-linecap="square"/>
+  <path d="M262 247H336M262 255H336M262 263H336" stroke="var(--border-strong, #6B80A0)" stroke-width="1.4"/>
+  <rect x="282" y="244" width="6" height="6" fill="var(--ink-primary, #051026)"/>
+  <rect x="308" y="252" width="6" height="6" fill="var(--accent, #0062B8)"/>
+  <rect x="272" y="260" width="6" height="6" fill="var(--signal, #00647A)"/>
 
   <!-- Vertical Verification Spine & Layer Taps -->
-  <path d="M384 52V268" stroke="var(--border-strong, #BDB5A5)" stroke-width="1"/>
-  <path d="M356 63H380.5M356 127H378.5M356 191H380.5M356 255H380" stroke="var(--border-strong, #BDB5A5)" stroke-width="1"/>
-  <rect x="380.5" y="59.5" width="7" height="7" fill="var(--canvas, #F7F5F0)" stroke="var(--ink-primary, #171614)" stroke-width="1.5"/>
-  <path d="M384 121.5L389.5 127L384 132.5L378.5 127Z" fill="var(--accent, #A83B17)"/>
-  <rect x="380.5" y="187.5" width="7" height="7" fill="var(--signal, #1B6657)"/>
-  <circle cx="384" cy="255" r="4" fill="var(--canvas, #F7F5F0)" stroke="var(--ink-primary, #171614)" stroke-width="1.5"/>
-  <circle cx="384" cy="255" r="1.4" fill="var(--ink-primary, #171614)"/>
+  <path d="M384 52V268" stroke="var(--border-strong, #6B80A0)" stroke-width="1"/>
+  <path d="M356 63H380.5M356 127H378.5M356 191H380.5M356 255H380" stroke="var(--border-strong, #6B80A0)" stroke-width="1"/>
+  <rect x="380.5" y="59.5" width="7" height="7" fill="var(--canvas, #F7FAFE)" stroke="var(--ink-primary, #051026)" stroke-width="1.5"/>
+  <path d="M384 121.5L389.5 127L384 132.5L378.5 127Z" fill="var(--accent, #0062B8)"/>
+  <rect x="380.5" y="187.5" width="7" height="7" fill="var(--signal, #00647A)"/>
+  <circle cx="384" cy="255" r="4" fill="var(--canvas, #F7FAFE)" stroke="var(--ink-primary, #051026)" stroke-width="1.5"/>
+  <circle cx="384" cy="255" r="1.4" fill="var(--ink-primary, #051026)"/>
 
   <!-- Calibrated Right Vernier Scale -->
-  <path d="M412 38V280" stroke="var(--border, #D8D2C5)" stroke-width="1"/>
-  <path d="M404 63H412M404 127H412M404 191H412M404 255H412" stroke="var(--border-strong, #BDB5A5)" stroke-width="1.2"/>
-  <path d="M408 47H412M408 79H412M408 95H412M408 111H412M408 143H412M408 159H412M408 175H412M408 207H412M408 223H412M408 239H412M408 271H412" stroke="var(--border, #D8D2C5)" stroke-width="1"/>
+  <path d="M412 38V280" stroke="var(--border, #D1DFEE)" stroke-width="1"/>
+  <path d="M404 63H412M404 127H412M404 191H412M404 255H412" stroke="var(--border-strong, #6B80A0)" stroke-width="1.2"/>
+  <path d="M408 47H412M408 79H412M408 95H412M408 111H412M408 143H412M408 159H412M408 175H412M408 207H412M408 223H412M408 239H412M408 271H412" stroke="var(--border, #D1DFEE)" stroke-width="1"/>
 </svg>

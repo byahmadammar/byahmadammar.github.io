@@ -213,6 +213,12 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
 
     if (counterEl) {
       counterEl.textContent = `${String(clamped + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`;
+      if (changed && motionEnabled) {
+        counterEl.classList.remove("is-ticking");
+        window.requestAnimationFrame(() => {
+          counterEl.classList.add("is-ticking");
+        });
+      }
     }
 
     if (prevBtn) prevBtn.disabled = clamped <= 0;
@@ -222,6 +228,12 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       onSlideChange(clamped, count);
     }
   };
+
+  if (counterEl) {
+    counterEl.addEventListener("animationend", () => {
+      counterEl.classList.remove("is-ticking");
+    });
+  }
 
   /* ------------------------------------------------------------------------
      3. Sticky Gallery Geometry & Runway Height Measurement
@@ -840,6 +852,7 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
   const controller = {
     goToSlide: navigateToSlide,
     getActiveSlide: () => activeSlideIndex,
+    getInkSweep: () => currentInkSweep,
     refreshHeaderTone: syncHeaderTone,
     observeReveals,
     refreshRail: () => {

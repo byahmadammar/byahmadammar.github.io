@@ -1,12 +1,12 @@
 /**
- * Theme Controller — Editorial Paper (Light) & Warm Obsidian (Dark)
+ * Theme Controller — Cool Paper (Light) & Midnight Navy (Dark)
  * Uses W3C APG toggle button semantics: static accessible label paired with aria-pressed.
  */
 
 const THEME_STORAGE_KEY = "portfolio:theme";
 const THEME_COLORS = {
-  light: "#F5F1EB",
-  dark: "#141311",
+  light: "#F7FAFE",
+  dark: "#051026",
 };
 
 export function getStoredTheme() {

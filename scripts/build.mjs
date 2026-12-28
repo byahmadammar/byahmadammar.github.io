@@ -567,8 +567,8 @@ export function generateRobotsTxt(config) {
  */
 export function generateManifest(config) {
   const authorName = config.author?.name || "Ahmed Ammar";
-  const backgroundColor = config.theme?.backgroundColor || "#F7F5F0";
-  const themeColor = config.theme?.themeColor || "#F7F5F0";
+  const backgroundColor = config.theme?.backgroundColor || "#F7FAFE";
+  const themeColor = config.theme?.themeColor || "#F7FAFE";
 
   const manifest = {
     name: config.siteName || `${authorName} — Portfolio`,

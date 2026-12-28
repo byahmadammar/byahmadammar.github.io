@@ -43,6 +43,94 @@
   --accent: var(--obsidian-accent);
   --accent-hover: var(--obsidian-accent-hover);
   --signal: var(--obsidian-signal);
+  --logo-tile: var(--obsidian-logo-tile);
+  --logo-tile-border: var(--obsidian-logo-tile-border);
+  --logo-primary: var(--obsidian-logo-primary);
+  --logo-accent: var(--obsidian-logo-accent);
+  --halo-glow: var(--obsidian-halo-glow);
+  --halo-core: var(--obsidian-halo-core);
+  --spotlight-glow: var(--obsidian-spotlight-glow);
+  --spotlight-border: var(--obsidian-spotlight-border);
+}
+
+/* ==========================================================================
+   0. Pointer-Following Electric-Blue Halo Light Field (Fine Pointer Only)
+   ========================================================================== */
+.cursor-halo-layer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  direction: ltr;
+  z-index: var(--z-halo);
+  pointer-events: none;
+  overflow: hidden;
+  opacity: calc(var(--halo-opacity) * 0.62);
+  mix-blend-mode: multiply;
+  transition: opacity 280ms var(--ease-out);
+}
+
+.cursor-halo-layer[data-halo-tone="dark"] {
+  --halo-glow: var(--obsidian-halo-glow);
+  --halo-core: var(--obsidian-halo-core);
+  opacity: var(--halo-opacity);
+  mix-blend-mode: screen;
+}
+
+.cursor-halo-outer,
+.cursor-halo-core {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cursor-halo-outer {
+  inline-size: 560px;
+  block-size: 560px;
+  transform: translate3d(var(--halo-x), var(--halo-y), 0) scale(var(--halo-scale));
+  background: radial-gradient(
+    circle at center,
+    var(--halo-glow) 0%,
+    color-mix(in srgb, var(--halo-glow) 60%, transparent) 24%,
+    color-mix(in srgb, var(--halo-glow) 22%, transparent) 48%,
+    color-mix(in srgb, var(--halo-glow) 5%, transparent) 62%,
+    transparent 70%
+  );
+}
+
+.cursor-halo-core {
+  inline-size: 200px;
+  block-size: 200px;
+  transform: translate3d(var(--halo-core-x), var(--halo-core-y), 0) scale(var(--halo-scale));
+  background: radial-gradient(
+    circle at center,
+    var(--halo-core) 0%,
+    color-mix(in srgb, var(--halo-core) 42%, transparent) 34%,
+    color-mix(in srgb, var(--halo-core) 10%, transparent) 56%,
+    transparent 70%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.has-pointer-halo .cursor-halo-layer {
+    display: block;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-halo-layer {
+    display: none !important;
+    opacity: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-halo-layer {
+    display: none !important;
+    opacity: 0 !important;
+  }
 }
 
 .site-header-inner {
@@ -67,6 +155,7 @@
   inline-size: 100%;
   block-size: 100%;
   background-color: var(--accent);
+  box-shadow: 0 0 10px var(--halo-glow);
   transform-origin: 0% 50%;
   transform: scaleX(var(--page-progress));
   will-change: transform;
@@ -86,9 +175,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 20px;
-  block-size: 20px;
+  inline-size: 26px;
+  block-size: 26px;
   flex-shrink: 0;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.brand-link:hover .brand-mark {
+  transform: scale(1.06);
 }
 
 .brand-mark svg,
@@ -224,7 +318,7 @@
 }
 
 /* ==========================================================================
-   2. Band 1 — Editorial Masthead Hero (Warm Paper + Kinetic Scroll Exit)
+   2. Band 1 — Editorial Masthead Hero (Kinetic Entrance & Scroll Exit)
    ========================================================================== */
 @keyframes editorialRise {
   from {
@@ -234,6 +328,28 @@
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroWordReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 108%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hairlineDraw {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
   }
 }
 
@@ -262,12 +378,77 @@ html.has-motion .masthead-inner {
   will-change: transform, opacity;
 }
 
-html.has-motion .masthead-intro {
+html.has-motion .masthead:not(.is-hero-animated) .masthead-intro {
   animation: editorialRise 540ms var(--ease-out) both;
 }
 
-html.has-motion .masthead-selected {
+html.has-motion .masthead:not(.is-hero-animated) .masthead-selected {
   animation: editorialRise 640ms var(--ease-out) 90ms both;
+}
+
+.hero-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-block: 0.08em 0.14em;
+  margin-block: -0.08em -0.14em;
+}
+
+.hero-word {
+  display: inline-block;
+}
+
+html.has-motion .masthead.is-hero-animated .masthead-byline {
+  animation: editorialRise 460ms var(--ease-out) 20ms both;
+}
+
+html.has-motion .masthead.is-hero-animated .masthead-byline::before {
+  transform-origin: 0% 50%;
+  animation: hairlineDraw 540ms var(--ease-out) 70ms both;
+}
+
+html.has-motion[dir="rtl"] .masthead.is-hero-animated .masthead-byline::before {
+  transform-origin: 100% 50%;
+}
+
+html.has-motion .masthead.is-hero-animated .hero-word {
+  animation: heroWordReveal 720ms var(--ease-out) var(--word-delay) both;
+  will-change: transform, opacity;
+}
+
+html.has-motion .masthead.is-hero-animated .masthead-bio {
+  animation: editorialRise 580ms var(--ease-out) 210ms both;
+}
+
+html.has-motion .masthead.is-hero-animated .masthead-links {
+  animation: editorialRise 560ms var(--ease-out) 290ms both;
+}
+
+html.has-motion .masthead.is-hero-animated .selected-index-label {
+  animation: editorialRise 460ms var(--ease-out) 90ms both;
+}
+
+html.has-motion .masthead.is-hero-animated .selected-index-item {
+  animation: editorialRise 520ms var(--ease-out) var(--reveal-delay) both;
+}
+
+html.has-motion .masthead.is-hero-animated .selected-index-footer {
+  animation: editorialRise 520ms var(--ease-out) 350ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-word,
+  .masthead-byline,
+  .masthead-byline::before,
+  .masthead-bio,
+  .masthead-links,
+  .selected-index-label,
+  .selected-index-item,
+  .selected-index-footer {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 .masthead-grid {
@@ -676,6 +857,7 @@ html.has-motion .ink-seam-rule {
   z-index: 3;
   pointer-events: none;
   background-color: var(--obsidian-accent);
+  box-shadow: 0 0 16px var(--obsidian-halo-glow);
   opacity: calc(var(--split-opacity) * 0.9);
   transform-origin: 50% 50%;
   transform: scaleX(var(--split-seam-scale));
@@ -752,6 +934,7 @@ html.has-motion .ink-stage-meter {
   inline-size: 100%;
   block-size: 100%;
   background-color: var(--obsidian-accent);
+  box-shadow: 0 0 10px var(--obsidian-halo-glow);
   transform-origin: 0% 50%;
   transform: scaleX(var(--ink-p));
   will-change: transform;
@@ -978,9 +1161,11 @@ html.has-motion .ink-stage-meter {
   border: var(--rule-hair) solid var(--border);
   border-radius: var(--radius-md);
   background-color: var(--surface);
+  overflow: clip;
   transition:
     border-color var(--dur-short) var(--ease-out),
     background-color var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
     opacity var(--dur-short) var(--ease-out);
 }
 
@@ -989,24 +1174,85 @@ html.has-motion .ink-stage-meter {
   position: absolute;
   inset-block-start: -1px;
   inset-inline-start: clamp(16px, 2.4vw, 24px);
-  inline-size: 40px;
+  inline-size: 36px;
   block-size: 2px;
+  z-index: 2;
   background-color: var(--accent);
+  box-shadow: 0 0 12px var(--obsidian-halo-glow);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--dur-short) var(--ease-out);
+  transition:
+    opacity var(--dur-short) var(--ease-out),
+    inline-size var(--dur-medium) var(--ease-out);
+}
+
+.case-slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    460px circle at var(--mx) var(--my),
+    var(--spotlight-glow) 0%,
+    color-mix(in srgb, var(--spotlight-glow) 36%, transparent) 42%,
+    transparent 72%
+  );
+  transition: opacity 280ms var(--ease-out);
 }
 
 .case-slide.is-active-slide {
   border-color: var(--border-strong);
   background-color: var(--surface-active);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--obsidian-accent) 26%, transparent);
 }
 
 .case-slide.is-active-slide::before {
   opacity: 1;
+  inline-size: 56px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .case-slide:hover {
+    border-color: var(--spotlight-border);
+  }
+
+  .case-slide:hover::after {
+    opacity: var(--spotlight-opacity);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .case-slide::after {
+    background: radial-gradient(
+      85% 54% at 50% 0%,
+      var(--obsidian-spotlight-glow) 0%,
+      color-mix(in srgb, var(--obsidian-spotlight-glow) 28%, transparent) 46%,
+      transparent 76%
+    );
+    transition: opacity 360ms var(--ease-out);
+  }
+
+  .case-slide.is-active-slide {
+    border-color: var(--obsidian-spotlight-border);
+  }
+
+  .case-slide.is-active-slide::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-slide::after {
+    opacity: 0 !important;
+  }
 }
 
 .case-study-grid {
+  position: relative;
+  z-index: 1;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -1255,6 +1501,27 @@ html.has-motion .ink-stage-meter {
     padding-block: 6px;
     padding-inline: var(--space-sm);
     line-height: 1.4;
+  }
+
+  html.has-motion .gallery-runway.is-sticky-gallery .case-slide .specimen-meta-bar {
+    padding-block: 5px;
+  }
+
+  html.has-motion .gallery-runway.is-sticky-gallery .case-slide .specimen-pre {
+    max-block-size: min(210px, calc(var(--gallery-slide-max-h) - 246px));
+    padding-block: 8px;
+    line-height: 1.46;
+  }
+
+  html.has-motion .gallery-runway.is-sticky-gallery .case-slide .specimen-stderr {
+    padding-block: 5px;
+    line-height: 1.4;
+  }
+
+  html.has-motion .gallery-runway.is-sticky-gallery .case-slide .scrub-textarea,
+  html.has-motion .gallery-runway.is-sticky-gallery .case-slide .scrub-output {
+    min-block-size: 6.5rem;
+    max-block-size: min(9.5rem, calc(var(--gallery-slide-max-h) - 320px));
   }
 }
 

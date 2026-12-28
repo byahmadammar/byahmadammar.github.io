@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
-  <path d="M10 7H20V17L17 20H7V10Z" fill="var(--surface, #FCFBF8)" stroke="var(--ink-primary, #171614)" stroke-width="2" stroke-linejoin="miter"/>
-  <rect x="11.25" y="11.25" width="4.5" height="4.5" fill="var(--signal, #1B6657)"/>
-  <path d="M20 13.5H27M13.5 20V27.5" stroke="var(--ink-primary, #171614)" stroke-width="1.75" stroke-linecap="square"/>
-  <path d="M37 21V25M21 37H25" stroke="var(--border-strong, #BDB5A5)" stroke-width="1.5" stroke-dasharray="2 2"/>
-  <rect x="34" y="25" width="6" height="6" stroke="var(--ink-tertiary, #635E56)" stroke-width="1.6" stroke-linejoin="miter"/>
-  <rect x="25" y="34" width="6" height="6" stroke="var(--ink-tertiary, #635E56)" stroke-width="1.6" stroke-linejoin="miter"/>
-  <rect x="35" y="35" width="5" height="5" fill="var(--surface-muted, #EFECE4)" stroke="var(--ink-tertiary, #635E56)" stroke-width="1.6" stroke-linejoin="miter"/>
-  <path d="M37 31V35M31 37.5H35" stroke="var(--ink-tertiary, #635E56)" stroke-width="1.5"/>
-  <path d="M39.5 7.5C37.5 22.5 27 34.5 9.5 40C23.5 31.5 31.5 21.5 34 9.5Z" fill="var(--accent, #A83B17)"/>
+  <path d="M10 7H20V17L17 20H7V10Z" fill="var(--surface, #EDF3FA)" stroke="var(--ink-primary, #051026)" stroke-width="2" stroke-linejoin="miter"/>
+  <rect x="11.25" y="11.25" width="4.5" height="4.5" fill="var(--signal, #00647A)"/>
+  <path d="M20 13.5H27M13.5 20V27.5" stroke="var(--ink-primary, #051026)" stroke-width="1.75" stroke-linecap="square"/>
+  <path d="M37 21V25M21 37H25" stroke="var(--border-strong, #6B80A0)" stroke-width="1.5" stroke-dasharray="2 2"/>
+  <rect x="34" y="25" width="6" height="6" stroke="var(--ink-tertiary, #435878)" stroke-width="1.6" stroke-linejoin="miter"/>
+  <rect x="25" y="34" width="6" height="6" stroke="var(--ink-tertiary, #435878)" stroke-width="1.6" stroke-linejoin="miter"/>
+  <rect x="35" y="35" width="5" height="5" fill="var(--surface-muted, #E1EBF7)" stroke="var(--ink-tertiary, #435878)" stroke-width="1.6" stroke-linejoin="miter"/>
+  <path d="M37 31V35M31 37.5H35" stroke="var(--ink-tertiary, #435878)" stroke-width="1.5"/>
+  <path d="M39.5 7.5C37.5 22.5 27 34.5 9.5 40C23.5 31.5 31.5 21.5 34 9.5Z" fill="var(--accent, #0062B8)"/>
 </svg>

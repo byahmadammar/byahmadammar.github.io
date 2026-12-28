@@ -127,8 +127,7 @@ export async function runA11yContrastTests(repoRoot, distDir) {
     ["--split-dark-muted", "--split-dark-bg", 4.5],
   ];
 
-  test("Light theme meets WCAG 2.1 AA (>=4.5:1) & AAA (>=7:1 primary) across warm paper & soft-sand #EAE3D7 surfaces", () => {
-    assert.equal(light["--surface"].toUpperCase(), "#EAE3D7", "Light --surface must be soft-sand #EAE3D7");
+  test("Light theme meets WCAG 2.1 AA (>=4.5:1) & AAA (>=7:1 primary) across all light surfaces", () => {
     for (const [fg, bg, minRatio] of pairs) {
       assert.ok(light[fg], `Light theme missing ${fg}`);
       assert.ok(light[bg], `Light theme missing ${bg}`);
@@ -138,15 +137,10 @@ export async function runA11yContrastTests(repoRoot, distDir) {
         `Light contrast fail: ${fg} (${light[fg]}) on ${bg} (${light[bg]}) = ${ratio.toFixed(2)}:1 < ${minRatio}:1`
       );
     }
-    const sandAccentRatio = contrastRatio(light["--accent"], "#EAE3D7");
+    const subtleAccentRatio = contrastRatio(light["--accent"], light["--accent-subtle"]);
     assert.ok(
-      sandAccentRatio >= 4.5,
-      `Soft-sand #EAE3D7 accent contrast fail: ${light["--accent"]} = ${sandAccentRatio.toFixed(2)}:1 < 4.5:1`
-    );
-    const sandSubtleAccentRatio = contrastRatio(light["--accent"], light["--accent-subtle"]);
-    assert.ok(
-      sandSubtleAccentRatio >= 4.5,
-      `Light --accent on --accent-subtle contrast fail: ${sandSubtleAccentRatio.toFixed(2)}:1 < 4.5:1`
+      subtleAccentRatio >= 4.5,
+      `Light --accent on --accent-subtle contrast fail: ${subtleAccentRatio.toFixed(2)}:1 < 4.5:1`
     );
   });
 
@@ -160,6 +154,11 @@ export async function runA11yContrastTests(repoRoot, distDir) {
         `Dark contrast fail: ${fg} (${dark[fg]}) on ${bg} (${dark[bg]}) = ${ratio.toFixed(2)}:1 < ${minRatio}:1`
       );
     }
+    const darkSubtleAccentRatio = contrastRatio(dark["--accent"], dark["--accent-subtle"]);
+    assert.ok(
+      darkSubtleAccentRatio >= 4.5,
+      `Dark --accent on --accent-subtle contrast fail: ${darkSubtleAccentRatio.toFixed(2)}:1 < 4.5:1`
+    );
   });
 
   test("Inverted obsidian showcase tokens (--obsidian-*) meet WCAG AA/AAA in both Light and Dark themes", () => {
@@ -199,7 +198,7 @@ export async function runA11yContrastTests(repoRoot, distDir) {
     assert.equal(Boolean(light["--window-ink"]), false, "Removed --window-ink token must stay absent");
     assert.ok(
       contrastRatio(light["--obsidian-accent"], light["--split-dark-bg"]) >= 4.5,
-      "Obsidian terracotta accent must meet >=4.5:1 on split-dark background"
+      "Obsidian accent must meet >=4.5:1 on split-dark background"
     );
   });
 

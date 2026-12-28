@@ -1,4 +1,5 @@
-/* Design Tokens — Warm Paper (Light), Soft Sand, and Matte Obsidian (Dark & Showcase)
+/* Design Tokens — Cool Architectural White (Light), Midnight Navy & Electric Blue (Dark & Showcase)
+ * Rooted in the @byahmadammar brand mark (#051026 navy, #0096FD electric blue, #FFFFFF white).
  * WCAG 2.1 AAA primary ink (>= 7:1) and AA+ secondary/accent ink (>= 4.5:1) across all surfaces.
  */
 
@@ -6,97 +7,122 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Light Editorial Paper & Soft Sand Surfaces */
-  --canvas: #F5F1EB;
-  --surface: #EAE3D7;
-  --surface-elevated: #FCF9F4;
-  --surface-active: #EFE9DF;
-  --surface-muted: #E2DACB;
-  --surface-header: #F5F1EB;
-  --header-bg: rgba(245, 241, 235, 0.94);
-  --header-bg-dark: rgba(20, 19, 17, 0.94);
+  /* Brand Anchors (Sampled from GitHub Avatar Monogram) */
+  --brand-navy: #051026;
+  --brand-blue: #0096FD;
+
+  /* Light Cool Architectural Surfaces */
+  --canvas: #F7FAFE;
+  --surface: #EDF3FA;
+  --surface-elevated: #FFFFFF;
+  --surface-active: #E4EEF9;
+  --surface-muted: #E1EBF7;
+  --surface-header: #F7FAFE;
+  --header-bg: rgba(247, 250, 254, 0.92);
+  --header-bg-dark: rgba(5, 16, 38, 0.94);
 
   /* Code & Specimen Surfaces */
-  --code-bg: #EAE3D7;
-  --code-bar: #E2DACB;
-  --code-border: #CFC6B7;
-  --code-fg: #171512;
-  --code-muted: #534E46;
+  --code-bg: #EDF3FA;
+  --code-bar: #E1EBF7;
+  --code-border: #C5D5E8;
+  --code-fg: #051026;
+  --code-muted: #3F5373;
 
   /* Hairlines & Field Edges */
-  --border: #D8D0C2;
-  --border-subtle: #E6DFD3;
-  --border-strong: #827A6D;
+  --border: #D1DFEE;
+  --border-subtle: #E2ECF7;
+  --border-strong: #6B80A0;
 
-  /* Ink Hierarchy */
-  --ink-primary: #171512;
-  --ink-secondary: #3D3933;
-  --ink-tertiary: #57524A;
+  /* Ink Hierarchy (Deep Navy Family) */
+  --ink-primary: #051026;
+  --ink-secondary: #233554;
+  --ink-tertiary: #435878;
 
-  /* Terracotta Accent & Technical Signal */
-  --accent: #A83B1D;
-  --accent-hover: #8C2E14;
-  --accent-subtle: #F2DFD8;
-  --accent-border: #C98D79;
-  --ink-on-accent: #F5F1EB;
+  /* Electric Cobalt Accent & Technical Signal */
+  --accent: #0062B8;
+  --accent-hover: #004C8F;
+  --accent-subtle: #E3F0FF;
+  --accent-border: #7DB6F7;
+  --ink-on-accent: #FFFFFF;
 
-  --signal: #1D4D6B;
-  --signal-subtle: #E3ECF2;
-  --signal-border: #92B2C7;
+  --signal: #00647A;
+  --signal-subtle: #E0F3F8;
+  --signal-border: #73B7C7;
 
-  --ok: #1A5936;
-  --ok-subtle: #E2EFE7;
-  --ok-border: #87B89B;
+  --ok: #0E6B42;
+  --ok-subtle: #E0F4EA;
+  --ok-border: #77C09D;
 
-  --warm: #A83B1D;
-  --warm-subtle: #F2DFD8;
-  --warm-border: #C98D79;
+  --warm: #0062B8;
+  --warm-subtle: #E3F0FF;
+  --warm-border: #7DB6F7;
 
-  --danger: #96231D;
-  --danger-subtle: #F5E2E0;
-  --danger-border: #D1918E;
+  --danger: #B41D35;
+  --danger-subtle: #FCE7EB;
+  --danger-border: #DF8E9D;
 
-  --selection-bg: #E9D2C6;
-  --scrim: rgba(20, 19, 17, 0.68);
+  --selection-bg: #C7E2FF;
+  --scrim: rgba(5, 16, 38, 0.68);
 
-  /* Inverted Obsidian Showcase Tokens (Light Theme) */
-  --obsidian-canvas: #141311;
-  --obsidian-surface: #1B1A17;
-  --obsidian-surface-active: #201E1A;
-  --obsidian-elevated: #23211D;
-  --obsidian-muted: #0D0C0B;
-  --obsidian-border: #2E2B26;
-  --obsidian-border-subtle: #22201C;
-  --obsidian-border-strong: #736C60;
-  --obsidian-ink-primary: #F5F1EB;
-  --obsidian-ink-secondary: #C9C2B7;
-  --obsidian-ink-tertiary: #A39C91;
-  --obsidian-accent: #E57A54;
-  --obsidian-accent-hover: #EE9372;
-  --obsidian-accent-subtle: #2C1D16;
-  --obsidian-accent-border: #73422D;
-  --obsidian-ink-on-accent: #141311;
-  --obsidian-signal: #82B7DA;
-  --obsidian-signal-subtle: #16232D;
-  --obsidian-signal-border: #324E63;
-  --obsidian-ok: #6CC994;
-  --obsidian-ok-subtle: #15261D;
-  --obsidian-ok-border: #2B563F;
-  --obsidian-danger: #EE8177;
-  --obsidian-danger-subtle: #2E1918;
-  --obsidian-danger-border: #6B3632;
-  --obsidian-code-bg: #0D0C0B;
-  --obsidian-code-bar: #1B1A17;
-  --obsidian-code-border: #2F2C27;
-  --obsidian-selection-bg: #472B1D;
+  /* Brand Monogram Tile & Interlocked AA Tokens (Light Variant) */
+  --logo-tile: #FFFFFF;
+  --logo-tile-border: #C5D5E8;
+  --logo-primary: #051026;
+  --logo-accent: #0074E0;
 
-  /* Split-Band Surface Pair (Light Theme) */
-  --split-light-bg: #F5F1EB;
-  --split-light-ink: #171512;
-  --split-light-muted: #57524A;
-  --split-dark-bg: #141311;
-  --split-dark-ink: #F5F1EB;
-  --split-dark-muted: #A39C91;
+  /* Cursor Halo & Card Spotlight Glows (Electric Blue #0096FD) */
+  --halo-color: #0096FD;
+  --halo-glow: rgba(0, 150, 253, 0.08);
+  --halo-core: rgba(0, 150, 253, 0.05);
+  --spotlight-glow: rgba(0, 150, 253, 0.045);
+  --spotlight-border: rgba(0, 150, 253, 0.30);
+
+  /* Inverted Midnight-Navy Showcase Tokens (Light Theme) */
+  --obsidian-canvas: #051026;
+  --obsidian-surface: #0A1936;
+  --obsidian-surface-active: #0E2042;
+  --obsidian-elevated: #10244A;
+  --obsidian-muted: #030B1B;
+  --obsidian-border: #172D56;
+  --obsidian-border-subtle: #0E1F3F;
+  --obsidian-border-strong: #6685B3;
+  --obsidian-ink-primary: #F4F8FF;
+  --obsidian-ink-secondary: #C3D4ED;
+  --obsidian-ink-tertiary: #90A9CE;
+  --obsidian-accent: #0096FD;
+  --obsidian-accent-hover: #4DB8FF;
+  --obsidian-accent-subtle: #082247;
+  --obsidian-accent-border: #12529C;
+  --obsidian-ink-on-accent: #051026;
+  --obsidian-signal: #4CD4E8;
+  --obsidian-signal-subtle: #062533;
+  --obsidian-signal-border: #17576E;
+  --obsidian-ok: #4AD696;
+  --obsidian-ok-subtle: #08291E;
+  --obsidian-ok-border: #1A5C43;
+  --obsidian-danger: #FF758F;
+  --obsidian-danger-subtle: #2F0F1C;
+  --obsidian-danger-border: #782A42;
+  --obsidian-code-bg: #030B1B;
+  --obsidian-code-bar: #0A1936;
+  --obsidian-code-border: #172D56;
+  --obsidian-selection-bg: #0D3B75;
+  --obsidian-logo-tile: #051026;
+  --obsidian-logo-tile-border: #1E3A6D;
+  --obsidian-logo-primary: #FFFFFF;
+  --obsidian-logo-accent: #0096FD;
+  --obsidian-halo-glow: rgba(0, 150, 253, 0.12);
+  --obsidian-halo-core: rgba(0, 150, 253, 0.06);
+  --obsidian-spotlight-glow: rgba(0, 150, 253, 0.05);
+  --obsidian-spotlight-border: rgba(0, 150, 253, 0.46);
+
+  /* Split-Band Surface Pair (Light Theme — Cool White vs Midnight Navy) */
+  --split-light-bg: #F7FAFE;
+  --split-light-ink: #051026;
+  --split-light-muted: #435878;
+  --split-dark-bg: #051026;
+  --split-dark-ink: #F4F8FF;
+  --split-dark-muted: #90A9CE;
 
   /* Kinetic Scroll & Swipe Choreography Defaults (Safe Static Parity for No-JS & Reduced Motion) */
   --dir-sign: 1;
@@ -120,6 +146,27 @@
   --slide-offset: 0;
   --slide-abs: 0;
   --reveal-delay: 0ms;
+
+  /* Pointer Halo, Spotlight, Magnetic & Entrance Choreography Defaults */
+  --z-halo: 250;
+  --halo-x: -999px;
+  --halo-y: -999px;
+  --halo-core-x: -999px;
+  --halo-core-y: -999px;
+  --halo-opacity: 0;
+  --halo-scale: 1;
+  --mx: 50%;
+  --my: 50%;
+  --spotlight-opacity: 0;
+  --mag-x: 0px;
+  --mag-y: 0px;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --tilt-lift: 0px;
+  --img-scale: 1;
+  --ripple-x: 50%;
+  --ripple-y: 50%;
+  --word-delay: 0ms;
 
   /* Editorial Typography — Newsreader + IBM Plex Superfamily */
   --font-display: "Newsreader", "Iowan Old Style", "Bitstream Charter", Georgia, "Times New Roman", serif;
@@ -201,136 +248,154 @@
   --z-skip: 600;
 }
 
-/* Dark Theme — Warm Matte Obsidian */
+/* Dark Theme — Midnight Navy (#051026) & Electric Blue (#0096FD) */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --canvas: #141311;
-  --surface: #1B1A17;
-  --surface-elevated: #23211D;
-  --surface-active: #1F1D1A;
-  --surface-muted: #0D0C0B;
-  --surface-header: #141311;
-  --header-bg: rgba(20, 19, 17, 0.94);
-  --header-bg-dark: rgba(13, 12, 11, 0.96);
+  --canvas: #051026;
+  --surface: #0A1936;
+  --surface-elevated: #10244A;
+  --surface-active: #0E2042;
+  --surface-muted: #030B1B;
+  --surface-header: #051026;
+  --header-bg: rgba(5, 16, 38, 0.92);
+  --header-bg-dark: rgba(3, 10, 24, 0.95);
 
-  --code-bg: #0D0C0B;
-  --code-bar: #1B1A17;
-  --code-border: #2F2C27;
-  --code-fg: #F5F1EB;
-  --code-muted: #A39C91;
+  --code-bg: #030B1B;
+  --code-bar: #0A1936;
+  --code-border: #172D56;
+  --code-fg: #F4F8FF;
+  --code-muted: #90A9CE;
 
-  --border: #2E2B26;
-  --border-subtle: #22201C;
-  --border-strong: #736C60;
+  --border: #172D56;
+  --border-subtle: #0E1F3F;
+  --border-strong: #6685B3;
 
-  --ink-primary: #F5F1EB;
-  --ink-secondary: #C9C2B7;
-  --ink-tertiary: #A39C91;
+  --ink-primary: #F4F8FF;
+  --ink-secondary: #C3D4ED;
+  --ink-tertiary: #90A9CE;
 
-  --accent: #E57A54;
-  --accent-hover: #EE9372;
-  --accent-subtle: #2C1D16;
-  --accent-border: #73422D;
-  --ink-on-accent: #141311;
+  --accent: #0096FD;
+  --accent-hover: #4DB8FF;
+  --accent-subtle: #082247;
+  --accent-border: #12529C;
+  --ink-on-accent: #051026;
 
-  --signal: #82B7DA;
-  --signal-subtle: #16232D;
-  --signal-border: #324E63;
+  --signal: #4CD4E8;
+  --signal-subtle: #062533;
+  --signal-border: #17576E;
 
-  --ok: #6CC994;
-  --ok-subtle: #15261D;
-  --ok-border: #2B563F;
+  --ok: #4AD696;
+  --ok-subtle: #08291E;
+  --ok-border: #1A5C43;
 
-  --warm: #E57A54;
-  --warm-subtle: #2C1D16;
-  --warm-border: #73422D;
+  --warm: #0096FD;
+  --warm-subtle: #082247;
+  --warm-border: #12529C;
 
-  --danger: #EE8177;
-  --danger-subtle: #2E1918;
-  --danger-border: #6B3632;
+  --danger: #FF758F;
+  --danger-subtle: #2F0F1C;
+  --danger-border: #782A42;
 
-  --selection-bg: #472B1D;
-  --scrim: rgba(8, 7, 6, 0.84);
+  --selection-bg: #0D3B75;
+  --scrim: rgba(2, 8, 20, 0.84);
 
-  /* Obsidian Showcase Steps Down One Matte Level in Dark Mode */
-  --obsidian-canvas: #0C0B0A;
-  --obsidian-surface: #161512;
-  --obsidian-surface-active: #1B1916;
-  --obsidian-elevated: #201E1A;
-  --obsidian-muted: #090807;
-  --obsidian-code-bg: #0B0A09;
-  --obsidian-code-bar: #191714;
-  --obsidian-code-border: #2F2C27;
+  --logo-tile: var(--obsidian-logo-tile);
+  --logo-tile-border: var(--obsidian-logo-tile-border);
+  --logo-primary: var(--obsidian-logo-primary);
+  --logo-accent: var(--obsidian-logo-accent);
 
-  /* Split-Band Surface Pair (Dark Theme — Warm Charcoal Stone vs Deep Obsidian) */
-  --split-light-bg: #26231F;
-  --split-light-ink: #F5F1EB;
-  --split-light-muted: #B4ADA1;
-  --split-dark-bg: #0C0B0A;
-  --split-dark-ink: #F5F1EB;
-  --split-dark-muted: #A39C91;
+  --halo-glow: var(--obsidian-halo-glow);
+  --halo-core: var(--obsidian-halo-core);
+  --spotlight-glow: var(--obsidian-spotlight-glow);
+  --spotlight-border: var(--obsidian-spotlight-border);
+
+  /* Midnight Showcase Steps Down One Abyssal Navy Level in Dark Mode */
+  --obsidian-canvas: #030A18;
+  --obsidian-surface: #08152E;
+  --obsidian-surface-active: #0C1C3C;
+  --obsidian-elevated: #102348;
+  --obsidian-muted: #020712;
+  --obsidian-code-bg: #020814;
+  --obsidian-code-bar: #091733;
+  --obsidian-code-border: #172D56;
+
+  /* Split-Band Surface Pair (Dark Theme — Slate Royal Navy vs Abyssal Midnight) */
+  --split-light-bg: #102347;
+  --split-light-ink: #F4F8FF;
+  --split-light-muted: #A3BBE0;
+  --split-dark-bg: #030A18;
+  --split-dark-ink: #F4F8FF;
+  --split-dark-muted: #90A9CE;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) {
     color-scheme: dark;
-    --canvas: #141311;
-    --surface: #1B1A17;
-    --surface-elevated: #23211D;
-    --surface-active: #1F1D1A;
-    --surface-muted: #0D0C0B;
-    --surface-header: #141311;
-    --header-bg: rgba(20, 19, 17, 0.94);
-    --header-bg-dark: rgba(13, 12, 11, 0.96);
-    --code-bg: #0D0C0B;
-    --code-bar: #1B1A17;
-    --code-border: #2F2C27;
-    --code-fg: #F5F1EB;
-    --code-muted: #A39C91;
-    --border: #2E2B26;
-    --border-subtle: #22201C;
-    --border-strong: #736C60;
-    --ink-primary: #F5F1EB;
-    --ink-secondary: #C9C2B7;
-    --ink-tertiary: #A39C91;
-    --accent: #E57A54;
-    --accent-hover: #EE9372;
-    --accent-subtle: #2C1D16;
-    --accent-border: #73422D;
-    --ink-on-accent: #141311;
-    --signal: #82B7DA;
-    --signal-subtle: #16232D;
-    --signal-border: #324E63;
-    --ok: #6CC994;
-    --ok-subtle: #15261D;
-    --ok-border: #2B563F;
-    --warm: #E57A54;
-    --warm-subtle: #2C1D16;
-    --warm-border: #73422D;
-    --danger: #EE8177;
-    --danger-subtle: #2E1918;
-    --danger-border: #6B3632;
-    --selection-bg: #472B1D;
-    --scrim: rgba(8, 7, 6, 0.84);
-    --obsidian-canvas: #0C0B0A;
-    --obsidian-surface: #161512;
-    --obsidian-surface-active: #1B1916;
-    --obsidian-elevated: #201E1A;
-    --obsidian-muted: #090807;
-    --obsidian-code-bg: #0B0A09;
-    --obsidian-code-bar: #191714;
-    --obsidian-code-border: #2F2C27;
-    --split-light-bg: #26231F;
-    --split-light-ink: #F5F1EB;
-    --split-light-muted: #B4ADA1;
-    --split-dark-bg: #0C0B0A;
-    --split-dark-ink: #F5F1EB;
-    --split-dark-muted: #A39C91;
+    --canvas: #051026;
+    --surface: #0A1936;
+    --surface-elevated: #10244A;
+    --surface-active: #0E2042;
+    --surface-muted: #030B1B;
+    --surface-header: #051026;
+    --header-bg: rgba(5, 16, 38, 0.92);
+    --header-bg-dark: rgba(3, 10, 24, 0.95);
+    --code-bg: #030B1B;
+    --code-bar: #0A1936;
+    --code-border: #172D56;
+    --code-fg: #F4F8FF;
+    --code-muted: #90A9CE;
+    --border: #172D56;
+    --border-subtle: #0E1F3F;
+    --border-strong: #6685B3;
+    --ink-primary: #F4F8FF;
+    --ink-secondary: #C3D4ED;
+    --ink-tertiary: #90A9CE;
+    --accent: #0096FD;
+    --accent-hover: #4DB8FF;
+    --accent-subtle: #082247;
+    --accent-border: #12529C;
+    --ink-on-accent: #051026;
+    --signal: #4CD4E8;
+    --signal-subtle: #062533;
+    --signal-border: #17576E;
+    --ok: #4AD696;
+    --ok-subtle: #08291E;
+    --ok-border: #1A5C43;
+    --warm: #0096FD;
+    --warm-subtle: #082247;
+    --warm-border: #12529C;
+    --danger: #FF758F;
+    --danger-subtle: #2F0F1C;
+    --danger-border: #782A42;
+    --selection-bg: #0D3B75;
+    --scrim: rgba(2, 8, 20, 0.84);
+    --logo-tile: var(--obsidian-logo-tile);
+    --logo-tile-border: var(--obsidian-logo-tile-border);
+    --logo-primary: var(--obsidian-logo-primary);
+    --logo-accent: var(--obsidian-logo-accent);
+    --halo-glow: var(--obsidian-halo-glow);
+    --halo-core: var(--obsidian-halo-core);
+    --spotlight-glow: var(--obsidian-spotlight-glow);
+    --spotlight-border: var(--obsidian-spotlight-border);
+    --obsidian-canvas: #030A18;
+    --obsidian-surface: #08152E;
+    --obsidian-surface-active: #0C1C3C;
+    --obsidian-elevated: #102348;
+    --obsidian-muted: #020712;
+    --obsidian-code-bg: #020814;
+    --obsidian-code-bar: #091733;
+    --obsidian-code-border: #172D56;
+    --split-light-bg: #102347;
+    --split-light-ink: #F4F8FF;
+    --split-light-muted: #A3BBE0;
+    --split-dark-bg: #030A18;
+    --split-dark-ink: #F4F8FF;
+    --split-dark-muted: #90A9CE;
   }
 }
 
-/* Inverted Obsidian Surface Scope — Automatic Deep-Gallery Contrast Inheritance */
+/* Inverted Midnight-Navy Surface Scope — Automatic Deep-Gallery Contrast Inheritance */
 [data-surface="obsidian"] {
   color-scheme: dark;
   --canvas: var(--obsidian-canvas);
@@ -367,6 +432,14 @@
   --danger-subtle: var(--obsidian-danger-subtle);
   --danger-border: var(--obsidian-danger-border);
   --selection-bg: var(--obsidian-selection-bg);
+  --logo-tile: var(--obsidian-logo-tile);
+  --logo-tile-border: var(--obsidian-logo-tile-border);
+  --logo-primary: var(--obsidian-logo-primary);
+  --logo-accent: var(--obsidian-logo-accent);
+  --halo-glow: var(--obsidian-halo-glow);
+  --halo-core: var(--obsidian-halo-core);
+  --spotlight-glow: var(--obsidian-spotlight-glow);
+  --spotlight-border: var(--obsidian-spotlight-border);
   background-color: var(--canvas);
   color: var(--ink-primary);
 }

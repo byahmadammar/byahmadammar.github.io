@@ -1,24 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
   <style>
     :root {
-      --fav-bg: #F5F1EB;
-      --fav-border: #171512;
-      --fav-ink: #171512;
-      --fav-accent: #A83B1D;
-      --fav-signal: #1D4D6B;
+      --fav-bg: #051026;
+      --fav-border: #051026;
+      --fav-primary: #FFFFFF;
+      --fav-accent: #0096FD;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --fav-bg: #141311;
-        --fav-border: #736C60;
-        --fav-ink: #F5F1EB;
-        --fav-accent: #E57A54;
-        --fav-signal: #82B7DA;
+        --fav-bg: #051026;
+        --fav-border: #1E3A6D;
+        --fav-primary: #FFFFFF;
+        --fav-accent: #0096FD;
       }
     }
   </style>
-  <rect x="1.5" y="1.5" width="29" height="29" rx="5" fill="var(--fav-bg)" stroke="var(--fav-border)" stroke-width="1.6"/>
-  <path d="M5.5 23.5L10.4 8.5H13.1L17.9 23.5H15.1L14 19.8H9.4L8.3 23.5H5.5ZM10.1 17.5H13.3L11.7 12.1L10.1 17.5Z" fill="var(--fav-ink)"/>
-  <path d="M15.4 23.5L20.3 8.5H23L27.8 23.5H25L23.9 19.8H19.3L18.2 23.5H15.4ZM20 17.5H23.2L21.6 12.1L20 17.5Z" fill="var(--fav-accent)"/>
-  <rect x="24.8" y="4.8" width="2.4" height="2.4" rx="0.4" fill="var(--fav-signal)"/>
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6" fill="var(--fav-bg)" stroke="var(--fav-border)" stroke-width="1.5"/>
+  <path d="M11.67 7.81L20.77 24.19L17.46 24.19L11.67 13.78L9.20 18.21L13.59 18.21L12.19 20.72L7.81 20.72L5.88 24.19L2.56 24.19Z" fill="var(--fav-primary)"/>
+  <path d="M20.33 7.81L29.44 24.19L26.12 24.19L24.19 20.72L19.81 20.72L18.41 18.21L22.80 18.21L20.33 13.78L18.14 17.72L16.48 14.74Z M13.86 19.45L15.52 22.43L14.54 24.19L11.23 24.19Z" fill="var(--fav-accent)"/>
 </svg>

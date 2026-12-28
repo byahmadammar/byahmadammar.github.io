@@ -15,6 +15,7 @@ import { runCssRtlTests } from "./css-rtl.test.mjs";
 import { runI18nContentTests } from "./i18n-content.test.mjs";
 import { runLinksAssetsTests } from "./links-assets.test.mjs";
 import { runA11yContrastTests } from "./a11y-contrast.test.mjs";
+import { runRound5BrandMotionTests } from "./round5-brand-motion.test.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,6 +34,7 @@ const suites = [
   ["JS Syntax, Sanitization, i18n Parity & Grounded Data", runI18nContentTests],
   ["Internal Links, Assets, SVG Security & OG PNG", runLinksAssetsTests],
   ["WCAG 2.1 Contrast Ratios (Light & Dark)", runA11yContrastTests],
+  ["Round 5 Brand Faithfulness, Pointer Halo Gates & Halo Contrast", runRound5BrandMotionTests],
 ];
 
 let totalPassed = 0;
