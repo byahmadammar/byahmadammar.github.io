@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
   <path d="M6 17L16 8.5H32L42 17L32 25.5H16Z" stroke="var(--ink-primary, #051026)" stroke-width="2" stroke-linejoin="miter"/>
-  <path d="M24 11.2L29.8 17L24 22.8L18.2 17Z" stroke="var(--accent, #0062B8)" stroke-width="1.8" stroke-linejoin="miter"/>
-  <rect x="22.5" y="15.5" width="3" height="3" fill="var(--accent, #0062B8)"/>
-  <path d="M24 25.5V29" stroke="var(--accent, #0062B8)" stroke-width="1.6" stroke-linecap="butt"/>
+  <path d="M24 11.2L29.8 17L24 22.8L18.2 17Z" stroke="var(--accent, #0062C4)" stroke-width="1.8" stroke-linejoin="miter"/>
+  <rect x="22.5" y="15.5" width="3" height="3" fill="var(--accent, #0062C4)"/>
+  <path d="M24 25.5V29" stroke="var(--accent, #0062C4)" stroke-width="1.6" stroke-linecap="butt"/>
   <path d="M9 31.5H17M31 31.5H39" stroke="var(--ink-primary, #051026)" stroke-width="2" stroke-linecap="square"/>
-  <path d="M20.5 31.5H27.5" stroke="var(--signal, #00647A)" stroke-width="2.4" stroke-linecap="square"/>
+  <path d="M20.5 31.5H27.5" stroke="var(--signal, #006980)" stroke-width="2.4" stroke-linecap="square"/>
   <path d="M12 37H32.5" stroke="var(--ink-primary, #051026)" stroke-width="2" stroke-linecap="square"/>
-  <rect x="35" y="35.5" width="3" height="3" fill="var(--accent, #0062B8)"/>
-  <path d="M16 42.5H32" stroke="var(--ink-tertiary, #435878)" stroke-width="2" stroke-linecap="square"/>
+  <rect x="35" y="35.5" width="3" height="3" fill="var(--accent, #0062C4)"/>
+  <path d="M16 42.5H32" stroke="var(--ink-tertiary, #3E587D)" stroke-width="2" stroke-linecap="square"/>
 </svg>

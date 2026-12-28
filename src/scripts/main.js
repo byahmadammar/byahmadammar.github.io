@@ -35,6 +35,7 @@ import {
 import { escapeHtml, renderBidiHtml, safeHttpUrl } from "./sanitize.js";
 import { initPointerEffects } from "./pointer.js";
 import { CHEVRON_DOWN_SVG, initStory, wireAccordion } from "./story.js";
+import "./antigravity.js";
 
 const FEATURED_PROJECTS = PROJECTS.filter((p) => p.featured);
 const ARCHIVE_PROJECTS = PROJECTS.filter((p) => !p.featured);
@@ -749,7 +750,7 @@ function initPortfolio() {
           .join("");
 
         return `
-          <article class="accordion-row" id="archive-${safeId}" data-reveal data-reveal-stagger>
+          <article class="accordion-row" id="archive-${safeId}" data-reveal="slide-alt">
             <h3 class="sr-only"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
             <button
               type="button"
@@ -920,12 +921,12 @@ function initPortfolio() {
     wall.innerHTML = visibleGroups
       .map(
         (group) => `
-          <div class="oss-group" data-reveal data-reveal-stagger>
-            <header class="oss-group-header">
+          <div class="oss-group">
+            <header class="oss-group-header" data-reveal="pop">
               <h3 class="oss-group-title">${escapeHtml(group.title[lang])}</h3>
               <span class="oss-group-count measured" dir="ltr">${group.entries.length}</span>
             </header>
-            <p class="oss-group-summary">${renderBidiHtml(group.summary[lang], lang)}</p>
+            <p class="oss-group-summary" data-reveal="pop">${renderBidiHtml(group.summary[lang], lang)}</p>
             <div class="oss-list">
               ${group.entries
                 .map((entry) => {
@@ -933,7 +934,7 @@ function initPortfolio() {
                   const safeReleaseUrl = safeHttpUrl(entry.releaseUrl);
                   const repoUrl = safeHttpUrl(`https://github.com/${entry.repo}`);
                   return `
-                    <article class="oss-entry">
+                    <article class="oss-entry" data-reveal="deal">
                       <div class="oss-entry-head">
                         <div class="oss-entry-refs">
                           ${
@@ -1102,6 +1103,9 @@ function initPortfolio() {
     const brandName = document.getElementById("brand-name");
     if (brandName) brandName.textContent = SITE_PROFILE.name[lang];
 
+    const footerMonogram = document.getElementById("footer-monogram");
+    if (footerMonogram) footerMonogram.setAttribute("aria-label", SITE_PROFILE.name[lang]);
+
     if (langToggle) {
       const targetLang = lang === "en" ? "ar" : "en";
       langToggle.innerHTML = `<span lang="${targetLang}">${escapeHtml(t.controls.langLabel)}</span>`;
@@ -1143,51 +1147,72 @@ function initPortfolio() {
     });
   }
 
-  // Subtle active section highlight in desktop nav (clears cleanly when back at masthead/positioning)
-  if (typeof IntersectionObserver === "function") {
-    const navLinks = Array.from(document.querySelectorAll(".site-nav .nav-link"));
-    const clearNavActive = () => navLinks.forEach((a) => a.classList.remove("is-active"));
-    const sectionMap = new Map(
-      navLinks
-        .map((a) => {
-          const id = (a.getAttribute("href") || "").replace(/^#/, "");
-          return [id, a];
-        })
-        .filter(([id]) => Boolean(id))
-    );
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          if (sectionMap.has(entry.target.id)) {
-            clearNavActive();
-            sectionMap.get(entry.target.id).classList.add("is-active");
-          } else {
-            clearNavActive();
-          }
-        }
-      },
-      { rootMargin: "-25% 0px -65% 0px", threshold: 0 }
-    );
-    for (const id of sectionMap.keys()) {
-      const sec = document.getElementById(id);
-      if (sec) observer.observe(sec);
-    }
-    const topBands = [
-      document.querySelector(".masthead"),
-      document.getElementById("positioning"),
-    ].filter(Boolean);
-    topBands.forEach((el) => observer.observe(el));
+  // Deterministic active section highlight in desktop nav (always marks Links at #contact/footer, clears at top)
+  const navLinks = Array.from(document.querySelectorAll(".site-nav .nav-link"));
+  if (navLinks.length > 0) {
+    const trackedSections = navLinks
+      .map((link) => {
+        const id = (link.getAttribute("href") || "").replace(/^#/, "");
+        const el = id ? document.getElementById(id) : null;
+        return el ? { id, link, el } : null;
+      })
+      .filter(Boolean);
 
-    window.addEventListener(
-      "scroll",
-      () => {
-        if ((window.scrollY || window.pageYOffset || 0) <= 64) {
-          clearNavActive();
+    let lastActiveId = "";
+    const applyActiveNav = (nextId) => {
+      if (nextId === lastActiveId) return;
+      lastActiveId = nextId;
+      for (const item of trackedSections) {
+        item.link.classList.toggle("is-active", item.id === nextId);
+      }
+    };
+
+    const syncActiveNav = () => {
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      const vh = window.innerHeight || 800;
+      const docH = document.documentElement.scrollHeight || vh;
+      const headerH = document.querySelector(".site-header")?.getBoundingClientRect().height || 56;
+
+      if (scrollY <= 64 || trackedSections.length === 0) {
+        applyActiveNav("");
+        return;
+      }
+
+      // Near bottom of document or #contact clearly in view -> highlight last nav item ("Links" / #contact)
+      const lastSection = trackedSections[trackedSections.length - 1];
+      const lastRect = lastSection.el.getBoundingClientRect();
+      if (
+        scrollY + vh >= docH - 24 ||
+        (lastRect.top <= vh * 0.62 && lastRect.bottom > headerH)
+      ) {
+        applyActiveNav(lastSection.id);
+        return;
+      }
+
+      // Otherwise pick the deepest section whose top has crossed the upper reading probe (32% vh)
+      const probeY = headerH + vh * 0.30;
+      let activeId = "";
+      for (const item of trackedSections) {
+        const rect = item.el.getBoundingClientRect();
+        if (rect.top <= probeY) {
+          activeId = item.id;
         }
-      },
-      { passive: true }
-    );
+      }
+      applyActiveNav(activeId);
+    };
+
+    let navSpyRaf = 0;
+    const scheduleNavSync = () => {
+      if (navSpyRaf) return;
+      navSpyRaf = window.requestAnimationFrame(() => {
+        navSpyRaf = 0;
+        syncActiveNav();
+      });
+    };
+
+    window.addEventListener("scroll", scheduleNavSync, { passive: true });
+    window.addEventListener("resize", scheduleNavSync, { passive: true });
+    syncActiveNav();
   }
 
   renderAll();

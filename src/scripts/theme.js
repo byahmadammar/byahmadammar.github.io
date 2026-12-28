@@ -5,8 +5,8 @@
 
 const THEME_STORAGE_KEY = "portfolio:theme";
 const THEME_COLORS = {
-  light: "#F7FAFE",
-  dark: "#051026",
+  light: "#FFFFFF",
+  dark: "#071633",
 };
 
 export function getStoredTheme() {
@@ -26,9 +26,11 @@ export function getSystemTheme() {
 }
 
 export function getCurrentTheme() {
+  const stored = getStoredTheme();
+  if (stored) return stored;
   const attr = document.documentElement.dataset.theme;
   if (attr === "dark" || attr === "light") return attr;
-  return getStoredTheme() || getSystemTheme();
+  return "light";
 }
 
 export function applyTheme(theme, { persist = false } = {}) {
@@ -86,19 +88,6 @@ export function initThemeControl({ button, icons, getStrings, onAnnounce }) {
 
   if (button) {
     button.addEventListener("click", toggleTheme);
-  }
-
-  if (window.matchMedia) {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleMediaChange = (event) => {
-      if (getStoredTheme() === null) {
-        current = applyTheme(event.matches ? "dark" : "light", { persist: false });
-        renderButton();
-      }
-    };
-    if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", handleMediaChange);
-    }
   }
 
   return {

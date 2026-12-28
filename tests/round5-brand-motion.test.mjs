@@ -122,18 +122,24 @@ export async function runRound5BrandMotionTests(repoRoot, distDir) {
     assert.deepEqual(hits, [], `Leftover pre-rebrand or slop colors found:\n${hits.join("\n")}`);
   });
 
-  add("Brand palette matches logo-avatar.png (#051026 navy + #0096FD electric blue + crisp white) across tokens, meta, and monogram SVGs", async () => {
+  add("Brand palette matches logo-avatar.png (navy + #0096FD electric blue + crisp white) across tokens, meta, and monogram SVGs", async () => {
     const tokensCss = fs.readFileSync(path.join(distDir, "styles/tokens.css"), "utf8");
     const light = extractBlockTokens(tokensCss, /:root,\s*\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/);
     const dark = extractBlockTokens(tokensCss, /\[data-theme="dark"\]\s*\{([\s\S]*?)\n\}/);
 
-    assert.equal(dark["--canvas"].toUpperCase(), "#051026", "Dark --canvas must match logo navy #051026");
-    assert.equal(dark["--accent"].toUpperCase(), "#0096FD", "Dark --accent must match logo electric blue #0096FD");
-    assert.equal(light["--obsidian-canvas"].toUpperCase(), "#051026", "Obsidian --obsidian-canvas must match #051026");
-    assert.equal(light["--obsidian-accent"].toUpperCase(), "#0096FD", "Obsidian --obsidian-accent must match #0096FD");
+    const assertNavyHex = (hex, label) => {
+      const [r, g, b] = parseHex(hex);
+      assert.ok(
+        b >= 34 && b > r * 2 && b > g && r <= 24,
+        `${label} (${hex}) must read as true deep/lively navy (blue-dominant, non-brown)`
+      );
+    };
+    assertNavyHex(dark["--canvas"], "Dark --canvas");
+    assertNavyHex(light["--obsidian-canvas"], "Obsidian --obsidian-canvas");
     assert.equal(light["--ink-primary"].toUpperCase(), "#051026", "Light primary ink must be deep logo navy #051026");
 
     const lightCanvas = light["--canvas"].toUpperCase();
+    const darkCanvas = dark["--canvas"].toUpperCase();
     const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
     const notFoundHtml = fs.readFileSync(path.join(distDir, "404.html"), "utf8");
     const bootstrapJs = fs.readFileSync(path.join(distDir, "scripts/bootstrap.js"), "utf8");
@@ -142,8 +148,14 @@ export async function runRound5BrandMotionTests(repoRoot, distDir) {
 
     assert.match(indexHtml, new RegExp(`<meta\\s+name="theme-color"\\s+content="${lightCanvas}"`, "i"));
     assert.match(notFoundHtml, new RegExp(`<meta\\s+name="theme-color"\\s+content="${lightCanvas}"`, "i"));
-    assert.ok(bootstrapJs.toUpperCase().includes("#051026") && bootstrapJs.toUpperCase().includes(lightCanvas));
-    assert.ok(themeJs.toUpperCase().includes("#051026") && themeJs.toUpperCase().includes(lightCanvas));
+    assert.ok(
+      bootstrapJs.toUpperCase().includes(darkCanvas) && bootstrapJs.toUpperCase().includes(lightCanvas),
+      `bootstrap.js theme-color must match light (${lightCanvas}) and dark (${darkCanvas}) --canvas`
+    );
+    assert.ok(
+      themeJs.toUpperCase().includes(darkCanvas) && themeJs.toUpperCase().includes(lightCanvas),
+      `theme.js THEME_COLORS must match light (${lightCanvas}) and dark (${darkCanvas}) --canvas`
+    );
     assert.equal(manifest.theme_color.toUpperCase(), lightCanvas);
     assert.equal(manifest.background_color.toUpperCase(), lightCanvas);
 

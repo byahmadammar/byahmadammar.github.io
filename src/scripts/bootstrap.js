@@ -16,19 +16,12 @@
     root.dir = lang === "ar" ? "rtl" : "ltr";
 
     var storedTheme = window.localStorage.getItem("portfolio:theme");
-    var prefersDark =
-      window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    var theme =
-      storedTheme === "dark" || storedTheme === "light"
-        ? storedTheme
-        : prefersDark
-          ? "dark"
-          : "light";
+    var theme = storedTheme === "dark" ? "dark" : "light";
     root.dataset.theme = theme;
 
     var metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute("content", theme === "dark" ? "#051026" : "#F7FAFE");
+      metaTheme.setAttribute("content", theme === "dark" ? "#071633" : "#FFFFFF");
     }
   } catch (e) {
     // Fallback gracefully to default attributes.

@@ -93,7 +93,10 @@
 [dir="rtl"] .sandbox-chip,
 [dir="rtl"] .sandbox-btn,
 [dir="rtl"] .copy-btn,
-[dir="rtl"] .aegis-search-input {
+[dir="rtl"] .aegis-search-input,
+[dir="rtl"] .kinetic-ribbon-line,
+[dir="rtl"] .ag-hint,
+[dir="rtl"] .ag-label {
   font-family: var(--font-arabic);
 }
 

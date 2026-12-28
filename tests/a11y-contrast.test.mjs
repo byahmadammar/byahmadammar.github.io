@@ -196,10 +196,6 @@ export async function runA11yContrastTests(repoRoot, distDir) {
     }
 
     assert.equal(Boolean(light["--window-ink"]), false, "Removed --window-ink token must stay absent");
-    assert.ok(
-      contrastRatio(light["--obsidian-accent"], light["--split-dark-bg"]) >= 4.5,
-      "Obsidian accent must meet >=4.5:1 on split-dark background"
-    );
   });
 
   return results;

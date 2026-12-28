@@ -2386,3 +2386,337 @@ a.contact-row:focus-visible {
   }
 }
 
+/* ==========================================================================
+   13. Round 6 Kinetic Components — Dealt OSS Cards, Big Magnetic Contact Rows,
+       Antigravity Levitation Footer AA Monogram & Rocket Back-to-Top
+   ========================================================================== */
+
+/* Tactile Press Micro-Feedback (family.co crisp press spring) */
+.btn:active,
+.rail-arrow:active:not(:disabled),
+.sandbox-btn:active:not(:disabled),
+.footer-rocket:active {
+  scale: 0.975;
+}
+
+a.contact-row:active {
+  scale: 0.988;
+}
+
+/* Open Source Dealt-Card Elevation & Localized Spotlight */
+.oss-list {
+  gap: var(--space-xs);
+}
+
+.oss-entry {
+  padding-block: 14px;
+  padding-inline: var(--space-md);
+  border: var(--rule-hair) solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-elevated);
+  overflow: clip;
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    transform 320ms var(--ease-spring);
+}
+
+.oss-entry:last-child {
+  border-block-end: var(--rule-hair) solid var(--border);
+}
+
+.oss-entry > * {
+  position: relative;
+  z-index: 1;
+}
+
+.oss-entry::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--mx) var(--my),
+    var(--spotlight-glow) 0%,
+    color-mix(in srgb, var(--spotlight-glow) 34%, transparent) 46%,
+    transparent 74%
+  );
+  transition: opacity 260ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .oss-entry:hover,
+  html.has-motion .oss-entry.is-revealed:hover {
+    border-color: var(--spotlight-border);
+    box-shadow: var(--agy-shadow-ambient);
+    transform: translate3d(0, -3px, 0) scale(1.006);
+  }
+
+  .oss-entry:hover::after {
+    opacity: var(--spotlight-opacity);
+  }
+}
+
+/* Contact Rows: Big Expressive Magnetic Hover Moment */
+.contact-rows {
+  padding-block-start: var(--space-xs);
+  gap: var(--space-2xs);
+}
+
+a.contact-row {
+  padding-block: clamp(16px, 2vw, 22px);
+  padding-inline: var(--space-md);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    transform 420ms var(--ease-spring),
+    scale 120ms var(--ease-out);
+}
+
+.contact-row-label {
+  transition:
+    color var(--dur-micro) var(--ease-out),
+    transform 360ms var(--ease-spring);
+}
+
+.contact-row-arrow {
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 999px;
+  border: var(--rule-hair) solid var(--border);
+  background-color: var(--surface);
+  transition:
+    color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    transform 360ms var(--ease-spring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.contact-row:hover,
+  html.has-motion a.contact-row.is-revealed:hover,
+  html.has-motion a.contact-row.is-magnetic-active {
+    background-color: var(--accent-subtle);
+    border-block-end-color: var(--accent);
+    box-shadow: var(--agy-shadow-ambient);
+    transform: translate3d(var(--mag-x), var(--mag-y), 0) scale(1.012);
+  }
+
+  a.contact-row.is-magnetic-active {
+    transition:
+      border-color var(--dur-short) var(--ease-out),
+      background-color var(--dur-short) var(--ease-out),
+      box-shadow var(--dur-short) var(--ease-out),
+      scale 120ms var(--ease-out);
+  }
+
+  a.contact-row:hover .contact-row-label {
+    transform: translate3d(
+      calc(var(--mag-x) * 0.45 + 8px * var(--dir-sign)),
+      calc(var(--mag-y) * 0.3),
+      0
+    );
+  }
+
+  a.contact-row:hover .contact-row-arrow {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--ink-on-accent);
+    box-shadow: var(--ag-tile-shadow-lift);
+    transform: translate3d(
+      calc(var(--mag-x) * 0.55 + 6px * var(--dir-sign)),
+      calc(var(--mag-y) * 0.55 - 5px),
+      0
+    ) scale(1.16);
+  }
+}
+
+/* Signature Antigravity Levitation Footer AA Monogram */
+@keyframes agShardFloat {
+  0%,
+  100% {
+    transform: translate3d(calc(var(--dir-sign) * 1px), -2.5px, 0) rotate(2.4deg);
+  }
+  50% {
+    transform: translate3d(calc(var(--dir-sign) * 2.2px), -5.5px, 0) rotate(4.2deg);
+  }
+}
+
+@keyframes agMonogramHop {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0) rotate(0deg);
+  }
+  28% {
+    transform: scale(0.92, 1.08) translate3d(0, -14px, 0) rotate(12deg);
+  }
+  64% {
+    transform: scale(1.04, 0.96) translate3d(0, 2px, 0) rotate(-6deg);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+.footer-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 52px;
+  block-size: 52px;
+  padding: 5px;
+  border-radius: var(--radius-md);
+  background-color: var(--ag-tile-bg);
+  border: var(--rule-hair) solid var(--ag-tile-border);
+  box-shadow: var(--ag-tile-shadow);
+  flex-shrink: 0;
+  transform: perspective(600px)
+    translate3d(var(--footer-mark-x), var(--footer-mark-y), 0)
+    rotateX(var(--footer-mark-rx))
+    rotateY(var(--footer-mark-ry))
+    rotate(calc(var(--footer-mark-rot) * 0.35));
+  will-change: transform;
+  transition:
+    box-shadow var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    transform 420ms var(--ease-spring);
+}
+
+.footer-monogram.is-proximity-active {
+  border-color: var(--spotlight-border);
+  box-shadow: var(--ag-tile-shadow-lift);
+  transition:
+    box-shadow var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
+}
+
+.footer-monogram:hover {
+  border-color: var(--accent);
+  box-shadow: var(--ag-tile-shadow-lift);
+}
+
+.footer-monogram.is-hopping {
+  animation: agMonogramHop 660ms var(--ease-spring) both;
+}
+
+.footer-monogram-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+}
+
+.footer-monogram-mark svg,
+.footer-monogram-mark img {
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+html.has-motion .footer-monogram-mark svg path:nth-of-type(2) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 420ms var(--ease-spring);
+}
+
+html.has-motion .site-footer.is-footer-visible .footer-monogram-mark svg path:nth-of-type(2) {
+  animation: agShardFloat 2.8s var(--ease-ambient) infinite;
+}
+
+html.has-motion .footer-monogram:hover .footer-monogram-mark svg path:nth-of-type(2) {
+  transform: translate3d(calc(var(--dir-sign) * 2.5px), -6px, 0) rotate(5deg);
+}
+
+/* Back-to-Top Rocket Button */
+@keyframes rocketBlast {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 2px, 0) scale(0.95);
+  }
+  42% {
+    opacity: 0;
+    transform: translate3d(0, -30px, 0) scale(1.16);
+  }
+  58% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.footer-rocket {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: var(--space-sm);
+  border: var(--rule-hair) solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--ink-primary);
+  text-decoration: none;
+  overflow: clip;
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+  transition:
+    color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    transform 340ms var(--ease-spring),
+    scale 120ms var(--ease-out);
+}
+
+.footer-rocket:hover {
+  border-color: var(--accent);
+  background-color: var(--accent-subtle);
+  color: var(--accent);
+  text-decoration: none;
+  box-shadow: var(--agy-shadow-ambient);
+}
+
+.footer-rocket-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  transition: transform 280ms var(--ease-spring);
+}
+
+.footer-rocket:hover .footer-rocket-icon {
+  transform: translate3d(0, -3px, 0);
+}
+
+.footer-rocket.is-crouching .footer-rocket-icon {
+  transform: translate3d(0, 4px, 0) scale(0.9);
+}
+
+.footer-rocket.is-launching .footer-rocket-icon {
+  animation: rocketBlast 680ms var(--ease-velocity) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oss-entry:hover,
+  html.has-motion .oss-entry.is-revealed:hover,
+  a.contact-row:hover,
+  html.has-motion a.contact-row.is-revealed:hover,
+  a.contact-row:hover .contact-row-label,
+  a.contact-row:hover .contact-row-arrow,
+  .footer-monogram,
+  .footer-monogram-mark svg path:nth-of-type(2),
+  .footer-rocket,
+  .footer-rocket-icon {
+    animation: none !important;
+    transform: none !important;
+    scale: 1 !important;
+  }
+}
+
+

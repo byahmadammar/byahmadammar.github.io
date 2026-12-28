@@ -14,7 +14,7 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
   >
-  <meta name="theme-color" content="#F7FAFE">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="color-scheme" content="light dark">
   <meta name="build-date" content="{{BUILD_DATE}}">
 
@@ -161,6 +161,12 @@
   <main id="main-content" tabindex="-1">
     <!-- Band 1: Editorial Masthead (Warm Paper) -->
     <section class="masthead" id="masthead" data-nav-tone="light" aria-labelledby="hero-title">
+      <div
+        class="ag-stage"
+        id="antigravity-stage"
+        role="region"
+        aria-label="Interactive hero playground — click a project tile to jump to its case study, or drag and fling floating elements"
+      ></div>
       <div class="container masthead-inner">
         <div class="masthead-grid">
           <div class="masthead-intro">
@@ -328,7 +334,7 @@
               Zero telemetry, portable executables, and deterministic local verification.
             </p>
           </div>
-          <div class="split-panel split-panel--obsidian" data-surface="obsidian">
+          <div class="split-panel split-panel--obsidian" data-surface="electric">
             <p class="split-kicker" data-i18n="split.darkKicker">Delivery</p>
             <p class="split-statement" data-i18n="split.darkStatement" data-bidi-html>
               Portable static-CRT binaries. Verified offline.
@@ -339,8 +345,8 @@
           </div>
         </div>
 
-        <!-- Phase B: Full Obsidian Manifesto Reveal (emerges as curtain floods to 100%) -->
-        <div class="ink-manifesto-layer" id="ink-manifesto-layer" data-surface="obsidian">
+        <!-- Phase B: Full Electric-Blue Manifesto Reveal (emerges as curtain floods to 100%) -->
+        <div class="ink-manifesto-layer" id="ink-manifesto-layer" data-surface="electric">
           <div class="container ink-manifesto-grid">
             <div class="ink-manifesto-head">
               <p class="ink-manifesto-kicker" data-i18n="story.kicker">Engineering Posture</p>
@@ -519,7 +525,25 @@
       </div>
     </section>
 
-    <!-- Band 4: Searchable Project Archive (Warm Paper, Sticky 2-Col + Smooth Hairline Accordions) -->
+    <!-- Kinetic Editorial Drift Ribbon 1 (Counter-Drifting Scroll Typography) -->
+    <div class="kinetic-ribbon" id="kinetic-ribbon-work" data-nav-tone="light" aria-hidden="true">
+      <div class="kinetic-track kinetic-track--a">
+        <span class="kinetic-phrase" data-i18n="kinetic.ribbonA" data-bidi-html>Local-first · Rust · Windows Internals · Static-CRT</span>
+        <span class="kinetic-dot" aria-hidden="true">·</span>
+        <span class="kinetic-phrase" data-i18n="kinetic.ribbonA" data-bidi-html>Local-first · Rust · Windows Internals · Static-CRT</span>
+        <span class="kinetic-dot" aria-hidden="true">·</span>
+        <span class="kinetic-phrase" data-i18n="kinetic.ribbonA" data-bidi-html>Local-first · Rust · Windows Internals · Static-CRT</span>
+      </div>
+      <div class="kinetic-track kinetic-track--b">
+        <span class="kinetic-phrase" data-i18n="kinetic.ribbonB" data-bidi-html>Offline Verified · Zero Telemetry · Arabic RTL · Open Source</span>
+        <span class="kinetic-dot" aria-hidden="true">·</span>
+        <span class="kinetic-phrase" data-i18n="kinetic.ribbonB" data-bidi-html>Offline Verified · Zero Telemetry · Arabic RTL · Open Source</span>
+        <span class="kinetic-dot" aria-hidden="true">·</span>
+        <span class="kinetic-phrase" data-i18n="kinetic.ribbonB" data-bidi-html>Offline Verified · Zero Telemetry · Arabic RTL · Open Source</span>
+      </div>
+    </div>
+
+    <!-- Band 4: Searchable Project Archive (Luminous White, Sticky 2-Col + Smooth Hairline Accordions) -->
     <section
       class="section section--paper"
       id="archive"
@@ -528,7 +552,7 @@
       aria-labelledby="archive-heading"
     >
       <div class="container sticky-band-grid">
-        <header class="sticky-band-aside" data-reveal>
+        <header class="sticky-band-aside" data-reveal="pop">
           <div class="section-heading-group">
             <span class="section-index measured" dir="ltr">02</span>
             <h2 class="section-title" id="archive-heading" data-i18n="projects.archiveTitle">Project Archive</h2>
@@ -539,7 +563,7 @@
         </header>
 
         <div class="sticky-band-main">
-          <div class="explorer-toolbar" data-reveal>
+          <div class="explorer-toolbar" data-reveal="pop">
             <div
               class="filter-bar"
               id="project-filters"
@@ -576,7 +600,7 @@
           <p class="results-count" id="projects-filter-status">Showing 6 of 6 archive projects</p>
 
           <div class="archive-index" id="projects-grid">
-            <article class="accordion-row" id="archive-persistwatch">
+            <article class="accordion-row" id="archive-persistwatch" data-reveal="slide-alt">
               <h3 class="sr-only"><bdi dir="ltr">PersistWatch</bdi></h3>
               <button
                 type="button"
@@ -612,7 +636,7 @@
       </div>
     </section>
 
-    <!-- Band 5: Open Source & Scoop (Soft Sand, Sticky 2-Col) -->
+    <!-- Band 5: Open Source & Scoop (Airy Sky Surface, Sticky 2-Col) -->
     <section
       class="section section--sand"
       id="open-source"
@@ -621,7 +645,7 @@
       aria-labelledby="oss-heading"
     >
       <div class="container sticky-band-grid">
-        <div class="sticky-band-aside" data-reveal>
+        <div class="sticky-band-aside" data-reveal="pop">
           <div class="section-heading-group">
             <span class="section-index measured" dir="ltr">03</span>
             <h2 class="section-title" id="oss-heading" data-i18n="oss.title">Open Source</h2>
@@ -655,7 +679,7 @@
                 <span class="oss-group-count measured" dir="ltr">3</span>
               </header>
               <div class="oss-list">
-                <article class="oss-entry">
+                <article class="oss-entry" data-reveal="deal">
                   <div class="oss-entry-head">
                     <div class="oss-entry-refs">
                       <a class="oss-repo" href="https://github.com/gelenmedya/rustyfiles" target="_blank" rel="noopener noreferrer">gelenmedya/rustyfiles</a>
@@ -670,7 +694,7 @@
             </div>
           </div>
 
-          <aside class="scoop-strip" id="scoop-panel" data-reveal aria-labelledby="scoop-heading">
+          <aside class="scoop-strip" id="scoop-panel" data-reveal="spring-up" aria-labelledby="scoop-heading">
             <div class="scoop-copy">
               <h3 class="scoop-title" id="scoop-heading" data-i18n="oss.scoopNoteTitle" data-bidi-html>Portable Scoop Distribution</h3>
               <p class="scoop-desc" data-i18n="oss.scoopNoteDesc" data-bidi-html>
@@ -696,7 +720,25 @@
       </div>
     </section>
 
-    <!-- Band 6: Contact & Code (Warm Paper, Full-Width Hairline Contact Rows) -->
+    <!-- Kinetic Editorial Drift Ribbon 2 (Electric-Sky Accent Ribbon) -->
+    <div class="kinetic-ribbon kinetic-ribbon--accent" id="kinetic-ribbon-closing" data-nav-tone="light" aria-hidden="true">
+      <div class="kinetic-track kinetic-track--a">
+        <span class="kinetic-phrase" data-i18n="kinetic.ribbonC" data-bidi-html>Build · Inspect · Reclaim · Protect · Ship</span>
+        <span class="kinetic-dot" aria-hidden="true">·</span>
+        <span class="kinetic-phrase" data-i18n="kinetic.ribbonC" data-bidi-html>Build · Inspect · Reclaim · Protect · Ship</span>
+        <span class="kinetic-dot" aria-hidden="true">·</span>
+        <span class="kinetic-phrase" data-i18n="kinetic.ribbonC" data-bidi-html>Build · Inspect · Reclaim · Protect · Ship</span>
+      </div>
+      <div class="kinetic-track kinetic-track--b">
+        <span class="kinetic-phrase" data-i18n="kinetic.ribbonD" data-bidi-html>10 Local Tools · 3 Upstream Fixes · Egypt</span>
+        <span class="kinetic-dot" aria-hidden="true">·</span>
+        <span class="kinetic-phrase" data-i18n="kinetic.ribbonD" data-bidi-html>10 Local Tools · 3 Upstream Fixes · Egypt</span>
+        <span class="kinetic-dot" aria-hidden="true">·</span>
+        <span class="kinetic-phrase" data-i18n="kinetic.ribbonD" data-bidi-html>10 Local Tools · 3 Upstream Fixes · Egypt</span>
+      </div>
+    </div>
+
+    <!-- Band 6: Contact & Code (Luminous White, Big Magnetic Hover Contact Rows) -->
     <section
       class="section section--paper section--contact"
       id="contact"
@@ -705,7 +747,7 @@
       aria-labelledby="contact-heading"
     >
       <div class="container sticky-band-grid">
-        <div class="sticky-band-aside" data-reveal>
+        <div class="sticky-band-aside" data-reveal="pop">
           <div class="section-heading-group">
             <span class="section-index measured" dir="ltr">04</span>
             <h2 class="section-title" id="contact-heading" data-i18n="contact.title">Contact &amp; Code</h2>
@@ -719,7 +761,8 @@
           <div class="contact-rows">
             <a
               class="contact-row"
-              data-reveal
+              data-reveal="spring-up"
+              data-reveal-stagger
               href="https://github.com/byahmadammar"
               target="_blank"
               rel="noopener noreferrer"
@@ -730,7 +773,8 @@
             </a>
             <a
               class="contact-row"
-              data-reveal
+              data-reveal="spring-up"
+              data-reveal-stagger
               href="https://github.com/byahmadammar/scoop-bucket"
               target="_blank"
               rel="noopener noreferrer"
@@ -741,7 +785,8 @@
             </a>
             <a
               class="contact-row"
-              data-reveal
+              data-reveal="spring-up"
+              data-reveal-stagger
               href="https://x.com/byahmadammar"
               target="_blank"
               rel="noopener noreferrer"
@@ -758,14 +803,37 @@
 
   <footer class="site-footer">
     <div class="container footer-meta">
-      <p class="footer-note" data-i18n="footer.copyright" data-bidi-html>
-        © 2026 Ahmed Ammar (@byahmadammar)
-      </p>
+      <div class="footer-brand-cluster">
+        <button
+          type="button"
+          class="footer-monogram"
+          id="footer-monogram"
+          aria-label="Ahmed Ammar"
+        >
+          <span class="footer-monogram-mark" data-monogram-slot aria-hidden="true">
+            <img src="./assets/svg/monogram.svg" alt="" width="40" height="40">
+          </span>
+        </button>
+        <p class="footer-note" data-i18n="footer.copyright" data-bidi-html>
+          © 2026 Ahmed Ammar (@byahmadammar)
+        </p>
+      </div>
       <div class="footer-nav">
         <a class="footer-link" href="#projects" data-i18n="nav.projects">Selected Work</a>
         <a class="footer-link" href="#archive" data-i18n="nav.archive">Archive</a>
         <a class="footer-link" href="#open-source" data-i18n="nav.oss">Open Source</a>
-        <a class="footer-link" href="#top" data-i18n="footer.backToTop">Top</a>
+        <a
+          class="footer-link footer-rocket"
+          id="footer-rocket"
+          href="#top"
+          data-i18n-aria="footer.rocketAria"
+          aria-label="Launch back to top"
+        >
+          <span class="footer-rocket-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14.5V3.5M4.75 7.75L9 3.5L13.25 7.75"/></svg>
+          </span>
+          <span data-i18n="footer.backToTop">Top</span>
+        </a>
       </div>
       <p class="footer-note" data-i18n="footer.domainNote" data-bidi-html>
         Static build · EN / العربية

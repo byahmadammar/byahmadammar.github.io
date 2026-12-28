@@ -53,6 +53,30 @@
   --spotlight-border: var(--obsidian-spotlight-border);
 }
 
+.site-header[data-header-tone="blue"] {
+  --surface-header: var(--curtain-bg);
+  --header-bg: var(--header-bg-blue);
+  --canvas: var(--curtain-bg);
+  --surface: var(--curtain-surface);
+  --border: var(--curtain-border);
+  --border-subtle: var(--curtain-border);
+  --border-strong: var(--curtain-ink);
+  --ink-primary: var(--curtain-ink);
+  --ink-secondary: var(--curtain-muted);
+  --ink-tertiary: var(--curtain-muted);
+  --accent: var(--curtain-accent);
+  --accent-hover: var(--curtain-ink);
+  --signal: var(--curtain-accent);
+  --logo-tile: var(--curtain-logo-tile);
+  --logo-tile-border: var(--curtain-logo-tile-border);
+  --logo-primary: var(--curtain-logo-primary);
+  --logo-accent: var(--curtain-logo-accent);
+  --halo-glow: var(--obsidian-halo-glow);
+  --halo-core: var(--obsidian-halo-core);
+  --spotlight-glow: var(--obsidian-spotlight-glow);
+  --spotlight-border: var(--obsidian-spotlight-border);
+}
+
 /* ==========================================================================
    0. Pointer-Following Electric-Blue Halo Light Field (Fine Pointer Only)
    ========================================================================== */
@@ -354,9 +378,13 @@
 }
 
 .masthead {
+  position: relative;
   display: flex;
   flex-direction: column;
   background-color: var(--canvas);
+  background-image:
+    radial-gradient(72% 68% at 78% 12%, var(--ambient-light-b) 0%, transparent 70%),
+    radial-gradient(58% 60% at 14% 86%, var(--ambient-light-a) 0%, transparent 68%);
   padding-block-start: clamp(1.75rem, 4.8vw, 4rem);
   padding-block-end: clamp(1.5rem, 3.2vw, 2.5rem);
   border-block-end: var(--rule-hair) solid var(--border);
@@ -645,8 +673,8 @@ html.has-motion .masthead.is-hero-animated .selected-index-footer {
 }
 
 .split-panel--obsidian {
-  background-color: var(--split-dark-bg);
-  color: var(--split-dark-ink);
+  background-color: var(--curtain-bg);
+  color: var(--curtain-ink);
 }
 
 .split-kicker,
@@ -665,7 +693,7 @@ html.has-motion .masthead.is-hero-animated .selected-index-footer {
   inline-size: 18px;
   block-size: 1px;
   background-color: currentColor;
-  opacity: 0.7;
+  opacity: 0.78;
   flex-shrink: 0;
 }
 
@@ -675,7 +703,7 @@ html.has-motion .masthead.is-hero-animated .selected-index-footer {
 
 .split-panel--obsidian .split-kicker,
 .ink-manifesto-kicker {
-  color: var(--split-dark-muted);
+  color: var(--curtain-muted);
 }
 
 .split-statement {
@@ -706,14 +734,14 @@ html.has-motion .masthead.is-hero-animated .selected-index-footer {
 }
 
 .split-panel--obsidian .split-note {
-  color: var(--split-dark-muted);
+  color: var(--curtain-muted);
 }
 
 .ink-manifesto-layer {
   padding-block: clamp(48px, 6vw, 84px);
-  background-color: var(--obsidian-canvas);
-  color: var(--obsidian-ink-primary);
-  border-block-start: var(--rule-hair) solid var(--obsidian-border);
+  background-color: var(--curtain-bg);
+  color: var(--curtain-ink);
+  border-block-start: var(--rule-hair) solid var(--curtain-border);
 }
 
 .ink-manifesto-grid {
@@ -786,7 +814,7 @@ html.has-motion .masthead.is-hero-animated .selected-index-footer {
   }
 }
 
-/* Motion-Enabled Sticky Ink-Curtain Runway (Sweeps Upward on Mobile, Inline on Desktop) */
+/* Motion-Enabled Sticky Electric-Blue Curtain Runway (Sweeps Upward on Mobile, Inline on Desktop) */
 html.has-motion .ink-runway {
   block-size: 195svh;
 }
@@ -805,6 +833,7 @@ html.has-motion .ink-paper-bg {
   position: absolute;
   inset: 0;
   background-color: var(--split-light-bg);
+  background-image: radial-gradient(70% 70% at 24% 30%, var(--ambient-light-b) 0%, transparent 72%);
   z-index: 1;
 }
 
@@ -816,7 +845,7 @@ html.has-motion .ink-curtain {
   block-size: 100%;
   z-index: 2;
   pointer-events: none;
-  color: var(--split-dark-bg);
+  color: var(--curtain-bg);
   transform: translate3d(0, calc((1 - var(--ink-sweep)) * 100%), 0);
   will-change: transform;
 }
@@ -824,13 +853,18 @@ html.has-motion .ink-curtain {
 html.has-motion .ink-curtain-fill {
   position: absolute;
   inset: 0;
-  background-color: var(--split-dark-bg);
+  background-color: var(--curtain-bg);
+  background-image: radial-gradient(
+    85% 95% at 76% 28%,
+    var(--curtain-bg-end) 0%,
+    var(--curtain-bg) 74%
+  );
 }
 
 html.has-motion .ink-curtain-wave {
   position: absolute;
   display: block;
-  color: var(--split-dark-bg);
+  color: var(--curtain-bg);
   pointer-events: none;
 }
 
@@ -856,9 +890,9 @@ html.has-motion .ink-seam-rule {
   block-size: 1px;
   z-index: 3;
   pointer-events: none;
-  background-color: var(--obsidian-accent);
-  box-shadow: 0 0 16px var(--obsidian-halo-glow);
-  opacity: calc(var(--split-opacity) * 0.9);
+  background-color: var(--curtain-accent);
+  box-shadow: 0 0 18px var(--agy-haze-blue);
+  opacity: calc(var(--split-opacity) * 0.92);
   transform-origin: 50% 50%;
   transform: scaleX(var(--split-seam-scale));
   will-change: transform, opacity;
@@ -880,14 +914,16 @@ html.has-motion .split-panel {
 html.has-motion .split-panel--light {
   background-color: transparent;
   opacity: var(--split-light-opacity);
-  transform: translate3d(0, var(--split-light-y), 0);
+  transform: translate3d(0, var(--split-light-y), 0)
+    scale(calc(0.97 + var(--split-light-opacity) * 0.03));
   will-change: transform, opacity;
 }
 
 html.has-motion .split-panel--obsidian {
   background-color: transparent;
   opacity: var(--split-dark-opacity);
-  transform: translate3d(0, var(--split-dark-y), 0);
+  transform: translate3d(0, var(--split-dark-y), 0)
+    scale(calc(0.97 + var(--split-dark-opacity) * 0.03));
   will-change: transform, opacity;
 }
 
@@ -901,7 +937,8 @@ html.has-motion .ink-manifesto-layer {
   border-block-start: 0;
   background-color: transparent;
   opacity: var(--manifesto-opacity);
-  transform: translate3d(0, var(--manifesto-y), 0);
+  transform: translate3d(0, var(--manifesto-y), 0)
+    scale(calc(0.96 + var(--manifesto-opacity) * 0.04));
   pointer-events: none;
   will-change: transform, opacity;
 }
@@ -924,8 +961,8 @@ html.has-motion .ink-stage-meter {
   display: block;
   inline-size: min(220px, 46vw);
   block-size: 2px;
-  background-color: var(--obsidian-border-strong);
-  opacity: 0.55;
+  background-color: var(--curtain-border);
+  opacity: 0.78;
   overflow: hidden;
 }
 
@@ -933,8 +970,8 @@ html.has-motion .ink-stage-meter {
   display: block;
   inline-size: 100%;
   block-size: 100%;
-  background-color: var(--obsidian-accent);
-  box-shadow: 0 0 10px var(--obsidian-halo-glow);
+  background-color: var(--curtain-accent);
+  box-shadow: 0 0 12px var(--agy-haze-blue);
   transform-origin: 0% 50%;
   transform: scaleX(var(--ink-p));
   will-change: transform;
@@ -1390,8 +1427,12 @@ html.has-motion .ink-stage-meter {
     overflow: hidden;
     justify-content: center;
     padding: clamp(14px, 1.8vh, 24px) clamp(18px, 2.2vw, 28px);
-    opacity: calc(1 - var(--slide-abs) * 0.5);
-    transform: scale(calc(1 - var(--slide-abs) * 0.032));
+    opacity: calc(1 - var(--slide-abs) * 0.44);
+    transform:
+      perspective(1400px)
+      translate3d(0, calc(var(--slide-abs) * 14px), 0)
+      rotateY(calc(var(--slide-offset) * var(--dir-sign) * -3.2deg))
+      scale(calc(1 - var(--slide-abs) * 0.055));
     transform-origin: center center;
     will-change: transform, opacity;
   }
@@ -1405,11 +1446,15 @@ html.has-motion .ink-stage-meter {
     max-block-size: calc(var(--gallery-slide-max-h) - 28px);
     overflow-y: auto;
     scrollbar-width: thin;
+    transform: translate3d(calc(var(--slide-offset) * var(--dir-sign) * 12px), 0, 0);
+    will-change: transform;
   }
 
   html.has-motion .gallery-runway.is-sticky-gallery .case-artifact-col {
     gap: clamp(6px, 0.9vh, 10px);
     min-block-size: 0;
+    transform: translate3d(calc(var(--slide-offset) * var(--dir-sign) * -8px), 0, 0);
+    will-change: transform;
   }
 
   html.has-motion .gallery-runway.is-sticky-gallery .case-slide .artifact-shot-img {
@@ -1559,12 +1604,14 @@ html.has-motion .ink-stage-meter {
 .archive-index {
   border-block-start: var(--rule-hair) solid var(--border-strong);
   border-block-end: var(--rule-hair) solid var(--border);
+  overflow-x: clip;
 }
 
 .oss-wall {
   display: flex;
   flex-direction: column;
   gap: var(--space-xl);
+  overflow-x: clip;
 }
 
 /* ==========================================================================
@@ -1616,6 +1663,13 @@ html.has-motion .ink-stage-meter {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm) var(--space-lg);
+}
+
+.footer-brand-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-inline-size: 0;
 }
 
 .footer-note {
@@ -1683,4 +1737,209 @@ html.has-motion .ink-stage-meter {
   flex-wrap: wrap;
   gap: var(--space-md);
   padding-block-start: var(--space-xs);
+}
+
+/* ==========================================================================
+   10. Round 6 Whole-Page Choreography — Kinetic Drift Ribbons & Spring Reveals
+   ========================================================================== */
+
+/* Oversized Opposing-Direction Scroll-Driven Editorial Typography Ribbons */
+.kinetic-ribbon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 0.8vw, 10px);
+  inline-size: 100%;
+  overflow: clip;
+  padding-block: clamp(22px, 3vw, 38px);
+  background-color: var(--canvas);
+  background-image: linear-gradient(
+    180deg,
+    var(--canvas) 0%,
+    var(--agy-sky-wash) 50%,
+    var(--canvas) 100%
+  );
+  border-block-end: var(--rule-hair) solid var(--border);
+  user-select: none;
+}
+
+.kinetic-ribbon--accent {
+  background-color: var(--agy-sky-wash);
+  background-image:
+    radial-gradient(60% 110% at 50% 50%, var(--ambient-light-b) 0%, transparent 72%);
+  border-block-start: var(--rule-hair) solid var(--border);
+}
+
+[data-theme="dark"] .kinetic-ribbon {
+  background-color: var(--canvas);
+  background-image: linear-gradient(
+    180deg,
+    var(--canvas) 0%,
+    var(--surface) 50%,
+    var(--canvas) 100%
+  );
+}
+
+[data-theme="dark"] .kinetic-ribbon--accent {
+  background-color: var(--surface);
+  background-image:
+    radial-gradient(60% 110% at 50% 50%, var(--ambient-light-a) 0%, transparent 72%);
+}
+
+.kinetic-track {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: clamp(18px, 2.8vw, 36px);
+  inline-size: max-content;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 4.1vw, 3.5rem);
+  font-weight: var(--weight-medium);
+  line-height: 1.18;
+  letter-spacing: var(--tracking-display);
+  will-change: transform;
+}
+
+[dir="rtl"] .kinetic-track {
+  font-family: var(--font-arabic);
+  line-height: 1.36;
+}
+
+.kinetic-track--a {
+  color: var(--ink-primary);
+  transform: translate3d(calc(var(--drift-x) * var(--dir-sign)), 0, 0)
+    skewX(calc(var(--scroll-vel) * -1.35deg * var(--dir-sign)));
+}
+
+.kinetic-track--b {
+  color: var(--accent);
+  transform: translate3d(calc(var(--drift-x-alt) * var(--dir-sign) * -1), 0, 0)
+    skewX(calc(var(--scroll-vel) * 1.35deg * var(--dir-sign)));
+}
+
+.kinetic-dot {
+  color: var(--brand-blue);
+  opacity: 0.72;
+}
+
+/* Mobile Touch-Swipe Active Slide Spring Pop */
+@media (max-width: 959px) {
+  html.has-motion .case-slide {
+    transform: scale(0.975);
+    opacity: 0.86;
+    transition:
+      transform 420ms var(--ease-spring),
+      opacity 280ms var(--ease-reveal),
+      border-color var(--dur-short) var(--ease-out),
+      background-color var(--dur-short) var(--ease-out);
+  }
+
+  html.has-motion .case-slide.is-active-slide {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Bidirectional Springy Viewport Reveals (Enter AND Exit) */
+html.has-motion [data-reveal="pop"] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.95);
+  transition:
+    opacity 360ms var(--ease-reveal) var(--reveal-delay),
+    transform 540ms var(--ease-spring) var(--reveal-delay);
+  will-change: opacity, transform;
+}
+
+html.has-motion [data-reveal="pop"].is-exited-top {
+  opacity: 0;
+  transform: translate3d(0, -18px, 0) scale(0.97);
+}
+
+html.has-motion [data-reveal="pop"].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Archive Rows: Alternating Inline Side Slide-In (Mirrored Automatically in RTL) */
+html.has-motion [data-reveal="slide-alt"] {
+  opacity: 0;
+  transform: translate3d(calc(var(--row-sign) * var(--dir-sign) * 30px), 12px, 0) scale(0.985);
+  transition:
+    opacity 320ms var(--ease-reveal) var(--reveal-delay),
+    transform 520ms var(--ease-spring) var(--reveal-delay);
+  will-change: opacity, transform;
+}
+
+html.has-motion [data-reveal="slide-alt"].is-exited-top {
+  opacity: 0;
+  transform: translate3d(calc(var(--row-sign) * var(--dir-sign) * -22px), -10px, 0) scale(0.985);
+}
+
+html.has-motion [data-reveal="slide-alt"].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Open Source Entries: Dealt-Card Pop & Fan Settle */
+html.has-motion [data-reveal="deal"] {
+  opacity: 0;
+  transform: translate3d(calc(var(--dir-sign) * -14px), 24px, 0)
+    rotate(calc(var(--row-sign) * var(--dir-sign) * -1.7deg))
+    scale(0.95);
+  transition:
+    opacity 340ms var(--ease-reveal) var(--deal-delay),
+    transform 540ms var(--ease-pop) var(--deal-delay),
+    border-color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+  will-change: opacity, transform;
+}
+
+html.has-motion [data-reveal="deal"].is-exited-top {
+  opacity: 0;
+  transform: translate3d(calc(var(--dir-sign) * 10px), -16px, 0)
+    rotate(calc(var(--row-sign) * var(--dir-sign) * 1.1deg))
+    scale(0.97);
+}
+
+html.has-motion [data-reveal="deal"].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+}
+
+/* Scoop Strip & Contact Rows: Buoyant Spring Rise */
+html.has-motion [data-reveal="spring-up"] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.97);
+  transition:
+    opacity 340ms var(--ease-reveal) var(--reveal-delay),
+    transform 520ms var(--ease-spring) var(--reveal-delay),
+    border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out);
+  will-change: opacity, transform;
+}
+
+html.has-motion [data-reveal="spring-up"].is-exited-top {
+  opacity: 0;
+  transform: translate3d(0, -16px, 0) scale(0.98);
+}
+
+html.has-motion [data-reveal="spring-up"].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-track,
+  .case-prose-col,
+  .case-artifact-col,
+  [data-reveal="pop"],
+  [data-reveal="slide-alt"],
+  [data-reveal="deal"],
+  [data-reveal="spring-up"] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }

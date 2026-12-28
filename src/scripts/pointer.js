@@ -14,24 +14,25 @@ const FINE_POINTER_MQ = "(hover: hover) and (pointer: fine)";
 const REDUCED_MOTION_MQ = "(prefers-reduced-motion: reduce)";
 
 const SPOTLIGHT_SELECTOR =
-  ".case-slide, .accordion-row, a.contact-row, .selected-index-link, .scoop-strip, .artifact-frame";
+  ".case-slide, .accordion-row, .oss-entry, a.contact-row, .selected-index-link, .scoop-strip, .artifact-frame";
 
 const MAGNETIC_SELECTOR =
-  ".masthead-links .editorial-link, .rail-arrow, .rail-tab, .control-btn, .masthead-scroll-cue, .btn--primary, .btn--secondary, .sandbox-btn--primary";
+  ".masthead-links .editorial-link, .rail-arrow, .rail-tab, .control-btn, .masthead-scroll-cue, .btn--primary, .btn--secondary, .sandbox-btn--primary, a.contact-row, .footer-rocket";
 
 const INTERACTIVE_BOOST_SELECTOR =
-  "a, button, [role='tab'], .case-slide, .accordion-row, .selected-index-link";
+  "a, button, [role='tab'], .case-slide, .accordion-row, .oss-entry, .selected-index-link, .footer-monogram";
 
 const TOUCH_RIPPLE_SELECTOR =
-  ".selected-index-link, .accordion-trigger, a.contact-row, .rail-tab, .rail-arrow, .filter-btn, .btn, .sandbox-btn, .control-btn, .case-drawer-toggle, .artifact-shot-trigger";
+  ".selected-index-link, .accordion-trigger, a.contact-row, .rail-tab, .rail-arrow, .filter-btn, .btn, .sandbox-btn, .control-btn, .case-drawer-toggle, .artifact-shot-trigger, .footer-rocket, .footer-monogram";
 
 const DARK_SURFACE_SELECTOR =
-  '[data-surface="obsidian"], .split-panel--obsidian, .ink-manifesto-layer.is-active, .site-header[data-header-tone="dark"]';
+  '[data-surface="obsidian"], [data-surface="electric"], .split-panel--obsidian, .ink-manifesto-layer.is-active, .site-header[data-header-tone="dark"], .site-header[data-header-tone="blue"]';
 
 const OUTER_HALF = 280; // matches 560px .cursor-halo-outer
 const CORE_HALF = 100; // matches 200px .cursor-halo-core
 const MAX_TILT_DEG = 2.2; // restrained <= 3deg screenshot tilt
 const SPOTLIGHT_HALO_SCALE = 0.45; // attenuates halo over spotlighted cards/rows to preserve WCAG AA contrast
+const FOOTER_PROXIMITY_PX = 240;
 
 function clamp(value, min, max) {
   if (value <= min) return min;
@@ -58,6 +59,12 @@ function isRtlDoc() {
 }
 
 function getMagneticBounds(el) {
+  if (el.classList.contains("contact-row")) {
+    return { maxX: 10.0, maxY: 4.5 };
+  }
+  if (el.classList.contains("footer-rocket")) {
+    return { maxX: 6.0, maxY: 4.0 };
+  }
   if (
     el.classList.contains("rail-arrow") ||
     el.classList.contains("btn--primary") ||
@@ -215,6 +222,47 @@ export function initPointerEffects({ getInkSweep } = {}) {
   let currentTiltLift = 0;
   let tiltDirty = false;
 
+  const footerEl = document.querySelector(".site-footer");
+  const footerMarkEl = document.getElementById("footer-monogram");
+  let footerInView = false;
+  let footerMarkDirty = false;
+  let targetFmX = 0;
+  let targetFmY = 0;
+  let targetFmRx = 0;
+  let targetFmRy = 0;
+  let currentFmX = 0;
+  let currentFmY = 0;
+  let currentFmRx = 0;
+  let currentFmRy = 0;
+  let footerObserver = null;
+
+  if (footerEl && typeof IntersectionObserver === "function") {
+    footerObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          footerInView = entry.isIntersecting;
+          if (!footerInView && footerMarkEl) {
+            targetFmX = 0;
+            targetFmY = 0;
+            targetFmRx = 0;
+            targetFmRy = 0;
+            currentFmX = 0;
+            currentFmY = 0;
+            currentFmRx = 0;
+            currentFmRy = 0;
+            footerMarkEl.classList.remove("is-proximity-active");
+            footerMarkEl.style.setProperty("--footer-mark-x", "0px");
+            footerMarkEl.style.setProperty("--footer-mark-y", "0px");
+            footerMarkEl.style.setProperty("--footer-mark-rx", "0deg");
+            footerMarkEl.style.setProperty("--footer-mark-ry", "0deg");
+          }
+        }
+      },
+      { rootMargin: "120px 0px", threshold: 0 }
+    );
+    footerObserver.observe(footerEl);
+  }
+
   let lastPointerTarget = null;
   let lastHaloOpacity = 0;
   let scrollSyncDirty = false;
@@ -322,6 +370,25 @@ export function initPointerEffects({ getInkSweep } = {}) {
     }
   };
 
+  const resetFooterMark = () => {
+    targetFmX = 0;
+    targetFmY = 0;
+    targetFmRx = 0;
+    targetFmRy = 0;
+    currentFmX = 0;
+    currentFmY = 0;
+    currentFmRx = 0;
+    currentFmRy = 0;
+    footerMarkDirty = false;
+    if (footerMarkEl) {
+      footerMarkEl.classList.remove("is-proximity-active");
+      footerMarkEl.style.setProperty("--footer-mark-x", "0px");
+      footerMarkEl.style.setProperty("--footer-mark-y", "0px");
+      footerMarkEl.style.setProperty("--footer-mark-rx", "0deg");
+      footerMarkEl.style.setProperty("--footer-mark-ry", "0deg");
+    }
+  };
+
   const hideHalo = () => {
     isVisible = false;
     hasEntered = false;
@@ -331,6 +398,7 @@ export function initPointerEffects({ getInkSweep } = {}) {
     clearSpotlights();
     releaseMagnetic();
     releaseTilt();
+    resetFooterMark();
     if (rafId) {
       window.cancelAnimationFrame(rafId);
       rafId = 0;
@@ -362,6 +430,7 @@ export function initPointerEffects({ getInkSweep } = {}) {
       syncHaloTone(lastPointerTarget);
       syncActiveSpotlights(lastPointerTarget);
       if (activeMagnetic) magneticDirty = true;
+      if (footerInView && footerMarkEl) footerMarkDirty = true;
       if (activeTilt) {
         if (!activeTilt.querySelector(".artifact-shot-trigger")) {
           releaseTilt(activeTilt);
@@ -393,6 +462,12 @@ export function initPointerEffects({ getInkSweep } = {}) {
       tiltDirty = false;
     }
 
+    let fmRect = null;
+    if (footerMarkDirty && footerInView && footerMarkEl && document.contains(footerMarkEl)) {
+      fmRect = footerMarkEl.getBoundingClientRect();
+      footerMarkDirty = false;
+    }
+
     // Compute magnetic target using un-translated origin center (prevents oscillation)
     if (magRect && activeMagnetic) {
       const originCx = magRect.left + magRect.width / 2 - currentMagX;
@@ -413,6 +488,31 @@ export function initPointerEffects({ getInkSweep } = {}) {
       targetTiltX = -ny * MAX_TILT_DEG;
       targetTiltY = nx * MAX_TILT_DEG;
       targetTiltLift = -2;
+    }
+
+    // Compute playful footer AA monogram proximity pull & 3D lean
+    if (fmRect && footerMarkEl) {
+      const originCx = fmRect.left + fmRect.width / 2 - currentFmX;
+      const originCy = fmRect.top + fmRect.height / 2 - currentFmY;
+      const dx = pointerX - originCx;
+      const dy = pointerY - originCy;
+      const dist = Math.hypot(dx, dy);
+      if (dist < FOOTER_PROXIMITY_PX) {
+        const strength = Math.pow(1 - dist / FOOTER_PROXIMITY_PX, 1.35);
+        const nx = clamp(dx / FOOTER_PROXIMITY_PX, -1, 1);
+        const ny = clamp(dy / FOOTER_PROXIMITY_PX, -1, 1);
+        targetFmX = nx * 16 * strength;
+        targetFmY = ny * 12 * strength;
+        targetFmRx = -ny * 18 * strength;
+        targetFmRy = nx * 18 * strength;
+        footerMarkEl.classList.add("is-proximity-active");
+      } else {
+        targetFmX = 0;
+        targetFmY = 0;
+        targetFmRx = 0;
+        targetFmRy = 0;
+        footerMarkEl.classList.remove("is-proximity-active");
+      }
     }
 
     // Frame-rate independent exponential smoothing
@@ -436,6 +536,13 @@ export function initPointerEffects({ getInkSweep } = {}) {
       currentTiltX += (targetTiltX - currentTiltX) * microAlpha;
       currentTiltY += (targetTiltY - currentTiltY) * microAlpha;
       currentTiltLift += (targetTiltLift - currentTiltLift) * microAlpha;
+    }
+
+    if (footerInView && footerMarkEl) {
+      currentFmX += (targetFmX - currentFmX) * microAlpha;
+      currentFmY += (targetFmY - currentFmY) * microAlpha;
+      currentFmRx += (targetFmRx - currentFmRx) * microAlpha;
+      currentFmRy += (targetFmRy - currentFmRy) * microAlpha;
     }
 
     // ------------------------------------------------------------------
@@ -466,6 +573,13 @@ export function initPointerEffects({ getInkSweep } = {}) {
       activeTilt.style.setProperty("--tilt-lift", `${currentTiltLift.toFixed(2)}px`);
     }
 
+    if (footerInView && footerMarkEl && document.contains(footerMarkEl)) {
+      footerMarkEl.style.setProperty("--footer-mark-x", `${currentFmX.toFixed(2)}px`);
+      footerMarkEl.style.setProperty("--footer-mark-y", `${currentFmY.toFixed(2)}px`);
+      footerMarkEl.style.setProperty("--footer-mark-rx", `${currentFmRx.toFixed(2)}deg`);
+      footerMarkEl.style.setProperty("--footer-mark-ry", `${currentFmRy.toFixed(2)}deg`);
+    }
+
     // Self-stop once settled (0% idle CPU)
     const haloDelta =
       Math.hypot(pointerX - outerX, pointerY - outerY) +
@@ -479,8 +593,15 @@ export function initPointerEffects({ getInkSweep } = {}) {
         Math.abs(targetTiltY - currentTiltY) +
         Math.abs(targetTiltLift - currentTiltLift)
       : 0;
+    const fmDelta =
+      footerInView && footerMarkEl
+        ? Math.abs(targetFmX - currentFmX) +
+          Math.abs(targetFmY - currentFmY) +
+          Math.abs(targetFmRx - currentFmRx) +
+          Math.abs(targetFmRy - currentFmRy)
+        : 0;
 
-    if (haloDelta < 0.25 && scaleDelta < 0.002 && magDelta < 0.05 && tiltDelta < 0.02) {
+    if (haloDelta < 0.25 && scaleDelta < 0.002 && magDelta < 0.05 && tiltDelta < 0.02 && fmDelta < 0.05) {
       outerX = pointerX;
       outerY = pointerY;
       coreX = pointerX;
@@ -526,6 +647,9 @@ export function initPointerEffects({ getInkSweep } = {}) {
     pointerX = event.clientX;
     pointerY = event.clientY;
     lastPointerTarget = event.target;
+    if (footerInView && footerMarkEl) {
+      footerMarkDirty = true;
+    }
 
     if (!hasEntered) {
       hasEntered = true;
@@ -686,6 +810,7 @@ export function initPointerEffects({ getInkSweep } = {}) {
     },
     destroy: () => {
       hideHalo();
+      if (footerObserver) footerObserver.disconnect();
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("pointerleave", onDocumentLeave);

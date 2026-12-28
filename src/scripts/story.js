@@ -145,8 +145,68 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
   let programmaticTarget = null;
   let programmaticSettleTimer = 0;
 
+  // Scroll velocity & IntersectionObserver-gated kinetic ribbons + playful footer
+  let lastScrollY = window.scrollY || window.pageYOffset || 0;
+  let lastScrollTime = 0;
+  let targetScrollVel = 0;
+  let currentScrollVel = 0;
+
+  const ribbonEls = Array.from(document.querySelectorAll(".kinetic-ribbon"));
+  const visibleRibbons = new Set();
+  const ribbonState = new Map(
+    ribbonEls.map((el) => [el, { targetX: 0, currentX: 0, targetAlt: 0, currentAlt: 0 }])
+  );
+
+  const footerEl = document.querySelector(".site-footer");
+  const footerMonogramEl = document.getElementById("footer-monogram");
+  const footerRocketEl = document.getElementById("footer-rocket");
+  let footerVisible = false;
+  let targetFooterRot = 0;
+  let currentFooterRot = 0;
+
   let rafId = 0;
   let lastFrameTime = 0;
+
+  if (typeof IntersectionObserver === "function") {
+    if (ribbonEls.length > 0) {
+      const ribbonObserver = new IntersectionObserver(
+        (entries) => {
+          let entered = false;
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              visibleRibbons.add(entry.target);
+              entered = true;
+            } else {
+              visibleRibbons.delete(entry.target);
+            }
+          }
+          if (entered && motionEnabled) {
+            computeTargets();
+            ensureLoop();
+          }
+        },
+        { rootMargin: "220px 0px", threshold: 0 }
+      );
+      ribbonEls.forEach((el) => ribbonObserver.observe(el));
+    }
+
+    if (footerEl) {
+      const footerObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            footerVisible = entry.isIntersecting;
+            footerEl.classList.toggle("is-footer-visible", footerVisible);
+            if (footerVisible && motionEnabled) {
+              computeTargets();
+              ensureLoop();
+            }
+          }
+        },
+        { rootMargin: "140px 0px", threshold: 0 }
+      );
+      footerObserver.observe(footerEl);
+    }
+  }
 
   const getSlides = () => (track ? Array.from(track.querySelectorAll(".case-slide")) : []);
   const getTabs = () => (tabList ? Array.from(tabList.querySelectorAll(".rail-tab")) : []);
@@ -173,7 +233,9 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       if (rect.top <= probeY && rect.bottom > probeY) {
         const mode = section.dataset.navTone;
         if (mode === "dynamic") {
-          nextTone = motionEnabled ? (currentInkSweep >= 0.72 ? "dark" : "light") : "light";
+          nextTone = motionEnabled ? (currentInkSweep >= 0.72 ? "blue" : "light") : "light";
+        } else if (mode === "blue") {
+          nextTone = "blue";
         } else {
           nextTone = mode === "dark" ? "dark" : "light";
         }
@@ -300,9 +362,20 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
      ------------------------------------------------------------------------ */
   const computeTargets = () => {
     const scrollY = window.scrollY || window.pageYOffset || 0;
+    const nowTs = typeof performance !== "undefined" ? performance.now() : Date.now();
     const vh = window.innerHeight || 800;
     const headerH = getHeaderHeight();
     const docScrollable = Math.max(1, document.documentElement.scrollHeight - vh);
+
+    if (lastScrollTime > 0 && motionEnabled) {
+      const dtMs = Math.max(8, nowTs - lastScrollTime);
+      const rawVel = ((scrollY - lastScrollY) / dtMs) * 16;
+      targetScrollVel = clamp(rawVel / 32, -1, 1);
+    } else {
+      targetScrollVel = 0;
+    }
+    lastScrollY = scrollY;
+    lastScrollTime = nowTs;
 
     targetPageProgress = clamp01(scrollY / docScrollable);
 
@@ -335,6 +408,27 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       galleryScrollable = scrollable;
       targetGalleryProgress = clamp01((headerH - rect.top) / scrollable);
     }
+
+    // IntersectionObserver-gated kinetic typography drift ribbons
+    if (motionEnabled && visibleRibbons.size > 0) {
+      for (const el of visibleRibbons) {
+        const st = ribbonState.get(el);
+        if (!st) continue;
+        const rect = el.getBoundingClientRect();
+        const progress = clamp01((vh - rect.top) / Math.max(1, vh + rect.height)) - 0.5;
+        st.targetX = progress * 320;
+        st.targetAlt = progress * 260;
+      }
+    }
+
+    // IntersectionObserver-gated footer monogram scroll rotation
+    if (motionEnabled && footerVisible && footerEl && footerMonogramEl) {
+      const rect = footerEl.getBoundingClientRect();
+      const fp = clamp01((vh - rect.top) / Math.max(1, rect.height + vh * 0.35));
+      targetFooterRot = (fp - 0.5) * 28;
+    } else {
+      targetFooterRot = 0;
+    }
   };
 
   /* ------------------------------------------------------------------------
@@ -347,6 +441,14 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
 
     if (!motionEnabled) {
       currentInkSweep = 0.5;
+      for (const el of ribbonEls) {
+        el.style.setProperty("--drift-x", "0px");
+        el.style.setProperty("--drift-x-alt", "0px");
+        el.style.setProperty("--scroll-vel", "0");
+      }
+      if (footerMonogramEl) {
+        footerMonogramEl.style.setProperty("--footer-mark-rot", "0deg");
+      }
       syncHeaderTone();
       return;
     }
@@ -363,7 +465,7 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       // - Approach (entering viewport): subtle teaser edge 0 -> 0.14
       // - Phase 1 (p 0.00 -> 0.34): organic brush-wave sweeps 0.14 -> 0.50 (50/50 split)
       // - Phase 2 (p 0.34 -> 0.62): balanced 50/50 hold with opposing vertical parallax
-      // - Phase 3 (p 0.62 -> 0.86): obsidian floods 0.50 -> 1.00 & manifesto emerges
+      // - Phase 3 (p 0.62 -> 0.88): electric-blue curtain floods 0.50 -> 1.00 & manifesto rises
       let sweep;
       let waveAmp;
       if (p <= 0.0001) {
@@ -383,6 +485,11 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       } else {
         sweep = 1;
         waveAmp = 0;
+      }
+
+      // Add buoyant scroll-velocity energy to the leading organic wave while sweeping
+      if (waveAmp > 0.02) {
+        waveAmp = Math.min(1.24, waveAmp + Math.abs(currentScrollVel) * 0.22);
       }
 
       currentInkSweep = sweep;
@@ -405,7 +512,7 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       const splitLightY = (1 - lightEnter) * 18 - segment(p, 0.28, 0.72) * 10;
       const splitDarkY = (1 - darkEnter) * 22 + (segment(p, 0.34, 0.62) * 10) - segment(p, 0.62, 0.78) * 20;
 
-      // Manifesto emerges cleanly ONLY once obsidian curtain covers >= 76% of the stage
+      // Manifesto emerges cleanly ONLY once curtain covers >= 76% of the stage
       const manifestoT = easeOutCubic(segment(p, 0.76, 0.95));
       const manifestoY = (1 - manifestoT) * 34;
 
@@ -460,6 +567,21 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       }
     }
 
+    if (visibleRibbons.size > 0) {
+      for (const el of visibleRibbons) {
+        const st = ribbonState.get(el);
+        if (!st) continue;
+        el.style.setProperty("--drift-x", `${st.currentX.toFixed(2)}px`);
+        el.style.setProperty("--drift-x-alt", `${st.currentAlt.toFixed(2)}px`);
+        el.style.setProperty("--scroll-vel", currentScrollVel.toFixed(4));
+      }
+    }
+
+    if (footerVisible && footerMonogramEl) {
+      const rot = currentFooterRot + currentScrollVel * 8;
+      footerMonogramEl.style.setProperty("--footer-mark-rot", `${rot.toFixed(2)}deg`);
+    }
+
     syncHeaderTone();
   };
 
@@ -473,19 +595,45 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
 
     // Smooth responsive damping (~14 rad/s feels silky yet instantaneous)
     const alpha = 1 - Math.exp(-14 * dt);
+    const velDecay = Math.exp(-9 * dt);
+
+    // Decay scroll velocity target back toward rest smoothly
+    targetScrollVel *= velDecay;
+    if (Math.abs(targetScrollVel) < 0.002) targetScrollVel = 0;
+    currentScrollVel += (targetScrollVel - currentScrollVel) * alpha;
 
     currentPageProgress += (targetPageProgress - currentPageProgress) * alpha;
     currentHeroExit += (targetHeroExit - currentHeroExit) * alpha;
     currentInkApproach += (targetInkApproach - currentInkApproach) * alpha;
     currentInkProgress += (targetInkProgress - currentInkProgress) * alpha;
     currentGalleryProgress += (targetGalleryProgress - currentGalleryProgress) * alpha;
+    currentFooterRot += (targetFooterRot - currentFooterRot) * alpha;
+
+    let maxRibbonDelta = 0;
+    if (visibleRibbons.size > 0) {
+      const ribbonAlpha = 1 - Math.exp(-11 * dt);
+      for (const el of visibleRibbons) {
+        const st = ribbonState.get(el);
+        if (!st) continue;
+        st.currentX += (st.targetX - st.currentX) * ribbonAlpha;
+        st.currentAlt += (st.targetAlt - st.currentAlt) * ribbonAlpha;
+        maxRibbonDelta = Math.max(
+          maxRibbonDelta,
+          Math.abs(st.targetX - st.currentX) / 240,
+          Math.abs(st.targetAlt - st.currentAlt) / 190
+        );
+      }
+    }
 
     const maxDelta = Math.max(
       Math.abs(targetPageProgress - currentPageProgress),
       Math.abs(targetHeroExit - currentHeroExit),
       Math.abs(targetInkApproach - currentInkApproach),
       Math.abs(targetInkProgress - currentInkProgress),
-      isStickyGallery ? Math.abs(targetGalleryProgress - currentGalleryProgress) : 0
+      isStickyGallery ? Math.abs(targetGalleryProgress - currentGalleryProgress) : 0,
+      Math.abs(currentScrollVel) * 0.25,
+      footerVisible ? Math.abs(targetFooterRot - currentFooterRot) / 28 : 0,
+      maxRibbonDelta
     );
 
     if (maxDelta < 0.0005) {
@@ -494,6 +642,15 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       currentInkApproach = targetInkApproach;
       currentInkProgress = targetInkProgress;
       currentGalleryProgress = targetGalleryProgress;
+      currentScrollVel = 0;
+      targetScrollVel = 0;
+      currentFooterRot = targetFooterRot;
+      for (const el of visibleRibbons) {
+        const st = ribbonState.get(el);
+        if (!st) continue;
+        st.currentX = st.targetX;
+        st.currentAlt = st.targetAlt;
+      }
       applyVisualState();
       lastFrameTime = 0;
       return;
@@ -517,6 +674,15 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
     currentInkApproach = targetInkApproach;
     currentInkProgress = targetInkProgress;
     currentGalleryProgress = targetGalleryProgress;
+    currentScrollVel = 0;
+    targetScrollVel = 0;
+    currentFooterRot = targetFooterRot;
+    for (const el of visibleRibbons) {
+      const st = ribbonState.get(el);
+      if (!st) continue;
+      st.currentX = st.targetX;
+      st.currentAlt = st.targetAlt;
+    }
     applyVisualState();
   };
 
@@ -770,40 +936,138 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
   }
 
   /* ------------------------------------------------------------------------
-     9. Progressive Scroll-Triggered Reveals (Closing Editorial Bands)
+     9. Bidirectional Springy Viewport Reveals (Enter AND Exit Choreography)
      ------------------------------------------------------------------------ */
   let revealObserver = null;
   if (typeof IntersectionObserver === "function") {
     revealObserver = new IntersectionObserver(
       (entries) => {
+        const vh = window.innerHeight || 800;
         for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add("is-revealed");
-          revealObserver.unobserve(entry.target);
+          const el = entry.target;
+          if (!motionEnabled) {
+            el.classList.add("is-revealed");
+            el.classList.remove("is-exited-top", "is-exited-bottom");
+            continue;
+          }
+          if (entry.isIntersecting) {
+            el.classList.remove("is-exited-top", "is-exited-bottom");
+            el.classList.add("is-revealed");
+          } else {
+            const rect = entry.boundingClientRect;
+            if (rect.bottom <= 0) {
+              el.classList.remove("is-revealed", "is-exited-bottom");
+              el.classList.add("is-exited-top");
+            } else if (rect.top >= vh) {
+              el.classList.remove("is-revealed", "is-exited-top");
+              el.classList.add("is-exited-bottom");
+            }
+          }
         }
       },
-      { rootMargin: "0px 0px -2% 0px", threshold: 0.02 }
+      { rootMargin: "-2% 0px -2% 0px", threshold: [0, 0.04] }
     );
   }
 
   const observeReveals = (scope = document) => {
-    const nodes = Array.from(scope.querySelectorAll("[data-reveal]:not(.is-revealed)"));
+    const nodes = Array.from(scope.querySelectorAll("[data-reveal]"));
     const vh = window.innerHeight || 800;
-    nodes.forEach((el, idx) => {
+    let altCounter = 0;
+    let dealCounter = 0;
+    let genericStagger = 0;
+
+    nodes.forEach((el) => {
+      const variant = el.getAttribute("data-reveal") || "";
+      if (variant === "slide-alt") {
+        el.style.setProperty("--row-sign", altCounter % 2 === 0 ? "-1" : "1");
+        el.style.setProperty("--reveal-delay", `${Math.min(altCounter * 42, 210)}ms`);
+        altCounter += 1;
+      } else if (variant === "deal") {
+        el.style.setProperty("--row-sign", dealCounter % 2 === 0 ? "-1" : "1");
+        const delay = Math.min(dealCounter * 52, 260);
+        el.style.setProperty("--deal-delay", `${delay}ms`);
+        el.style.setProperty("--reveal-delay", `${delay}ms`);
+        dealCounter += 1;
+      } else if (el.hasAttribute("data-reveal-stagger")) {
+        el.style.setProperty("--reveal-delay", `${Math.min(genericStagger * 45, 180)}ms`);
+        genericStagger += 1;
+      } else {
+        el.style.setProperty("--reveal-delay", "0ms");
+      }
+
       if (!motionEnabled || !revealObserver) {
         el.classList.add("is-revealed");
+        el.classList.remove("is-exited-top", "is-exited-bottom");
         return;
       }
-      const stagger = el.hasAttribute("data-reveal-stagger") ? Math.min(idx * 24, 72) : 0;
-      el.style.setProperty("--reveal-delay", `${stagger}ms`);
+
       const rect = el.getBoundingClientRect();
-      if (rect.top < vh * 1.02) {
+      if (rect.top < vh * 1.02 && rect.bottom > 0) {
         el.classList.add("is-revealed");
+        el.classList.remove("is-exited-top", "is-exited-bottom");
+      } else if (rect.bottom <= 0) {
+        el.classList.remove("is-revealed", "is-exited-bottom");
+        el.classList.add("is-exited-top");
       } else {
-        revealObserver.observe(el);
+        el.classList.remove("is-revealed", "is-exited-top");
+        el.classList.add("is-exited-bottom");
       }
+      revealObserver.observe(el);
     });
   };
+
+  // Guarantee instant visibility when keyboard focus lands inside any reveal container
+  document.addEventListener(
+    "focusin",
+    (event) => {
+      const revealHost = event.target?.closest?.("[data-reveal]");
+      if (revealHost) {
+        revealHost.classList.remove("is-exited-top", "is-exited-bottom");
+        revealHost.classList.add("is-revealed");
+      }
+    },
+    { passive: true }
+  );
+
+  /* ------------------------------------------------------------------------
+     9b. Playful Footer Controls — Antigravity AA Hop & Rocket Back-to-Top
+     ------------------------------------------------------------------------ */
+  if (footerMonogramEl) {
+    footerMonogramEl.addEventListener("click", () => {
+      if (!motionEnabled) return;
+      footerMonogramEl.classList.remove("is-hopping");
+      window.requestAnimationFrame(() => {
+        footerMonogramEl.classList.add("is-hopping");
+      });
+    });
+    footerMonogramEl.addEventListener("animationend", () => {
+      footerMonogramEl.classList.remove("is-hopping");
+    });
+  }
+
+  if (footerRocketEl) {
+    let rocketTimerA = 0;
+    let rocketTimerB = 0;
+    footerRocketEl.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (!motionEnabled) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return;
+      }
+      window.clearTimeout(rocketTimerA);
+      window.clearTimeout(rocketTimerB);
+      footerRocketEl.classList.remove("is-launching");
+      footerRocketEl.classList.add("is-crouching");
+      rocketTimerA = window.setTimeout(() => {
+        footerRocketEl.classList.remove("is-crouching");
+        footerRocketEl.classList.add("is-launching");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        rocketTimerB = window.setTimeout(() => {
+          footerRocketEl.classList.remove("is-launching");
+        }, 720);
+      }, 90);
+    });
+  }
 
   /* ------------------------------------------------------------------------
      10. Global Passive Scroll / Resize / Reduced-Motion Listeners

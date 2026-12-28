@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
   <path d="M14 5H34L41 12V27L24 43L7 27V12Z" stroke="var(--ink-primary, #051026)" stroke-width="2" stroke-linejoin="miter"/>
-  <path d="M19 9.5H29" stroke="var(--signal, #00647A)" stroke-width="1.75" stroke-linecap="square"/>
-  <path d="M19 13.5H29.5L33.5 17.5V30" stroke="var(--ink-tertiary, #435878)" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"/>
-  <path d="M15 16.5H26.5L30.5 20.5V33.5H15Z" fill="var(--surface, #EDF3FA)" stroke="var(--ink-primary, #051026)" stroke-width="1.8" stroke-linejoin="miter"/>
+  <path d="M19 9.5H29" stroke="var(--signal, #006980)" stroke-width="1.75" stroke-linecap="square"/>
+  <path d="M19 13.5H29.5L33.5 17.5V30" stroke="var(--ink-tertiary, #3E587D)" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M15 16.5H26.5L30.5 20.5V33.5H15Z" fill="var(--surface, #F2F8FF)" stroke="var(--ink-primary, #051026)" stroke-width="1.8" stroke-linejoin="miter"/>
   <path d="M26.5 16.5V20.5H30.5" stroke="var(--ink-primary, #051026)" stroke-width="1.5" stroke-linejoin="miter"/>
-  <circle cx="22.5" cy="24.25" r="2.1" fill="var(--accent, #0062B8)"/>
-  <path d="M21.4 25.6H23.6L24.2 30.2H20.8Z" fill="var(--accent, #0062B8)"/>
+  <circle cx="22.5" cy="24.25" r="2.1" fill="var(--accent, #0062C4)"/>
+  <path d="M21.4 25.6H23.6L24.2 30.2H20.8Z" fill="var(--accent, #0062C4)"/>
 </svg>
