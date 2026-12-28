@@ -45,27 +45,30 @@ export const TRANSLATIONS = {
       xLink: "X / Twitter",
       selectedLabel: "Selected projects",
       selectedFooter: "10 projects · 3 upstream fixes in RustyFiles",
+      scrollCue: "Scroll to explore",
     },
     split: {
       sectionLabel: "Engineering principles",
       lightKicker: "Approach",
       lightStatement: "Local-first Rust for Windows internals.",
+      lightNote: "Zero telemetry, portable executables, and deterministic local verification.",
       darkKicker: "Delivery",
       darkStatement: "Portable static-CRT binaries. Verified offline.",
+      darkNote: "Compiled with +crt-static and tested against real Win32 and NTFS edge cases.",
+      stageHint: "Scroll to shift",
     },
     story: {
-      imageAlt:
-        "Matte gouache view from a Cairo window overlooking sunlit limestone rooftops, mashrabiya balconies, date palms, and distant Mamluk domes at dusk",
-      kicker: "Cairo · Egypt",
-      windowTitle: "From Cairo's Window",
+      kicker: "Engineering Posture",
       introHeading: "Built in Egypt. Engineered to inspect.",
       introLead:
         "Every utility here starts from a concrete Windows or developer friction point: slow search, bloated build caches, leaky agent logs, or fragile Arabic RTL handling. Each ships with readable Rust source, deterministic offline checks, and zero telemetry.",
+      continueHint: "Scroll into Selected Work",
     },
     projects: {
       title: "Selected Work",
       subtitle:
-        "Three Rust tools with release captures, key design decisions, and optional browser checks.",
+        "Four Rust tools with release captures, architecture notes, and optional browser checks — scroll or swipe across.",
+      swipeHint: "Scroll or swipe",
       railTabsLabel: "Selected work slides",
       railRegionLabel: "Selected engineering case studies",
       railPrev: "Previous project",
@@ -73,7 +76,7 @@ export const TRANSLATIONS = {
       railSlideAnnounce: "Showing project {current} of {total}: {name}",
       archiveTitle: "Project Archive",
       archiveSubtitle:
-        "Seven additional Windows security utilities, developer tools, Scoop manifests, and private work.",
+        "Six additional Windows security utilities, developer tools, Scoop manifests, and private work.",
       filterLabel: "Filter archive projects by domain",
       searchPlaceholder: "Filter by name, Rust, DPAPI, SQLite, Win32…",
       searchLabel: "Search archive projects by keyword",
@@ -167,6 +170,18 @@ export const TRANSLATIONS = {
         toggleProgress: "Collapse progress",
         toggleDedup: "Deduplicate INFO",
       },
+      clipaegis: {
+        tabVault: "Vault Pipeline",
+        tabMcp: "Redacting MCP",
+        vaultCaption:
+          "ClipAegis v1.1.0 local security pipeline: 65-rule DFA Secret Firewall keeps matched credentials off disk while DPAPI + AES-256-GCM encrypts safe clips.",
+        mcpCaption:
+          "ClipAegis v1.1.0 exposes 5 redacting stdio MCP tools so coding agents can read clipboard context without receiving raw secrets.",
+        vaultLeftHeading: "In-Memory Secret Firewall",
+        vaultRightHeading: "Encrypted Local Storage",
+        mcpLeftHeading: "Exposed stdio MCP Tools",
+        mcpRightHeading: "Verified v1.1.0 Guarantees",
+      },
     },
     oss: {
       title: "Open Source",
@@ -244,27 +259,30 @@ export const TRANSLATIONS = {
       xLink: "X / تويتر",
       selectedLabel: "مشاريع مختارة",
       selectedFooter: "10 مشاريع · 3 إصلاحات مدمجة في RustyFiles",
+      scrollCue: "مرّر للاستكشاف",
     },
     split: {
       sectionLabel: "المبادئ الهندسية",
       lightKicker: "المنهج",
       lightStatement: "أدوات Rust محلية لأنظمة Windows.",
+      lightNote: "بلا تتبّع، بملفات تنفيذية محمولة وفحوصات محلية حتمية.",
       darkKicker: "الإصدار",
       darkStatement: "ملفات تنفيذية محمولة بـ Static-CRT، موثّقة محليًا.",
+      darkNote: "مترجمة بخيار +crt-static ومختبرة على حالات Win32 و NTFS الواقعية.",
+      stageHint: "مرّر للتحوّل",
     },
     story: {
-      imageAlt:
-        "منظر بألوان جواش هادئة من شباك في القاهرة يطل على أسطح الحجر الجيري والمشربيات الخشبية والنخيل والقباب التاريخية عند الغروب",
-      kicker: "القاهرة · مصر",
-      windowTitle: "من شباك القاهرة",
+      kicker: "المنهج الهندسي",
       introHeading: "مبنية في مصر، ومصممة للتدقيق.",
       introLead:
         "تبدأ كل أداة هنا من مشكلة عملية على Windows أو في سير عمل المطورين: بطء البحث، أو تضخّم مخلفات البناء، أو تسرب أسرار الطرفية، أو ضعف دعم العربية RTL. تصدر جميعها بشيفرة Rust قابلة للتدقيق، وفحوصات محلية حتمية، وبلا أي تتبّع.",
+      continueHint: "واصل التمرير للأعمال المختارة",
     },
     projects: {
       title: "أعمال مختارة",
       subtitle:
-        "ثلاث أدوات Rust مع لقطات فعلية من الإصدارات والقرارات الهندسية وتجارب اختيارية في المتصفح.",
+        "أربع أدوات Rust مع لقطات فعلية من الإصدارات والقرارات الهندسية وتجارب اختيارية — مرّر أو اسحب أفقيًا للتصفح.",
+      swipeHint: "مرّر أو اسحب",
       railTabsLabel: "شرائح الأعمال المختارة",
       railRegionLabel: "دراسات الحالة الهندسية المختارة",
       railPrev: "المشروع السابق",
@@ -272,7 +290,7 @@ export const TRANSLATIONS = {
       railSlideAnnounce: "عرض المشروع {current} من {total}: {name}",
       archiveTitle: "أرشيف المشاريع",
       archiveSubtitle:
-        "سبع أدوات إضافية لأمن Windows وتطوير البرمجيات وحزم Scoop ومشروع خاص قيد التطوير.",
+        "ست أدوات إضافية لأمن Windows وتطوير البرمجيات وحزم Scoop ومشروع خاص قيد التطوير.",
       filterLabel: "تصفية أرشيف المشاريع حسب المجال",
       searchPlaceholder: "ابحث بالاسم أو Rust أو DPAPI أو Win32…",
       searchLabel: "البحث في أرشيف المشاريع",
@@ -365,6 +383,18 @@ export const TRANSLATIONS = {
         toggleRedact: "تنقيح الأسرار",
         toggleProgress: "طيّ شرائط التقدم",
         toggleDedup: "إزالة تكرار INFO",
+      },
+      clipaegis: {
+        tabVault: "مسار الخزنة",
+        tabMcp: "خادم MCP المنقّح",
+        vaultCaption:
+          "مسار الحماية المحلي في ClipAegis v1.1.0: فلتر أسرار بـ 65 قاعدة DFA يمنع كتابة الأسرار على القرص بينما يشفّر DPAPI و AES-256-GCM المقاطع الآمنة.",
+        mcpCaption:
+          "يوفر ClipAegis v1.1.0 خمس أدوات MCP منقّحة عبر stdio لقراءة سياق الحافظة دون كشف الأسرار الخام لوكلاء البرمجة.",
+        vaultLeftHeading: "فلتر الأسرار في الذاكرة",
+        vaultRightHeading: "التخزين المحلي المشفّر",
+        mcpLeftHeading: "أدوات stdio MCP المتاحة",
+        mcpRightHeading: "ضمانات الإصدار v1.1.0",
       },
     },
     oss: {

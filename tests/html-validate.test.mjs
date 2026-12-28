@@ -116,14 +116,13 @@ export async function runHtmlValidationTests(repoRoot, distDir) {
     assert.match(indexHtml, /id="selected-index"/, "index.html: missing masthead selected-work index");
     assert.equal(/id="hero-console"/.test(indexHtml), false, "index.html: decorative hero-console should be removed");
     assert.equal(/id="command-palette"/.test(indexHtml), false, "index.html: decorative command-palette should be removed");
-    assert.match(indexHtml, /<section\b[^>]*id="positioning"/, "index.html: missing #positioning split band");
-    assert.match(indexHtml, /<section\b[^>]*id="story"/, "index.html: missing #story Cairo window band");
-    assert.match(
-      indexHtml,
-      /<img\b[^>]*src="\.\/assets\/screenshots\/cairo-window\.webp"[^>]*width="1600"[^>]*height="900"/,
-      "index.html: missing cairo-window.webp with explicit 1600x900 dimensions"
-    );
-    assert.match(indexHtml, /<section\b[^>]*id="projects"/, "index.html: missing stable #projects section");
+    assert.match(indexHtml, /<section\b[^>]*class="ink-runway"[^>]*id="positioning"/, "index.html: missing #positioning ink-runway band");
+    assert.match(indexHtml, /id="ink-sticky-stage"/, "index.html: missing #ink-sticky-stage");
+    assert.equal(/id="story"/.test(indexHtml), false, "index.html: removed #story Cairo window band must stay absent");
+    assert.equal(/cairo-window\.webp/.test(indexHtml), false, "index.html: removed cairo-window.webp must stay absent");
+    assert.match(indexHtml, /<section\b[^>]*class="gallery-runway[^"]*"[^>]*id="projects"/, "index.html: missing #projects gallery-runway section");
+    assert.match(indexHtml, /id="gallery-track"/, "index.html: missing #gallery-track horizontal strip");
+    assert.match(indexHtml, /id="rail-progress"/, "index.html: missing #rail-progress live hairline");
     assert.match(indexHtml, /id="rail-prev"/, "index.html: missing #rail-prev control");
     assert.match(indexHtml, /id="rail-next"/, "index.html: missing #rail-next control");
     assert.match(indexHtml, /id="rail-counter"/, "index.html: missing #rail-counter readout");

@@ -1,20 +1,41 @@
 /**
- * Editorial Scroll Storytelling, Contrast-Adaptive Header, Horizontal Rail & Accordion Controller
- * - Zero wheel/touch scroll-jacking: strictly passive IntersectionObserver + passive rAF scroll listeners.
- * - Full prefers-reduced-motion: reduce parity (locks --reveal & --window-progress to 1).
- * - RTL-safe horizontal rail scroll math (absolute target scrollTo + programmatic lock immune to snap/mid-flight drift).
+ * Kinetic Scroll Storytelling, Organic Ink Curtain, Scroll/Swipe Horizontal Gallery & Smooth Accordion Engine
+ * - Strictly passive scroll/resize + IntersectionObserver (zero wheel/touch scroll-jacking).
+ * - Frame-rate independent exponential damping (60fps silk, 0% idle CPU once settled).
+ * - Desktop sticky scroll-scrubbed horizontal Selected Works gallery with pointer drag-to-swipe & image parallax.
+ * - Mobile native touch-swipe horizontal gallery with next-card peek & live progress sync.
+ * - Full LTR + Arabic RTL mirroring via --dir-sign and full prefers-reduced-motion: reduce static parity.
  */
 
 const ARROW_LEFT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon-directional"><path d="M16.5 10H4.25M8.75 5.5L4.25 10L8.75 14.5"/></svg>`;
 
 export const CHEVRON_DOWN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 7.75L10 12.25L14.5 7.75"/></svg>`;
 
-let activeRailController = null;
+let activeStoryController = null;
+
+function clamp(value, min, max) {
+  if (value <= min) return min;
+  if (value >= max) return max;
+  return value;
+}
 
 function clamp01(value) {
-  if (value <= 0) return 0;
-  if (value >= 1) return 1;
-  return value;
+  return clamp(value, 0, 1);
+}
+
+function easeInOutCubic(t) {
+  const x = clamp01(t);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
+function easeOutCubic(t) {
+  const x = clamp01(t);
+  return 1 - Math.pow(1 - x, 3);
+}
+
+function segment(value, start, end) {
+  if (end <= start) return value >= end ? 1 : 0;
+  return clamp01((value - start) / (end - start));
 }
 
 function prefersReducedMotion() {
@@ -25,18 +46,23 @@ function prefersReducedMotion() {
   );
 }
 
+function isRtlDoc() {
+  return typeof document !== "undefined" && document.documentElement.dir === "rtl";
+}
+
 /**
- * Programmatically navigate to a Selected Work slide (0..2), optionally
- * scrolling smoothly to the #projects section first.
+ * Programmatically navigate to a Selected Work slide (0..N-1), optionally
+ * scrolling smoothly to the exact runway position inside #projects.
  */
 export function goToSlide(index, options = {}) {
-  if (activeRailController) {
-    activeRailController.goToSlide(index, options);
+  if (activeStoryController) {
+    activeStoryController.goToSlide(index, options);
   }
 }
 
 /**
- * Accessible hairline accordion wiring for Band 5 (#projects-grid) rows.
+ * Accessible smooth CSS-Grid accordion wiring for #projects-grid rows.
+ * Uses aria-hidden + inert (instead of abrupt [hidden]) so grid-template-rows transitions smoothly.
  */
 export function wireAccordion(container, { expandedIds, onToggle } = {}) {
   if (!container) return;
@@ -48,7 +74,9 @@ export function wireAccordion(container, { expandedIds, onToggle } = {}) {
       const rowId = trigger.getAttribute("data-accordion-id") || panelId;
       const nextExpanded = trigger.getAttribute("aria-expanded") !== "true";
       trigger.setAttribute("aria-expanded", String(nextExpanded));
-      panel.hidden = !nextExpanded;
+      panel.classList.toggle("is-open", nextExpanded);
+      panel.setAttribute("aria-hidden", String(!nextExpanded));
+      panel.inert = !nextExpanded;
       if (expandedIds) {
         if (nextExpanded) expandedIds.add(rowId);
         else expandedIds.delete(rowId);
@@ -61,25 +89,75 @@ export function wireAccordion(container, { expandedIds, onToggle } = {}) {
 }
 
 /**
- * Initialize all editorial scroll storytelling behaviors:
- * 1. Contrast-adaptive header tone (data-header-tone="light" | "dark")
- * 2. Passive rAF-throttled CSS custom property progress (--reveal, --window-progress)
- * 3. Native scroll-snap horizontal case-study rail (#case-studies) with prev/next/tabs & RTL keyboard nav
+ * Initialize all kinetic scroll storytelling, ink-curtain transitions,
+ * scroll/swipe Selected Works gallery, header tone adaptation, and progressive reveals.
  */
 export function initStory({ uiIcons = {}, onSlideChange } = {}) {
+  const rootEl = document.documentElement;
   const header = document.querySelector(".site-header");
+  const mastheadEl = document.getElementById("masthead") || document.querySelector(".masthead");
   const toneSections = Array.from(document.querySelectorAll("[data-nav-tone]"));
   const positioningEl = document.getElementById("positioning");
-  const windowStageEl = document.querySelector(".window-stage");
+  const inkStageEl = document.getElementById("ink-sticky-stage");
+  const manifestoLayer = document.getElementById("ink-manifesto-layer");
+
+  const projectsSection = document.getElementById("projects");
+  const galleryStageEl = document.getElementById("gallery-sticky-stage");
+  const rail = document.getElementById("case-studies");
+  const track = document.getElementById("gallery-track");
+  const tabList = document.getElementById("rail-tabs");
+  const prevBtn = document.getElementById("rail-prev");
+  const nextBtn = document.getElementById("rail-next");
+  const counterEl = document.getElementById("rail-counter");
+
+  if (prevBtn) prevBtn.innerHTML = ARROW_LEFT_SVG;
+  if (nextBtn && uiIcons.arrowRight) nextBtn.innerHTML = uiIcons.arrowRight;
+
+  let motionEnabled = !prefersReducedMotion();
+  rootEl.classList.toggle("has-motion", motionEnabled);
 
   /* ------------------------------------------------------------------------
-     1. Contrast-Adaptive Header Tone (Passive Observer + Probe)
+     State & Damped Physics Channels
      ------------------------------------------------------------------------ */
   let lastHeaderTone = header?.dataset.headerTone || "light";
+  let currentInkSweep = 0.5;
 
+  let targetPageProgress = 0;
+  let currentPageProgress = 0;
+
+  let targetHeroExit = 0;
+  let currentHeroExit = 0;
+
+  let targetInkApproach = 0;
+  let currentInkApproach = 0;
+  let targetInkProgress = 0;
+  let currentInkProgress = 0;
+
+  let isStickyGallery = false;
+  let galleryMaxX = 0;
+  let galleryScrollable = 1;
+  let slideTargetX = [0];
+  let targetGalleryProgress = 0;
+  let currentGalleryProgress = 0;
+
+  let activeSlideIndex = 0;
+  let mobileScrollTimer = 0;
+  let programmaticTarget = null;
+  let programmaticSettleTimer = 0;
+
+  let rafId = 0;
+  let lastFrameTime = 0;
+
+  const getSlides = () => (track ? Array.from(track.querySelectorAll(".case-slide")) : []);
+  const getTabs = () => (tabList ? Array.from(tabList.querySelectorAll(".rail-tab")) : []);
+  const getHeaderHeight = () => (header ? header.getBoundingClientRect().height || 56 : 56);
+
+  /* ------------------------------------------------------------------------
+     1. Contrast-Adaptive Header Tone (Syncs Live with Ink Curtain Sweep!)
+     ------------------------------------------------------------------------ */
   const syncHeaderTone = () => {
     if (!header) return;
-    if (document.documentElement.dataset.theme === "dark") {
+    if (rootEl.dataset.theme === "dark") {
       if (lastHeaderTone !== "dark") {
         header.dataset.headerTone = "dark";
         lastHeaderTone = "dark";
@@ -87,14 +165,18 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       return;
     }
 
-    const headerHeight = header.getBoundingClientRect().height || 56;
-    const probeY = Math.min(headerHeight * 0.5, 28);
+    const probeY = Math.min(getHeaderHeight() * 0.5, 28);
     let nextTone = "light";
 
     for (const section of toneSections) {
       const rect = section.getBoundingClientRect();
       if (rect.top <= probeY && rect.bottom > probeY) {
-        nextTone = section.dataset.navTone === "dark" ? "dark" : "light";
+        const mode = section.dataset.navTone;
+        if (mode === "dynamic") {
+          nextTone = motionEnabled ? (currentInkSweep >= 0.72 ? "dark" : "light") : "light";
+        } else {
+          nextTone = mode === "dark" ? "dark" : "light";
+        }
         break;
       }
     }
@@ -105,112 +187,16 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
     }
   };
 
-  if (header && toneSections.length > 0 && typeof IntersectionObserver === "function") {
-    const toneObserver = new IntersectionObserver(
-      () => {
-        syncHeaderTone();
-      },
-      {
-        rootMargin: "0px 0px -88% 0px",
-        threshold: [0, 0.01, 0.25, 0.5, 1],
-      }
-    );
-    toneSections.forEach((sec) => toneObserver.observe(sec));
-  }
-
   window.addEventListener("portfolio:themechange", syncHeaderTone);
 
   /* ------------------------------------------------------------------------
-     2. Passive rAF Scroll Progress (--reveal on #positioning, --window-progress on .window-stage)
-     - Guarantees full unclipped legibility at top of page (scrollY <= 4),
-       mid-scroll, and under prefers-reduced-motion: reduce.
+     2. Gallery UI Sync (Tabs, Counter, Prev/Next, Progress Hairline)
      ------------------------------------------------------------------------ */
-  let lastRevealStr = "";
-  let lastWindowStr = "";
-  let rafId = 0;
-
-  const applyProgress = () => {
-    rafId = 0;
-    syncHeaderTone();
-
-    const scrollY = window.scrollY || window.pageYOffset || 0;
-    const staticFull = prefersReducedMotion() || scrollY <= 4;
-    const vh = window.innerHeight || 800;
-
-    if (positioningEl) {
-      // Completes full reveal as soon as Band 2 text enters the viewport,
-      // preventing any clip-path text slicing at scrollY=0 or mid-scroll.
-      const reveal = staticFull
-        ? 1
-        : clamp01((vh * 1.05 - positioningEl.getBoundingClientRect().top) / (vh * 0.25));
-      const str = reveal.toFixed(4);
-      if (str !== lastRevealStr) {
-        positioningEl.style.setProperty("--reveal", str);
-        lastRevealStr = str;
-      }
-    }
-
-    if (windowStageEl) {
-      const progress = staticFull
-        ? 1
-        : clamp01((vh * 0.98 - windowStageEl.getBoundingClientRect().top) / (vh * 0.62));
-      const str = progress.toFixed(4);
-      if (str !== lastWindowStr) {
-        windowStageEl.style.setProperty("--window-progress", str);
-        lastWindowStr = str;
-      }
-    }
-  };
-
-  const scheduleProgress = () => {
-    if (rafId) return;
-    rafId = window.requestAnimationFrame(applyProgress);
-  };
-
-  window.addEventListener("scroll", scheduleProgress, { passive: true });
-  window.addEventListener("resize", scheduleProgress, { passive: true });
-
-  if (window.matchMedia) {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", () => {
-        lastRevealStr = "";
-        lastWindowStr = "";
-        applyProgress();
-      });
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     3. Horizontal Selected Works Rail (#case-studies)
-     ------------------------------------------------------------------------ */
-  const projectsSection = document.getElementById("projects");
-  const rail = document.getElementById("case-studies");
-  const tabList = document.getElementById("rail-tabs");
-  const prevBtn = document.getElementById("rail-prev");
-  const nextBtn = document.getElementById("rail-next");
-  const counterEl = document.getElementById("rail-counter");
-
-  if (prevBtn) {
-    prevBtn.innerHTML = ARROW_LEFT_SVG;
-  }
-  if (nextBtn && uiIcons.arrowRight) {
-    nextBtn.innerHTML = uiIcons.arrowRight;
-  }
-
-  let activeSlideIndex = 0;
-  let scrollSyncTimer = 0;
-  let programmaticTarget = null;
-  let programmaticSettleTimer = 0;
-
-  const getSlides = () => (rail ? Array.from(rail.querySelectorAll(".case-slide")) : []);
-  const getTabs = () => (tabList ? Array.from(tabList.querySelectorAll(".rail-tab")) : []);
-
   const updateRailUi = (index, { announce = false } = {}) => {
     const slides = getSlides();
     const tabs = getTabs();
-    const count = slides.length || tabs.length || 3;
-    const clamped = Math.max(0, Math.min(count - 1, index));
+    const count = slides.length || tabs.length || 4;
+    const clamped = clamp(index, 0, count - 1);
     const changed = clamped !== activeSlideIndex;
     activeSlideIndex = clamped;
 
@@ -221,10 +207,12 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       tab.setAttribute("tabindex", isSelected ? "0" : "-1");
     });
 
+    slides.forEach((slide, idx) => {
+      slide.classList.toggle("is-active-slide", idx === clamped);
+    });
+
     if (counterEl) {
-      const cur = String(clamped + 1).padStart(2, "0");
-      const tot = String(count).padStart(2, "0");
-      counterEl.textContent = `${cur} / ${tot}`;
+      counterEl.textContent = `${String(clamped + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`;
     }
 
     if (prevBtn) prevBtn.disabled = clamped <= 0;
@@ -235,32 +223,346 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
     }
   };
 
-  const getSlideOffsetDelta = (slide) => {
-    if (!rail || !slide) return 0;
-    return slide.getBoundingClientRect().left - rail.getBoundingClientRect().left;
+  /* ------------------------------------------------------------------------
+     3. Sticky Gallery Geometry & Runway Height Measurement
+     ------------------------------------------------------------------------ */
+  const measureGallery = () => {
+    if (!projectsSection || !galleryStageEl || !track) return;
+    const slides = getSlides();
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 800;
+    const headerH = getHeaderHeight();
+
+    const shouldStick = motionEnabled && vw >= 960 && vh >= 680 && slides.length >= 2;
+    isStickyGallery = shouldStick;
+    projectsSection.classList.toggle("is-sticky-gallery", shouldStick);
+
+    if (!shouldStick) {
+      projectsSection.style.removeProperty("--gallery-runway-h");
+      projectsSection.style.setProperty("--track-x", "0px");
+      galleryMaxX = 0;
+      galleryScrollable = 1;
+      slideTargetX = slides.map(() => 0);
+      slides.forEach((slide) => {
+        slide.style.setProperty("--slide-offset", "0");
+        slide.style.setProperty("--slide-abs", "0");
+      });
+      syncMobileRailProgress();
+      return;
+    }
+
+    const stageW = galleryStageEl.clientWidth || vw;
+    const stageH = Math.max(560, vh - headerH);
+    const totalTrackW = track.scrollWidth;
+    galleryMaxX = Math.max(0, totalTrackW - stageW);
+
+    const trackStyle = window.getComputedStyle(track);
+    const gap = Number.parseFloat(trackStyle.columnGap || trackStyle.gap || "32") || 32;
+    const slideW = slides[0]?.offsetWidth || Math.min(1020, vw * 0.78);
+    const step = slideW + gap;
+
+    slideTargetX = slides.map((_, idx) => {
+      if (idx === 0) return 0;
+      if (idx === slides.length - 1) return galleryMaxX;
+      return clamp(idx * step, 0, galleryMaxX);
+    });
+
+    // Natural ~0.92:1 vertical scroll to horizontal glide travel distance
+    galleryScrollable = Math.max(420, Math.round(galleryMaxX * 0.92));
+    const runwayH = Math.round(stageH + galleryScrollable);
+    projectsSection.style.setProperty("--gallery-runway-h", `${runwayH}px`);
   };
 
-  const scrollRailToSlide = (index, { instant = false, scrollToSection = false, announce = false } = {}) => {
-    const slides = getSlides();
-    if (!rail || slides.length === 0) return;
+  /* ------------------------------------------------------------------------
+     4. Compute Target Scroll Progress Channels (Passive Read Phase)
+     ------------------------------------------------------------------------ */
+  const computeTargets = () => {
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const vh = window.innerHeight || 800;
+    const headerH = getHeaderHeight();
+    const docScrollable = Math.max(1, document.documentElement.scrollHeight - vh);
 
-    const clamped = Math.max(0, Math.min(slides.length - 1, index));
-    const targetSlide = slides[clamped];
+    targetPageProgress = clamp01(scrollY / docScrollable);
+
+    if (mastheadEl && motionEnabled) {
+      const mastheadH = mastheadEl.offsetHeight || vh * 0.7;
+      targetHeroExit = clamp01(scrollY / Math.max(260, mastheadH * 0.88));
+    } else {
+      targetHeroExit = 0;
+    }
+
+    if (positioningEl && inkStageEl && motionEnabled) {
+      const rect = positioningEl.getBoundingClientRect();
+      const stageH = inkStageEl.offsetHeight || Math.max(480, vh - headerH);
+      const scrollable = Math.max(1, rect.height - stageH);
+      // Pre-sticky approach as Band 2 rises into viewport (0..1)
+      targetInkApproach = clamp01((vh - rect.top) / Math.max(1, vh - headerH));
+      // Pinned runway progress (0..1)
+      targetInkProgress = clamp01((headerH - rect.top) / scrollable);
+    } else {
+      targetInkApproach = 1;
+      targetInkProgress = 0.5;
+    }
+
+    if (projectsSection && galleryStageEl && isStickyGallery) {
+      const rect = projectsSection.getBoundingClientRect();
+      const stageH = galleryStageEl.offsetHeight || Math.max(560, vh - headerH);
+      const scrollable = Math.max(1, rect.height - stageH);
+      galleryScrollable = scrollable;
+      targetGalleryProgress = clamp01((headerH - rect.top) / scrollable);
+    }
+  };
+
+  /* ------------------------------------------------------------------------
+     5. Apply Interpolated State to GPU CSS Custom Properties (Write Phase)
+     ------------------------------------------------------------------------ */
+  const applyVisualState = () => {
+    if (header) {
+      header.style.setProperty("--page-progress", currentPageProgress.toFixed(4));
+    }
+
+    if (!motionEnabled) {
+      currentInkSweep = 0.5;
+      syncHeaderTone();
+      return;
+    }
+
+    if (mastheadEl) {
+      mastheadEl.style.setProperty("--hero-exit", currentHeroExit.toFixed(4));
+    }
+
+    if (positioningEl) {
+      const approach = currentInkApproach;
+      const p = currentInkProgress;
+
+      // Sweep choreography:
+      // - Approach (entering viewport): subtle teaser edge 0 -> 0.14
+      // - Phase 1 (p 0.00 -> 0.34): organic brush-wave sweeps 0.14 -> 0.50 (50/50 split)
+      // - Phase 2 (p 0.34 -> 0.62): balanced 50/50 hold with opposing vertical parallax
+      // - Phase 3 (p 0.62 -> 0.86): obsidian floods 0.50 -> 1.00 & manifesto emerges
+      let sweep;
+      let waveAmp;
+      if (p <= 0.0001) {
+        sweep = easeOutCubic(approach) * 0.14;
+        waveAmp = Math.min(0.85, approach * 0.9);
+      } else if (p < 0.34) {
+        const t = segment(p, 0, 0.34);
+        sweep = 0.14 + easeInOutCubic(t) * 0.36;
+        waveAmp = Math.sin(t * Math.PI) * 0.95;
+      } else if (p < 0.62) {
+        sweep = 0.5;
+        waveAmp = 0;
+      } else if (p < 0.88) {
+        const t = segment(p, 0.62, 0.88);
+        sweep = 0.5 + easeInOutCubic(t) * 0.5;
+        waveAmp = Math.sin(t * Math.PI) * 1.0;
+      } else {
+        sweep = 1;
+        waveAmp = 0;
+      }
+
+      currentInkSweep = sweep;
+
+      // Contrast-safe text choreography (zero light text on dark or dark text on light!)
+      const lightEnter = easeOutCubic(segment(approach, 0.18, 0.72));
+      const lightExit = 1 - easeOutCubic(segment(p, 0.56, 0.67));
+      const splitLightOpacity = lightEnter * lightExit;
+
+      const darkEnter = easeOutCubic(segment(sweep, 0.34, 0.49));
+      const darkExit = 1 - easeOutCubic(segment(p, 0.64, 0.77));
+      const splitDarkOpacity = darkEnter * darkExit;
+
+      const splitOverallOpacity = 1 - easeOutCubic(segment(p, 0.66, 0.79));
+      const seamEnter = easeOutCubic(segment(p, 0.2, 0.38));
+      const seamExit = 1 - easeOutCubic(segment(p, 0.6, 0.72));
+      const seamScale = seamEnter * seamExit;
+
+      // Opposing parallax drift across the split hold zone
+      const splitLightY = (1 - lightEnter) * 24 - segment(p, 0.25, 0.72) * 26;
+      const splitDarkY = (1 - darkEnter) * 32 + (segment(p, 0.34, 0.62) * 14) - segment(p, 0.62, 0.78) * 32;
+
+      // Manifesto emerges cleanly ONLY once obsidian curtain covers >= 76% of the stage
+      const manifestoT = easeOutCubic(segment(p, 0.76, 0.95));
+      const manifestoY = (1 - manifestoT) * 34;
+
+      positioningEl.style.setProperty("--ink-p", p.toFixed(4));
+      positioningEl.style.setProperty("--ink-sweep", sweep.toFixed(4));
+      positioningEl.style.setProperty("--ink-wave-amp", waveAmp.toFixed(4));
+      positioningEl.style.setProperty("--split-opacity", splitOverallOpacity.toFixed(4));
+      positioningEl.style.setProperty("--split-light-opacity", splitLightOpacity.toFixed(4));
+      positioningEl.style.setProperty("--split-dark-opacity", splitDarkOpacity.toFixed(4));
+      positioningEl.style.setProperty("--split-seam-scale", seamScale.toFixed(4));
+      positioningEl.style.setProperty("--split-light-y", `${splitLightY.toFixed(2)}px`);
+      positioningEl.style.setProperty("--split-dark-y", `${splitDarkY.toFixed(2)}px`);
+      positioningEl.style.setProperty("--manifesto-opacity", manifestoT.toFixed(4));
+      positioningEl.style.setProperty("--manifesto-y", `${manifestoY.toFixed(2)}px`);
+
+      if (manifestoLayer) {
+        manifestoLayer.classList.toggle("is-active", manifestoT > 0.6);
+      }
+    }
+
+    if (projectsSection && isStickyGallery) {
+      const slides = getSlides();
+      const count = slides.length;
+      const trackX = currentGalleryProgress * galleryMaxX;
+      projectsSection.style.setProperty("--gallery-progress", currentGalleryProgress.toFixed(4));
+      projectsSection.style.setProperty("--track-x", `${trackX.toFixed(2)}px`);
+
+      if (count > 1) {
+        const floatIdx = currentGalleryProgress * (count - 1);
+        let nearest = 0;
+        let bestDist = Number.POSITIVE_INFINITY;
+        slides.forEach((slide, idx) => {
+          const offset = clamp(floatIdx - idx, -1, 1);
+          slide.style.setProperty("--slide-offset", offset.toFixed(4));
+          slide.style.setProperty("--slide-abs", Math.abs(offset).toFixed(4));
+          const d = Math.abs(floatIdx - idx);
+          if (d < bestDist) {
+            bestDist = d;
+            nearest = idx;
+          }
+        });
+        if (nearest !== activeSlideIndex) {
+          updateRailUi(nearest, { announce: false });
+        }
+      }
+    }
+
+    syncHeaderTone();
+  };
+
+  /* ------------------------------------------------------------------------
+     6. 60fps Self-Stopping Damping Loop
+     ------------------------------------------------------------------------ */
+  const tick = (now) => {
+    rafId = 0;
+    const dt = lastFrameTime ? Math.min(0.05, Math.max(0.004, (now - lastFrameTime) / 1000)) : 1 / 60;
+    lastFrameTime = now;
+
+    // Smooth responsive damping (~14 rad/s feels silky yet instantaneous)
+    const alpha = 1 - Math.exp(-14 * dt);
+
+    currentPageProgress += (targetPageProgress - currentPageProgress) * alpha;
+    currentHeroExit += (targetHeroExit - currentHeroExit) * alpha;
+    currentInkApproach += (targetInkApproach - currentInkApproach) * alpha;
+    currentInkProgress += (targetInkProgress - currentInkProgress) * alpha;
+    currentGalleryProgress += (targetGalleryProgress - currentGalleryProgress) * alpha;
+
+    const maxDelta = Math.max(
+      Math.abs(targetPageProgress - currentPageProgress),
+      Math.abs(targetHeroExit - currentHeroExit),
+      Math.abs(targetInkApproach - currentInkApproach),
+      Math.abs(targetInkProgress - currentInkProgress),
+      isStickyGallery ? Math.abs(targetGalleryProgress - currentGalleryProgress) : 0
+    );
+
+    if (maxDelta < 0.0005) {
+      currentPageProgress = targetPageProgress;
+      currentHeroExit = targetHeroExit;
+      currentInkApproach = targetInkApproach;
+      currentInkProgress = targetInkProgress;
+      currentGalleryProgress = targetGalleryProgress;
+      applyVisualState();
+      lastFrameTime = 0;
+      return;
+    }
+
+    applyVisualState();
+    rafId = window.requestAnimationFrame(tick);
+  };
+
+  const ensureLoop = () => {
+    if (!rafId) {
+      lastFrameTime = 0;
+      rafId = window.requestAnimationFrame(tick);
+    }
+  };
+
+  const snapAllImmediate = () => {
+    computeTargets();
+    currentPageProgress = targetPageProgress;
+    currentHeroExit = targetHeroExit;
+    currentInkApproach = targetInkApproach;
+    currentInkProgress = targetInkProgress;
+    currentGalleryProgress = targetGalleryProgress;
+    applyVisualState();
+  };
+
+  /* ------------------------------------------------------------------------
+     7. Mobile / Touch-Swipe Rail Sync & Slide Navigation (Both Modes)
+     ------------------------------------------------------------------------ */
+  const getSlideOffsetDelta = (slide) => {
+    if (!rail || !slide) return 0;
+    const railRect = rail.getBoundingClientRect();
+    const slideRect = slide.getBoundingClientRect();
+    const pad = Number.parseFloat(window.getComputedStyle(track || rail).paddingInlineStart || "16") || 16;
+    if (isRtlDoc()) {
+      return slideRect.right - (railRect.right - pad);
+    }
+    return slideRect.left - (railRect.left + pad);
+  };
+
+  const detectNearestMobileSlide = () => {
+    const slides = getSlides();
+    if (!rail || slides.length === 0) return activeSlideIndex;
+    const railRect = rail.getBoundingClientRect();
+    const railCenter = railRect.left + railRect.width / 2;
+    let bestIdx = activeSlideIndex;
+    let bestDist = Number.POSITIVE_INFINITY;
+    slides.forEach((slide, idx) => {
+      const rect = slide.getBoundingClientRect();
+      const center = rect.left + rect.width / 2;
+      const dist = Math.abs(center - railCenter);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = idx;
+      }
+    });
+    return bestIdx;
+  };
+
+  function syncMobileRailProgress() {
+    if (!rail || !projectsSection || isStickyGallery) return;
+    const maxScroll = Math.max(1, rail.scrollWidth - rail.clientWidth);
+    const ratio = clamp01(Math.abs(rail.scrollLeft) / maxScroll);
+    projectsSection.style.setProperty("--gallery-progress", ratio.toFixed(4));
+  }
+
+  const navigateToSlide = (index, { instant = false, scrollToSection = false, announce = false } = {}) => {
+    const slides = getSlides();
+    if (!projectsSection || slides.length === 0) return;
+
+    const clamped = clamp(index, 0, slides.length - 1);
     updateRailUi(clamped, { announce });
 
-    const useInstant = instant || prefersReducedMotion();
+    const useInstant = instant || !motionEnabled;
     const behavior = useInstant ? "instant" : "smooth";
 
-    if (scrollToSection && projectsSection) {
+    if (isStickyGallery) {
+      const headerH = getHeaderHeight();
+      const runwayTop = projectsSection.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+      const frac = galleryMaxX > 0 ? clamp01((slideTargetX[clamped] || 0) / galleryMaxX) : 0;
+      const targetY = Math.max(0, Math.round(runwayTop - headerH + frac * galleryScrollable));
+      window.scrollTo({ top: targetY, behavior });
+      if (useInstant) {
+        snapAllImmediate();
+      }
+      return;
+    }
+
+    if (scrollToSection) {
       projectsSection.scrollIntoView({ behavior, block: "start" });
     }
 
-    window.clearTimeout(scrollSyncTimer);
+    if (!rail) return;
+    const targetSlide = slides[clamped];
+    window.clearTimeout(mobileScrollTimer);
     window.clearTimeout(programmaticSettleTimer);
 
     if (targetSlide) {
       const deltaX = getSlideOffsetDelta(targetSlide);
-      if (Math.abs(deltaX) > 1) {
+      if (Math.abs(deltaX) > 2) {
         programmaticTarget = clamped;
         const targetScrollLeft = Math.round(rail.scrollLeft + deltaX);
         if (typeof rail.scrollTo === "function") {
@@ -268,118 +570,130 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
         } else {
           rail.scrollLeft = targetScrollLeft;
         }
-
         programmaticSettleTimer = window.setTimeout(
           () => {
-            if (programmaticTarget === clamped) {
-              const residual = getSlideOffsetDelta(targetSlide);
-              if (Math.abs(residual) > 2) {
-                const snapLeft = Math.round(rail.scrollLeft + residual);
-                if (typeof rail.scrollTo === "function") {
-                  rail.scrollTo({ left: snapLeft, behavior: "instant" });
-                } else {
-                  rail.scrollLeft = snapLeft;
-                }
-              }
-              updateRailUi(clamped, { announce: false });
-              programmaticTarget = null;
-            }
+            programmaticTarget = null;
+            syncMobileRailProgress();
           },
-          useInstant ? 60 : 620
+          useInstant ? 50 : 540
         );
       } else {
         programmaticTarget = null;
+        syncMobileRailProgress();
       }
     }
   };
 
-  const detectNearestSlide = () => {
-    const slides = getSlides();
-    if (!rail || slides.length === 0) return activeSlideIndex;
-    const railRect = rail.getBoundingClientRect();
-    const railCenter = railRect.left + railRect.width / 2;
-    let bestIdx = activeSlideIndex;
-    let bestDist = Number.POSITIVE_INFINITY;
+  /* ------------------------------------------------------------------------
+     8. Desktop Pointer Drag-to-Swipe on Sticky Horizontal Gallery
+     ------------------------------------------------------------------------ */
+  if (rail) {
+    let dragging = false;
+    let dragStartX = 0;
+    let dragLastX = 0;
+    let dragMoved = false;
 
-    slides.forEach((slide, idx) => {
-      const rect = slide.getBoundingClientRect();
-      const slideCenter = rect.left + rect.width / 2;
-      const dist = Math.abs(slideCenter - railCenter);
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestIdx = idx;
+    const isInteractiveTarget = (el) =>
+      Boolean(el && el.closest("a, button, input, textarea, select, label, code, pre, [role='tab']"));
+
+    rail.addEventListener("pointerdown", (event) => {
+      if (!isStickyGallery || event.pointerType === "touch" || event.button !== 0) return;
+      if (isInteractiveTarget(event.target)) return;
+      dragging = true;
+      dragMoved = false;
+      dragStartX = event.clientX;
+      dragLastX = event.clientX;
+      rail.classList.add("is-dragging");
+      if (typeof rail.setPointerCapture === "function") {
+        try {
+          rail.setPointerCapture(event.pointerId);
+        } catch {
+          // Ignore synthetic pointer events without active capture
+        }
       }
     });
 
-    return bestIdx;
-  };
+    rail.addEventListener("pointermove", (event) => {
+      if (!dragging || !isStickyGallery) return;
+      const dx = event.clientX - dragLastX;
+      if (!dragMoved && Math.abs(event.clientX - dragStartX) > 6) {
+        dragMoved = true;
+      }
+      if (dragMoved && Math.abs(dx) > 0) {
+        const dirSign = isRtlDoc() ? -1 : 1;
+        window.scrollBy({ top: -dx * dirSign * 1.15, behavior: "instant" });
+        dragLastX = event.clientX;
+      }
+    });
 
-  const syncFromScroll = () => {
-    if (programmaticTarget !== null) return;
-    const nearest = detectNearestSlide();
-    if (nearest !== activeSlideIndex) {
-      updateRailUi(nearest, { announce: false });
-    }
-  };
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      rail.classList.remove("is-dragging");
+    };
 
-  if (rail) {
+    rail.addEventListener("pointerup", endDrag);
+    rail.addEventListener("pointercancel", endDrag);
+
+    // Mobile native touch-swipe scroll listener
     rail.addEventListener(
       "scroll",
       () => {
+        if (isStickyGallery) return;
+        syncMobileRailProgress();
         if (programmaticTarget !== null) return;
-        window.clearTimeout(scrollSyncTimer);
-        scrollSyncTimer = window.setTimeout(syncFromScroll, 110);
+        window.clearTimeout(mobileScrollTimer);
+        mobileScrollTimer = window.setTimeout(() => {
+          const nearest = detectNearestMobileSlide();
+          if (nearest !== activeSlideIndex) {
+            updateRailUi(nearest, { announce: false });
+          }
+        }, 90);
       },
       { passive: true }
     );
 
-    if ("onscrollend" in window) {
-      rail.addEventListener(
-        "scrollend",
-        () => {
-          if (programmaticTarget !== null) {
-            const targetSlide = getSlides()[programmaticTarget];
-            if (targetSlide && Math.abs(getSlideOffsetDelta(targetSlide)) <= 3) {
-              window.clearTimeout(programmaticSettleTimer);
-              programmaticTarget = null;
-            }
-            return;
-          }
-          syncFromScroll();
-        },
-        { passive: true }
-      );
-    }
-
+    // Keyboard arrow support on gallery region
     rail.addEventListener("keydown", (event) => {
       const tag = event.target?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      const isRtl = document.documentElement.dir === "rtl";
+      const rtl = isRtlDoc();
       if (event.key === "ArrowRight") {
         event.preventDefault();
-        scrollRailToSlide(isRtl ? activeSlideIndex - 1 : activeSlideIndex + 1, { announce: true });
+        navigateToSlide(rtl ? activeSlideIndex - 1 : activeSlideIndex + 1, { announce: true });
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
-        scrollRailToSlide(isRtl ? activeSlideIndex + 1 : activeSlideIndex - 1, { announce: true });
+        navigateToSlide(rtl ? activeSlideIndex + 1 : activeSlideIndex - 1, { announce: true });
       } else if (event.key === "Home") {
         event.preventDefault();
-        scrollRailToSlide(0, { announce: true });
+        navigateToSlide(0, { announce: true });
       } else if (event.key === "End") {
         event.preventDefault();
-        scrollRailToSlide(getSlides().length - 1, { announce: true });
+        navigateToSlide(getSlides().length - 1, { announce: true });
+      }
+    });
+
+    // Bring focused slide cleanly into view during keyboard Tab traversal
+    rail.addEventListener("focusin", (event) => {
+      if (!isStickyGallery) return;
+      const slide = event.target?.closest?.(".case-slide");
+      if (!slide) return;
+      const idx = getSlides().indexOf(slide);
+      if (idx !== -1 && idx !== activeSlideIndex) {
+        navigateToSlide(idx, { announce: false });
       }
     });
   }
 
   if (prevBtn) {
     prevBtn.addEventListener("click", () => {
-      scrollRailToSlide(activeSlideIndex - 1, { announce: true });
+      navigateToSlide(activeSlideIndex - 1, { announce: true });
     });
   }
 
   if (nextBtn) {
     nextBtn.addEventListener("click", () => {
-      scrollRailToSlide(activeSlideIndex + 1, { announce: true });
+      navigateToSlide(activeSlideIndex + 1, { announce: true });
     });
   }
 
@@ -389,7 +703,7 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       if (!tab) return;
       const idx = Number.parseInt(tab.getAttribute("data-rail-target") || "0", 10);
       if (!Number.isNaN(idx)) {
-        scrollRailToSlide(idx, { announce: true });
+        navigateToSlide(idx, { announce: true });
       }
     });
 
@@ -397,47 +711,116 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       const tabs = getTabs();
       const currentIdx = tabs.indexOf(document.activeElement);
       if (currentIdx === -1) return;
-
-      const isRtl = document.documentElement.dir === "rtl";
+      const rtl = isRtlDoc();
       let nextIdx = null;
       if (event.key === "ArrowRight") {
-        nextIdx = isRtl
-          ? (currentIdx - 1 + tabs.length) % tabs.length
-          : (currentIdx + 1) % tabs.length;
+        nextIdx = rtl ? (currentIdx - 1 + tabs.length) % tabs.length : (currentIdx + 1) % tabs.length;
       } else if (event.key === "ArrowLeft") {
-        nextIdx = isRtl
-          ? (currentIdx + 1) % tabs.length
-          : (currentIdx - 1 + tabs.length) % tabs.length;
+        nextIdx = rtl ? (currentIdx + 1) % tabs.length : (currentIdx - 1 + tabs.length) % tabs.length;
       } else if (event.key === "Home") {
         nextIdx = 0;
       } else if (event.key === "End") {
         nextIdx = tabs.length - 1;
       }
-
       if (nextIdx !== null) {
         event.preventDefault();
         tabs[nextIdx].focus();
-        scrollRailToSlide(nextIdx, { announce: true });
+        navigateToSlide(nextIdx, { announce: true });
       }
     });
   }
 
-  const controller = {
-    goToSlide: scrollRailToSlide,
-    getActiveSlide: () => activeSlideIndex,
-    refreshHeaderTone: syncHeaderTone,
-    refreshRail: () => {
-      updateRailUi(activeSlideIndex, { announce: false });
-      window.requestAnimationFrame(() => {
-        scrollRailToSlide(activeSlideIndex, { instant: true, scrollToSection: false });
-      });
-    },
-    updateProgress: applyProgress,
+  /* ------------------------------------------------------------------------
+     9. Progressive Scroll-Triggered Reveals (Closing Editorial Bands)
+     ------------------------------------------------------------------------ */
+  let revealObserver = null;
+  if (typeof IntersectionObserver === "function") {
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-revealed");
+          revealObserver.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.04 }
+    );
+  }
+
+  const observeReveals = (scope = document) => {
+    const nodes = Array.from(scope.querySelectorAll("[data-reveal]:not(.is-revealed)"));
+    const vh = window.innerHeight || 800;
+    nodes.forEach((el, idx) => {
+      if (!motionEnabled || !revealObserver) {
+        el.classList.add("is-revealed");
+        return;
+      }
+      const stagger = el.hasAttribute("data-reveal-stagger") ? Math.min(idx * 55, 220) : 0;
+      el.style.setProperty("--reveal-delay", `${stagger}ms`);
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.94) {
+        el.classList.add("is-revealed");
+      } else {
+        revealObserver.observe(el);
+      }
+    });
   };
 
-  activeRailController = controller;
+  /* ------------------------------------------------------------------------
+     10. Global Passive Scroll / Resize / Reduced-Motion Listeners
+     ------------------------------------------------------------------------ */
+  const onScroll = () => {
+    computeTargets();
+    ensureLoop();
+  };
+
+  let resizeTimer = 0;
+  const onResize = () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      measureGallery();
+      snapAllImmediate();
+      observeReveals(document);
+    }, 60);
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onResize, { passive: true });
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", () => {
+        motionEnabled = !prefersReducedMotion();
+        rootEl.classList.toggle("has-motion", motionEnabled);
+        measureGallery();
+        snapAllImmediate();
+        observeReveals(document);
+      });
+    }
+  }
+
+  const controller = {
+    goToSlide: navigateToSlide,
+    getActiveSlide: () => activeSlideIndex,
+    refreshHeaderTone: syncHeaderTone,
+    observeReveals,
+    refreshRail: () => {
+      measureGallery();
+      updateRailUi(activeSlideIndex, { announce: false });
+      window.requestAnimationFrame(() => {
+        measureGallery();
+        snapAllImmediate();
+      });
+    },
+    updateProgress: snapAllImmediate,
+  };
+
+  activeStoryController = controller;
+  measureGallery();
   updateRailUi(0, { announce: false });
-  applyProgress();
+  snapAllImmediate();
+  observeReveals(document);
 
   return controller;
 }

@@ -218,6 +218,21 @@ html.is-scroll-locked body {
   overflow-y: clip;
 }
 
+/* Progressive Kinetic Scroll-Reveals (Only Initial-Hidden When JS Enables .has-motion) */
+html.has-motion [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 580ms var(--ease-out) var(--reveal-delay),
+    transform 680ms var(--ease-out) var(--reveal-delay);
+  will-change: opacity, transform;
+}
+
+html.has-motion [data-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 /* Global Reduced Motion Support — Static, Fully Visible Storytelling Parity */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -232,10 +247,16 @@ html.is-scroll-locked body {
     transition-duration: 0.01ms !important;
   }
 
+  [data-reveal],
+  .masthead-inner,
+  .ink-curtain,
+  .ink-split-layer,
+  .ink-manifesto-layer,
   .split-panel--obsidian,
   .split-panel--light,
-  .window-frame,
-  .window-image {
+  .gallery-track,
+  .case-slide,
+  .artifact-shot-img {
     clip-path: none !important;
     transform: none !important;
     opacity: 1 !important;

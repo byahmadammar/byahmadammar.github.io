@@ -125,9 +125,13 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
     assert.equal(height, 630, `Expected og-card.png height 630, got ${height}`);
   });
 
-  add("Editorial Cairo window artwork and showcase WebP screenshots exist, are non-empty, and have valid WebP headers", () => {
+  add("Showcase software WebP screenshots exist with valid WebP headers and removed cairo-window.webp is absent", () => {
+    assert.equal(
+      fs.existsSync(path.join(distDir, "assets/screenshots/cairo-window.webp")),
+      false,
+      "Removed cairo-window.webp must not be emitted into dist/"
+    );
     const requiredWebps = [
-      "assets/screenshots/cairo-window.webp",
       "assets/screenshots/aegisfiles-workspace.webp",
       "assets/screenshots/aegisfiles-rtl.webp",
       "assets/screenshots/buildreap-dashboard.webp",

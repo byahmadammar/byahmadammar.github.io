@@ -180,7 +180,7 @@ export async function runA11yContrastTests(repoRoot, distDir) {
     }
   });
 
-  test("Split-band surfaces and Cairo window overlay inks meet WCAG AA/AAA in Light and Dark themes", () => {
+  test("Ink-curtain split-band surfaces and manifesto tokens meet WCAG AA/AAA in Light and Dark themes", () => {
     for (const [themeLabel, palette] of [
       ["Light split-band", light],
       ["Dark split-band", darkResolved],
@@ -196,16 +196,10 @@ export async function runA11yContrastTests(repoRoot, distDir) {
       }
     }
 
-    assert.ok(light["--window-ink"], "Missing --window-ink token");
-    assert.ok(light["--window-kicker-ink"], "Missing --window-kicker-ink token");
-    assert.match(tokensCss, /--window-scrim\s*:\s*linear-gradient\(/, "Missing --window-scrim gradient");
+    assert.equal(Boolean(light["--window-ink"]), false, "Removed --window-ink token must stay absent");
     assert.ok(
-      contrastRatio(light["--window-ink"], light["--obsidian-canvas"]) >= 7.0,
-      "Cairo window title ink must meet AAA >=7:1 over obsidian sill"
-    );
-    assert.ok(
-      contrastRatio(light["--window-kicker-ink"], light["--obsidian-canvas"]) >= 7.0,
-      "Cairo window kicker ink must meet AAA >=7:1 over obsidian sill"
+      contrastRatio(light["--obsidian-accent"], light["--split-dark-bg"]) >= 4.5,
+      "Obsidian terracotta accent must meet >=4.5:1 on split-dark background"
     );
   });
 

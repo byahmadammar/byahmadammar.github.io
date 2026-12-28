@@ -96,26 +96,27 @@
   --split-dark-ink: #F5F1EB;
   --split-dark-muted: #A39C91;
 
-  /* Cairo Window Overlay Tokens */
-  --window-ink: #F5F1EB;
-  --window-kicker-ink: #D8D0C2;
-  --window-scrim: linear-gradient(
-    to top,
-    rgba(20, 19, 17, 0.84) 0%,
-    rgba(20, 19, 17, 0.36) 24%,
-    rgba(20, 19, 17, 0) 48%
-  );
-  --window-scrim-mobile: linear-gradient(
-    to top,
-    rgba(20, 19, 17, 0.92) 0%,
-    rgba(20, 19, 17, 0.72) 34%,
-    rgba(20, 19, 17, 0.24) 56%,
-    rgba(20, 19, 17, 0) 76%
-  );
-
-  /* Scroll-Driven Reveal Defaults (1 = static full visibility for no-JS & reduced motion) */
-  --reveal: 1;
-  --window-progress: 1;
+  /* Kinetic Scroll & Swipe Choreography Defaults (Safe Static Parity for No-JS & Reduced Motion) */
+  --dir-sign: 1;
+  --page-progress: 0;
+  --hero-exit: 0;
+  --ink-sweep: 0.5;
+  --ink-p: 0.5;
+  --ink-wave-amp: 0;
+  --split-light-y: 0px;
+  --split-dark-y: 0px;
+  --split-seam-scale: 1;
+  --split-opacity: 1;
+  --split-light-opacity: 1;
+  --split-dark-opacity: 1;
+  --manifesto-opacity: 1;
+  --manifesto-y: 0px;
+  --gallery-runway-h: auto;
+  --gallery-progress: 0;
+  --track-x: 0px;
+  --slide-offset: 0;
+  --slide-abs: 0;
+  --reveal-delay: 0ms;
 
   /* Editorial Typography — Newsreader + IBM Plex Superfamily */
   --font-display: "Newsreader", "Iowan Old Style", "Bitstream Charter", Georgia, "Times New Roman", serif;
@@ -131,8 +132,7 @@
   --text-lead: clamp(1.03125rem, 0.35vw + 0.95rem, 1.1875rem);
   --text-title: clamp(1.25rem, 0.55vw + 1.08rem, 1.5625rem);
   --text-section: clamp(1.625rem, 1.35vw + 1.1rem, 2.25rem);
-  --text-statement: clamp(1.5rem, 2.2vw + 0.95rem, 2.625rem);
-  --text-window-title: clamp(1.875rem, 3.6vw + 0.95rem, 3.75rem);
+  --text-statement: clamp(1.625rem, 2.4vw + 0.95rem, 2.875rem);
   --text-display: clamp(2.5rem, 4.2vw + 1.1rem, 4.25rem);
 
   /* Weights */

@@ -975,3 +975,120 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
   render();
   return { refresh: () => render() };
 }
+
+/* ==========================================================================
+   4. ClipAegis — Verified v1.1.0 Vault Pipeline & Redacting MCP Specimen
+   ========================================================================== */
+const CLIPAEGIS_FIREWALL_SPEC = [
+  "1. Win32 clipboard hook (ignores Win11 exclusion flags & password managers)",
+  "2. 65-rule DFA Secret Firewall in RAM + Luhn, BIP-39 & URL-auth checks",
+  "3. Matched secret -> kept off disk, OS clipboard auto-cleared after 30s",
+  "4. Ctrl+Shift+R Smart Paste Sanitizer strips sensitive values on paste",
+  "5. Panic Wipe clears vault & clipboard memory (9.52 ms measured in v1.1.0)",
+].join("\n");
+
+const CLIPAEGIS_VAULT_SPEC = [
+  "Encryption : DPAPI (CryptProtectData) + AES-256-GCM portable vault",
+  "Memory     : Zeroizing key schedules cleared immediately after use",
+  "Writes     : Atomic MoveFileExW updates beside the portable .exe",
+  "OCR        : Offline Windows.Media.Ocr (English & Arabic, zero cloud)",
+  "Test suite : 78 automated tests · Scoop manifest with pinned SHA-256",
+].join("\n");
+
+const CLIPAEGIS_MCP_TOOLS_SPEC = [
+  "list_recent_clips      -> returns metadata & redacted previews only",
+  "search_clips           -> local query across encrypted history",
+  "get_clip_redacted      -> masks tokens before returning to agent",
+  "sanitize_text_for_ai   -> runs 65-rule DFA redactor over arbitrary text",
+  "vault_security_status  -> reports DPAPI/AES posture & firewall counts",
+].join("\n");
+
+const CLIPAEGIS_MCP_GUARANTEES_SPEC = [
+  "Transport  : Local stdio MCP server (clipaegis mcp) — zero open ports",
+  "Secret gate: Raw secrets never persisted and never returned over MCP",
+  "Interfaces : Alt+V HUD · EN/AR egui UI · CLI · stdio MCP in 1 binary",
+  "Install    : scoop install clipaegis (isolated portable data/ folder)",
+].join("\n");
+
+export function mountClipAegisArtifact(container, { getLang, getStrings }) {
+  if (!container) return { refresh: () => {} };
+  let mode = "vault";
+
+  const render = (focusSelector = null) => {
+    const lang = getLang();
+    const t = getStrings().artifacts.clipaegis;
+    const isVault = mode === "vault";
+
+    container.innerHTML = `
+      <div class="artifact-header">
+        <div class="artifact-tabs" role="tablist" aria-label="ClipAegis">
+          <button
+            type="button"
+            role="tab"
+            class="stage-tab ${isVault ? "is-active" : ""}"
+            aria-selected="${isVault}"
+            tabindex="${isVault ? "0" : "-1"}"
+            data-mode="vault"
+          >${escapeHtml(t.tabVault)}</button>
+          <button
+            type="button"
+            role="tab"
+            class="stage-tab ${!isVault ? "is-active" : ""}"
+            aria-selected="${!isVault}"
+            tabindex="${!isVault ? "0" : "-1"}"
+            data-mode="mcp"
+          >${escapeHtml(t.tabMcp)}</button>
+        </div>
+      </div>
+
+      <div class="artifact-frame">
+        <div class="code-specimen">
+          <div class="specimen-meta-bar">
+            <span dir="ltr">byahmadammar/clipaegis · v1.1.0</span>
+            <span class="specimen-stat" dir="ltr">${isVault ? "65 DFA rules · 9.52 ms wipe" : "5 stdio tools · 78 tests"}</span>
+          </div>
+          <div class="specimen-split">
+            <div class="specimen-pane">
+              <div class="scrub-pane-head">
+                <span>${escapeHtml(isVault ? t.vaultLeftHeading : t.mcpLeftHeading)}</span>
+                <span dir="ltr">${isVault ? "RAM-only" : "clipaegis mcp"}</span>
+              </div>
+              <pre class="specimen-pre" dir="ltr">${escapeHtml(isVault ? CLIPAEGIS_FIREWALL_SPEC : CLIPAEGIS_MCP_TOOLS_SPEC)}</pre>
+            </div>
+            <div class="specimen-pane">
+              <div class="scrub-pane-head">
+                <span>${escapeHtml(isVault ? t.vaultRightHeading : t.mcpRightHeading)}</span>
+                <span dir="ltr">${isVault ? "DPAPI + AES-256-GCM" : "Redacted stdio"}</span>
+              </div>
+              <pre class="specimen-pre" dir="ltr">${escapeHtml(isVault ? CLIPAEGIS_VAULT_SPEC : CLIPAEGIS_MCP_GUARANTEES_SPEC)}</pre>
+            </div>
+          </div>
+        </div>
+        <div class="artifact-figcaption">
+          <span>${renderBidiHtml(isVault ? t.vaultCaption : t.mcpCaption, lang)}</span>
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.getAttribute("data-mode");
+        if (nextMode && nextMode !== mode) {
+          mode = nextMode;
+          render();
+        }
+      });
+    });
+
+    wireArtifactTabKeyboard(container, (nextMode) => {
+      mode = nextMode;
+      render(`[data-mode="${nextMode}"]`);
+    });
+
+    restoreFocus(container, focusSelector);
+  };
+
+  render();
+  return { refresh: () => render() };
+}
+

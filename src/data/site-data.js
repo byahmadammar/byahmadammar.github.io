@@ -294,7 +294,7 @@ export const PROJECTS = [
     id: "clipaegis",
     index: "04",
     name: "ClipAegis",
-    featured: false,
+    featured: true,
     category: "security",
     publiclyIndexed: true,
     repoSlug: "byahmadammar/clipaegis",
@@ -302,7 +302,7 @@ export const PROJECTS = [
     releasesUrl: "https://github.com/byahmadammar/clipaegis/releases/latest",
     license: "MIT",
     primaryLanguage: "Rust",
-    stackLine: "Rust · MIT · v1.1.0",
+    stackLine: "Rust · DPAPI + AES-256-GCM · MIT · v1.1.0",
     installSnippet: "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install clipaegis",
     runSnippet: "clipaegis mcp",
     status: { en: "v1.1.0", ar: "v1.1.0", tone: "signal" },
@@ -317,6 +317,24 @@ export const PROJECTS = [
     problemSolved: {
       en: "Encrypts Windows clipboard history with DPAPI + AES-256-GCM while keeping 65 secret patterns off disk, with 30s auto-clear, offline WinRT OCR, 9.52 ms Panic Wipe, and a redacting MCP server (78 tests).",
       ar: "يشفّر سجل حافظة Windows بـ DPAPI و AES-256-GCM ويمنع كتابة 65 نمطًا من الأسرار على القرص، مع مسح تلقائي بعد 30 ثانية و OCR محلي ومسح طارئ وخادم MCP منقّح (78 اختبارًا).",
+    },
+    caseStudy: {
+      evidence: {
+        en: "v1.1.0 · 65 DFA rules · 9.52 ms Panic Wipe · 78 tests",
+        ar: "v1.1.0 · 65 قاعدة DFA · مسح طارئ 9.52 ms · 78 اختبارًا",
+      },
+      problem: {
+        en: "Clipboard managers routinely persist copied API keys, tokens, and passwords in plaintext SQLite files or sync them to cloud storage.",
+        ar: "تحفظ معظم برامج الحافظة مفاتيح API والرموز وكلمات المرور بنص عادي على القرص أو ترفعها للسحابة.",
+      },
+      contribution: {
+        en: "Built a single portable Windows Rust binary uniting an Alt+V HUD, EN/AR egui UI, CLI, offline WinRT OCR, and a redacting stdio MCP server verified by 78 automated tests.",
+        ar: "بنيتُ ملفًا تنفيذيًا محمولًا واحدًا لـ Windows بلغة Rust يجمع واجهة Alt+V HUD وواجهة egui ثنائية اللغة و CLI و OCR محلي وخادم MCP منقّح مختبر بـ 78 اختبارًا آليًا.",
+      },
+      decision: {
+        en: "Runs a 65-rule DFA Secret Firewall plus Luhn/BIP-39 checks in RAM before disk persistence, wraps vault keys with Windows DPAPI + AES-256-GCM (Zeroizing schedules, atomic MoveFileExW writes), and honors Windows 11 clipboard exclusion flags.",
+        ar: "يشغّل فلتر أسرار بـ 65 قاعدة DFA وفاحصات Luhn و BIP-39 في الذاكرة قبل الحفظ، ويغلف المفاتيح بـ DPAPI و AES-256-GCM مع تصفير المفاتيح والكتابة الذرية MoveFileExW واحترام أعلام استبعاد Windows 11.",
+      },
     },
     summary: {
       en: "Portable Windows clipboard vault encrypting history with DPAPI + AES-256-GCM while keeping 65 secret patterns out of disk storage with 30s auto-clear, offline WinRT OCR, panic wipe, and a redacting MCP server.",

@@ -1,9 +1,9 @@
 /**
  * Main Portfolio Controller — Ahmed Ammar (@byahmadammar)
- * - Editorial Masthead quick-index (Selected Projects wired to horizontal rail & archive).
- * - Scroll-choreographed contrast split, Cairo window story reveal, and adaptive top bar via story.js.
- * - 3 Selected Work slides inside deep obsidian horizontal rail leading with real screenshots & README capture.
- * - Searchable, filterable Project Archive hairline accordions (remaining 7 projects).
+ * - Editorial Masthead quick-index (4 Selected Projects wired directly to the horizontal gallery).
+ * - Sticky scroll-scrubbed organic ink curtain, contrast-adaptive header, and scroll/swipe gallery via story.js.
+ * - 4 Selected Work slides inside deep obsidian horizontal gallery (AegisFiles, BuildReap, AgentScrub, ClipAegis).
+ * - Searchable, filterable Project Archive smooth CSS-Grid accordions (remaining 6 projects).
  * - Deduplicated Open-Source Contributions ledger (Shipped Fixes / Merged Listings / Open PRs) + Scoop strip.
  * - Accessible native <dialog> modals (architecture specs + full-size screenshot lightbox) & mobile drawer.
  */
@@ -30,6 +30,7 @@ import {
   mountAegisFilesArtifact,
   mountAgentScrubArtifact,
   mountBuildReapArtifact,
+  mountClipAegisArtifact,
 } from "./playgrounds.js";
 import { escapeHtml, renderBidiHtml, safeHttpUrl } from "./sanitize.js";
 import { CHEVRON_DOWN_SVG, initStory, wireAccordion } from "./story.js";
@@ -354,10 +355,10 @@ function initPortfolio() {
   };
 
   /* ------------------------------------------------------------------------
-     2. Selected Engineering Work Horizontal Rail (#case-studies)
+     2. Selected Engineering Work Horizontal Gallery (#gallery-track)
      ------------------------------------------------------------------------ */
   const renderCaseStudies = () => {
-    const container = document.getElementById("case-studies");
+    const container = document.getElementById("gallery-track") || document.getElementById("case-studies");
     if (!container) return;
     const lang = getLang();
     const t = getStrings().projects;
@@ -402,6 +403,13 @@ function initPortfolio() {
           getLang,
           getStrings,
           onCopyText: copyText,
+        })
+      );
+      stageControllers.set(
+        "clipaegis",
+        mountClipAegisArtifact(document.getElementById("stage-clipaegis"), {
+          getLang,
+          getStrings,
         })
       );
     }
@@ -627,7 +635,7 @@ function initPortfolio() {
           .join("");
 
         return `
-          <article class="accordion-row" id="archive-${safeId}">
+          <article class="accordion-row" id="archive-${safeId}" data-reveal data-reveal-stagger>
             <h3 class="sr-only"><bdi dir="ltr">${escapeHtml(project.name)}</bdi></h3>
             <button
               type="button"
@@ -646,61 +654,66 @@ function initPortfolio() {
             </button>
 
             <div
-              class="accordion-panel"
+              class="accordion-panel ${isExpanded ? "is-open" : ""}"
               id="archive-panel-${safeId}"
               role="region"
               aria-labelledby="archive-trigger-${safeId}"
-              ${isExpanded ? "" : "hidden"}
+              aria-hidden="${!isExpanded}"
+              ${isExpanded ? "" : "inert"}
             >
-              <ul class="archive-highlights">${highlightsMarkup}</ul>
+              <div class="accordion-panel-inner">
+                <div class="accordion-panel-body">
+                  <ul class="archive-highlights">${highlightsMarkup}</ul>
 
-              ${
-                cmd
-                  ? `
-                    <div class="snippet-bar">
-                      <code class="snippet-code">${escapeHtml(cmd)}</code>
-                      <button
-                        type="button"
-                        class="copy-btn"
-                        data-copy-cmd="${escapeHtml(cmd)}"
-                        aria-label="${escapeHtml(t.copyAriaPrefix)} ${escapeHtml(project.name)}"
-                      >
-                        ${UI_ICONS.copy}
-                        <span>${escapeHtml(t.copyBtn)}</span>
-                      </button>
-                    </div>
-                  `
-                  : ""
-              }
+                  ${
+                    cmd
+                      ? `
+                        <div class="snippet-bar">
+                          <code class="snippet-code">${escapeHtml(cmd)}</code>
+                          <button
+                            type="button"
+                            class="copy-btn"
+                            data-copy-cmd="${escapeHtml(cmd)}"
+                            aria-label="${escapeHtml(t.copyAriaPrefix)} ${escapeHtml(project.name)}"
+                          >
+                            ${UI_ICONS.copy}
+                            <span>${escapeHtml(t.copyBtn)}</span>
+                          </button>
+                        </div>
+                      `
+                      : ""
+                  }
 
-              <div class="archive-actions">
-                ${
-                  safeRepoUrl
-                    ? `
-                      <a class="editorial-link" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
-                        <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
-                        ${UI_ICONS.arrowUpRight}
-                      </a>
-                    `
-                    : `<span class="dialog-meta-line">${escapeHtml(t.privateBadgeNote)}</span>`
-                }
-                ${
-                  safeReleasesUrl
-                    ? `
-                      <a class="editorial-link editorial-link--muted" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
-                        <span>${escapeHtml(t.releaseBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
-                        ${UI_ICONS.arrowUpRight}
-                      </a>
-                    `
-                    : ""
-                }
-                <button
-                  type="button"
-                  class="editorial-link editorial-link--muted"
-                  data-open-spec="${safeId}"
-                >
-                  <span>${escapeHtml(t.inspectBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
-                </button>
+                  <div class="archive-actions">
+                    ${
+                      safeRepoUrl
+                        ? `
+                          <a class="editorial-link" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
+                            <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+                            ${UI_ICONS.arrowUpRight}
+                          </a>
+                        `
+                        : `<span class="dialog-meta-line">${escapeHtml(t.privateBadgeNote)}</span>`
+                    }
+                    ${
+                      safeReleasesUrl
+                        ? `
+                          <a class="editorial-link editorial-link--muted" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
+                            <span>${escapeHtml(t.releaseBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+                            ${UI_ICONS.arrowUpRight}
+                          </a>
+                        `
+                        : ""
+                    }
+                    <button
+                      type="button"
+                      class="editorial-link editorial-link--muted"
+                      data-open-spec="${safeId}"
+                    >
+                      <span>${escapeHtml(t.inspectBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </article>
@@ -709,6 +722,7 @@ function initPortfolio() {
       .join("");
 
     wireAccordion(grid, { expandedIds: expandedArchiveIds });
+    story.observeReveals(grid);
 
     grid.querySelectorAll("[data-copy-cmd]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -792,7 +806,7 @@ function initPortfolio() {
     wall.innerHTML = visibleGroups
       .map(
         (group) => `
-          <div class="oss-group">
+          <div class="oss-group" data-reveal data-reveal-stagger>
             <header class="oss-group-header">
               <h3 class="oss-group-title">${escapeHtml(group.title[lang])}</h3>
               <span class="oss-group-count measured" dir="ltr">${group.entries.length}</span>
@@ -836,6 +850,8 @@ function initPortfolio() {
         `
       )
       .join("");
+
+    story.observeReveals(wall);
   };
 
   const renderScoopStrip = () => {
@@ -969,11 +985,6 @@ function initPortfolio() {
       el.innerHTML = renderBidiHtml(raw, lang);
     });
 
-    const cairoImg = document.getElementById("cairo-window-img");
-    if (cairoImg && t.story?.imageAlt) {
-      cairoImg.setAttribute("alt", t.story.imageAlt);
-    }
-
     const brandName = document.getElementById("brand-name");
     if (brandName) brandName.textContent = SITE_PROFILE.name[lang];
 
@@ -1004,6 +1015,7 @@ function initPortfolio() {
     renderScoopStrip();
     modal.refresh();
     lightbox.refresh();
+    story.observeReveals(document);
   };
 
   if (langToggle) {
@@ -1015,7 +1027,7 @@ function initPortfolio() {
     });
   }
 
-  // Subtle active section highlight in desktop nav (clears cleanly when back at masthead/story)
+  // Subtle active section highlight in desktop nav (clears cleanly when back at masthead/positioning)
   if (typeof IntersectionObserver === "function") {
     const navLinks = Array.from(document.querySelectorAll(".site-nav .nav-link"));
     const clearNavActive = () => navLinks.forEach((a) => a.classList.remove("is-active"));
@@ -1048,7 +1060,6 @@ function initPortfolio() {
     const topBands = [
       document.querySelector(".masthead"),
       document.getElementById("positioning"),
-      document.getElementById("story"),
     ].filter(Boolean);
     topBands.forEach((el) => observer.observe(el));
 

@@ -16,6 +16,7 @@
 }
 
 [dir="rtl"] {
+  --dir-sign: -1;
   --font-display: var(--font-arabic);
   --font-body: var(--font-arabic);
   --leading-display: 1.24;
@@ -44,6 +45,7 @@
 
 /* Comfortable Arabic Reading Line-Height on All Prose & Display Statements */
 [dir="rtl"] .masthead-bio,
+[dir="rtl"] .split-note,
 [dir="rtl"] .story-lead,
 [dir="rtl"] .section-subtitle,
 [dir="rtl"] .case-prose,
@@ -58,16 +60,18 @@
 }
 
 [dir="rtl"] .split-statement,
-[dir="rtl"] .window-title,
 [dir="rtl"] .story-heading {
   line-height: 1.32;
 }
 
 /* Route All Arabic Labels, Kickers, Tabs, Controls & Bilingual Containers to IBM Plex Sans Arabic */
 [dir="rtl"] .masthead-byline,
+[dir="rtl"] .masthead-scroll-cue,
 [dir="rtl"] .selected-index-label,
 [dir="rtl"] .split-kicker,
-[dir="rtl"] .window-kicker,
+[dir="rtl"] .ink-manifesto-kicker,
+[dir="rtl"] .ink-continue-hint,
+[dir="rtl"] .rail-swipe-hint,
 [dir="rtl"] .rail-tab,
 [dir="rtl"] .filter-btn,
 [dir="rtl"] .results-count,
@@ -93,9 +97,12 @@
 }
 
 [dir="rtl"] .masthead-byline,
+[dir="rtl"] .masthead-scroll-cue,
 [dir="rtl"] .selected-index-label,
 [dir="rtl"] .split-kicker,
-[dir="rtl"] .window-kicker,
+[dir="rtl"] .ink-manifesto-kicker,
+[dir="rtl"] .ink-continue-hint,
+[dir="rtl"] .rail-swipe-hint,
 [dir="rtl"] .results-count,
 [dir="rtl"] .dialog-meta-line,
 [dir="rtl"] .dialog-fact-label,
@@ -173,10 +180,19 @@
   font-variant-numeric: tabular-nums slashed-zero;
 }
 
-/* RTL-Aware Ink-Curtain Wipe for Band 2 Split (Bounded Strictly Within Center Seam Padding) */
+/* RTL-Aware Progress Origins & Organic Ink-Curtain Leading Wave Mirror */
+[dir="rtl"] .scroll-progress-fill,
+[dir="rtl"] .rail-progress-fill,
+[dir="rtl"] .ink-stage-meter-fill,
+[dir="rtl"] .scroll-cue-line {
+  transform-origin: 100% 50%;
+}
+
 @media (min-width: 840px) {
-  [dir="rtl"] .split-panel--obsidian {
-    clip-path: inset(0 calc((1 - var(--reveal)) * 28px) 0 0);
+  [dir="rtl"] html.has-motion .ink-curtain-wave--inline,
+  html.has-motion[dir="rtl"] .ink-curtain-wave--inline {
+    transform-origin: 0% 50%;
+    transform: scaleX(calc(var(--ink-wave-amp) * -1)) translateX(-100%);
   }
 }
 
