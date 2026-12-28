@@ -17,6 +17,10 @@ function normalizeLang(raw) {
   return SUPPORTED_LANGS.has(lower) ? lower : null;
 }
 
+function isArabicPathname(pathname) {
+  return /(?:^|\/)ar(?:\/index\.html|\/)?$/i.test(String(pathname || ""));
+}
+
 export function resolveInitialLang() {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -24,6 +28,14 @@ export function resolveInitialLang() {
     if (paramLang) return paramLang;
   } catch {
     // Fall back safely if URL parsing is unavailable.
+  }
+
+  try {
+    if (isArabicPathname(window.location.pathname)) {
+      return "ar";
+    }
+  } catch {
+    // Ignore pathname access issues.
   }
 
   try {
@@ -105,7 +117,8 @@ export function applyLanguageAttributes(
   if (syncUrl && window.history && typeof window.history.replaceState === "function") {
     try {
       const url = new URL(window.location.href);
-      if (normalized === "en") {
+      const onArPath = isArabicPathname(url.pathname);
+      if ((onArPath && normalized === "ar") || (!onArPath && normalized === "en")) {
         url.searchParams.delete("lang");
       } else {
         url.searchParams.set("lang", normalized);

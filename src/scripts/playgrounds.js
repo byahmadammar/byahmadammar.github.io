@@ -7,6 +7,14 @@
 
 import { escapeHtml, renderBidiHtml } from "./sanitize.js";
 
+function resolveAssetPath(relPath) {
+  try {
+    return new URL(`../${relPath}`, import.meta.url).pathname;
+  } catch {
+    return `./${relPath}`;
+  }
+}
+
 function restoreFocus(root, selector) {
   if (!root || !selector) return;
   const target = root.querySelector(selector);
@@ -588,8 +596,8 @@ export function mountBuildReapArtifact(container, { getLang, getStrings, onOpenL
     if (mode === "gui" || mode === "tui") {
       const src =
         mode === "gui"
-          ? "./assets/screenshots/buildreap-dashboard.webp"
-          : "./assets/screenshots/buildreap-tui.webp";
+          ? resolveAssetPath("assets/screenshots/buildreap-dashboard.webp")
+          : resolveAssetPath("assets/screenshots/buildreap-tui.webp");
       const caption = mode === "gui" ? t.guiCaption : t.tuiCaption;
       bodyMarkup = `
         <div class="artifact-frame">
@@ -680,8 +688,8 @@ export function mountBuildReapArtifact(container, { getLang, getStrings, onOpenL
     if (mode === "gui" || mode === "tui") {
       const src =
         mode === "gui"
-          ? "./assets/screenshots/buildreap-dashboard.webp"
-          : "./assets/screenshots/buildreap-tui.webp";
+          ? resolveAssetPath("assets/screenshots/buildreap-dashboard.webp")
+          : resolveAssetPath("assets/screenshots/buildreap-tui.webp");
       const caption = mode === "gui" ? t.guiCaption : t.tuiCaption;
       container.querySelectorAll("[data-shot-open]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -846,8 +854,8 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
     if (mode === "win11" || mode === "rtl") {
       const src =
         mode === "rtl"
-          ? "./assets/screenshots/aegisfiles-rtl.webp"
-          : "./assets/screenshots/aegisfiles-workspace.webp";
+          ? resolveAssetPath("assets/screenshots/aegisfiles-rtl.webp")
+          : resolveAssetPath("assets/screenshots/aegisfiles-workspace.webp");
       const caption = mode === "rtl" ? t.rtlCaption : t.win11Caption;
       bodyMarkup = `
         <div class="artifact-frame">
@@ -919,8 +927,8 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
     if (mode === "win11" || mode === "rtl") {
       const src =
         mode === "rtl"
-          ? "./assets/screenshots/aegisfiles-rtl.webp"
-          : "./assets/screenshots/aegisfiles-workspace.webp";
+          ? resolveAssetPath("assets/screenshots/aegisfiles-rtl.webp")
+          : resolveAssetPath("assets/screenshots/aegisfiles-workspace.webp");
       const caption = mode === "rtl" ? t.rtlCaption : t.win11Caption;
       container.querySelectorAll("[data-shot-open]").forEach((btn) => {
         btn.addEventListener("click", () => {

@@ -50,23 +50,39 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
   const effective = resolveConfig({ repoRoot });
   const basePrefix = effective.basePath || "";
   const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+  const arIndexHtml = fs.readFileSync(path.join(distDir, "ar/index.html"), "utf8");
   const notFoundHtml = fs.readFileSync(path.join(distDir, "404.html"), "utf8");
 
-  add("All local href/src asset links in index.html, 404.html, and manifest resolve in dist/", () => {
-    for (const [label, html] of [
-      ["index.html", indexHtml],
-      ["404.html", notFoundHtml],
+  add("All local href/src asset links in index.html, ar/index.html, 404.html, and manifest resolve in dist/", () => {
+    const extractAnyLocalRefs = (html) => {
+      const refs = [];
+      const regex = /\b(?:href|src)="((?:\.{1,2}\/|\/)[^"#?]*)(?:\?[^"#]*)?"/g;
+      let match;
+      while ((match = regex.exec(html)) !== null) {
+        refs.push(match[1]);
+      }
+      return [...new Set(refs)];
+    };
+
+    for (const [label, html, baseDir] of [
+      ["index.html", indexHtml, distDir],
+      ["ar/index.html", arIndexHtml, path.join(distDir, "ar")],
+      ["404.html", notFoundHtml, distDir],
     ]) {
-      const refs = extractLocalRefs(html);
+      const refs = extractAnyLocalRefs(html);
       assert.ok(refs.length > 0, `${label}: expected local asset references`);
       for (const ref of refs) {
-        if (ref === "./" || ref === "/" || (basePrefix && ref === `${basePrefix}/`)) continue;
-        let normalized = ref;
-        if (basePrefix && normalized.startsWith(`${basePrefix}/`)) {
-          normalized = normalized.slice(basePrefix.length);
+        if (ref === "./" || ref === "../" || ref === "/" || (basePrefix && ref === `${basePrefix}/`)) continue;
+        let target;
+        if (ref.startsWith("/")) {
+          let normalized = ref;
+          if (basePrefix && normalized.startsWith(`${basePrefix}/`)) {
+            normalized = normalized.slice(basePrefix.length);
+          }
+          target = path.join(distDir, normalized.replace(/^\//, ""));
+        } else {
+          target = path.resolve(baseDir, ref);
         }
-        const rel = normalized.replace(/^\.?\//, "");
-        const target = path.join(distDir, rel);
         assert.ok(fs.existsSync(target), `${label}: broken local reference "${ref}" -> ${target}`);
         assert.ok(fs.statSync(target).size > 0, `${label}: empty referenced file "${ref}"`);
       }
@@ -83,10 +99,11 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
   add("Every local asset URL in dist HTML and every relative ES-module import in dist JS carries consistent ?v=<hash>", () => {
     const hashes = new Set();
     const assetExtRe = /\.(?:css|js|mjs|svg|webp|png|jpg|jpeg|ico|webmanifest)$/i;
-    const htmlUrlRe = /\b(?:href|src)="((?:\.\/|\/)[^"#]+)"/g;
+    const htmlUrlRe = /\b(?:href|src)="((?:\.{1,2}\/|\/)[^"#]+)"/g;
 
     for (const [label, html] of [
       ["index.html", indexHtml],
+      ["ar/index.html", arIndexHtml],
       ["404.html", notFoundHtml],
     ]) {
       let checked = 0;

@@ -1073,7 +1073,30 @@ ${creditsHtml}`;
  * for the home page and all 4 dedicated selected-project pages.
  */
 export function generateSitemapXml(config) {
-  const buildUrlBlock = (url, priority) => {
+  const rootUrl = `${config.siteUrl}/`;
+  const rootLangEntries = config.supportedLangs.map((lang) => ({
+    lang,
+    href: lang === config.defaultLang ? rootUrl : `${config.siteUrl}/${encodeURIComponent(lang)}/`,
+  }));
+  const rootAlternates = rootLangEntries.map(
+    ({ lang, href }) =>
+      `    <xhtml:link rel="alternate" hreflang="${escapeXml(lang)}" href="${escapeXml(href)}" />`
+  );
+  rootAlternates.push(
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(rootUrl)}" />`
+  );
+
+  const rootBlocks = rootLangEntries.flatMap(({ href }, idx) => [
+    "  <url>",
+    `    <loc>${escapeXml(href)}</loc>`,
+    ...rootAlternates,
+    `    <lastmod>${escapeXml(config.buildDate)}</lastmod>`,
+    "    <changefreq>monthly</changefreq>",
+    `    <priority>${idx === 0 ? "1.0" : "0.9"}</priority>`,
+    "  </url>",
+  ]);
+
+  const buildProjectUrlBlock = (url, priority) => {
     const alternateLinks = config.supportedLangs.map((lang) => {
       const href = lang === config.defaultLang ? url : `${url}?lang=${encodeURIComponent(lang)}`;
       return `    <xhtml:link rel="alternate" hreflang="${escapeXml(lang)}" href="${escapeXml(href)}" />`;
@@ -1094,8 +1117,10 @@ export function generateSitemapXml(config) {
   };
 
   const urlBlocks = [
-    ...buildUrlBlock(`${config.siteUrl}/`, "1.0"),
-    ...FEATURED_PROJECT_SLUGS.flatMap((slug) => buildUrlBlock(`${config.siteUrl}/${slug}/`, "0.85")),
+    ...rootBlocks,
+    ...FEATURED_PROJECT_SLUGS.flatMap((slug) =>
+      buildProjectUrlBlock(`${config.siteUrl}/${slug}/`, "0.85")
+    ),
   ];
 
   return [
@@ -1244,7 +1269,7 @@ export function computeAssetHash(outDir, dirs = STATIC_DIRS) {
 }
 
 const LOCAL_HTML_ASSET_RE =
-  /\b(href|src)="((?:\.\/|\/)[^"#?]*\.(?:css|js|mjs|svg|webp|png|jpg|jpeg|ico|webmanifest))"/gi;
+  /\b(href|src)="((?:\.{1,2}\/|\/)[^"#?]*\.(?:css|js|mjs|svg|webp|png|jpg|jpeg|ico|webmanifest))"/gi;
 
 /**
  * Append ?v=<assetHash> to every local static asset href/src in rendered HTML documents
@@ -1252,6 +1277,64 @@ const LOCAL_HTML_ASSET_RE =
  */
 export function fingerprintHtmlAssets(html, assetHash) {
   return html.replace(LOCAL_HTML_ASSET_RE, (_, attr, url) => `${attr}="${url}?v=${assetHash}"`);
+}
+
+/**
+ * Transform a rendered root index.html into a static Arabic RTL entry document at /ar/index.html.
+ * Preserves strict CSP, JSON-LD, and fingerprinted relative asset links (rewriting ./ -> ../).
+ */
+export function localizeIndexHtmlToArabic(rawIndexHtml, config, tokens) {
+  const arTitle =
+    config.titleAr || "أحمد عمار (@byahmadammar) — Rust وأنظمة Windows والأدوات المحلية";
+  const arDesc =
+    config.descriptionAr ||
+    "الموقع الشخصي لأحمد عمار (byahmadammar)، طالب ثانوي في مصر يطوّر أدوات محلية بلغة Rust لأنظمة Windows والأمن السيبراني وسير عمل المطورين والواجهات العربية RTL.";
+
+  const arTokens = {
+    ...tokens,
+    CANONICAL_URL: escapeHtmlAttr(`${config.siteUrl}/ar/`),
+  };
+
+  const escapedTitle = escapeHtmlAttr(arTitle);
+  const escapedDesc = escapeHtmlAttr(arDesc);
+
+  let html = renderHtmlTemplate(rawIndexHtml, arTokens, "ar/index.html");
+  html = html.replace(
+    /<html\b[^>]*\blang="en"[^>]*\bdir="ltr"/i,
+    '<html lang="ar" dir="rtl"'
+  );
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapedTitle}</title>`);
+  html = html.replace(
+    /<meta\s+name="description"[\s\S]*?content="[^"]*"\s*>/i,
+    `<meta name="description" content="${escapedDesc}">`
+  );
+  html = html.replace(
+    /<meta\s+property="og:title"\s+content="[^"]*"\s*>/i,
+    `<meta property="og:title" content="${escapedTitle}">`
+  );
+  html = html.replace(
+    /<meta\s+property="og:description"[\s\S]*?content="[^"]*"\s*>/i,
+    `<meta property="og:description" content="${escapedDesc}">`
+  );
+  html = html.replace(
+    /<meta\s+property="og:locale"\s+content="en_US"\s*>/i,
+    '<meta property="og:locale" content="ar_EG">'
+  );
+  html = html.replace(
+    /<meta\s+property="og:locale:alternate"\s+content="ar_EG"\s*>/i,
+    '<meta property="og:locale:alternate" content="en_US">'
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*>/i,
+    `<meta name="twitter:title" content="${escapedTitle}">`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:description"[\s\S]*?content="[^"]*"\s*>/i,
+    `<meta name="twitter:description" content="${escapedDesc}">`
+  );
+  // Rewrite root-relative ./ asset URLs to ../ for nested /ar/index.html.
+  html = html.replace(/\b(href|src)="\.\//g, '$1="../');
+  return html;
 }
 
 const STATIC_ESM_IMPORT_RE = /(\b(?:from|import)\s*)(["'])(\.{1,2}\/[^"'?#]+\.(?:m?js))\2/g;
@@ -1359,7 +1442,21 @@ export function buildSite(options = {}) {
 
     const rendered = fingerprintHtmlAssets(renderHtmlTemplate(rawHtml, tokens, fileName), assetHash);
     fs.writeFileSync(path.join(outDir, fileName), rendered, "utf8");
+
+    if (fileName === "index.html" && config.supportedLangs.includes("ar")) {
+      const arDir = path.join(outDir, "ar");
+      fs.mkdirSync(arDir, { recursive: true });
+      const arRendered = fingerprintHtmlAssets(
+        localizeIndexHtmlToArabic(rawHtml, config, tokens),
+        assetHash
+      );
+      fs.writeFileSync(path.join(arDir, "index.html"), arRendered, "utf8");
+    }
   }
+
+  const emittedHtmlFiles = config.supportedLangs.includes("ar")
+    ? [...htmlFiles, "ar/index.html"]
+    : [...htmlFiles];
 
   // Render dedicated selected-project pages: dist/<slug>/index.html from src/project.html
   const projectPages = [];
@@ -1408,7 +1505,7 @@ export function buildSite(options = {}) {
     customDomain: config.customDomain,
     buildDate: config.buildDate,
     assetHash,
-    htmlFiles,
+    htmlFiles: emittedHtmlFiles,
     projectPages,
     copiedDirs,
     cnameWritten,
@@ -1416,7 +1513,7 @@ export function buildSite(options = {}) {
 
   if (!quiet) {
     console.log(
-      `[build] Built ${htmlFiles.length} top-level + ${projectPages.length} project HTML file(s) -> ${outDir} (v=${assetHash}, siteUrl=${config.siteUrl}${
+      `[build] Built ${emittedHtmlFiles.length} top-level + ${projectPages.length} project HTML file(s) -> ${outDir} (v=${assetHash}, siteUrl=${config.siteUrl}${
         cnameWritten ? `, CNAME=${config.customDomain}` : ""
       })`
     );

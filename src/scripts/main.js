@@ -248,6 +248,28 @@ function initPortfolio() {
   const searchClearBtn = document.getElementById("project-search-clear");
   if (searchClearBtn) searchClearBtn.innerHTML = UI_ICONS.close;
 
+  const parseProjectHash = () => {
+    const raw = String(window.location.hash || "").replace(/^#/, "");
+    const match = raw.match(/^project=([a-z0-9-]+)$/i);
+    if (!match) return null;
+    const slug = match[1].toLowerCase();
+    const found = PROJECTS.find((item) => item.id.toLowerCase() === slug);
+    return found ? found.id : null;
+  };
+
+  const setProjectHash = (projectId) => {
+    if (!window.history || typeof window.history.replaceState !== "function") return;
+    try {
+      const targetHash = projectId ? `#project=${encodeURIComponent(projectId)}` : "";
+      if (window.location.hash === targetHash) return;
+      const url = new URL(window.location.href);
+      url.hash = targetHash;
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      // Ignore history restrictions on non-HTTP origins.
+    }
+  };
+
   const modal = createProjectModal({
     dialog: document.getElementById("project-dialog"),
     projects: PROJECTS,
@@ -256,6 +278,12 @@ function initPortfolio() {
     getLang,
     getStrings,
     onCopyText: copyText,
+    onOpen: (projectId) => setProjectHash(projectId),
+    onClose: () => {
+      if (parseProjectHash()) {
+        setProjectHash("");
+      }
+    },
   });
 
   const lightbox = createLightbox({
@@ -553,7 +581,7 @@ function initPortfolio() {
         }
 
         <div class="case-actions">
-          <a class="editorial-link" href="./${escapeHtml(project.id)}/">
+          <a class="editorial-link" href="${escapeHtml(new URL(`../${project.id}/`, import.meta.url).pathname)}">
             <span>${escapeHtml(getStrings().project?.page?.projectPageLink || (lang === "ar" ? "صفحة المشروع" : "Project page"))}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
             ${UI_ICONS.arrowRight}
           </a>
@@ -1257,7 +1285,20 @@ function initPortfolio() {
     syncActiveNav();
   }
 
+  const syncModalFromHash = () => {
+    const slug = parseProjectHash();
+    if (slug) {
+      if (modal.getActiveProjectId() !== slug || !modal.isOpen()) {
+        modal.open(slug, null, { syncHash: false });
+      }
+    } else if (modal.isOpen()) {
+      modal.close();
+    }
+  };
+
   renderAll();
+  syncModalFromHash();
+  window.addEventListener("hashchange", syncModalFromHash);
 }
 
 if (document.readyState === "loading") {
