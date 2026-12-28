@@ -618,7 +618,7 @@ export function mountBuildReapArtifact(container, { getLang, getStrings, onOpenL
               <strong class="measured" id="reap-selected-total" dir="ltr">${formatMib(totalMib)} (${chosen.length} ${escapeHtml(t.targetsUnit)})</strong>
             </div>
             <div class="reap-meter" aria-hidden="true">
-              <div class="reap-meter-fill" id="reap-meter-fill" style="inline-size: ${pct}%"></div>
+              <div class="reap-meter-fill" id="reap-meter-fill"></div>
             </div>
             <ul class="reap-list">
               ${REAP_SAMPLE_TARGETS.map((item) => {
@@ -689,6 +689,7 @@ export function mountBuildReapArtifact(container, { getLang, getStrings, onOpenL
         });
       });
     } else {
+      updateSampleUi();
       container.querySelectorAll("[data-reap-id]").forEach((input) => {
         input.addEventListener("change", () => {
           const id = input.getAttribute("data-reap-id");

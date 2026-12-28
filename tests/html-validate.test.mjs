@@ -54,6 +54,19 @@ export async function runHtmlValidationTests(repoRoot, distDir) {
         const hasSrc = /\bsrc="/i.test(attrs);
         assert.ok(isJsonLd || hasSrc, `${label}: unexpected inline executable <script>: ${body.slice(0, 60)}`);
       }
+
+      // Verify zero inline style="..." attributes (blocked by strict CSP style-src 'self').
+      assert.equal(/\bstyle\s*=\s*["']/i.test(html), false, `${label}: inline style="..." attribute violates strict CSP`);
+    }
+
+    const clientScriptsDir = path.join(distDir, "scripts");
+    for (const file of fs.readdirSync(clientScriptsDir).filter((f) => f.endsWith(".js"))) {
+      const code = fs.readFileSync(path.join(clientScriptsDir, file), "utf8");
+      assert.equal(
+        /\bstyle\s*=\s*["']/i.test(code),
+        false,
+        `scripts/${file}: inline style="..." in HTML template violates strict CSP`
+      );
     }
   });
 

@@ -10,6 +10,7 @@
   --canvas: #F5F1EB;
   --surface: #EAE3D7;
   --surface-elevated: #FCF9F4;
+  --surface-active: #EFE9DF;
   --surface-muted: #E2DACB;
   --surface-header: #F5F1EB;
   --header-bg: rgba(245, 241, 235, 0.94);
@@ -61,6 +62,7 @@
   /* Inverted Obsidian Showcase Tokens (Light Theme) */
   --obsidian-canvas: #141311;
   --obsidian-surface: #1B1A17;
+  --obsidian-surface-active: #201E1A;
   --obsidian-elevated: #23211D;
   --obsidian-muted: #0D0C0B;
   --obsidian-border: #2E2B26;
@@ -112,6 +114,7 @@
   --manifesto-opacity: 1;
   --manifesto-y: 0px;
   --gallery-runway-h: auto;
+  --gallery-slide-max-h: none;
   --gallery-progress: 0;
   --track-x: 0px;
   --slide-offset: 0;
@@ -133,7 +136,7 @@
   --text-title: clamp(1.25rem, 0.55vw + 1.08rem, 1.5625rem);
   --text-section: clamp(1.625rem, 1.35vw + 1.1rem, 2.25rem);
   --text-statement: clamp(1.625rem, 2.4vw + 0.95rem, 2.875rem);
-  --text-display: clamp(2.5rem, 4.2vw + 1.1rem, 4.25rem);
+  --text-display: clamp(2.625rem, 4.5vw + 1.05rem, 4.625rem);
 
   /* Weights */
   --weight-regular: 400;
@@ -205,6 +208,7 @@
   --canvas: #141311;
   --surface: #1B1A17;
   --surface-elevated: #23211D;
+  --surface-active: #1F1D1A;
   --surface-muted: #0D0C0B;
   --surface-header: #141311;
   --header-bg: rgba(20, 19, 17, 0.94);
@@ -250,19 +254,20 @@
   --scrim: rgba(8, 7, 6, 0.84);
 
   /* Obsidian Showcase Steps Down One Matte Level in Dark Mode */
-  --obsidian-canvas: #0D0C0B;
-  --obsidian-surface: #141311;
-  --obsidian-elevated: #1B1A17;
+  --obsidian-canvas: #0C0B0A;
+  --obsidian-surface: #161512;
+  --obsidian-surface-active: #1B1916;
+  --obsidian-elevated: #201E1A;
   --obsidian-muted: #090807;
-  --obsidian-code-bg: #141311;
-  --obsidian-code-bar: #1B1A17;
+  --obsidian-code-bg: #0B0A09;
+  --obsidian-code-bar: #191714;
   --obsidian-code-border: #2F2C27;
 
-  /* Split-Band Surface Pair (Dark Theme — Zero White Flashes) */
-  --split-light-bg: #1B1A17;
+  /* Split-Band Surface Pair (Dark Theme — Warm Charcoal Stone vs Deep Obsidian) */
+  --split-light-bg: #26231F;
   --split-light-ink: #F5F1EB;
-  --split-light-muted: #A39C91;
-  --split-dark-bg: #0D0C0B;
+  --split-light-muted: #B4ADA1;
+  --split-dark-bg: #0C0B0A;
   --split-dark-ink: #F5F1EB;
   --split-dark-muted: #A39C91;
 }
@@ -273,6 +278,7 @@
     --canvas: #141311;
     --surface: #1B1A17;
     --surface-elevated: #23211D;
+    --surface-active: #1F1D1A;
     --surface-muted: #0D0C0B;
     --surface-header: #141311;
     --header-bg: rgba(20, 19, 17, 0.94);
@@ -307,17 +313,18 @@
     --danger-border: #6B3632;
     --selection-bg: #472B1D;
     --scrim: rgba(8, 7, 6, 0.84);
-    --obsidian-canvas: #0D0C0B;
-    --obsidian-surface: #141311;
-    --obsidian-elevated: #1B1A17;
+    --obsidian-canvas: #0C0B0A;
+    --obsidian-surface: #161512;
+    --obsidian-surface-active: #1B1916;
+    --obsidian-elevated: #201E1A;
     --obsidian-muted: #090807;
-    --obsidian-code-bg: #141311;
-    --obsidian-code-bar: #1B1A17;
+    --obsidian-code-bg: #0B0A09;
+    --obsidian-code-bar: #191714;
     --obsidian-code-border: #2F2C27;
-    --split-light-bg: #1B1A17;
+    --split-light-bg: #26231F;
     --split-light-ink: #F5F1EB;
-    --split-light-muted: #A39C91;
-    --split-dark-bg: #0D0C0B;
+    --split-light-muted: #B4ADA1;
+    --split-dark-bg: #0C0B0A;
     --split-dark-ink: #F5F1EB;
     --split-dark-muted: #A39C91;
   }
@@ -328,6 +335,7 @@
   color-scheme: dark;
   --canvas: var(--obsidian-canvas);
   --surface: var(--obsidian-surface);
+  --surface-active: var(--obsidian-surface-active);
   --surface-elevated: var(--obsidian-elevated);
   --surface-muted: var(--obsidian-muted);
   --code-bg: var(--obsidian-code-bg);

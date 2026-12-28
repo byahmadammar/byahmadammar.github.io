@@ -1,6 +1,6 @@
 # Ahmed Ammar (`byahmadammar`) — Portfolio
 
-Personal portfolio for **Ahmed Ammar** (`@byahmadammar`) — aspiring Computer Science student in Egypt focusing on **Rust**, **Windows Systems**, **Cybersecurity**, and **Creator Tools**.
+Personal portfolio for **Ahmed Ammar** (`@byahmadammar`) — high school student in Egypt building local-first **Rust** tools for **Windows internals**, **security**, **developer workflows**, and **Arabic RTL**.
 
 Built as a **zero-dependency, bilingual (EN/AR, `ltr`/`rtl`) static site** engineered for GitHub Pages (`https://byahmadammar.github.io`) with single-config portability to any custom domain.
 

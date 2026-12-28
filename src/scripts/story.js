@@ -165,7 +165,7 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       return;
     }
 
-    const probeY = Math.min(getHeaderHeight() * 0.5, 28);
+    const probeY = getHeaderHeight() + 4;
     let nextTone = "light";
 
     for (const section of toneSections) {
@@ -239,6 +239,7 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
 
     if (!shouldStick) {
       projectsSection.style.removeProperty("--gallery-runway-h");
+      projectsSection.style.removeProperty("--gallery-slide-max-h");
       projectsSection.style.setProperty("--track-x", "0px");
       galleryMaxX = 0;
       galleryScrollable = 1;
@@ -253,12 +254,21 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
 
     const stageW = galleryStageEl.clientWidth || vw;
     const stageH = Math.max(560, vh - headerH);
+    const chromeEl = projectsSection.querySelector(".gallery-chrome");
+    const chromeH = chromeEl ? Math.ceil(chromeEl.getBoundingClientRect().height) : 108;
+    const stageStyle = window.getComputedStyle(galleryStageEl);
+    const padTop = Number.parseFloat(stageStyle.paddingTop || "14") || 14;
+    const padBottom = Number.parseFloat(stageStyle.paddingBottom || "14") || 14;
+    const stageGap = Number.parseFloat(stageStyle.rowGap || stageStyle.gap || "12") || 12;
+    const availSlideH = Math.max(360, Math.floor(stageH - chromeH - padTop - padBottom - stageGap - 8));
+    projectsSection.style.setProperty("--gallery-slide-max-h", `${availSlideH}px`);
+
     const totalTrackW = track.scrollWidth;
     galleryMaxX = Math.max(0, totalTrackW - stageW);
 
     const trackStyle = window.getComputedStyle(track);
     const gap = Number.parseFloat(trackStyle.columnGap || trackStyle.gap || "32") || 32;
-    const slideW = slides[0]?.offsetWidth || Math.min(1020, vw * 0.78);
+    const slideW = slides[0]?.offsetWidth || Math.min(1080, vw * 0.82);
     const step = slideW + gap;
 
     slideTargetX = slides.map((_, idx) => {
@@ -295,8 +305,10 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       const rect = positioningEl.getBoundingClientRect();
       const stageH = inkStageEl.offsetHeight || Math.max(480, vh - headerH);
       const scrollable = Math.max(1, rect.height - stageH);
+      // Gate teaser wave until real scrolling begins (prevents stray ink corner at scrollY = 0)
+      const scrollGate = clamp01((scrollY - 8) / 72);
       // Pre-sticky approach as Band 2 rises into viewport (0..1)
-      targetInkApproach = clamp01((vh - rect.top) / Math.max(1, vh - headerH));
+      targetInkApproach = clamp01((vh - rect.top) / Math.max(1, vh - headerH)) * scrollGate;
       // Pinned runway progress (0..1)
       targetInkProgress = clamp01((headerH - rect.top) / scrollable);
     } else {
@@ -377,9 +389,9 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       const seamExit = 1 - easeOutCubic(segment(p, 0.6, 0.72));
       const seamScale = seamEnter * seamExit;
 
-      // Opposing parallax drift across the split hold zone
-      const splitLightY = (1 - lightEnter) * 24 - segment(p, 0.25, 0.72) * 26;
-      const splitDarkY = (1 - darkEnter) * 32 + (segment(p, 0.34, 0.62) * 14) - segment(p, 0.62, 0.78) * 32;
+      // Poised opposing parallax drift across the split hold zone
+      const splitLightY = (1 - lightEnter) * 18 - segment(p, 0.28, 0.72) * 10;
+      const splitDarkY = (1 - darkEnter) * 22 + (segment(p, 0.34, 0.62) * 10) - segment(p, 0.62, 0.78) * 20;
 
       // Manifesto emerges cleanly ONLY once obsidian curtain covers >= 76% of the stage
       const manifestoT = easeOutCubic(segment(p, 0.76, 0.95));
@@ -423,7 +435,14 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
             nearest = idx;
           }
         });
-        if (nearest !== activeSlideIndex) {
+
+        if (programmaticTarget !== null) {
+          const targetFrac =
+            galleryMaxX > 0 ? clamp01((slideTargetX[programmaticTarget] || 0) / galleryMaxX) : 0;
+          if (Math.abs(currentGalleryProgress - targetFrac) < 0.035) {
+            programmaticTarget = null;
+          }
+        } else if (nearest !== activeSlideIndex) {
           updateRailUi(nearest, { announce: false });
         }
       }
@@ -544,9 +563,16 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
       const runwayTop = projectsSection.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
       const frac = galleryMaxX > 0 ? clamp01((slideTargetX[clamped] || 0) / galleryMaxX) : 0;
       const targetY = Math.max(0, Math.round(runwayTop - headerH + frac * galleryScrollable));
+      window.clearTimeout(programmaticSettleTimer);
+      programmaticTarget = clamped;
       window.scrollTo({ top: targetY, behavior });
       if (useInstant) {
         snapAllImmediate();
+        programmaticTarget = null;
+      } else {
+        programmaticSettleTimer = window.setTimeout(() => {
+          programmaticTarget = null;
+        }, 780);
       }
       return;
     }
@@ -599,6 +625,7 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
     rail.addEventListener("pointerdown", (event) => {
       if (!isStickyGallery || event.pointerType === "touch" || event.button !== 0) return;
       if (isInteractiveTarget(event.target)) return;
+      programmaticTarget = null;
       dragging = true;
       dragMoved = false;
       dragStartX = event.clientX;
@@ -743,7 +770,7 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
           revealObserver.unobserve(entry.target);
         }
       },
-      { rootMargin: "0px 0px -6% 0px", threshold: 0.04 }
+      { rootMargin: "0px 0px -2% 0px", threshold: 0.02 }
     );
   }
 
@@ -755,10 +782,10 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
         el.classList.add("is-revealed");
         return;
       }
-      const stagger = el.hasAttribute("data-reveal-stagger") ? Math.min(idx * 55, 220) : 0;
+      const stagger = el.hasAttribute("data-reveal-stagger") ? Math.min(idx * 24, 72) : 0;
       el.style.setProperty("--reveal-delay", `${stagger}ms`);
       const rect = el.getBoundingClientRect();
-      if (rect.top < vh * 0.94) {
+      if (rect.top < vh * 1.02) {
         el.classList.add("is-revealed");
       } else {
         revealObserver.observe(el);
@@ -769,6 +796,16 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
   /* ------------------------------------------------------------------------
      10. Global Passive Scroll / Resize / Reduced-Motion Listeners
      ------------------------------------------------------------------------ */
+  const cancelProgrammaticOnUserScroll = () => {
+    if (programmaticTarget !== null) {
+      programmaticTarget = null;
+      window.clearTimeout(programmaticSettleTimer);
+    }
+  };
+
+  window.addEventListener("wheel", cancelProgrammaticOnUserScroll, { passive: true });
+  window.addEventListener("touchstart", cancelProgrammaticOnUserScroll, { passive: true });
+
   const onScroll = () => {
     computeTargets();
     ensureLoop();
@@ -821,6 +858,13 @@ export function initStory({ uiIcons = {}, onSlideChange } = {}) {
   updateRailUi(0, { announce: false });
   snapAllImmediate();
   observeReveals(document);
+
+  if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      measureGallery();
+      snapAllImmediate();
+    });
+  }
 
   return controller;
 }

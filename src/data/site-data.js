@@ -15,6 +15,10 @@ export const SITE_PROFILE = {
     en: "Ahmed Ammar",
     ar: "أحمد عمار",
   },
+  role: {
+    en: "High School Student",
+    ar: "طالب ثانوي",
+  },
   location: {
     en: "Egypt",
     ar: "مصر",
@@ -51,7 +55,7 @@ export const PROJECTS = [
     },
     shortDesc: {
       en: "Portable Win11 file manager, Arabic RTL & crash-recovery journals",
-      ar: "مدير ملفات محمول لـ Windows 11 بدعم العربية RTL وسجلات استرداد",
+      ar: "مدير ملفات محمول لنظام Windows 11 بدعم العربية RTL وسجلات استرداد",
     },
     tagline: {
       en: "Portable Windows 11 file manager with crash-recovery journals & Arabic RTL",
@@ -59,7 +63,7 @@ export const PROJECTS = [
     },
     problemSolved: {
       en: "Portable GPUI + Direct3D 11 Windows 11 file manager built on MIT-licensed gelenmedya/rustyfiles, adding Everything WM_COPYDATA search, Arabic normalization, .rnj v2 / .jrn crash-recovery journals, streaming SHA-256 verification, and a read-only MCP server.",
-      ar: "مدير ملفات محمول بـ GPUI و Direct3D 11 لنظام Windows 11 مبني على مشروع gelenmedya/rustyfiles المرخّص بـ MIT، مع بحث Everything IPC وتطبيع العربية وسجلات استرداد .rnj v2 و .jrn وفحص SHA-256 وخادم MCP للقراءة فقط.",
+      ar: "مدير ملفات محمول بواجهة GPUI و Direct3D 11 لنظام Windows 11 مبني على مشروع gelenmedya/rustyfiles المرخّص بموجب MIT، مع بحث Everything IPC وتطبيع العربية وسجلات استرداد .rnj v2 و .jrn وفحص SHA-256 وخادم MCP للقراءة فقط.",
     },
     caseStudy: {
       evidence: {
@@ -72,17 +76,17 @@ export const PROJECTS = [
       },
       contribution: {
         en: "Built on MIT-licensed gelenmedya/rustyfiles (incorporating 11 ported upstream security, crash, and RTL fixes) and extended for portable Windows 11 use with Everything WM_COPYDATA search, Arabic normalization, crash-recovery journals, SHA-256 sidecar checks, --ce-doctor, and a read-only MCP server.",
-        ar: "مبني بشفافية على مشروع gelenmedya/rustyfiles المرخّص بـ MIT (مع دمج 11 إصلاحًا من المصدر الأصلي للأمان والاستقرار و RTL) ومطوّر للعمل المحمول على Windows 11 مع بحث Everything IPC وتطبيع العربية وسجلات الاسترداد وفحص SHA-256 وخادم MCP للقراءة فقط.",
+        ar: "مبني بشفافية على مشروع gelenmedya/rustyfiles المرخّص بموجب MIT (مع دمج 11 إصلاحًا من المصدر الأصلي للأمان والاستقرار و RTL) ومطوّر للعمل المحمول على Windows 11 مع بحث Everything IPC وتطبيع العربية وسجلات الاسترداد وفحص SHA-256 وخادم MCP للقراءة فقط.",
       },
       decision: {
         en: "Compiled with static CRT (+crt-static) so portable mode keeps all config and .rnj v2 / .jrn recovery journals beside the binary with zero Registry writes, binds Ctrl+Z copy undo to the open file handle identity, and strips F2 BiDi isolate marks cleanly in Arabic RTL.",
-        ar: "مترجم بـ Static-CRT (+crt-static) لحفظ الإعدادات وسجلات الاسترداد .rnj v2 و .jrn بجانب الملف التنفيذي دون أي كتابة في سجل النظام، مع ربط تراجع النسخ بمقبض الملف المفتوح وتنظيف علامات BiDi عند إعادة التسمية بالعربية.",
+        ar: "مترجم بخيار Static-CRT (+crt-static) لحفظ الإعدادات وسجلات الاسترداد .rnj v2 و .jrn بجانب الملف التنفيذي دون أي كتابة في سجل النظام، مع ربط تراجع النسخ بمقبض الملف المفتوح وتنظيف علامات BiDi عند إعادة التسمية بالعربية.",
       },
       upstreamCredit: {
         repo: "gelenmedya/rustyfiles",
         url: "https://github.com/gelenmedya/rustyfiles",
-        en: "Built on MIT-licensed gelenmedya/rustyfiles (Özer Güzel), incorporating 11 ported upstream fixes plus 3 of Ahmed's own fixes merged upstream.",
-        ar: "مبني على مشروع gelenmedya/rustyfiles المرخّص بـ MIT، مع دمج 11 إصلاحًا من المصدر الأصلي بالإضافة إلى 3 إصلاحات من أحمد مدمجة في RustyFiles.",
+        en: "Built on Özer Güzel's MIT-licensed codebase (11 ported fixes; 3 of Ahmed's fixes merged upstream):",
+        ar: "مبني على المشروع الأصلي المرخّص بموجب MIT، مع دمج 11 إصلاحًا منه و3 إصلاحات من أحمد في مستودع:",
       },
     },
     summary: {

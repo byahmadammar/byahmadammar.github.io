@@ -13,7 +13,7 @@ html {
   font-size: 100%;
   overflow-x: clip;
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-height) + var(--space-lg));
+  scroll-padding-top: var(--header-height);
   scrollbar-color: var(--border-strong) var(--canvas);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -158,6 +158,10 @@ samp {
   outline-offset: 2px;
 }
 
+.case-rail:focus-visible {
+  outline-offset: -2px;
+}
+
 main:focus,
 [tabindex="-1"]:focus {
   outline: none;
@@ -221,10 +225,10 @@ html.is-scroll-locked body {
 /* Progressive Kinetic Scroll-Reveals (Only Initial-Hidden When JS Enables .has-motion) */
 html.has-motion [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(0, 14px, 0);
   transition:
-    opacity 580ms var(--ease-out) var(--reveal-delay),
-    transform 680ms var(--ease-out) var(--reveal-delay);
+    opacity 260ms var(--ease-out) var(--reveal-delay),
+    transform 320ms var(--ease-out) var(--reveal-delay);
   will-change: opacity, transform;
 }
 
@@ -249,6 +253,7 @@ html.has-motion [data-reveal].is-revealed {
 
   [data-reveal],
   .masthead-inner,
+  .scroll-cue-line,
   .ink-curtain,
   .ink-split-layer,
   .ink-manifesto-layer,
@@ -271,6 +276,7 @@ html.has-motion [data-reveal].is-revealed {
   .stage-tab,
   .rail-tab,
   .rail-arrow,
+  .case-drawer-toggle,
   .artifact-frame,
   .accordion-row,
   .archive-row,

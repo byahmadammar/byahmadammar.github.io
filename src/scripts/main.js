@@ -144,8 +144,13 @@ function initPortfolio() {
   let toastTimer = 0;
 
   const expandedArchiveIds = new Set();
+  const expandedCaseDrawerIds = new Set();
   const copyResetTimers = new WeakMap();
   const stageControllers = new Map();
+  const desktopGalleryMq =
+    typeof window !== "undefined" && window.matchMedia
+      ? window.matchMedia("(min-width: 960px)")
+      : null;
 
   const announcer = document.getElementById("a11y-announcer");
   const announce = (message) => {
@@ -357,6 +362,72 @@ function initPortfolio() {
   /* ------------------------------------------------------------------------
      2. Selected Engineering Work Horizontal Gallery (#gallery-track)
      ------------------------------------------------------------------------ */
+  const syncCaseDrawers = () => {
+    const desktop = !desktopGalleryMq || desktopGalleryMq.matches;
+    const t = getStrings().projects;
+    const track = document.getElementById("gallery-track");
+
+    for (const project of FEATURED_PROJECTS) {
+      const slide = document.getElementById(`case-${project.id}`);
+      const drawer = document.getElementById(`drawer-${project.id}`);
+      const toggle = document.getElementById(`drawer-toggle-${project.id}`);
+      const proseSlot = document.getElementById(`prose-decision-${project.id}`);
+      const drawerSlot = document.getElementById(`drawer-decision-${project.id}`);
+      const decisionEl = slide ? slide.querySelector(".case-decision") : null;
+      const userExpanded = expandedCaseDrawerIds.has(project.id);
+      const isVisible = desktop || userExpanded;
+
+      if (decisionEl && proseSlot && drawerSlot) {
+        if (desktop) {
+          if (decisionEl.parentElement !== proseSlot) proseSlot.appendChild(decisionEl);
+          proseSlot.hidden = false;
+          drawerSlot.hidden = true;
+        } else {
+          if (decisionEl.parentElement !== drawerSlot) drawerSlot.appendChild(decisionEl);
+          proseSlot.hidden = true;
+          drawerSlot.hidden = false;
+        }
+      }
+
+      if (slide) {
+        slide.classList.toggle("is-drawer-open", !desktop && userExpanded);
+      }
+
+      if (drawer) {
+        drawer.setAttribute("aria-hidden", String(!isVisible));
+        drawer.inert = !isVisible;
+        if (desktop) {
+          drawer.removeAttribute("role");
+          drawer.removeAttribute("aria-labelledby");
+        } else {
+          drawer.setAttribute("role", "region");
+          drawer.setAttribute("aria-labelledby", `drawer-toggle-${project.id}`);
+        }
+      }
+
+      if (toggle) {
+        toggle.setAttribute("aria-expanded", String(userExpanded));
+        const labelEl = toggle.querySelector("[data-drawer-label]");
+        if (labelEl) {
+          labelEl.textContent = userExpanded
+            ? t.previewClose || t.collapseDetails
+            : t.previewOpen || t.expandDetails;
+        }
+      }
+    }
+
+    if (track) {
+      track.classList.toggle("has-expanded-drawer", !desktop && expandedCaseDrawerIds.size > 0);
+    }
+  };
+
+  if (desktopGalleryMq && typeof desktopGalleryMq.addEventListener === "function") {
+    desktopGalleryMq.addEventListener("change", () => {
+      syncCaseDrawers();
+      story.refreshRail();
+    });
+  }
+
   const renderCaseStudies = () => {
     const container = document.getElementById("gallery-track") || document.getElementById("case-studies");
     if (!container) return;
@@ -375,7 +446,12 @@ function initPortfolio() {
           >
             <div class="case-study-grid">
               <div class="case-prose-col" id="prose-${escapeHtml(project.id)}"></div>
-              <div class="case-artifact-col" id="stage-${escapeHtml(project.id)}"></div>
+              <div class="case-drawer" id="drawer-${escapeHtml(project.id)}">
+                <div class="case-drawer-inner">
+                  <div class="case-decision-slot" id="drawer-decision-${escapeHtml(project.id)}"></div>
+                  <div class="case-artifact-col" id="stage-${escapeHtml(project.id)}"></div>
+                </div>
+              </div>
             </div>
           </article>
         `
@@ -417,11 +493,18 @@ function initPortfolio() {
     for (const project of FEATURED_PROJECTS) {
       const proseEl = document.getElementById(`prose-${project.id}`);
       if (!proseEl) continue;
+      const drawerDecisionSlot = document.getElementById(`drawer-decision-${project.id}`);
+      if (drawerDecisionSlot) drawerDecisionSlot.innerHTML = "";
+
       const safeRepoUrl = safeHttpUrl(project.repoUrl);
       const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
       const cmd = project.id === "agentscrub" ? project.runSnippet : project.installSnippet;
       const credit = project.caseStudy?.upstreamCredit;
       const safeCreditUrl = credit ? safeHttpUrl(credit.url) : null;
+      const isDrawerOpen = expandedCaseDrawerIds.has(project.id);
+      const toggleLabel = isDrawerOpen
+        ? t.previewClose || t.collapseDetails
+        : t.previewOpen || t.expandDetails;
 
       proseEl.innerHTML = `
         <header class="case-header">
@@ -434,7 +517,9 @@ function initPortfolio() {
 
         <p class="case-prose">${renderBidiHtml(project.problemSolved[lang], lang)}</p>
 
-        <p class="case-decision">${renderBidiHtml(project.caseStudy.decision[lang], lang)}</p>
+        <div class="case-decision-slot" id="prose-decision-${escapeHtml(project.id)}">
+          <p class="case-decision">${renderBidiHtml(project.caseStudy.decision[lang], lang)}</p>
+        </div>
 
         ${
           credit && safeCreditUrl
@@ -490,6 +575,18 @@ function initPortfolio() {
             <span>${escapeHtml(t.inspectBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
           </button>
         </div>
+
+        <button
+          type="button"
+          class="case-drawer-toggle"
+          id="drawer-toggle-${escapeHtml(project.id)}"
+          data-drawer-project="${escapeHtml(project.id)}"
+          aria-expanded="${isDrawerOpen}"
+          aria-controls="drawer-${escapeHtml(project.id)}"
+        >
+          <span data-drawer-label>${escapeHtml(toggleLabel)}</span>
+          <span class="case-drawer-chevron" aria-hidden="true">${CHEVRON_DOWN_SVG}</span>
+        </button>
       `;
 
       proseEl.querySelectorAll("[data-copy-cmd]").forEach((btn) => {
@@ -505,9 +602,21 @@ function initPortfolio() {
           if (id) modal.open(id, btn);
         });
       });
+
+      const drawerToggle = proseEl.querySelector("[data-drawer-project]");
+      if (drawerToggle) {
+        drawerToggle.addEventListener("click", () => {
+          const id = drawerToggle.getAttribute("data-drawer-project");
+          if (!id) return;
+          if (expandedCaseDrawerIds.has(id)) expandedCaseDrawerIds.delete(id);
+          else expandedCaseDrawerIds.add(id);
+          syncCaseDrawers();
+        });
+      }
     }
 
     stageControllers.forEach((ctrl) => ctrl.refresh());
+    syncCaseDrawers();
     story.refreshRail();
   };
 

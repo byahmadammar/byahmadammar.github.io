@@ -152,6 +152,26 @@ export async function runI18nContentTests(repoRoot, distDir) {
     assert.equal(/hassn|hassan|أحمد حسن/i.test(serializedData), false, "site-data.js must not contain old misspelled name");
     assert.ok(serializedI18n.includes("Ahmed Ammar"), "i18n.js must contain Ahmed Ammar");
     assert.ok(serializedI18n.includes("أحمد عمار"), "i18n.js must contain أحمد عمار");
+
+    // Enforce high-school student persona in EN & AR and forbid CS/university student regressions
+    assert.match(i18nMod.TRANSLATIONS.en.masthead.bio, /\bhigh[- ]school student\b/i, "EN masthead.bio must present Ahmed as a high-school student");
+    assert.match(i18nMod.TRANSLATIONS.ar.masthead.bio, /طالب\s+(?:ثانوي|في المرحلة الثانوية)/, "AR masthead.bio must present Ahmed as طالب ثانوي");
+
+    const personaAuditFiles = [
+      ["i18n.js", serializedI18n],
+      ["site-data.js", serializedData],
+      ["site.config.json", fs.readFileSync(path.join(repoRoot, "site.config.json"), "utf8")],
+      ["README.md", fs.readFileSync(path.join(repoRoot, "README.md"), "utf8")],
+      ["src/index.html", fs.readFileSync(path.join(repoRoot, "src/index.html"), "utf8")],
+    ];
+    const forbiddenPersonaRe = /\b(?:computer science|cs student|aspiring|university|undergraduate)\b|علوم\s*حاسب|علوم\s*الحاسب|جامع[ةي]/i;
+    for (const [label, text] of personaAuditFiles) {
+      assert.equal(
+        forbiddenPersonaRe.test(text),
+        false,
+        `${label} must not contain CS/university/aspiring student wording`
+      );
+    }
   });
 
   add("All 10 curated projects and ALL site-data external URLs are verified HTTPS with matching SVG marks", () => {

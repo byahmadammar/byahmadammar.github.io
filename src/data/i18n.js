@@ -8,7 +8,7 @@ export const TRANSLATIONS = {
     meta: {
       title: "Ahmed Ammar (@byahmadammar) — Rust, Windows Internals & Local-First Tools",
       description:
-        "Engineering portfolio of Ahmed Ammar (byahmadammar): local-first Rust tools for Windows internals, security, developer workflows, Arabic RTL, and upstream open-source fixes.",
+        "Portfolio of Ahmed Ammar (byahmadammar), a high school student in Egypt building local-first Rust tools for Windows internals, security, developer workflows, and Arabic RTL.",
       notFoundTitle: "404: Page Not Found | Ahmed Ammar",
       notFoundDescription:
         "The requested page could not be found on Ahmed Ammar's portfolio.",
@@ -39,7 +39,7 @@ export const TRANSLATIONS = {
     masthead: {
       location: "Egypt",
       title: "Ahmed Ammar",
-      bio: "Computer Science student in Egypt building local-first Rust tools for Windows internals, security, developer workflows, and Arabic RTL. Most tools ship as portable static-CRT binaries with offline verification and zero cloud dependencies.",
+      bio: "High school student in Egypt building local-first Rust tools for Windows internals, security, developer workflows, and Arabic RTL. Releases ship as portable static-CRT binaries with offline verification and no cloud dependencies.",
       githubLink: "GitHub (@byahmadammar)",
       scoopLink: "Scoop Bucket",
       xLink: "X / Twitter",
@@ -86,6 +86,8 @@ export const TRANSLATIONS = {
       resetFilters: "Reset filters",
       expandDetails: "Show details",
       collapseDetails: "Hide details",
+      previewOpen: "Preview & engineering notes",
+      previewClose: "Hide preview",
       inspectBtn: "Specifications",
       notesBtn: "Notes",
       repoBtn: "Source",
@@ -223,7 +225,7 @@ export const TRANSLATIONS = {
     meta: {
       title: "أحمد عمار (@byahmadammar) — Rust وأنظمة Windows والأدوات المحلية",
       description:
-        "الموقع الهندسي لأحمد عمار (byahmadammar): أدوات محلية بلغة Rust لأنظمة Windows والأمن السيبراني وسير عمل المطورين والواجهات العربية RTL وإصلاحات مفتوحة المصدر.",
+        "الموقع الشخصي لأحمد عمار (byahmadammar)، طالب ثانوي في مصر يطوّر أدوات محلية بلغة Rust لأنظمة Windows والأمن السيبراني وسير عمل المطورين والواجهات العربية RTL.",
       notFoundTitle: "404: الصفحة غير موجودة | أحمد عمار",
       notFoundDescription: "تعذر العثور على الصفحة المطلوبة في الموقع الشخصي لأحمد عمار.",
     },
@@ -253,7 +255,7 @@ export const TRANSLATIONS = {
     masthead: {
       location: "مصر",
       title: "أحمد عمار",
-      bio: "طالب علوم حاسب في مصر أطور أدوات محلية بلغة Rust لأنظمة Windows والأمن السيبراني وسير عمل المطورين والواجهات العربية RTL. تصدر معظم الأدوات كملفات تنفيذية محمولة بـ Static-CRT مع تحقق محلي وبلا تبعيات سحابية.",
+      bio: "طالب ثانوي في مصر، أطوّر أدوات محلية بلغة Rust لأنظمة Windows والأمن السيبراني وسير عمل المطورين والواجهات العربية RTL. تُنشر الإصدارات كملفات Static-CRT تنفيذية محمولة مع تحقق محلي ودون تبعيات سحابية.",
       githubLink: "حساب GitHub (@byahmadammar)",
       scoopLink: "مستودع Scoop",
       xLink: "X / تويتر",
@@ -267,7 +269,7 @@ export const TRANSLATIONS = {
       lightStatement: "أدوات Rust محلية لأنظمة Windows.",
       lightNote: "بلا تتبّع، بملفات تنفيذية محمولة وفحوصات محلية حتمية.",
       darkKicker: "الإصدار",
-      darkStatement: "ملفات تنفيذية محمولة بـ Static-CRT، موثّقة محليًا.",
+      darkStatement: "ملفات Static-CRT تنفيذية محمولة، موثّقة محليًا.",
       darkNote: "مترجمة بخيار +crt-static ومختبرة على حالات Win32 و NTFS الواقعية.",
       stageHint: "مرّر للتحوّل",
     },
@@ -300,6 +302,8 @@ export const TRANSLATIONS = {
       resetFilters: "إعادة تعيين التصفية",
       expandDetails: "عرض التفاصيل",
       collapseDetails: "إخفاء التفاصيل",
+      previewOpen: "عرض المعاينة والملاحظة الهندسية",
+      previewClose: "إخفاء المعاينة",
       inspectBtn: "المواصفات الكاملة",
       notesBtn: "ملاحظات",
       repoBtn: "الشيفرة",
