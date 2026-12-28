@@ -5,13 +5,18 @@
     var params = new URLSearchParams(window.location.search);
     var rawUrlLang = params.get("lang");
     var urlLang = rawUrlLang ? rawUrlLang.trim().toLowerCase() : "";
+    var isArPath = /(?:^|\/)ar(?:\/index\.html|\/)?$/i.test(window.location.pathname || "");
     var storedLang = window.localStorage.getItem("portfolio:lang");
     var lang =
       urlLang === "ar" || urlLang === "en"
         ? urlLang
-        : storedLang === "ar" || storedLang === "en"
-          ? storedLang
-          : "en";
+        : isArPath
+          ? "ar"
+          : storedLang === "ar" || storedLang === "en"
+            ? storedLang
+            : root.lang === "ar"
+              ? "ar"
+              : "en";
     root.lang = lang;
     root.dir = lang === "ar" ? "rtl" : "ltr";
 

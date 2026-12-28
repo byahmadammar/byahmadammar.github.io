@@ -15,9 +15,17 @@ export function createProjectModal({
   getLang,
   getStrings,
   onCopyText,
+  onOpen,
+  onClose,
 }) {
   if (!dialog) {
-    return { open: () => {}, close: () => {}, refresh: () => {}, isOpen: () => false };
+    return {
+      open: () => {},
+      close: () => {},
+      refresh: () => {},
+      isOpen: () => false,
+      getActiveProjectId: () => null,
+    };
   }
 
   let activeProjectId = null;
@@ -85,8 +93,9 @@ export function createProjectModal({
       (lang === "ar" ? "صفحة المشروع" : "Project page");
 
     if (project.featured) {
+      const projectPageHref = new URL(`../${project.id}/`, import.meta.url).pathname;
       footerActions.push(`
-        <a class="editorial-link" href="./${escapeHtml(project.id)}/">
+        <a class="editorial-link" href="${escapeHtml(projectPageHref)}">
           <span>${escapeHtml(pageLabel)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
           ${uiIcons.arrowRight}
         </a>
@@ -195,7 +204,7 @@ export function createProjectModal({
     });
   };
 
-  const open = (projectId, triggerElement = null) => {
+  const open = (projectId, triggerElement = null, { syncHash = true } = {}) => {
     const project = projects.find((item) => item.id === projectId);
     if (!project) return;
 
@@ -211,27 +220,38 @@ export function createProjectModal({
       dialog.setAttribute("open", "");
     }
 
+    if (syncHash && typeof onOpen === "function") {
+      onOpen(project.id);
+    }
+
     const closeBtn = dialog.querySelector("#project-dialog-close");
     if (closeBtn) closeBtn.focus();
+  };
+
+  const handleCloseCleanup = () => {
+    const closedId = activeProjectId;
+    activeProjectId = null;
+    dialog.removeAttribute("aria-labelledby");
+    dialog.setAttribute("aria-label", getStrings().projects.dialogLabel);
+    if (closedId && typeof onClose === "function") {
+      onClose(closedId);
+    }
+    if (lastTrigger && typeof lastTrigger.focus === "function" && document.contains(lastTrigger)) {
+      lastTrigger.focus();
+    }
+    lastTrigger = null;
   };
 
   const close = () => {
     if (typeof dialog.close === "function" && dialog.open) {
       dialog.close();
-    } else {
+    } else if (dialog.hasAttribute("open")) {
       dialog.removeAttribute("open");
+      handleCloseCleanup();
     }
   };
 
-  dialog.addEventListener("close", () => {
-    activeProjectId = null;
-    dialog.removeAttribute("aria-labelledby");
-    dialog.setAttribute("aria-label", getStrings().projects.dialogLabel);
-    if (lastTrigger && typeof lastTrigger.focus === "function" && document.contains(lastTrigger)) {
-      lastTrigger.focus();
-    }
-    lastTrigger = null;
-  });
+  dialog.addEventListener("close", handleCloseCleanup);
 
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) close();
@@ -251,5 +271,6 @@ export function createProjectModal({
     close,
     refresh,
     isOpen: () => Boolean(dialog.open),
+    getActiveProjectId: () => activeProjectId,
   };
 }

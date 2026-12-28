@@ -132,14 +132,23 @@ export async function runBuildDomainTests(repoRoot, distDir) {
 
       const html = fs.readFileSync(path.join(tempOut, "index.html"), "utf8");
       assert.ok(html.includes('<link rel="canonical" href="https://ahmedammar.dev/">'));
-      assert.ok(html.includes('hreflang="ar" href="https://ahmedammar.dev/?lang=ar"'));
+      assert.ok(html.includes('hreflang="ar" href="https://ahmedammar.dev/ar/"'));
       assert.ok(html.includes('property="og:image" content="https://ahmedammar.dev/assets/og-card.png"'));
       assert.ok(html.includes('"url":"https://ahmedammar.dev/"'));
       assert.ok(!html.includes("byahmadammar.github.io"), "Custom domain HTML must not leak github.io canonicals");
 
+      const arHtml = fs.readFileSync(path.join(tempOut, "ar/index.html"), "utf8");
+      assert.match(arHtml, /<html\b[^>]*\blang="ar"[^>]*\bdir="rtl"/i);
+      assert.ok(arHtml.includes('<link rel="canonical" href="https://ahmedammar.dev/ar/">'));
+      assert.ok(arHtml.includes('property="og:locale" content="ar_EG"'));
+      assert.ok(arHtml.includes('property="og:locale:alternate" content="en_US"'));
+      assert.match(arHtml, new RegExp(`href="\\.\\./styles/tokens\\.css\\?v=${summary.assetHash}"`));
+      assert.match(arHtml, new RegExp(`src="\\.\\./scripts/main\\.js\\?v=${summary.assetHash}"`));
+
       const sitemap = fs.readFileSync(path.join(tempOut, "sitemap.xml"), "utf8");
       assert.ok(sitemap.includes("<loc>https://ahmedammar.dev/</loc>"));
-      assert.ok(sitemap.includes("https://ahmedammar.dev/?lang=ar"));
+      assert.ok(sitemap.includes("<loc>https://ahmedammar.dev/ar/</loc>"));
+      assert.ok(sitemap.includes('hreflang="ar" href="https://ahmedammar.dev/ar/"'));
 
       const robots = fs.readFileSync(path.join(tempOut, "robots.txt"), "utf8");
       assert.ok(robots.includes("Sitemap: https://ahmedammar.dev/sitemap.xml"));
