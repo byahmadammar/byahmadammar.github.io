@@ -161,29 +161,29 @@ export const PROJECTS = [
       tone: "signal",
     },
     shortDesc: {
-      en: "NTFS build and local AI cache cleaner with Aegis Native UI and 74 rules",
-      ar: "تنظيف مخلفات البناء وكاش نماذج AI على NTFS بواجهة Aegis Native و74 قاعدة",
+      en: "NTFS build and local AI cache cleaner with Aegis Native UI and 77 rules",
+      ar: "تنظيف مخلفات البناء وكاش نماذج AI على NTFS بواجهة Aegis Native و77 قاعدة",
     },
     tagline: {
       en: "Windows build-artifact and local AI cache cleaner with Aegis Native GUI/TUI/HTML and NTFS safeguards",
       ar: "تنظيف آمن لمخلفات البناء وكاش نماذج AI المحلية على Windows بواجهة Aegis Native وحماية NTFS",
     },
     problemSolved: {
-      en: "One static-CRT Windows binary with an Aegis Native Light/Dark EN/AR egui GUI, Graphite ratatui TUI, zero-JS CSP HTML reports, CLI, and stdio MCP server across 74 rules, Ollama injection hardening, and BiDi/ANSI sanitization.",
-      ar: "ملف محمول واحد لنظام Windows يجمع واجهة Aegis Native (فاتح وداكن بالعربية والإنجليزية)، وواجهة ratatui الطرفية، وتقارير HTML بدون JavaScript، و CLI، وخادم MCP عبر 74 قاعدة مع تحصين ضد حقن Ollama وتنظيف BiDi و ANSI.",
+      en: "One static-CRT Windows binary with an Aegis Native Light/Dark EN/AR egui GUI, Graphite ratatui TUI, zero-JS CSP HTML reports, CLI, and stdio MCP server across 77 rules, Ollama injection hardening, and BiDi/ANSI sanitization.",
+      ar: "ملف محمول واحد لنظام Windows يجمع واجهة Aegis Native (فاتح وداكن بالعربية والإنجليزية)، وواجهة ratatui الطرفية، وتقارير HTML بدون JavaScript، و CLI، وخادم MCP عبر 77 قاعدة مع تحصين ضد حقن Ollama وتنظيف BiDi و ANSI.",
     },
     caseStudy: {
       evidence: {
-        en: "v1.2.0 · 74 rules · Zero-JS CSP HTML · Ollama & BiDi hardened",
-        ar: "v1.2.0 · 74 قاعدة · تقارير HTML بدون JS · تحصين Ollama و BiDi",
+        en: "v1.2.0 · 77 rules · Zero-JS CSP HTML · Ollama & BiDi hardened",
+        ar: "v1.2.0 · 77 قاعدة · تقارير HTML بدون JS · تحصين Ollama و BiDi",
       },
       problem: {
         en: "Old target/, node_modules, .venv, and local LLM caches fill up SSDs fast, while simple cleaners can wipe active Git work, miscount NTFS hardlinked stores like pnpm, or mishandle crafted model names.",
         ar: "مجلدات target/ و node_modules و .venv وكاش النماذج المحلية تملأ القرص بسرعة، وأدوات التنظيف العادية قد تحذف تعديلات Git غير المحفوظة أو تخطئ في حساب روابط NTFS الصلبة مثل pnpm أو تتأثر بأسماء نماذج خبيثة.",
       },
       contribution: {
-        en: "Redesigned the EN/AR egui GUI, ratatui TUI, and zero-JS CSP HTML reports in Aegis Native, patched Ollama command/argument injection, and added centralized BiDi/ANSI/C1 display sanitization alongside 74 artifact and AI cache rules.",
-        ar: "أعدت تصميم واجهة egui ثنائية اللغة وواجهة ratatui وتقارير HTML بدون JavaScript بلغة Aegis Native، وأصلحت ثغرة حقن في Ollama، وأضفت منقّيًا مركزيًا لعلامات BiDi و ANSI و C1 مع 74 قاعدة لمخلفات البناء وكاش AI.",
+        en: "Redesigned the EN/AR egui GUI, ratatui TUI, and zero-JS CSP HTML reports in Aegis Native, patched Ollama command/argument injection, and added centralized BiDi/ANSI/C1 display sanitization alongside 77 artifact and AI cache rules.",
+        ar: "أعدت تصميم واجهة egui ثنائية اللغة وواجهة ratatui وتقارير HTML بدون JavaScript بلغة Aegis Native، وأصلحت ثغرة حقن في Ollama، وأضفت منقّيًا مركزيًا لعلامات BiDi و ANSI و C1 مع 77 قاعدة لمخلفات البناء وكاش AI.",
       },
       decision: {
         en: "Uses Win32 GetCompressedFileSizeW and GetFileInformationByHandle to compute true reclaimed bytes across hardlinks, blocks dirty Git repos and open Restart Manager handles, sanitizes all untrusted paths/model labels before rendering, and signs dry-run plans with SHA-256 and TOCTOU file-ID locks.",
@@ -197,13 +197,13 @@ export const PROJECTS = [
     highlights: {
       en: [
         "Aegis Native Light & Dark egui GUI (EN/AR RTL), Graphite ratatui TUI, and zero-JS CSP HTML reports (buildreap scan --html)",
-        "74 manifest-anchored rules for build outputs and local AI caches (HuggingFace, Ollama, LM Studio, PyTorch) with Ollama injection hardening and BiDi/ANSI/C1 display sanitization",
+        "77 manifest-anchored rules for build outputs and local AI caches (HuggingFace, Ollama, LM Studio, PyTorch) with Ollama injection hardening and BiDi/ANSI/C1 display sanitization",
         "True NTFS physical-byte math via GetCompressedFileSizeW and GetFileInformationByHandle so pnpm hardlinks are never double-counted",
         "Active-project shield (dirty Git repos, Restart Manager handles, keep_list.json), SHA-256 signed dry-run plans, TOCTOU file-ID re-checks, and NTFS junction guards",
       ],
       ar: [
         "واجهة egui بتصميم Aegis Native (فاتح وداكن بالعربية RTL والإنجليزية)، وواجهة ratatui الطرفية، وتقارير HTML بدون JavaScript عبر buildreap scan --html",
-        "74 قاعدة مرتبطة بملفات المشاريع لمخلفات البناء وكاش AI (HuggingFace و Ollama و LM Studio و PyTorch) مع إصلاح حقن Ollama وتنظيف عرض BiDi و ANSI و C1",
+        "77 قاعدة مرتبطة بملفات المشاريع لمخلفات البناء وكاش AI (HuggingFace و Ollama و LM Studio و PyTorch) مع إصلاح حقن Ollama وتنظيف عرض BiDi و ANSI و C1",
         "حساب دقيق للمساحة الفعلية على NTFS عبر GetCompressedFileSizeW و GetFileInformationByHandle حتى لا تُحسب روابط pnpm الصلبة مرتين",
         "حماية للمشاريع النشطة (Git غير المحفوظ وملفات Restart Manager وقائمة keep_list.json)، وخطط Dry-Run موقّعة عبر SHA-256، وإعادة فحص TOCTOU وحماية وصلات NTFS Junction",
       ],

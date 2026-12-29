@@ -41,7 +41,7 @@
 
   <!-- Arabic RTL Pitch Plate (Connected HarfBuzz Shaping + Unicode LRI/PDI Isolation, Clean Uniform Border) -->
   <rect x="96" y="340" width="662" height="58" rx="6" fill="#082247" stroke="#155CB0" stroke-width="1"/>
-  <text x="738" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="15" font-weight="500" fill="#F4F8FF">تنظيف مخلفات البناء وكاش نماذج ⁦AI⁩ على ⁦NTFS⁩ بواجهة ⁦Aegis Native⁩ و⁦74⁩ قاعدة</text>
+  <text x="738" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="15" font-weight="500" fill="#F4F8FF">تنظيف مخلفات البناء وكاش نماذج ⁦AI⁩ على ⁦NTFS⁩ بواجهة ⁦Aegis Native⁩ و⁦77⁩ قاعدة</text>
 
   <!-- Grounded Tag Chips -->
   <g font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">

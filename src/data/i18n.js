@@ -83,7 +83,7 @@ export const TRANSLATIONS = {
         "Right-to-left Arabic layout with Arabic search normalization, URI hardening, and F2 BiDi cleanup.",
       buildGuiTitle: "BuildReap · Aegis Native GUI",
       buildGuiDesc:
-        "Cleans NTFS build artifacts and local AI caches across 74 rules with Ollama hardening and exact hardlink math.",
+        "Cleans NTFS build artifacts and local AI caches across 77 rules with Ollama hardening and exact hardlink math.",
       buildTuiTitle: "BuildReap · Graphite TUI",
       buildTuiDesc:
         "One static-CRT binary with Light/Dark egui GUI, Graphite ratatui TUI, zero-JS HTML reports, CLI, and MCP.",
@@ -202,7 +202,7 @@ export const TRANSLATIONS = {
           buildreap: {
             slide0Title: "BuildReap · Aegis Native Light GUI",
             slide0Desc:
-              "Bilingual egui desktop UI reporting true physical NTFS bytes across 74 build-artifact and local AI cache rules with row-level verification proofs.",
+              "Bilingual egui desktop UI reporting true physical NTFS bytes across 77 build-artifact and local AI cache rules with row-level verification proofs.",
             slide1Title: "BuildReap · Aegis Native Dark GUI",
             slide1Desc:
               "High-contrast Graphite Dark mode with Ollama injection hardening, BiDi/ANSI sanitization, and SHA-256 dry-run simulation.",
@@ -280,9 +280,9 @@ export const TRANSLATIONS = {
           buildreap: {
             title: "BuildReap v1.2.0 | NTFS Build & AI Cache Cleaner · Ahmed Ammar",
             description:
-              "BuildReap v1.2.0 by Ahmed Ammar: single Rust binary with Aegis Native EN/AR egui GUI, Graphite TUI, zero-JS HTML reports, Ollama hardening, and 74 NTFS-safe rules.",
+              "BuildReap v1.2.0 by Ahmed Ammar: single Rust binary with Aegis Native EN/AR egui GUI, Graphite TUI, zero-JS HTML reports, Ollama hardening, and 77 NTFS-safe rules.",
             ogAlt:
-              "BuildReap v1.2.0: NTFS build and local AI cache cleaner with Aegis Native UI across 74 rules",
+              "BuildReap v1.2.0: NTFS build and local AI cache cleaner with Aegis Native UI across 77 rules",
           },
           agentscrub: {
             title: "AgentScrub v0.2.0 | Terminal Log Compressor & Redactor · Ahmed Ammar",
@@ -530,7 +530,7 @@ export const TRANSLATIONS = {
         "واجهة عربية كاملة من اليمين لليسار مع بحث عربي مرن وتحصين URI وتنظيف علامات BiDi عند F2.",
       buildGuiTitle: "BuildReap · واجهة Aegis Native",
       buildGuiDesc:
-        "ينظّف مخلفات البناء وكاش نماذج AI المحلية عبر 74 قاعدة مع تحصين Ollama وحساب دقيق لروابط NTFS.",
+        "ينظّف مخلفات البناء وكاش نماذج AI المحلية عبر 77 قاعدة مع تحصين Ollama وحساب دقيق لروابط NTFS.",
       buildTuiTitle: "BuildReap · واجهة الطرفية",
       buildTuiDesc:
         "ملف Static-CRT واحد يضم واجهة egui فاتحة وداكنة وواجهة ratatui الطرفية وتقارير HTML بدون JS و MCP.",
@@ -649,7 +649,7 @@ export const TRANSLATIONS = {
           buildreap: {
             slide0Title: "BuildReap · واجهة Aegis Native الفاتحة",
             slide0Desc:
-              "واجهة egui ثنائية اللغة تحسب المساحة الفعلية على NTFS عبر 74 قاعدة لمخلفات البناء وكاش نماذج AI مع إثباتات الأمان لكل صف.",
+              "واجهة egui ثنائية اللغة تحسب المساحة الفعلية على NTFS عبر 77 قاعدة لمخلفات البناء وكاش نماذج AI مع إثباتات الأمان لكل صف.",
             slide1Title: "BuildReap · واجهة Aegis Native الداكنة",
             slide1Desc:
               "وضع داكن عالي التباين مع تحصين Ollama وتنظيف عرض BiDi و ANSI ومحاكاة خطط Dry-Run الموقّعة عبر SHA-256.",
@@ -727,9 +727,9 @@ export const TRANSLATIONS = {
           buildreap: {
             title: "BuildReap v1.2.0 | تنظيف مخلفات البناء وكاش AI · أحمد عمار",
             description:
-              "BuildReap v1.2.0 من أحمد عمار: ملف Rust واحد بواجهة Aegis Native و Graphite TUI وتقارير HTML بدون JS وتحصين Ollama عبر 74 قاعدة NTFS.",
+              "BuildReap v1.2.0 من أحمد عمار: ملف Rust واحد بواجهة Aegis Native و Graphite TUI وتقارير HTML بدون JS وتحصين Ollama عبر 77 قاعدة NTFS.",
             ogAlt:
-              "BuildReap v1.2.0: تنظيف مخلفات البناء وكاش نماذج AI على NTFS بواجهة Aegis Native عبر 74 قاعدة",
+              "BuildReap v1.2.0: تنظيف مخلفات البناء وكاش نماذج AI على NTFS بواجهة Aegis Native عبر 77 قاعدة",
           },
           agentscrub: {
             title: "AgentScrub v0.2.0 | ضغط سجلات الطرفية وإخفاء الأسرار · أحمد عمار",
