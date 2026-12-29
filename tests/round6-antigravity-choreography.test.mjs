@@ -132,38 +132,47 @@ export async function runRound6AntigravityChoreographyTests(repoRoot, distDir) {
     }
   });
 
-  add("Round 7 Antigravity scenes: zero floating chips, 4 real WebP showcase slides, glass cards, giant wordmark, and alive reduced-motion", () => {
+  add("Round 12 real-product scenes: zero dot-wave canvas or glass cards, real AVIF/WebP/video derivatives, giant wordmark, and reduced-motion discipline", () => {
     const mainJs = fs.readFileSync(path.join(distDir, "scripts/main.js"), "utf8");
+    const storyJs = fs.readFileSync(path.join(distDir, "scripts/story.js"), "utf8");
     const agJs = fs.readFileSync(path.join(distDir, "scripts/antigravity.js"), "utf8");
     const baseCss = fs.readFileSync(path.join(distDir, "styles/base.css"), "utf8");
     const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+    const arIndexHtml = fs.readFileSync(path.join(distDir, "ar/index.html"), "utf8");
 
     assert.match(mainJs, /["']\.\/antigravity\.js(?:\?v=[a-f0-9]+)?["']/, "main.js must import ./antigravity.js");
     assert.equal(/ag-obj--(project|token|shard)/.test(agJs) || /ag-obj--(project|token|shard)/.test(indexHtml), false, "Floating hero chips/shards must stay removed");
-    assert.match(indexHtml, /<canvas\b[^>]*id="antigravity-stage"/, "index.html must mount halftone dot-wave <canvas id=\"antigravity-stage\">");
-    assert.match(indexHtml, /<section\b[^>]*id="showcase"/, "index.html must include #showcase pinned 3D product-window scene");
+    assert.equal(/<canvas\b[^>]*id="antigravity-stage"/.test(indexHtml), false, "Decorative dot-wave canvas must stay removed");
+    assert.equal(/class="[^"]*\bglass-scene-card\b/.test(indexHtml), false, "Frosted-glass scene cards must stay removed");
+    assert.equal(/data-scrub-words/.test(indexHtml), false, "Heading word-mask scrub must stay removed");
+    assert.equal(/ag-window-specimen/.test(indexHtml), false, "Fake UI code specimens must stay removed");
 
-    for (const realShot of [
-      "aegisfiles-workspace.webp",
-      "aegisfiles-rtl.webp",
-      "buildreap-dashboard.webp",
-      "buildreap-tui.webp",
+    for (const realAsset of [
+      "buildreap/buildreap-gui-dashboard-1280.avif",
+      "buildreap/buildreap-gui-arabic-1280.avif",
+      "aegisfiles/aegisfiles-demo.webm",
+      "aegisfiles/06-live-v132-workspace-dark-en-1023.avif",
+      "aegisfiles/07-live-v132-arabic-rtl-dark-1023.avif",
+      "buildreap/buildreap-demo.mp4",
+      "buildreap/buildreap-tui-992.avif",
+      "buildreap/buildreap-gui-dryrun-modal-1280.avif",
+      "clipaegis/06-live-secret-blocked-1024.avif",
     ]) {
-      assert.ok(indexHtml.includes(realShot), `#showcase must display real screenshot ${realShot}`);
+      assert.ok(indexHtml.includes(realAsset), `index.html must include real product media ${realAsset}`);
+      assert.ok(arIndexHtml.includes(`../assets/screenshots/${realAsset}`), `ar/index.html must rewrite ../${realAsset}`);
     }
 
-    assert.match(indexHtml, /class="[^"]*\bglass-scene-card\b/, "Sections must use .glass-scene-card frosted-glass cards");
-    assert.match(indexHtml, /data-scrub-words/, "Section headings must use [data-scrub-words] per-word scroll scrub");
     assert.match(indexHtml, /id="footer-wordmark"/, "Footer must feature giant levitating #footer-wordmark");
 
-    assert.match(agJs, /\(prefers-reduced-motion:\s*reduce\)/, "antigravity.js must check prefers-reduced-motion: reduce");
-    assert.match(agJs, /IntersectionObserver/, "antigravity.js must gate off-screen work via IntersectionObserver");
-    assert.match(agJs, /visibilitychange/, "antigravity.js must pause on hidden tab via visibilitychange");
+    assert.match(storyJs, /\(prefers-reduced-motion:\s*reduce\)/, "story.js must check prefers-reduced-motion: reduce");
+    assert.match(storyJs, /IntersectionObserver/, "story.js must gate off-screen work via IntersectionObserver");
+    assert.match(storyJs, /visibilitychange/, "story.js must pause videos on hidden tab via visibilitychange");
     assert.equal(/\bstyle\s*=\s*["']/i.test(agJs), false, "antigravity.js must remain strict-CSP safe");
+    assert.equal(/\bstyle\s*=\s*["']/i.test(storyJs), false, "story.js must remain strict-CSP safe");
     assert.equal(/transition-duration:\s*0\.01ms\s*!important/.test(baseCss), false, "prefers-reduced-motion must keep crossfades alive rather than killing all transitions to 0.01ms");
   });
 
-  add("Round 9 60fps anti-lag rules, single shared rAF loop, #motion-toggle default='full', and ahmedtechno.info origin", () => {
+  add("Round 9/12 60fps anti-lag rules, single shared rAF loop in story.js, #motion-toggle default='full', and ahmedtechno.info origin", () => {
     const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
     const cname = fs.readFileSync(path.join(distDir, "CNAME"), "utf8").trim();
     const ogSvg = fs.readFileSync(path.join(distDir, "assets/og-card.svg"), "utf8");
@@ -183,13 +192,9 @@ export async function runRound6AntigravityChoreographyTests(repoRoot, distDir) {
     const bootstrapJs = fs.readFileSync(path.join(distDir, "scripts/bootstrap.js"), "utf8");
     assert.match(bootstrapJs, /dataset\.motion/, "bootstrap.js must set root.dataset.motion pre-paint");
 
-    // Single shared rAF loop across story.js, antigravity.js, and pointer.js
+    // Single shared rAF loop in story.js (antigravity.js & pointer.js schedule zero independent rAF loops)
     const storyJs = fs.readFileSync(path.join(distDir, "scripts/story.js"), "utf8");
-    const agJs = fs.readFileSync(path.join(distDir, "scripts/antigravity.js"), "utf8");
-    const pointerJs = fs.readFileSync(path.join(distDir, "scripts/pointer.js"), "utf8");
     assert.match(storyJs, /export\s+function\s+registerFrameConsumer/, "story.js must export registerFrameConsumer");
-    assert.match(agJs, /registerFrameConsumer/, "antigravity.js must subscribe to registerFrameConsumer");
-    assert.match(pointerJs, /registerFrameConsumer/, "pointer.js must subscribe to registerFrameConsumer");
 
     // Anti-lag: zero filter:blur() in JS/CSS and zero backdrop-filter on cards/sections
     for (const cssFile of ["tokens.css", "base.css", "layout.css", "components.css", "rtl.css"]) {

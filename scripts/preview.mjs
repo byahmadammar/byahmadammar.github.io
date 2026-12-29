@@ -51,6 +51,10 @@ const MIME_TYPES = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".gif": "image/gif",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
   ".ico": "image/x-icon",
   ".xml": "application/xml; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
@@ -112,7 +116,40 @@ function acceptsGzip(req) {
 
 function sendFileBuffer(req, res, statusCode, filePath, rawBuffer, isHead) {
   const ext = path.extname(filePath).toLowerCase();
-  const shouldGzip = rawBuffer.length >= 256 && COMPRESSIBLE_EXTS.has(ext) && acceptsGzip(req);
+  const compressible = COMPRESSIBLE_EXTS.has(ext);
+
+  // Single byte-range support for media (WebKit will not play <video> without 206 responses).
+  const rangeHeader = statusCode === 200 && !compressible && req && req.headers ? req.headers.range : undefined;
+  if (rangeHeader) {
+    const total = rawBuffer.length;
+    const m = /^bytes=(\d*)-(\d*)$/.exec(String(rangeHeader).trim());
+    let start = m && m[1] !== "" ? Number(m[1]) : NaN;
+    let end = m && m[2] !== "" ? Number(m[2]) : NaN;
+    if (m && m[1] === "" && m[2] !== "") {
+      start = Math.max(0, total - end);
+      end = total - 1;
+    } else if (m && m[1] !== "" && m[2] === "") {
+      end = total - 1;
+    }
+    if (!m || !Number.isInteger(start) || !Number.isInteger(end) || start > end || start >= total) {
+      res.writeHead(416, { ...SECURITY_HEADERS, "Content-Range": `bytes */${total}`, "Content-Length": 0 });
+      res.end();
+      return;
+    }
+    end = Math.min(end, total - 1);
+    const chunk = rawBuffer.subarray(start, end + 1);
+    res.writeHead(206, {
+      ...SECURITY_HEADERS,
+      "Content-Type": getContentType(filePath),
+      "Content-Length": chunk.length,
+      "Content-Range": `bytes ${start}-${end}/${total}`,
+      "Accept-Ranges": "bytes",
+    });
+    res.end(isHead ? undefined : chunk);
+    return;
+  }
+
+  const shouldGzip = rawBuffer.length >= 256 && compressible && acceptsGzip(req);
   const payload = shouldGzip ? zlib.gzipSync(rawBuffer, { level: 6 }) : rawBuffer;
   const headers = {
     ...SECURITY_HEADERS,
@@ -120,6 +157,9 @@ function sendFileBuffer(req, res, statusCode, filePath, rawBuffer, isHead) {
     "Content-Length": payload.length,
     Vary: "Accept-Encoding",
   };
+  if (!compressible) {
+    headers["Accept-Ranges"] = "bytes";
+  }
   if (shouldGzip) {
     headers["Content-Encoding"] = "gzip";
   }

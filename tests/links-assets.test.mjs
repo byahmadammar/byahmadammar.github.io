@@ -53,13 +53,21 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
   const arIndexHtml = fs.readFileSync(path.join(distDir, "ar/index.html"), "utf8");
   const notFoundHtml = fs.readFileSync(path.join(distDir, "404.html"), "utf8");
 
-  add("All local href/src asset links in index.html, ar/index.html, 404.html, and manifest resolve in dist/", () => {
+  add("All local href/src/poster/srcset asset links in index.html, ar/index.html, 404.html, and manifest resolve in dist/", () => {
     const extractAnyLocalRefs = (html) => {
       const refs = [];
-      const regex = /\b(?:href|src)="((?:\.{1,2}\/|\/)[^"#?]*)(?:\?[^"#]*)?"/g;
+      const regex = /\b(?:href|src|poster)="((?:\.{1,2}\/|\/)[^"#?]*)(?:\?[^"#]*)?"/g;
       let match;
       while ((match = regex.exec(html)) !== null) {
         refs.push(match[1]);
+      }
+      const srcsetRe = /\bsrcset="([^"]+)"/g;
+      while ((match = srcsetRe.exec(html)) !== null) {
+        for (const item of match[1].split(",")) {
+          const urlPart = item.trim().split(/\s+/)[0] || "";
+          const clean = urlPart.split("?")[0];
+          if (/^(?:\.{1,2}\/|\/)/.test(clean)) refs.push(clean);
+        }
       }
       return [...new Set(refs)];
     };
@@ -98,8 +106,9 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
 
   add("Every local asset URL in dist HTML and every relative ES-module import in dist JS carries consistent ?v=<hash>", () => {
     const hashes = new Set();
-    const assetExtRe = /\.(?:css|js|mjs|svg|webp|png|jpg|jpeg|ico|webmanifest)$/i;
-    const htmlUrlRe = /\b(?:href|src)="((?:\.{1,2}\/|\/)[^"#]+)"/g;
+    const assetExtRe = /\.(?:css|js|mjs|svg|webp|avif|png|jpg|jpeg|gif|mp4|webm|ico|webmanifest)$/i;
+    const htmlUrlRe = /\b(?:href|src|poster)="((?:\.{1,2}\/|\/)[^"#]+)"/g;
+    const srcsetRe = /\bsrcset="([^"]+)"/g;
 
     for (const [label, html] of [
       ["index.html", indexHtml],
@@ -116,6 +125,19 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
         const vMatch = query.match(/^v=([a-f0-9]{8,16})$/);
         assert.ok(vMatch, `${label}: local asset "${rawUrl}" must carry ?v=<hash> cache-buster`);
         hashes.add(vMatch[1]);
+      }
+      srcsetRe.lastIndex = 0;
+      while ((m = srcsetRe.exec(html)) !== null) {
+        for (const candidate of m[1].split(",")) {
+          const rawUrl = candidate.trim().split(/\s+/)[0] || "";
+          if (!/^(?:\.{1,2}\/|\/)/.test(rawUrl)) continue;
+          const [pathname, query = ""] = rawUrl.split("?");
+          if (!assetExtRe.test(pathname)) continue;
+          checked += 1;
+          const vMatch = query.match(/^v=([a-f0-9]{8,16})$/);
+          assert.ok(vMatch, `${label}: srcset candidate "${rawUrl}" must carry ?v=<hash> cache-buster`);
+          hashes.add(vMatch[1]);
+        }
       }
       assert.ok(checked >= 8, `${label}: expected >= 8 fingerprinted local asset refs, found ${checked}`);
     }

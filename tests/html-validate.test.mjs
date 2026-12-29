@@ -124,33 +124,29 @@ export async function runHtmlValidationTests(repoRoot, distDir) {
     }
 
     assert.match(indexHtml, /<nav\b[^>]*class="site-nav"/, "index.html: missing primary nav landmark");
-    assert.match(indexHtml, /<dialog\b[^>]*id="project-dialog"/, "index.html: missing project dialog");
     assert.match(indexHtml, /<dialog\b[^>]*id="lightbox-dialog"/, "index.html: missing screenshot lightbox dialog");
+    assert.equal(/id="project-dialog"/.test(indexHtml), false, "index.html: removed #project-dialog modal must stay absent");
     assert.equal(/id="hero-console"/.test(indexHtml), false, "index.html: decorative hero-console should be removed");
     assert.equal(/id="command-palette"/.test(indexHtml), false, "index.html: decorative command-palette should be removed");
     assert.equal(/id="selected-index"/.test(indexHtml), false, "index.html: removed #selected-index hero sidebar must stay absent");
     assert.equal(/id="positioning"/.test(indexHtml), false, "index.html: removed #positioning ink-curtain section must stay absent");
-    assert.match(indexHtml, /<section\b[^>]*id="showcase"/, "index.html: missing #showcase pinned 3D product-window section");
+    assert.equal(/id="antigravity-stage"/.test(indexHtml), false, "index.html: removed dot-wave canvas must stay absent");
     assert.equal(/id="story"/.test(indexHtml), false, "index.html: removed #story Cairo window band must stay absent");
     assert.equal(/cairo-window\.webp/.test(indexHtml), false, "index.html: removed cairo-window.webp must stay absent");
-    assert.match(indexHtml, /<section\b[^>]*class="gallery-runway[^"]*"[^>]*id="projects"/, "index.html: missing #projects gallery-runway section");
-    assert.match(indexHtml, /id="gallery-track"/, "index.html: missing #gallery-track horizontal strip");
-    assert.match(indexHtml, /id="rail-progress"/, "index.html: missing #rail-progress live hairline");
-    assert.match(indexHtml, /id="rail-prev"/, "index.html: missing #rail-prev control");
-    assert.match(indexHtml, /id="rail-next"/, "index.html: missing #rail-next control");
-    assert.match(indexHtml, /id="rail-counter"/, "index.html: missing #rail-counter readout");
-    assert.match(indexHtml, /id="case-studies"/, "index.html: missing featured case studies container");
+    assert.match(indexHtml, /<figure\b[^>]*id="hero-window"[^>]*\bdata-fold\b/, "index.html: missing #hero-window with data-fold");
+    assert.match(indexHtml, /id="projects"/, "index.html: missing #projects work container");
+    for (const bandId of ["tool-aegisfiles", "tool-buildreap", "tool-clipaegis", "tool-agentscrub"]) {
+      assert.match(indexHtml, new RegExp(`<section\\b[^>]*id="${bandId}"`), `index.html: missing #${bandId} tool band`);
+    }
+    assert.equal(/id="project-search"/.test(indexHtml), false, "index.html: archive search input must stay removed");
+    assert.equal(/id="oss-filters"/.test(indexHtml), false, "index.html: open-source filter chips must stay removed");
     assert.match(indexHtml, /<section\b[^>]*id="archive"/, "index.html: missing #archive section");
-    assert.match(indexHtml, /id="project-search"/, "index.html: missing project search input");
-    assert.match(indexHtml, /id="project-search-clear"/, "index.html: missing archive search clear button");
-    assert.match(indexHtml, /id="oss-filters"/, "index.html: missing open-source filter bar");
+    assert.match(indexHtml, /id="projects-grid"/, "index.html: missing #projects-grid other-tools list");
+    assert.match(indexHtml, /<section\b[^>]*id="open-source"/, "index.html: missing #open-source section");
     assert.match(indexHtml, /id="oss-wall"/, "index.html: missing open-source contributions wall");
+    assert.match(indexHtml, /<section\b[^>]*id="contact"/, "index.html: missing #contact section");
+    assert.match(indexHtml, /id="scoop-copy-btn"/, "index.html: missing #scoop-copy-btn copy control");
     assert.match(indexHtml, /id="a11y-announcer"[^>]*aria-live="polite"/, "index.html: missing polite live region");
-    assert.equal(
-      /id="projects-filter-status"[^>]*aria-live/.test(indexHtml),
-      false,
-      "projects-filter-status must not duplicate aria-live announcements"
-    );
 
     // Strictly enforce personal name Ahmed Ammar everywhere in built HTML
     for (const [label, html] of [

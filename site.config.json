@@ -4,8 +4,8 @@
   "customDomain": "ahmedtechno.info",
   "siteName": "Ahmed Ammar | Portfolio",
   "shortName": "Ahmed Ammar",
-  "description": "Ahmed Ammar (@byahmadammar), high-school student in Egypt building local-first Rust tools for Windows, security, and Arabic RTL.",
-  "descriptionAr": "الموقع الشخصي لأحمد عمار (@byahmadammar)، طالب ثانوي في مصر يبني أدوات محلية بلغة Rust لنظام Windows والأمان ودعم العربية RTL.",
+  "description": "Ahmed Ammar (@byahmadammar): high-school student in Egypt building portable Rust tools for Windows, coding agents, and Arabic RTL.",
+  "descriptionAr": "أحمد عمار (@byahmadammar): طالب ثانوي في مصر يبني أدوات محمولة بلغة Rust لنظام Windows ووكلاء البرمجة ودعم العربية RTL.",
   "author": {
     "name": "Ahmed Ammar",
     "nameAr": "أحمد عمار",

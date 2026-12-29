@@ -35,7 +35,7 @@ export function safeHttpUrl(raw) {
  * and NEVER consumes trailing sentence punctuation (.,:;!?) into an LTR run.
  */
 const LATIN_WORD = String.raw`[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F0-9_]*(?:[./&+-][A-Za-z\u00C0-\u024F0-9_]+)*(?:\([A-Za-z0-9_]+\))?\/?`;
-const CONTINUATION_ATOM = String.raw`(?:${LATIN_WORD}|\d+(?:\.\d+)*)`;
+const CONTINUATION_ATOM = String.raw`(?:${LATIN_WORD}|\d+(?:[./-]\d+)*|\([A-Za-z0-9_+-]+\))`;
 
 const BIDI_TECH_TOKEN_RE = new RegExp(
   [
@@ -113,14 +113,35 @@ export function isolateBidiPlainText(text, lang) {
   return str.replace(BIDI_TECH_TOKEN_RE, (match) => `\u2066${match}\u2069`);
 }
 
+const EMBEDDED_ARABIC_RUN_RE = /[\u0600-\u06FF]+(?:[\/\s]+[\u0600-\u06FF]+)*/g;
+
+function renderLtrWithArabicBidi(str) {
+  if (!/[\u0600-\u06FF]/.test(str)) return escapeHtml(str);
+  let out = "";
+  let lastIndex = 0;
+  for (const match of str.matchAll(EMBEDDED_ARABIC_RUN_RE)) {
+    const idx = match.index ?? 0;
+    if (idx > lastIndex) {
+      out += escapeHtml(str.slice(lastIndex, idx));
+    }
+    out += `<bdi lang="ar" dir="rtl">${escapeHtml(match[0])}</bdi>`;
+    lastIndex = idx + match[0].length;
+  }
+  if (lastIndex < str.length) {
+    out += escapeHtml(str.slice(lastIndex));
+  }
+  return out;
+}
+
 /**
- * Escape text for HTML and wrap embedded LTR technical tokens in <bdi dir="ltr">
- * (with .bidi-token on atomic compound tech tokens) when rendering Arabic RTL prose
- * so symbols, trailing sentence punctuation, and Latin runs never reorder or split awkwardly.
+ * Escape text for HTML and wrap embedded opposite-direction runs in <bdi>:
+ * - In Arabic RTL prose: wraps embedded LTR technical tokens in <bdi dir="ltr">.
+ * - In English LTR prose: wraps embedded Arabic runs in <bdi lang="ar" dir="rtl">
+ *   so adjacent Arabic letters (e.g. "ا, ة") never merge across neutral commas.
  */
 export function renderBidiHtml(text, lang) {
   const str = String(text);
-  if (lang !== "ar") return escapeHtml(str);
+  if (lang !== "ar") return renderLtrWithArabicBidi(str);
 
   let out = "";
   let lastIndex = 0;

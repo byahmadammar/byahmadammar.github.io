@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+      # Pushes to preview are verified here, then re-dispatch this workflow on main
+      # (see trigger-main-deploy) so the Pages deploy always runs from main's workflow.
+      - preview
   pull_request:
     branches:
       - main
@@ -45,6 +48,24 @@ jobs:
           CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN || '' }}
         run: npm test
 
+      - name: Check out preview branch
+        id: preview-checkout
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: preview
+          path: .preview-src
+          persist-credentials: false
+
+      - name: Build preview branch into dist/preview (noindex)
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        env:
+          SITE_URL: ${{ vars.SITE_URL || '' }}
+          BASE_PATH: ${{ vars.BASE_PATH || '' }}
+          CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN || '' }}
+        run: node scripts/build-with-preview.mjs --skip-main --preview-src .preview-src --allow-preview-failure
+
       - name: Configure GitHub Pages
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
@@ -73,3 +94,19 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
+  # A push to preview must not deploy from the preview ref (the github-pages environment
+  # only trusts main). Once the preview tree builds and passes tests, ask main's copy of
+  # this workflow to rebuild main + dist/preview/ and deploy.
+  trigger-main-deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/preview'
+    needs: verify-and-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch deploy workflow on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main

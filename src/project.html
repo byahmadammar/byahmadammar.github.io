@@ -10,7 +10,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
+    content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';"
   >
   <meta name="theme-color" content="#FFFFFF">
   <meta name="color-scheme" content="light dark">
@@ -80,12 +80,7 @@
   <a class="skip-link" href="#main-content" data-i18n="skipLink">Skip to main content</a>
   <div id="a11y-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <div class="cursor-halo-layer" id="cursor-halo" aria-hidden="true">
-    <span class="cursor-halo-glow"></span>
-    <span class="cursor-halo-core"></span>
-  </div>
-
-  <header class="site-header" id="top" data-header-tone="light">
+  <header class="site-header" id="top">
     <div class="container site-header-inner">
       <a class="brand-link" href="{{BASE_PATH}}/">
         <span class="brand-mark" data-monogram-slot aria-hidden="true">
@@ -97,10 +92,10 @@
 
       <nav class="site-nav" data-i18n-aria="nav.primaryLabel" aria-label="Primary navigation">
         <ul class="nav-list">
-          <li><a class="nav-link" href="{{BASE_PATH}}/#projects" data-i18n="nav.projects">Selected Work</a></li>
-          <li><a class="nav-link" href="{{BASE_PATH}}/#archive" data-i18n="nav.archive">Archive</a></li>
-          <li><a class="nav-link" href="{{BASE_PATH}}/#open-source" data-i18n="nav.oss">Open Source</a></li>
-          <li><a class="nav-link" href="{{BASE_PATH}}/#contact" data-i18n="nav.contact">Links</a></li>
+          <li><a class="nav-link" href="{{BASE_PATH}}/#projects" data-i18n="nav.projects">Work</a></li>
+          <li><a class="nav-link" href="{{BASE_PATH}}/#archive" data-i18n="nav.archive">Other tools</a></li>
+          <li><a class="nav-link" href="{{BASE_PATH}}/#open-source" data-i18n="nav.oss">Open source</a></li>
+          <li><a class="nav-link" href="{{BASE_PATH}}/#contact" data-i18n="nav.contact">Contact</a></li>
         </ul>
       </nav>
 
@@ -146,9 +141,6 @@
         </button>
       </div>
     </div>
-    <div class="scroll-progress-bar" aria-hidden="true">
-      <span class="scroll-progress-fill" id="page-progress-fill"></span>
-    </div>
   </header>
 
   <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" hidden></div>
@@ -161,151 +153,80 @@
     hidden
   >
     <ul class="mobile-drawer-list">
-      <li><a class="mobile-drawer-link" href="{{BASE_PATH}}/#projects" data-i18n="nav.projects">Selected Work</a></li>
-      <li><a class="mobile-drawer-link" href="{{BASE_PATH}}/#archive" data-i18n="nav.archive">Archive</a></li>
-      <li><a class="mobile-drawer-link" href="{{BASE_PATH}}/#open-source" data-i18n="nav.oss">Open Source</a></li>
-      <li><a class="mobile-drawer-link" href="{{BASE_PATH}}/#contact" data-i18n="nav.contact">Links</a></li>
+      <li><a class="mobile-drawer-link" href="{{BASE_PATH}}/#projects" data-i18n="nav.projects">Work</a></li>
+      <li><a class="mobile-drawer-link" href="{{BASE_PATH}}/#archive" data-i18n="nav.archive">Other tools</a></li>
+      <li><a class="mobile-drawer-link" href="{{BASE_PATH}}/#open-source" data-i18n="nav.oss">Open source</a></li>
+      <li><a class="mobile-drawer-link" href="{{BASE_PATH}}/#contact" data-i18n="nav.contact">Contact</a></li>
     </ul>
   </nav>
 
   <main id="main-content" tabindex="-1">
-    <!-- Band 1: Project Hero & Edge Halftone Dot-Wave -->
-    <section class="masthead ag-hero project-hero" id="masthead" data-nav-tone="light" aria-labelledby="hero-title">
-      <canvas class="ag-dotwave" id="antigravity-stage" aria-hidden="true"></canvas>
-      <div class="container masthead-inner ag-hero-inner project-hero-inner" id="hero-stage-copy">
-        <a class="project-back-link ag-hero-rise ag-hero-rise--1" href="{{BASE_PATH}}/#projects">
-          <span class="project-back-arrow" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon-directional" aria-hidden="true" focusable="false"><path d="M14.5 9H3.75M7.75 5L3.75 9L7.75 13"/></svg>
-          </span>
-          <span data-project-back-label data-i18n="project.page.backToWork">Selected Work</span>
-        </a>
-
-        <div class="project-hero-brand ag-hero-rise ag-hero-rise--2">
-          <span class="project-hero-mark" id="project-hero-mark" aria-hidden="true">{{PROJECT_MARK_SVG}}</span>
-          <h1 class="masthead-heading project-hero-title" id="hero-title" data-scrub-words>{{PROJECT_NAME}}</h1>
-        </div>
-
-        <p class="masthead-bio project-hero-pitch ag-hero-rise ag-hero-rise--3" id="project-hero-pitch">
-          {{PROJECT_PITCH}}
-        </p>
-
-        <ul class="project-meta-chips ag-hero-rise ag-hero-rise--3" id="project-meta-chips">
-          {{PROJECT_META_CHIPS_HTML}}
-        </ul>
-
-        <div class="masthead-links project-hero-actions ag-hero-rise ag-hero-rise--4" id="project-hero-actions">
-          {{PROJECT_ACTIONS_HTML}}
-        </div>
-
-        <div class="project-install-bar ag-hero-rise ag-hero-rise--4" id="project-install-bar">
-          {{PROJECT_INSTALL_BAR_HTML}}
-        </div>
-      </div>
-    </section>
-
-    <!-- Band 2: Pinned Scroll-Scrubbed 3D Product Window (Generalized antigravity.js Showcase) -->
-    <section
-      class="ag-showcase project-showcase"
-      id="showcase"
-      data-nav-tone="light"
-      data-slide-count="{{SHOWCASE_SLIDE_COUNT}}"
-      aria-labelledby="showcase-heading"
-    >
-      <h2 class="sr-only" id="showcase-heading" data-i18n="showcase.regionLabel">Featured software preview</h2>
-      <div class="ag-showcase-sticky" id="showcase-sticky">
-        <div class="container ag-showcase-layout">
-          <div class="ag-window-perspective">
-            <div class="ag-window-frame" id="showcase-window">
-              <div class="ag-window-viewport">
-                {{SHOWCASE_SLIDES_HTML}}
-              </div>
-            </div>
-            <div class="ag-window-shadow" id="showcase-window-shadow" aria-hidden="true"></div>
-          </div>
-
-          <div class="ag-showcase-deck" id="showcase-deck">
-            <div class="ag-caption-stack" aria-live="polite">
-              {{SHOWCASE_CAPTIONS_HTML}}
-            </div>
-
-            <div
-              class="ag-showcase-dots"
-              id="showcase-dots"
-              role="tablist"
-              data-i18n-aria="showcase.dotsLabel"
-              aria-label="Switch featured screenshot"
-            >
-              {{SHOWCASE_DOTS_HTML}}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Band 3: How It Works — Numbered Fold-In Glass Step Cards -->
-    <section
-      class="section section--sky-scene project-steps-section"
-      id="how-it-works"
-      data-nav-tone="light"
-      aria-labelledby="steps-heading"
-    >
+    <!-- Section 1: Start-Aligned Product Intro + Lead Demo Video (or Verbatim Terminal Transcript) -->
+    <section class="project-opening" id="masthead" aria-labelledby="hero-title">
       <div class="container">
-        <div class="section-header">
-          <p class="section-eyebrow" data-i18n="project.page.howItWorksSubtitle">What the tool does and how it stays safe locally.</p>
-          <h2 class="section-title" id="steps-heading" data-scrub-words data-i18n="project.page.howItWorksTitle">
-            How it works
-          </h2>
-          <p class="section-subtitle" id="project-steps-summary">{{PROJECT_SUMMARY}}</p>
+        <div class="project-intro">
+          <p class="project-back-row">
+            <a class="text-link project-back-link" href="{{BASE_PATH}}/#projects" data-project-back-label data-i18n="project.page.backToWork">All work</a>
+          </p>
+
+          <h1 class="project-title" id="hero-title"><bdi dir="ltr">{{PROJECT_NAME}}</bdi></h1>
+
+          <p class="lead project-lead" id="project-hero-pitch">{{PROJECT_PITCH}}</p>
+
+          <p class="small project-facts-line" id="project-facts-line">{{PROJECT_FACTS_LINE_HTML}}</p>
+
+          <div class="project-actions" id="project-hero-actions">
+            {{PROJECT_ACTIONS_HTML}}
+          </div>
+
+          <div class="copy-bar project-install-bar" id="project-install-bar">
+            {{PROJECT_INSTALL_BAR_HTML}}
+          </div>
         </div>
 
-        <div class="project-steps-grid" id="project-steps">
+        <div class="project-lead-media" id="project-lead-media">
+          {{PROJECT_LEAD_MEDIA_HTML}}
+        </div>
+      </div>
+    </section>
+
+    {{PROJECT_SCREENS_SECTION_HTML}}
+
+    <!-- Section 3: How It Works — 3 Grounded Heading + Paragraph Blocks (Zero Cards, Zero Step Numbers) -->
+    <section class="project-band project-how-band" id="how-it-works" aria-labelledby="steps-heading">
+      <div class="container">
+        <h2 class="project-section-title" id="steps-heading" data-i18n="project.page.howItWorksTitle">How it works</h2>
+        <div class="project-how-grid" id="project-steps">
           {{PROJECT_STEPS_HTML}}
         </div>
       </div>
     </section>
 
-    <!-- Band 4: Grounded Technical Details Grid & Upstream Credits -->
-    <section
-      class="section section--sky-scene project-details-section"
-      id="details"
-      data-nav-tone="light"
-      aria-labelledby="details-heading"
-    >
+    <!-- Section 4: Grounded Release Facts Ledger & Upstream / License Credit -->
+    <section class="project-band project-facts-band" id="details" aria-labelledby="details-heading">
       <div class="container">
-        <div class="section-header">
-          <p class="section-eyebrow" id="details-subtitle" data-i18n="project.page.detailsSubtitle">Interfaces, packaging, safety checks, and run commands.</p>
-          <h2 class="section-title" id="details-heading" data-scrub-words data-i18n="project.page.detailsTitle">
-            Details &amp; Setup
-          </h2>
-        </div>
-
-        <div class="glass-scene-card project-details-card" id="project-details">
+        <h2 class="project-section-title" id="details-heading" data-i18n="project.page.factsTitle">Specs</h2>
+        <dl class="project-dl" id="project-details">
           {{PROJECT_DETAILS_HTML}}
+        </dl>
+        <div class="project-credits" id="project-credits">
+          {{PROJECT_CREDITS_HTML}}
         </div>
       </div>
     </section>
 
-    <!-- Band 5: Next-Project Fold-In Card -->
-    <section
-      class="section section--sky-scene project-next-section"
-      id="next-project"
-      data-nav-tone="light"
-      aria-labelledby="next-project-heading"
-    >
+    <!-- Section 5: Next Project Link -->
+    <section class="project-next-band" id="next-project" aria-labelledby="next-project-heading">
       <div class="container">
         <h2 class="sr-only" id="next-project-heading" data-i18n="project.page.nextProjectLabel">Next</h2>
-        <a
-          class="glass-scene-card project-next-card"
-          id="project-next-link"
-          href="{{BASE_PATH}}/{{NEXT_SLUG}}/"
-        >
+        <div class="project-next-inner" id="project-next-box">
           {{NEXT_PROJECT_HTML}}
-        </a>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer" data-nav-tone="light">
+  <footer class="site-footer">
     <div class="container footer-wordmark-wrap">
       <div class="footer-wordmark" id="footer-wordmark" aria-hidden="true">Ahmed Ammar</div>
     </div>
@@ -326,21 +247,10 @@
         </p>
       </div>
       <div class="footer-nav">
-        <a class="footer-link" href="{{BASE_PATH}}/#projects" data-i18n="nav.projects">Selected Work</a>
-        <a class="footer-link" href="{{BASE_PATH}}/#archive" data-i18n="nav.archive">Archive</a>
-        <a class="footer-link" href="{{BASE_PATH}}/#open-source" data-i18n="nav.oss">Open Source</a>
-        <a
-          class="footer-link footer-rocket"
-          id="footer-rocket"
-          href="#top"
-          data-i18n-aria="footer.rocketAria"
-          aria-label="Back to top"
-        >
-          <span class="footer-rocket-icon" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14.5V3.5M4.75 7.75L9 3.5L13.25 7.75"/></svg>
-          </span>
-          <span data-i18n="footer.backToTop">Top</span>
-        </a>
+        <a class="footer-link" href="{{BASE_PATH}}/#projects" data-i18n="nav.projects">Work</a>
+        <a class="footer-link" href="{{BASE_PATH}}/#archive" data-i18n="nav.archive">Other tools</a>
+        <a class="footer-link" href="{{BASE_PATH}}/#open-source" data-i18n="nav.oss">Open source</a>
+        <a class="footer-link" href="{{BASE_PATH}}/#contact" data-i18n="nav.contact">Contact</a>
       </div>
       <p class="footer-note" data-i18n="footer.domainNote" data-bidi-html>
         Static site · EN / العربية
@@ -348,7 +258,11 @@
     </div>
   </footer>
 
-  <div class="copy-toast" id="copy-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog
+    id="lightbox-dialog"
+    class="lightbox-dialog"
+    aria-label="Full-size screenshot"
+  ></dialog>
 
   <script type="module" src="{{BASE_PATH}}/scripts/project-page.js"></script>
 </body>

@@ -46,7 +46,7 @@
   <a class="skip-link" href="#main-content" data-i18n="skipLink">Skip to main content</a>
   <div id="a11y-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <header class="site-header" data-header-tone="light">
+  <header class="site-header">
     <div class="container site-header-inner">
       <a class="brand-link" href="{{BASE_PATH}}/">
         <span class="brand-mark" data-monogram-slot aria-hidden="true">
@@ -81,21 +81,15 @@
   </header>
 
   <main id="main-content" class="error-page" tabindex="-1">
-    <section class="error-card" aria-labelledby="error-title">
-      <p class="error-code measured" data-i18n="error404.code">404</p>
+    <section class="container error-content" aria-labelledby="error-title">
+      <p class="error-code small tabular-nums" data-i18n="error404.code">404</p>
       <h1 class="error-title" id="error-title" data-i18n="error404.title">Page not found</h1>
-      <p class="error-desc" data-i18n="error404.desc" data-bidi-html>
-        Nothing is at this URL. Head back to the home page to see my projects and open-source work.
+      <p class="error-desc lead" data-i18n="error404.desc" data-bidi-html>
+        Nothing is at this URL. Head back to the home page for my tools and open-source PRs.
       </p>
       <div class="error-actions">
-        <a class="editorial-link" href="{{BASE_PATH}}/">
-          <span data-i18n="error404.homeBtn">Back to home</span>
-          <span id="error-home-icon" aria-hidden="true"></span>
-        </a>
-        <a class="editorial-link editorial-link--muted" href="https://github.com/byahmadammar" target="_blank" rel="noopener noreferrer">
-          <span data-i18n="error404.githubBtn" data-bidi-html>GitHub profile</span>
-          <span id="error-github-icon" aria-hidden="true"></span>
-        </a>
+        <a class="btn-primary" href="{{BASE_PATH}}/" data-i18n="error404.homeBtn">Back to home</a>
+        <a class="text-link error-link" href="https://github.com/byahmadammar" target="_blank" rel="noopener noreferrer"><span data-i18n="error404.githubBtn" data-bidi-html>GitHub profile</span></a>
       </div>
     </section>
   </main>

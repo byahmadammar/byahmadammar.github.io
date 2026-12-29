@@ -177,31 +177,14 @@ export async function runRound5BrandMotionTests(repoRoot, distDir) {
     }
   });
 
-  add("Pointer halo module enforces fine-pointer media gate, reduced-motion opt-out, and pointer-events: none", () => {
-    const mainJs = fs.readFileSync(path.join(distDir, "scripts/main.js"), "utf8");
+  add("Decorative cursor halo, spotlights, and magnetic effects stay removed in Round 12 while pointer.js remains CSP-safe", () => {
+    const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
     const pointerJs = fs.readFileSync(path.join(distDir, "scripts/pointer.js"), "utf8");
     const layoutCss = fs.readFileSync(path.join(distDir, "styles/layout.css"), "utf8");
 
-    assert.match(mainJs, /from\s+["']\.\/pointer\.js(?:\?v=[a-f0-9]+)?["']/, "main.js must import ./pointer.js");
-    assert.match(pointerJs, /\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)/, "pointer.js must gate on fine pointer");
-    assert.match(pointerJs, /\(prefers-reduced-motion:\s*reduce\)/, "pointer.js must gate on prefers-reduced-motion");
+    assert.equal(/id="cursor-halo"/.test(indexHtml), false, "index.html must not mount decorative #cursor-halo");
+    assert.equal(/\.cursor-halo-layer\b/.test(layoutCss), false, "layout.css must not include .cursor-halo-layer rules");
     assert.equal(/\bstyle\s*=\s*["']/i.test(pointerJs), false, "pointer.js must remain strict-CSP safe");
-
-    assert.match(
-      layoutCss,
-      /\.cursor-halo-layer\s*\{[\s\S]*?display:\s*none;[\s\S]*?pointer-events:\s*none;/,
-      ".cursor-halo-layer must default to display:none and pointer-events:none"
-    );
-    assert.match(
-      layoutCss,
-      /@media\s*\(hover:\s*none\)\s*,\s*\(pointer:\s*coarse\)\s*\{[\s\S]*?\.cursor-halo-layer\s*\{[\s\S]*?display:\s*none\s*!important/,
-      "Coarse/touch pointers must force-hide .cursor-halo-layer"
-    );
-    assert.match(
-      layoutCss,
-      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.cursor-halo-layer\s*\{[\s\S]*?display:\s*none\s*!important/,
-      "prefers-reduced-motion: reduce must force-hide .cursor-halo-layer"
-    );
   });
 
   add("Cursor halo and card spotlight never lower text or accent contrast below WCAG 2.1 AA (4.5:1)", () => {

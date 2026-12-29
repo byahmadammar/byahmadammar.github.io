@@ -8,7 +8,7 @@ export const TRANSLATIONS = {
     meta: {
       title: "Ahmed Ammar (@byahmadammar) | Rust & Windows Tools",
       description:
-        "Ahmed Ammar (@byahmadammar), high-school student in Egypt building local-first Rust tools for Windows, security, and Arabic RTL.",
+        "Ahmed Ammar (@byahmadammar): high-school student in Egypt building portable Rust tools for Windows, coding agents, and Arabic RTL.",
       notFoundTitle: "404: Page Not Found | Ahmed Ammar",
       notFoundDescription: "This page does not exist on Ahmed Ammar's site.",
     },
@@ -16,10 +16,10 @@ export const TRANSLATIONS = {
     nav: {
       primaryLabel: "Main navigation",
       mobileLabel: "Mobile menu",
-      projects: "Selected Work",
-      archive: "Archive",
-      oss: "Open Source",
-      contact: "Links",
+      projects: "Work",
+      archive: "Other tools",
+      oss: "Open source",
+      contact: "Contact",
       openMenu: "Open menu",
       closeMenu: "Close menu",
       homeSuffix: " back to top",
@@ -49,9 +49,9 @@ export const TRANSLATIONS = {
     masthead: {
       location: "Egypt",
       title: "Ahmed Ammar",
-      bio: "High-school student in Egypt. I build local-first Rust tools for Windows, security, dev workflows, and Arabic RTL. Everything ships as a portable static-CRT binary that runs offline with no cloud dependency.",
+      bio: "I'm a high-school student in Egypt building portable, offline Rust tools for Windows and coding agents, with full Arabic RTL.",
       githubLink: "GitHub (@byahmadammar)",
-      scoopLink: "Scoop Bucket",
+      scoopLink: "Scoop bucket",
       xLink: "X / Twitter",
       selectedLabel: "Selected projects",
       selectedFooter: "10 projects · 3 merged fixes in RustyFiles",
@@ -83,7 +83,7 @@ export const TRANSLATIONS = {
         "Right-to-left Arabic layout with Arabic search normalization and F2 BiDi cleanup.",
       buildGuiTitle: "BuildReap · Desktop GUI",
       buildGuiDesc:
-        "Cleans NTFS build artifacts and local AI caches across 74 rules without miscounting hardlinks.",
+        "Cleans NTFS build folders and local AI caches across 77 rules without double-counting hardlinks.",
       buildTuiTitle: "BuildReap · Terminal TUI",
       buildTuiDesc:
         "One static-CRT binary with an egui GUI, ratatui TUI, CLI, and stdio MCP server.",
@@ -102,22 +102,22 @@ export const TRANSLATIONS = {
       kicker: "How I build",
       introHeading: "Built in Egypt, open to inspect.",
       introLead:
-        "Each tool started from a real annoyance on Windows or in daily coding: slow search, huge build caches, noisy agent logs, or broken Arabic RTL. All of them ship with readable Rust code, offline checks, and zero telemetry.",
+        "Each tool started from an annoyance on my own Windows PC: slow search, bloated build folders, noisy agent logs, or broken Arabic RTL.",
       continueHint: "Continue to Selected Work",
     },
     projects: {
-      title: "Selected Work",
+      title: "Work",
       subtitle:
-        "Four Rust tools with release screenshots, notes, and small browser checks. Scroll or swipe across.",
+        "Four open-source Rust tools with release binaries, real screenshots, and local MCP servers.",
       swipeHint: "Scroll or swipe",
       railTabsLabel: "Selected work tabs",
       railRegionLabel: "Selected projects",
       railPrev: "Previous project",
       railNext: "Next project",
       railSlideAnnounce: "Showing project {current} of {total}: {name}",
-      archiveTitle: "Project Archive",
+      archiveTitle: "Other tools",
       archiveSubtitle:
-        "Six more projects: Windows security tools, CLI utilities, a Scoop bucket, and one private app.",
+        "Read-only Windows security auditors, an installer differ, an offline Premiere Pro tool, my Scoop bucket, and one private utility.",
       filterLabel: "Filter archive by category",
       searchPlaceholder: "Search by name, Rust, DPAPI, SQLite, Win32…",
       searchLabel: "Search archive projects",
@@ -156,7 +156,7 @@ export const TRANSLATIONS = {
     },
     project: {
       page: {
-        backToWork: "All Selected Work",
+        backToWork: "All work",
         projectPageLink: "Project page",
         sourceBtn: "Source",
         releaseBtn: "Latest release",
@@ -179,6 +179,76 @@ export const TRANSLATIONS = {
         contributionLabel: "What I built",
         decisionLabel: "Design & safety",
         stepLabel: "Step {num}",
+        downloadBtn: "Download {version}",
+        screensTitle: "Screens",
+        transcriptLabel: "Terminal transcript from the README",
+        factsTitle: "Specs",
+        factVersion: "Version",
+        factLicense: "License",
+        factPlatform: "Platform",
+        factInterfaces: "Interfaces",
+        factPackaging: "Packaging",
+        factChecks: "Safety checks",
+        factMcp: "MCP tools",
+        factRun: "Run",
+        how: {
+          aegisfiles: [
+            {
+              title: "Stay inside one portable folder",
+              body: "Built on Özer Güzel's MIT-licensed gelenmedya/rustyfiles with a static CRT (+crt-static). Portable mode keeps all settings, caches, and logs inside data\\ with zero Registry or %APPDATA% writes.",
+            },
+            {
+              title: "Search in English and normalized Arabic",
+              body: "Queries a running Everything instance over local WM_COPYDATA IPC and falls back to built-in search for unindexed folders. Arabic search unifies أ/إ/آ with ا, ة with ه, and ى with ي, and F2 strips stray BiDi marks.",
+            },
+            {
+              title: "Recover interrupted renames and check hashes",
+              body: "Batch renames and file moves write .rnj v2 and .jrn recovery journals first, while Ctrl+Z undo verifies the open file handle before moving a copy to the Recycle Bin. A read-only MCP server (--ce-mcp) exposes search, health checks, and streaming SHA-256 verification.",
+            },
+          ],
+          buildreap: [
+            {
+              title: "Match real build folders and AI caches",
+              body: "Scans 77 rules: 59 project rules, 12 package caches, and 6 local AI model caches (Hugging Face, Ollama, LM Studio, PyTorch). Project rules require both a sibling manifest like Cargo.toml or package.json and an internal build marker so ordinary folders named target never match.",
+            },
+            {
+              title: "Count physical NTFS bytes once",
+              body: "Reads Win32 GetCompressedFileSizeW and file IDs from GetFileInformationByHandle so hardlinked pnpm store files are never double-counted. Dirty Git worktrees, running compiler processes, open Win32 locks, and paths in keep_list.json stay shielded.",
+            },
+            {
+              title: "Verify a signed dry-run plan before delete",
+              body: "Every cleanup generates a SHA-256 plan pinned to Win32 file IDs and modification times, and re-checks them right before deletion to stop TOCTOU swaps. Nested NTFS junctions are unlinked without recursing into their targets.",
+            },
+          ],
+          agentscrub: [
+            {
+              title: "Collapse terminal floods while pinning errors",
+              body: "Strips ANSI escape codes, \\r progress redraws, and Braille spinners, then collapses repeated timestamped log lines. Compiler errors and stack traces are pinned before deduplication so failure diagnostics stay intact.",
+            },
+            {
+              title: "Redact credentials before agents read stdout",
+              body: "Masks API keys, cloud tokens, database URL passwords, JWTs, and PEM blocks across 25+ pattern rules plus a Shannon entropy check that skips git SHAs, UUIDs, and file paths. Optional stats print to stderr so piped stdout stays clean.",
+            },
+            {
+              title: "Run in a pipe or over local stdio MCP",
+              body: "Compiled with #![forbid(unsafe_code)] and zero external runtime dependencies on Windows, macOS, and Linux. Run agentscrub mcp for local JSON-RPC tools (scrub_log, scrub_file, analyze_secrets); command execution stays off unless you pass --allow-exec.",
+            },
+          ],
+          clipaegis: [
+            {
+              title: "Intercept copied secrets in RAM",
+              body: "Runs 65 DFA secret rules plus Luhn, BIP-39, and URL-credential checks in memory before touching disk, and honors Windows 11 clipboard exclusion flags from password managers. Matched secrets write zero bytes to disk and auto-clear from the OS clipboard after 30 seconds.",
+            },
+            {
+              title: "Encrypt history and run OCR offline",
+              body: "Normal clips and screenshots are encrypted locally with a DPAPI-wrapped master key and AES-256-GCM using zeroed key buffers and atomic MoveFileExW saves. Copied images run through offline Windows.Media.Ocr for English and Arabic text, then pass through the same secret filter.",
+            },
+            {
+              title: "Sanitize pastes and MCP reads",
+              body: "Press Ctrl+Shift+R to strip URL tracking parameters and mask Windows user paths on demand, or hit Ctrl+Alt+Backspace twice for a sub-10 ms cryptographic panic wipe (9.52 ms on v1.1.0). Five stdio MCP tools serve only redacted clips to coding agents.",
+            },
+          ],
+        },
         slides: {
           aegisfiles: {
             slide0Title: "AegisFiles · Windows 11 Workspace",
@@ -191,7 +261,7 @@ export const TRANSLATIONS = {
           buildreap: {
             slide0Title: "BuildReap · Desktop GUI",
             slide0Desc:
-              "EN/AR egui desktop UI reporting real physical NTFS bytes across 74 build-artifact and local AI cache rules.",
+              "EN/AR egui desktop UI reporting real physical NTFS bytes across 77 build-folder and local AI cache rules.",
             slide1Title: "BuildReap · Terminal TUI",
             slide1Desc:
               "One static-CRT binary with egui desktop, ratatui TUI, clap CLI, and stdio MCP using SHA-256 signed dry-run plans.",
@@ -225,27 +295,27 @@ export const TRANSLATIONS = {
           aegisfiles: {
             title: "AegisFiles | Portable Windows 11 File Manager · Ahmed Ammar",
             description:
-              "AegisFiles v1.3.2 by Ahmed Ammar: portable Rust + GPUI Windows 11 file manager with Everything search, Arabic RTL, .rnj v2 recovery, and MCP.",
+              "AegisFiles v1.3.2 by Ahmed Ammar: portable Rust + GPUI Windows 11 file manager with Everything search, Arabic RTL, recovery journals, and MCP.",
             ogAlt:
               "AegisFiles: portable Windows 11 file manager with Arabic RTL and crash recovery",
           },
           buildreap: {
             title: "BuildReap | NTFS Build & AI Cache Cleaner · Ahmed Ammar",
             description:
-              "BuildReap v1.1.0 by Ahmed Ammar: single Rust binary with EN/AR egui GUI, ratatui TUI, CLI, and MCP across 74 NTFS-safe rules and 56 tests.",
-            ogAlt: "BuildReap: NTFS build and local AI cache cleaner across 74 rules",
+              "BuildReap v1.1.0 by Ahmed Ammar: portable Windows Rust cleaner across 77 build and AI cache rules with egui GUI, TUI, CLI, and MCP.",
+            ogAlt: "BuildReap: Windows build-folder and local AI cache cleaner across 77 rules",
           },
           agentscrub: {
             title: "AgentScrub | Terminal Log Compressor & Redactor · Ahmed Ammar",
             description:
-              "AgentScrub by Ahmed Ammar: cross-platform Rust CLI and stdio MCP server with forbid(unsafe_code), 25+ secret rules, and ANSI log compression.",
+              "AgentScrub by Ahmed Ammar: cross-platform Rust CLI and stdio MCP server that trims terminal logs and redacts secrets across 25+ rules.",
             ogAlt:
               "AgentScrub: terminal log compressor and secret redactor for coding agents",
           },
           clipaegis: {
             title: "ClipAegis | Encrypted Windows Clipboard Vault · Ahmed Ammar",
             description:
-              "ClipAegis v1.1.0 by Ahmed Ammar: portable Rust clipboard vault for Windows with DPAPI + AES-256-GCM, 65-rule secret filter, WinRT OCR, and MCP.",
+              "ClipAegis v1.1.0 by Ahmed Ammar: portable Windows clipboard vault in Rust with DPAPI + AES-256-GCM, a 65-rule secret filter, WinRT OCR, and MCP.",
             ogAlt:
               "ClipAegis: DPAPI + AES-256-GCM Windows clipboard vault and secret filter",
           },
@@ -324,9 +394,11 @@ export const TRANSLATIONS = {
       },
     },
     oss: {
-      title: "Open Source",
+      title: "Open source",
       subtitle:
-        "Bug fixes shipped in upstream releases, merged directory listings, and open pull requests on GitHub.",
+        "Merged bug fixes, directory entries, and open pull requests on GitHub.",
+      mergedHeading: "Merged",
+      openHeading: "Open",
       filterLabel: "Filter open-source contributions",
       filterStatus: "Showing {count} of {total} contributions",
       releaseNotesPrefix: "Release notes for",
@@ -337,8 +409,9 @@ export const TRANSLATIONS = {
       scoopTabsLabel: "Choose Scoop command to copy",
     },
     contact: {
-      title: "Contact & Code",
-      lead: "All my public code, release hashes, and pull requests are on GitHub. Open an issue or message me about Rust, Windows internals, or Arabic RTL.",
+      title: "Contact & code",
+      installLabel: "Install on Windows with Scoop",
+      lead: "Source code, SHA-256 release files, and pull requests are on GitHub.",
       githubLabel: "GitHub",
       scoopLabel: "Scoop Bucket",
       xLabel: "X / Twitter",
@@ -355,7 +428,7 @@ export const TRANSLATIONS = {
     error404: {
       code: "404",
       title: "Page not found",
-      desc: "Nothing is at this URL. Head back to the home page to see my projects and open-source work.",
+      desc: "Nothing is at this URL. Head back to the home page for my tools and open-source PRs.",
       homeBtn: "Back to home",
       githubBtn: "GitHub profile",
     },
@@ -364,7 +437,7 @@ export const TRANSLATIONS = {
     meta: {
       title: "أحمد عمار (@byahmadammar) | أدوات Rust و Windows",
       description:
-        "الموقع الشخصي لأحمد عمار (@byahmadammar)، طالب ثانوي في مصر يبني أدوات محلية بلغة Rust لنظام Windows والأمان ودعم العربية RTL.",
+        "أحمد عمار (@byahmadammar): طالب ثانوي في مصر يبني أدوات محمولة بلغة Rust لنظام Windows ووكلاء البرمجة ودعم العربية RTL.",
       notFoundTitle: "404: الصفحة غير موجودة | أحمد عمار",
       notFoundDescription: "هذه الصفحة غير موجودة على موقع أحمد عمار.",
     },
@@ -372,10 +445,10 @@ export const TRANSLATIONS = {
     nav: {
       primaryLabel: "القائمة الرئيسية",
       mobileLabel: "قائمة الهاتف",
-      projects: "أعمال مختارة",
-      archive: "الأرشيف",
+      projects: "الأعمال",
+      archive: "أدوات أخرى",
       oss: "المصدر المفتوح",
-      contact: "روابط",
+      contact: "التواصل",
       openMenu: "فتح القائمة",
       closeMenu: "إغلاق القائمة",
       homeSuffix: " العودة للأعلى",
@@ -405,8 +478,8 @@ export const TRANSLATIONS = {
     masthead: {
       location: "مصر",
       title: "أحمد عمار",
-      bio: "طالب ثانوي في مصر. أبني أدوات بلغة Rust لنظام Windows والأمان وأدوات البرمجة ودعم العربية RTL. كل أداة تصدر كملف محمول (Static-CRT) بفحص محلي، وتعمل على جهازك بدون سحابة.",
-      githubLink: "حساب GitHub (@byahmadammar)",
+      bio: "طالب ثانوي في مصر، أبني أدوات محمولة بلغة Rust لنظام Windows ووكلاء البرمجة بدعم كامل للعربية RTL وبدون أي اتصال بالسحابة.",
+      githubLink: "حساب GitHub · @byahmadammar",
       scoopLink: "مستودع Scoop",
       xLink: "X / تويتر",
       selectedLabel: "مشاريع مختارة",
@@ -439,7 +512,7 @@ export const TRANSLATIONS = {
         "واجهة عربية كاملة من اليمين لليسار مع بحث عربي مرن وتنظيف علامات BiDi عند F2.",
       buildGuiTitle: "BuildReap · واجهة سطح المكتب",
       buildGuiDesc:
-        "ينظّف مخلفات البناء وكاش نماذج AI المحلية عبر 74 قاعدة بحساب دقيق لروابط NTFS الصلبة.",
+        "ينظّف مجلدات البناء وكاش نماذج AI المحلية عبر 77 قاعدة بحساب دقيق لروابط NTFS الصلبة.",
       buildTuiTitle: "BuildReap · واجهة الطرفية",
       buildTuiDesc:
         "ملف Static-CRT واحد يضم واجهة egui وواجهة ratatui الطرفية و CLI وخادم MCP عبر stdio.",
@@ -458,22 +531,22 @@ export const TRANSLATIONS = {
       kicker: "كيف أبني أدواتي",
       introHeading: "مبنية في مصر، وكودها مفتوح.",
       introLead:
-        "كل أداة هنا بدأت من مشكلة قابلتني فعلًا على Windows أو أثناء البرمجة: بحث بطيء، أو ملفات بناء تأخذ مساحة ضخمة، أو سجلات طرفية مليئة بالضوضاء، أو دعم ضعيف للعربية RTL. كودها مفتوح بلغة Rust وتعمل محليًا بدون تتبّع.",
+        "كل أداة هنا بدأت من مشكلة قابلتني على جهازي: بحث بطيء، أو مجلدات بناء تملأ القرص، أو مخرجات طرفية مزدحمة، أو دعم مكسور للعربية RTL.",
       continueHint: "أكمل إلى الأعمال المختارة",
     },
     projects: {
-      title: "أعمال مختارة",
+      title: "الأعمال",
       subtitle:
-        "أربع أدوات بلغة Rust مع لقطات فعلية وملاحظات وتجارب صغيرة في المتصفح. مرّر أو اسحب أفقيًا.",
+        "أربع أدوات مفتوحة المصدر بلغة Rust مع إصدارات جاهزة ولقطات حقيقية وخوادم MCP محلية.",
       swipeHint: "مرّر أو اسحب",
       railTabsLabel: "شرائح الأعمال المختارة",
       railRegionLabel: "المشاريع المختارة",
       railPrev: "المشروع السابق",
       railNext: "المشروع التالي",
       railSlideAnnounce: "عرض المشروع {current} من {total}: {name}",
-      archiveTitle: "أرشيف المشاريع",
+      archiveTitle: "أدوات أخرى",
       archiveSubtitle:
-        "ستة مشاريع أخرى: أدوات أمان لنظام Windows، وأدوات سطر أوامر، ومستودع Scoop، ومشروع خاص.",
+        "أدوات فحص أمني للقراءة فقط على Windows، وأداة مقارنة التثبيت، وفاحص مشاريع Premiere Pro، ومستودع Scoop، ومشروع خاص.",
       filterLabel: "تصفية الأرشيف حسب النوع",
       searchPlaceholder: "ابحث بالاسم أو Rust أو DPAPI أو Win32…",
       searchLabel: "البحث في الأرشيف",
@@ -512,7 +585,7 @@ export const TRANSLATIONS = {
     },
     project: {
       page: {
-        backToWork: "كل الأعمال المختارة",
+        backToWork: "كل الأعمال",
         projectPageLink: "صفحة المشروع",
         sourceBtn: "الكود",
         releaseBtn: "أحدث إصدار",
@@ -527,7 +600,7 @@ export const TRANSLATIONS = {
         architectureHeading: "ملاحظات",
         creditsTitle: "المصدر والترخيص",
         mitLicenseNote:
-          "مشروع مفتوح المصدر برخصة MIT. الكود الكامل والإصدارات على GitHub:",
+          "مشروع مفتوح المصدر برخصة MIT. الكود الكامل والإصدارات على GitHub في المستودع:",
         mcpToolsLabel: "أدوات MCP",
         nextProjectLabel: "التالي",
         viewProjectAria: "فتح صفحة مشروع {name}",
@@ -535,6 +608,76 @@ export const TRANSLATIONS = {
         contributionLabel: "ما بنيته",
         decisionLabel: "التصميم والأمان",
         stepLabel: "الخطوة {num}",
+        downloadBtn: "تحميل {version}",
+        screensTitle: "لقطات من البرنامج",
+        transcriptLabel: "نص من الطرفية من ملف README",
+        factsTitle: "المواصفات",
+        factVersion: "الإصدار",
+        factLicense: "الترخيص",
+        factPlatform: "النظام",
+        factInterfaces: "الواجهات",
+        factPackaging: "التوزيع",
+        factChecks: "فحوصات الأمان",
+        factMcp: "أدوات MCP",
+        factRun: "التشغيل",
+        how: {
+          aegisfiles: [
+            {
+              title: "كل شيء داخل مجلد محمول واحد",
+              body: "مبني على مشروع gelenmedya/rustyfiles برخصة MIT وبخيار Static-CRT. يحفظ الوضع المحمول كل الإعدادات والكاش والسجلات داخل مجلد data بدون أي كتابة في Registry أو %APPDATA%.",
+            },
+            {
+              title: "ابحث بالإنجليزية وبالعربية بدون همزات",
+              body: "يتصل ببرنامج Everything المحلي عبر WM_COPYDATA IPC، وينتقل للبحث الداخلي في المجلدات غير المفهرسة. يوحّد البحث العربي أ/إ/آ مع ا، وة مع ه، وى مع ي، ويحذف علامات BiDi الزائدة عند التسمية بمفتاح F2.",
+            },
+            {
+              title: "استرجع العمليات المنقطعة وافحص البصمات",
+              body: "تكتب عمليات النقل وإعادة التسمية الجماعية سجلات .rnj v2 و .jrn أولًا، ويتحقق التراجع عبر Ctrl+Z من هوية الملف المفتوح قبل الحذف لسلة المحذوفات. كما يوفّر خادم MCP للقراءة فقط (--ce-mcp) البحث وفحص الوضع المحمول وبصمات SHA-256.",
+            },
+          ],
+          buildreap: [
+            {
+              title: "طابق مجلدات البناء وكاش AI بدليلين",
+              body: "يفحص عبر 77 قاعدة تشمل 59 قاعدة للمشاريع و12 لكاش الحزم و6 لنماذج AI المحلية مثل Hugging Face و Ollama و LM Studio. تشترط قواعد المشاريع وجود ملف المشروع مثل Cargo.toml أو package.json مع علامة بناء داخلية معًا حتى لا يطابق أي مجلد عادي يحمل اسم target.",
+            },
+            {
+              title: "احسب المساحة الفعلية على NTFS بدون تكرار",
+              body: "يقرأ الحجم الفعلي عبر GetCompressedFileSizeW وهوية الملف عبر GetFileInformationByHandle فلا يحسب روابط pnpm الصلبة مرتين. ويحمي تلقائيًا مستودعات Git التي فيها تعديلات غير محفوظة، والملفات المفتوحة، والمسارات المثبّتة في keep_list.json.",
+            },
+            {
+              title: "وقّع خطة Dry-Run قبل حذف أي ملف",
+              body: "يولّد قبل الحذف خطة موقّعة ببصمة SHA-256 مربوطة بهوية الملفات وتوقيت تعديلها، ويعيد فحصها لحظة التنفيذ لمنع تبديل المسارات (TOCTOU). كما يفك وصلات NTFS Junction بدون الدخول إلى المجلدات الأصلية.",
+            },
+          ],
+          agentscrub: [
+            {
+              title: "اضغط ضوضاء الطرفية وثبّت رسائل الخطأ",
+              body: "يزيل رموز ANSI وتحديثات شرائط التقدم عبر \\r ومؤشرات التحميل، ويدمج أسطر السجل المتكررة. وتُثبَّت أخطاء المترجم و Stack Trace قبل حذف التكرار حتى تبقى تفاصيل العطل كاملة.",
+            },
+            {
+              title: "أخفِ الأسرار قبل وصول المخرجات للوكيل",
+              body: "يحجب مفاتيح API والتوكنات وكلمات مرور قواعد البيانات و JWT وملفات PEM عبر أكثر من 25 قاعدة مع فحص Shannon Entropy يتجنب بصمات Git ومعرّفات UUID والمسارات. وتُطبع الإحصاءات على stderr ليبقى stdout نظيفًا عند تمريره عبر pipe.",
+            },
+            {
+              title: "شغّله عبر pipe أو خادم MCP محلي",
+              body: "مبني تحت #![forbid(unsafe_code)] بدون أي اعتماديات وقت التشغيل على Windows و macOS و Linux. يوفّر الأمر agentscrub mcp أدوات محلية عبر stdio، ويبقى تنفيذ الأوامر مغلقًا ما لم تمرّر خيار --allow-exec.",
+            },
+          ],
+          clipaegis: [
+            {
+              title: "اعترض الأسرار المنسوخة في الذاكرة",
+              body: "يشغّل 65 قاعدة DFA مع فحوصات Luhn و BIP-39 وروابط الدخول في الذاكرة قبل لمس القرص، ويحترم علامات استثناء الحافظة لبرامج كلمات المرور في Windows 11. السر المكتشف لا يُكتب على القرص ويُمسح من الحافظة تلقائيًا بعد 30 ثانية.",
+            },
+            {
+              title: "شفّر السجل واستخرج نص الصور بدون إنترنت",
+              body: "تُشفَّر النصوص والصور العادية محليًا بمفتاح محمي عبر DPAPI وتشفير AES-256-GCM مع تصفير المفاتيح من الذاكرة وحفظ ذري عبر MoveFileExW. وتُقرأ لقطات الشاشة محليًا عبر Windows.Media.Ocr للعربية والإنجليزية ثم تمر على نفس فلتر الأسرار.",
+            },
+            {
+              title: "نظّف اللصق ومخرجات MCP تلقائيًا",
+              body: "اضغط Ctrl+Shift+R لحذف معاملات التتبع من الروابط وإخفاء اسم المستخدم من المسارات، أو اضغط Ctrl+Alt+Backspace مرتين للمسح الطارئ للمفاتيح في 9.52 ms. وتقدّم 5 أدوات MCP عبر stdio السجل لوكلاء البرمجة بعد حجب الأسرار.",
+            },
+          ],
+        },
         slides: {
           aegisfiles: {
             slide0Title: "AegisFiles · واجهة Windows 11",
@@ -547,7 +690,7 @@ export const TRANSLATIONS = {
           buildreap: {
             slide0Title: "BuildReap · واجهة سطح المكتب",
             slide0Desc:
-              "واجهة egui بالعربية والإنجليزية تحسب المساحة الفعلية على NTFS عبر 74 قاعدة لمخلفات البناء وكاش نماذج AI.",
+              "واجهة egui بالعربية والإنجليزية تحسب المساحة الفعلية على NTFS عبر 77 قاعدة لمجلدات البناء وكاش نماذج AI.",
             slide1Title: "BuildReap · واجهة الطرفية TUI",
             slide1Desc:
               "ملف Static-CRT واحد يضم egui و ratatui TUI و CLI وخادم MCP مع خطط معاينة موقّعة عبر SHA-256.",
@@ -581,20 +724,20 @@ export const TRANSLATIONS = {
           aegisfiles: {
             title: "AegisFiles | مدير ملفات محمول لنظام Windows 11 · أحمد عمار",
             description:
-              "AegisFiles v1.3.2 من أحمد عمار: مدير ملفات محمول بلغة Rust وواجهة GPUI لنظام Windows 11 مع بحث Everything والعربية RTL واسترداد .rnj v2.",
+              "AegisFiles v1.3.2 من أحمد عمار: مدير ملفات محمول بلغة Rust وواجهة GPUI لنظام Windows 11 مع بحث Everything والعربية RTL وسجلات استرداد.",
             ogAlt:
               "AegisFiles: مدير ملفات محمول لنظام Windows 11 مع العربية RTL وسجلات الاسترداد",
           },
           buildreap: {
             title: "BuildReap | تنظيف مخلفات البناء وكاش AI · أحمد عمار",
             description:
-              "BuildReap v1.1.0 من أحمد عمار: ملف Rust واحد يضم واجهة egui و ratatui و CLI وخادم MCP لتنظيف مخلفات البناء عبر 74 قاعدة و56 اختبارًا.",
-            ogAlt: "BuildReap: تنظيف مخلفات البناء وكاش نماذج AI على NTFS عبر 74 قاعدة",
+              "BuildReap v1.1.0 من أحمد عمار: ملف Rust محمول لنظام Windows لتنظيف مجلدات البناء وكاش AI عبر 77 قاعدة بواجهة egui و TUI و CLI و MCP.",
+            ogAlt: "BuildReap: تنظيف مجلدات البناء وكاش نماذج AI على Windows عبر 77 قاعدة",
           },
           agentscrub: {
             title: "AgentScrub | ضغط سجلات الطرفية وإخفاء الأسرار · أحمد عمار",
             description:
-              "AgentScrub من أحمد عمار: أداة CLI بلغة Rust وخادم MCP عبر stdio بدون unsafe_code لضغط سجلات الطرفية وإخفاء الأسرار عبر أكثر من 25 قاعدة.",
+              "AgentScrub من أحمد عمار: أداة CLI بلغة Rust وخادم MCP عبر stdio لضغط سجلات الطرفية وإخفاء الأسرار عبر أكثر من 25 قاعدة.",
             ogAlt: "AgentScrub: ضغط سجلات الطرفية وإخفاء الأسرار لوكلاء البرمجة",
           },
           clipaegis: {
@@ -680,7 +823,9 @@ export const TRANSLATIONS = {
     oss: {
       title: "المصدر المفتوح",
       subtitle:
-        "إصلاحات أخطاء نزلت في إصدارات فعلية، وإدراجات مدمجة في أدلة مفتوحة، وطلبات دمج مفتوحة على GitHub.",
+        "إصلاحات أخطاء مدمجة، وإدراجات في أدلة المجتمع، وطلبات دمج مفتوحة على GitHub.",
+      mergedHeading: "مدمجة",
+      openHeading: "مفتوحة",
       filterLabel: "تصفية مساهمات المصدر المفتوح",
       filterStatus: "عرض {count} من {total} مساهمات",
       releaseNotesPrefix: "ملاحظات الإصدار",
@@ -692,11 +837,12 @@ export const TRANSLATIONS = {
     },
     contact: {
       title: "التواصل والكود",
-      lead: "كل الكود العام وبصمات الإصدارات وطلبات الدمج موجودة على GitHub. افتح Issue أو تواصل معي حول Rust أو Windows أو دعم العربية RTL.",
+      installLabel: "التثبيت على Windows عبر Scoop",
+      lead: "الكود وبصمات الإصدارات وطلبات الدمج كلها على GitHub.",
       githubLabel: "حساب GitHub",
       scoopLabel: "مستودع Scoop",
       xLabel: "حساب X / تويتر",
-      githubBtn: "حساب GitHub (@byahmadammar)",
+      githubBtn: "حساب GitHub · @byahmadammar",
       scoopBtn: "مستودع scoop-bucket",
       xBtn: "حساب X / تويتر",
     },
@@ -709,7 +855,7 @@ export const TRANSLATIONS = {
     error404: {
       code: "404",
       title: "الصفحة غير موجودة",
-      desc: "لا يوجد شيء على هذا الرابط. ارجع للصفحة الرئيسية لمشاهدة المشاريع ومساهمات المصدر المفتوح.",
+      desc: "لا يوجد شيء على هذا الرابط. ارجع للرئيسية لمشاهدة الأدوات وطلبات الدمج.",
       homeBtn: "العودة للرئيسية",
       githubBtn: "حساب GitHub",
     },

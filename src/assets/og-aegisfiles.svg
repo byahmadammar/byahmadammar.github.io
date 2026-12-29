@@ -36,8 +36,8 @@
   <line x1="204" y1="239.5" x2="758" y2="239.5" stroke="#172D56" stroke-width="1"/>
 
   <!-- English One-Line Pitch -->
-  <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">Portable Windows 11 file manager with Arabic RTL</text>
-  <text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">and crash-recovery journals</text>
+  <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">Browse Windows 11 drives and archives in a</text>
+  <text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">portable file manager with Everything search and Arabic RTL.</text>
 
   <!-- Arabic RTL Pitch Plate (Connected HarfBuzz Shaping + Unicode LRI/PDI Isolation, Clean Uniform Border) -->
   <rect x="96" y="340" width="662" height="58" rx="6" fill="#082247" stroke="#155CB0" stroke-width="1"/>

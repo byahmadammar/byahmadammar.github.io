@@ -36,27 +36,12 @@ function initNotFound() {
     slot.innerHTML = MONOGRAM_SVG;
   });
 
-  const homeIcon = document.getElementById("error-home-icon");
-  if (homeIcon) homeIcon.innerHTML = UI_ICONS.arrowRight;
-  const ghIcon = document.getElementById("error-github-icon");
-  if (ghIcon) ghIcon.innerHTML = UI_ICONS.arrowUpRight;
-
-  const header = document.querySelector(".site-header");
-  const syncHeaderTone = () => {
-    if (!header) return;
-    header.dataset.headerTone =
-      document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-  };
-
   const themeController = initThemeControl({
     button: document.getElementById("theme-toggle"),
     icons: UI_ICONS,
     getStrings,
     onAnnounce: announce,
   });
-
-  window.addEventListener("portfolio:themechange", syncHeaderTone);
-  syncHeaderTone();
 
   const langToggle = document.getElementById("lang-toggle");
   const render = () => {
@@ -82,7 +67,6 @@ function initNotFound() {
       langToggle.removeAttribute("aria-pressed");
     }
     themeController.refreshLabels();
-    syncHeaderTone();
   };
 
   if (langToggle) {

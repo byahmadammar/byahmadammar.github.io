@@ -36,12 +36,12 @@
   <line x1="204" y1="239.5" x2="758" y2="239.5" stroke="#172D56" stroke-width="1"/>
 
   <!-- English One-Line Pitch -->
-  <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">Windows build-artifact and local AI cache</text>
-  <text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">cleaner with NTFS safeguards</text>
+  <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">Reclaim disk space from stale build folders and</text>
+  <text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">local AI caches without touching active Git work.</text>
 
   <!-- Arabic RTL Pitch Plate (Connected HarfBuzz Shaping + Unicode LRI/PDI Isolation, Clean Uniform Border) -->
   <rect x="96" y="340" width="662" height="58" rx="6" fill="#082247" stroke="#155CB0" stroke-width="1"/>
-  <text x="736" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="17.5" font-weight="500" fill="#F4F8FF">تنظيف مخلفات البناء وكاش نماذج ⁦AI⁩ على ⁦NTFS⁩ عبر ⁦74⁩ قاعدة</text>
+  <text x="736" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="17.5" font-weight="500" fill="#F4F8FF">تنظيف مجلدات البناء وكاش نماذج ⁦AI⁩ على ⁦Windows⁩ (⁦77⁩ قاعدة)</text>
 
   <!-- Grounded Tag Chips -->
   <g font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">
@@ -87,7 +87,7 @@
     <text x="18" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#F4F8FF">Portable .exe, Scoop</text>
     <line x1="18" y1="294" x2="272" y2="294" stroke="#172D56" stroke-width="1"/>
     <text x="18" y="314" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.2" fill="#4DB8FF">SAFETY</text>
-    <text x="18" y="334" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#F4F8FF">56 Tests, SHA-256 &amp; TOCTOU</text>
+    <text x="18" y="334" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#F4F8FF">Signed SHA-256 plans, TOCTOU checks</text>
   </g>
 
   <!-- Footer Strip: Clean Custom Domain Slug + GitHub Repository -->

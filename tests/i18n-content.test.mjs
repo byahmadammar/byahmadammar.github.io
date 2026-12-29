@@ -8,7 +8,7 @@ function flattenKeys(obj, prefix = "") {
   const out = {};
   for (const [key, value] of Object.entries(obj)) {
     const nextKey = prefix ? `${prefix}.${key}` : key;
-    if (value && typeof value === "object" && !Array.isArray(value)) {
+    if (value && typeof value === "object") {
       Object.assign(out, flattenKeys(value, nextKey));
     } else {
       out[nextKey] = value;

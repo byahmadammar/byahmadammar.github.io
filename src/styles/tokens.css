@@ -1,268 +1,262 @@
-/* Design Tokens — Luminous Antigravity Sky Atmosphere & Frosted Glass System
- * Rooted in the @byahmadammar brand mark (#051026 navy, #0096FD electric blue, #FFFFFF white).
- * Light theme is the unconditional first-visit default; dark theme activates only via [data-theme="dark"].
- * WCAG 2.1 AAA primary ink (>= 7:1) and AA+ secondary/accent ink (>= 4.5:1) across sky stops & glass cards.
- */
+/* ==========================================================================
+   Round 12 Design Tokens — "White Paper, Dark Windows"
+   Rooted in the @byahmadammar mark: #051026 navy, #0096FD electric blue, #FFFFFF paper.
+   Light theme is the unconditional first-visit default; dark activates via [data-theme="dark"].
+   ========================================================================== */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Brand Anchors (Sampled from GitHub Avatar Monogram) */
+  /* Brand Anchors */
   --brand-navy: #051026;
   --brand-blue: #0096FD;
-  --brand-sky: #E0F2FF;
-  --brand-sky-deep: #B8E0FF;
+  --brand-sky: #EBF4FF;
+  --brand-sky-deep: #C4E4FF;
 
-  /* Full-Page Daylight Sky Atmosphere (White -> Mist -> Haze #BBE2FF -> Cerulean #7CCBFF) */
-  --sky-stop-0: #FFFFFF;
-  --sky-stop-1: #EAF6FF;
-  --sky-stop-2: #BBE2FF;
-  --sky-stop-3: #7CCBFF;
-  --sky-atmosphere:
-    radial-gradient(ellipse 68% 58% at 22% 18%, rgba(255, 255, 255, 0.94) 0%, rgba(234, 246, 255, 0.72) 48%, rgba(234, 246, 255, 0) 78%),
-    radial-gradient(ellipse 62% 56% at 86% 24%, rgba(124, 203, 255, 0.62) 0%, rgba(187, 226, 255, 0.32) 48%, rgba(187, 226, 255, 0) 78%),
-    radial-gradient(ellipse 66% 54% at 82% 84%, rgba(124, 203, 255, 0.72) 0%, rgba(187, 226, 255, 0.36) 52%, rgba(187, 226, 255, 0) 82%),
-    radial-gradient(ellipse 52% 48% at 10% 88%, rgba(187, 226, 255, 0.65) 0%, rgba(234, 246, 255, 0.25) 56%, rgba(255, 255, 255, 0) 84%),
-    linear-gradient(155deg, #FFFFFF 0%, #EAF6FF 36%, #D2ECFF 68%, #9ED8FF 100%);
-  --page-sky: var(--sky-atmosphere);
-
-  /* Halftone Dot-Wave Edge Texture Tokens (Canvas Dots Only — Zero Connecting Lines) */
-  --dot-wave-color: #FFFFFF;
-  --dot-wave-accent: #0096FD;
-  --dot-wave-alpha: 0.62;
-  --dot-wave-accent-alpha: 0.20;
-
-  /* Near-Opaque Frosted-Ceramic Glass System (Light — Zero backdrop-filter Repaint Cost, >=18.2:1 Primary Ink) */
-  --glass-bg: rgba(255, 255, 255, 0.94);
-  --glass-bg-strong: rgba(255, 255, 255, 0.97);
-  --glass-bg-subtle: rgba(244, 250, 255, 0.92);
-  --glass-border: rgba(255, 255, 255, 0.96);
-  --glass-border-outer: rgba(5, 16, 38, 0.09);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(187, 226, 255, 0.45);
-  --glass-shadow: 0 20px 44px -18px rgba(5, 16, 38, 0.13), 0 4px 16px -4px rgba(0, 150, 253, 0.12);
-  --glass-shadow-hover: 0 24px 52px -16px rgba(5, 16, 38, 0.17), 0 8px 22px -6px rgba(0, 150, 253, 0.18);
-  --glass-blur: 14px;
-  --glass-radius: 26px;
-  --glass-radius-sm: 18px;
-
-  /* Near-Opaque Dark Sapphire Glass Tokens (Selected Work Theater & Dark Modals — Zero backdrop-filter) */
-  --glass-dark-bg: rgba(8, 25, 58, 0.94);
-  --glass-dark-bg-strong: rgba(7, 22, 51, 0.97);
-  --glass-dark-border: rgba(124, 203, 255, 0.28);
-  --glass-dark-highlight: inset 0 1px 0 rgba(187, 226, 255, 0.24), inset 0 0 0 1px rgba(124, 203, 255, 0.10);
-  --glass-dark-shadow: 0 24px 56px -18px rgba(5, 16, 38, 0.44), 0 6px 22px -6px rgba(0, 150, 253, 0.20);
-
-  /* Rising 3D Product Window Frame Tokens */
-  --window-bg: #071633;
-  --window-chrome: #0B1F45;
-  --window-border: rgba(255, 255, 255, 0.16);
-  --window-shadow: 0 36px 90px -20px rgba(5, 16, 38, 0.42), 0 12px 32px -10px rgba(0, 150, 253, 0.24);
-  --window-radius: 22px;
-
-  /* Giant Levitating Footer Wordmark Tokens */
-  --wordmark-ink: #051026;
-  --wordmark-shadow: 0 18px 40px rgba(0, 116, 224, 0.16);
-
-  /* Luminous Bright-White & Airy Sky Light Surfaces */
+  /* Core Paper & Surfaces (Zero Gradients, Zero Glass) */
+  --paper: #FFFFFF;
   --canvas: #FFFFFF;
-  --surface: #F2F8FF;
+  --surface: #F2F5F9;
   --surface-elevated: #FFFFFF;
-  --surface-active: #E6F2FF;
-  --surface-muted: #EBF4FF;
+  --surface-active: #E8EEF5;
+  --surface-muted: #F2F5F9;
   --surface-header: #FFFFFF;
-  --header-bg: rgba(255, 255, 255, 0.72);
-  --header-bg-dark: rgba(5, 16, 38, 0.88);
-  --header-bg-blue: rgba(0, 82, 184, 0.92);
+  --header-bg: #FFFFFF;
+  --header-bg-dark: #051026;
+  --header-bg-blue: #051026;
 
-  /* Code & Specimen Surfaces */
-  --code-bg: #F2F8FF;
-  --code-bar: #E6F2FF;
-  --code-border: #C4DDF7;
-  --code-fg: #051026;
-  --code-muted: #29446B;
-
-  /* Hairlines & Field Edges */
-  --border: #CBE2FA;
-  --border-subtle: #E2F0FC;
-  --border-strong: #5376A0;
-
-  /* Ink Hierarchy (Crisp Logo Navy Family — AAA on white/glass & AA+ directly on #7CCBFF sky) */
+  /* Ink Hierarchy (WCAG AAA primary, AA+ secondary & tertiary) */
+  --ink: #051026;
+  --ink-2: #33415C;
+  --ink-3: #56657F;
   --ink-primary: #051026;
-  --ink-secondary: #152B4D;
-  --ink-tertiary: #29446B;
+  --ink-secondary: #33415C;
+  --ink-tertiary: #56657F;
 
-  /* Electric Cobalt Accent & Technical Signal */
-  --accent: #0055B3;
-  --accent-hover: #003F8A;
-  --accent-subtle: #E0F1FF;
-  --accent-border: #66BFFF;
+  /* Hairline Rules */
+  --rule: #DDE3EC;
+  --rule-hair: 1px;
+  --border: #DDE3EC;
+  --border-subtle: #EAEFF6;
+  --border-strong: #64748B;
+
+  /* Links & Accents */
+  --link: #0060C0;
+  --link-hover: #004A99;
+  --accent: #0060C0;
+  --accent-hover: #004A99;
+  --accent-subtle: #EBF4FF;
+  --accent-border: #8AC4FF;
   --ink-on-accent: #FFFFFF;
 
+  /* Primary Button & Focus Ring (#0096FD used only here + footer signature 'r') */
+  --btn-primary-bg: #0096FD;
+  --btn-primary-ink: #051026;
+  --btn-primary-hover: #33ABFF;
+  --focus-ring: #0096FD;
+
+  /* Real Product Media Ring & Lead Window Shadow */
+  --media-ring: rgba(5, 16, 38, 0.12);
+  --media-shadow: 0 24px 48px -28px rgba(5, 16, 38, 0.45);
+
+  /* Verbatim Terminal Transcript (Consistent Dark Terminal Across Both Themes) */
+  --transcript-bg: #051026;
+  --transcript-fg: #E6EDF7;
+  --transcript-prompt: #5CB8FF;
+  --transcript-muted: #8E9DB6;
+  --transcript-border: #1E2E4C;
+
+  /* Code & Command Copy Bar */
+  --code-bg: #F2F5F9;
+  --code-bar: #E8EEF5;
+  --code-border: #DDE3EC;
+  --code-fg: #051026;
+  --code-muted: #56657F;
+
+  /* Semantic Status Ink (Used Sparingly as Text, Never Decorative Pills) */
   --signal: #00647A;
-  --signal-subtle: #DCF5FA;
-  --signal-border: #6AC2D4;
-
+  --signal-subtle: #E6F6F9;
+  --signal-border: #7CC7D6;
   --ok: #0C6B40;
-  --ok-subtle: #DCF5E8;
-  --ok-border: #6EC99D;
-
-  --warm: #0055B3;
-  --warm-subtle: #E0F1FF;
-  --warm-border: #66BFFF;
-
+  --ok-subtle: #E6F6EE;
+  --ok-border: #7BCBA2;
+  --warm: #0060C0;
+  --warm-subtle: #EBF4FF;
+  --warm-border: #8AC4FF;
   --danger: #B41B36;
-  --danger-subtle: #FDE7EC;
+  --danger-subtle: #FDECEF;
   --danger-border: #E58C9D;
 
   --selection-bg: #C4E4FF;
-  --scrim: rgba(5, 16, 38, 0.56);
+  --scrim: rgba(5, 16, 38, 0.62);
 
-  /* Soft Ambient Daylight Sky Washes & Antigravity Blue-Lit Shadows */
-  --agy-haze-blue: #BBE2FF;
-  --agy-sky-wash: #EAF6FF;
-  --agy-shadow-ambient: 0 10px 30px -12px rgba(5, 16, 38, 0.14), 0 0 32px rgba(187, 226, 255, 0.55);
-  --ambient-light-a: rgba(0, 150, 253, 0.09);
-  --ambient-light-b: rgba(187, 226, 255, 0.42);
-
-  /* Brand Monogram Tile & Interlocked AA Tokens (Light Variant — Exact Logo Electric Blue) */
+  /* Brand Monogram */
   --logo-tile: #FFFFFF;
-  --logo-tile-border: #C4DDF7;
+  --logo-tile-border: #DDE3EC;
   --logo-primary: #051026;
   --logo-accent: #0096FD;
 
-  /* Cursor Halo & Card Spotlight Glows (Electric Blue #0096FD, WCAG AA Calibrated) */
-  --halo-color: #0096FD;
-  --halo-glow: rgba(0, 150, 253, 0.08);
-  --halo-core: rgba(0, 150, 253, 0.05);
-  --spotlight-glow: rgba(0, 150, 253, 0.045);
-  --spotlight-border: rgba(0, 150, 253, 0.34);
+  /* Levitating Footer Wordmark */
+  --wordmark-ink: #051026;
+  --wordmark-accent: #0060C0;
+  --wordmark-shadow: none;
 
-  /* Hero Accent / Tile Tokens (Retained for Surface & Test Compatibility) */
-  --ag-tile-bg: #FFFFFF;
-  --ag-tile-border: rgba(5, 16, 38, 0.10);
-  --ag-tile-shadow: 0 10px 30px -12px rgba(5, 16, 38, 0.16), 0 0 28px rgba(187, 226, 255, 0.55);
-  --ag-tile-shadow-lift: 0 18px 38px -8px rgba(0, 116, 224, 0.24), 0 0 36px rgba(187, 226, 255, 0.72);
-  --ag-chip-blue-bg: #0096FD;
-  --ag-chip-blue-ink: #051026;
-  --ag-stage-tint: rgba(187, 226, 255, 0.26);
-  --ag-shard-fill: #0096FD;
-  --ag-shard-ink: #051026;
+  /* Typography — Newsreader + IBM Plex Sans / Arabic / Mono */
+  --font-display-latin: "Newsreader", "Iowan Old Style", "Bitstream Charter", Georgia, "Times New Roman", serif;
+  --font-display: var(--font-display-latin);
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Liberation Sans", sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "DejaVu Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-body: var(--font-sans);
 
-  /* Electric-Blue Color-Block Tokens (AAA White Ink on Vivid Royal Blue) */
-  --curtain-bg: #0052B8;
-  --curtain-bg-end: #006BE0;
-  --curtain-surface: #00469E;
-  --curtain-ink: #FFFFFF;
-  --curtain-muted: #D9EEFF;
-  --curtain-accent: #9CE0FF;
-  --curtain-border: rgba(255, 255, 255, 0.28);
-  --curtain-logo-tile: #051026;
-  --curtain-logo-tile-border: rgba(255, 255, 255, 0.36);
-  --curtain-logo-primary: #FFFFFF;
-  --curtain-logo-accent: #4DC0FF;
+  /* Type Scale */
+  --text-display: clamp(2.75rem, 4vw + 1.2rem, 4.5rem);
+  --text-title-h2: clamp(1.75rem, 1.6vw + 1.1rem, 2.5rem);
+  --text-section: clamp(1.75rem, 1.6vw + 1.1rem, 2.5rem);
+  --text-statement: clamp(1.75rem, 1.6vw + 1.1rem, 2.5rem);
+  --text-heading: 1.125rem;
+  --text-title: 1.125rem;
+  --text-lead: 1.1875rem;
+  --text-body: 1rem;
+  --text-md: 1rem;
+  --text-small: 0.875rem;
+  --text-sm: 0.875rem;
+  --text-code: 0.875rem;
+  --text-xs: 0.8125rem;
 
-  /* Electric Sky Accent Block Tokens (AAA Navy Ink on Bright Logo Sky) */
-  --electric-bg: #1EA4FF;
-  --electric-ink: #051026;
-  --electric-muted: #0B244B;
-  --electric-border: rgba(5, 16, 38, 0.22);
+  /* Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
 
-  /* Deliberate Lively Sapphire-Navy Showcase Tokens (Selected Work Gallery & Dark Header) */
-  --obsidian-canvas: #071633;
-  --obsidian-surface: #0A1D42;
-  --obsidian-surface-active: #0F2654;
-  --obsidian-elevated: #0F2654;
-  --obsidian-muted: #05122B;
-  --obsidian-border: #1E3D78;
-  --obsidian-border-subtle: #122957;
-  --obsidian-border-strong: #7397CC;
-  --obsidian-ink-primary: #F5FAFF;
-  --obsidian-ink-secondary: #D0E2FF;
-  --obsidian-ink-tertiary: #9FC0E8;
-  --obsidian-accent: #0096FD;
-  --obsidian-accent-hover: #59BDFF;
-  --obsidian-accent-subtle: #07224A;
-  --obsidian-accent-border: #155CB0;
-  --obsidian-ink-on-accent: #051026;
-  --obsidian-signal: #4CD9ED;
-  --obsidian-signal-subtle: #062838;
-  --obsidian-signal-border: #1A627D;
-  --obsidian-ok: #4CE09D;
-  --obsidian-ok-subtle: #082C20;
-  --obsidian-ok-border: #1D684C;
-  --obsidian-danger: #FF7A93;
-  --obsidian-danger-subtle: #32101E;
-  --obsidian-danger-border: #822E47;
-  --obsidian-code-bg: #05122B;
-  --obsidian-code-bar: #0A1D42;
-  --obsidian-code-border: #1E3D78;
-  --obsidian-selection-bg: #0E4285;
-  --obsidian-logo-tile: #051026;
-  --obsidian-logo-tile-border: #284D8F;
-  --obsidian-logo-primary: #FFFFFF;
-  --obsidian-logo-accent: #0096FD;
-  --obsidian-halo-glow: rgba(0, 150, 253, 0.12);
-  --obsidian-halo-core: rgba(0, 150, 253, 0.06);
-  --obsidian-spotlight-glow: rgba(0, 150, 253, 0.05);
-  --obsidian-spotlight-border: rgba(0, 150, 253, 0.46);
+  /* Line Heights (Unitless) */
+  --leading-display: 1.02;
+  --leading-title: 1.1;
+  --leading-heading: 1.1;
+  --leading-snug: 1.3;
+  --leading-lead: 1.5;
+  --leading-body: 1.6;
+  --leading-small: 1.45;
+  --leading-code: 1.55;
 
-  /* Split-Band Surface Pair */
-  --split-light-bg: #FFFFFF;
-  --split-light-ink: #051026;
-  --split-light-muted: #29446B;
-  --split-dark-bg: #0052B8;
-  --split-dark-ink: #FFFFFF;
-  --split-dark-muted: #D9EEFF;
+  /* Tracking (Zeroed for Arabic in rtl.css) */
+  --tracking-display: -0.02em;
+  --tracking-heading: -0.015em;
+  --tracking-title: 0;
+  --tracking-normal: 0;
+  --tracking-mono: 0;
 
-  /* Kinetic Scroll, Scrubbed Scene & Swipe Choreography Defaults (Safe Static Parity for No-JS) */
+  /* 4px Spacing Scale & Rhythm */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-72: 72px;
+  --space-112: 112px;
+
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 72px;
+
+  --band-gap: 112px;
+  --section-gap-list: 72px;
+  --section-gap: 112px;
+  --section-gap-sm: 72px;
+
+  /* Layout Geometry */
+  --container-max: 1200px;
+  --container-pad: clamp(20px, 4vw, 48px);
+  --grid-gap: 24px;
+  --gap-columns: 24px;
+  --header-height: 56px;
+  --hit-target: 44px;
+
+  /* Shape Language: 8px Windows 11 Media Corner, 6px Controls, Zero Pills */
+  --radius-media: 8px;
+  --radius-control: 6px;
+  --radius-md: 6px;
+  --radius-sm: 6px;
+  --radius-xs: 2px;
+
+  /* Motion (Emil Curves, Zero Bounce — Coordinated with @kinetics) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-ambient: cubic-bezier(0.37, 0, 0.63, 1);
+  --ease-reveal: var(--ease-out);
+  --ease-velocity: var(--ease-out);
+  --ease-spring: var(--ease-out);
+  --ease-pop: var(--ease-out);
+
+  --dur-press: 140ms;
+  --dur-hover: 150ms;
+  --dur-micro: 150ms;
+  --dur-short: 200ms;
+  --dur-medium: 240ms;
+
   --dir-sign: 1;
-  --page-progress: 0;
-  --hero-exit: 0;
-  --ink-sweep: 0.5;
-  --ink-p: 0.5;
-  --ink-wave-amp: 0;
-  --split-light-y: 0px;
-  --split-dark-y: 0px;
-  --split-seam-scale: 1;
-  --split-opacity: 1;
-  --split-light-opacity: 1;
-  --split-dark-opacity: 1;
-  --manifesto-opacity: 1;
-  --manifesto-y: 0px;
-  --gallery-runway-h: auto;
-  --gallery-slide-max-h: none;
-  --gallery-progress: 0;
-  --gallery-enter-p: 1;
-  --track-x: 0px;
-  --slide-offset: 0;
-  --slide-abs: 0;
-  --reveal-delay: 0ms;
-
-  /* Round 7–9 Pinned Product-Window, Card-Fold & Word-Mask Scroll-Scrub Defaults */
-  --win-p: 0;
-  --win-rx: 0deg;
-  --win-scale: 1;
-  --win-y: 0px;
-  --win-opacity: 1;
-  --win-shadow-scale: 1;
-  --win-shadow-opacity: 0.35;
-  --card-p: 1;
-  --card-rx: 0deg;
-  --card-scale: 1;
-  --card-y: 0px;
-  --row-p: 1;
-  --word-p: 1;
-  --word-y: 0%;
-  --word-rot: 0deg;
-  --line-p: 1;
   --glyph-y: 0px;
   --glyph-rot: 0deg;
   --glyph-bob-delay: 0s;
-  --footer-levitate-p: 0;
+  --footer-levitate-p: 1;
 
-  /* Pointer Halo, Spotlight, Magnetic, Drift & Footer Choreography Defaults */
-  --z-halo: 250;
+  /* Z-Index Stack */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-drawer: 350;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-skip: 600;
+
+  /* Transitional Flat Compatibility Aliases (Mapped to Plain Paper/Surface, Zero Slop Effects) */
+  --sky-stop-0: #FFFFFF;
+  --sky-stop-1: #FFFFFF;
+  --sky-stop-2: #F2F5F9;
+  --sky-stop-3: #F2F5F9;
+  --sky-atmosphere: none;
+  --page-sky: none;
+  --glass-bg: #FFFFFF;
+  --glass-bg-strong: #FFFFFF;
+  --glass-bg-subtle: #F2F5F9;
+  --glass-border: #DDE3EC;
+  --glass-border-outer: #DDE3EC;
+  --glass-highlight: none;
+  --glass-shadow: none;
+  --glass-shadow-hover: none;
+  --glass-radius: 8px;
+  --glass-radius-sm: 6px;
+  --glass-dark-bg: #051026;
+  --glass-dark-bg-strong: #051026;
+  --glass-dark-border: #1E2E4C;
+  --glass-dark-highlight: none;
+  --glass-dark-shadow: none;
+  --window-bg: #051026;
+  --window-chrome: #0B1A36;
+  --window-border: rgba(5, 16, 38, 0.12);
+  --window-shadow: var(--media-shadow);
+  --window-radius: 8px;
+  --agy-shadow-ambient: none;
+  --ag-tile-bg: #FFFFFF;
+  --ag-tile-border: #DDE3EC;
+  --ag-tile-shadow: none;
+  --ag-tile-shadow-lift: none;
+  --halo-color: #0096FD;
+  --halo-glow: rgba(0, 150, 253, 0);
+  --halo-core: rgba(0, 150, 253, 0);
+  --spotlight-glow: rgba(0, 150, 253, 0);
+  --spotlight-border: rgba(0, 150, 253, 0);
+  --z-halo: -1;
   --halo-x: -999px;
   --halo-y: -999px;
   --halo-core-x: -999px;
@@ -281,279 +275,181 @@
   --ripple-x: 50%;
   --ripple-y: 50%;
   --word-delay: 0ms;
-  --drift-x: 0px;
-  --drift-x-alt: 0px;
-  --scroll-vel: 0;
-  --deal-delay: 0ms;
-  --row-sign: 1;
+  --reveal-delay: 0ms;
+  --page-progress: 0;
+  --ink-wave-amp: 0;
+  --gallery-runway-h: auto;
+  --gallery-slide-max-h: none;
+  --gallery-progress: 0;
   --footer-mark-x: 0px;
   --footer-mark-y: 0px;
   --footer-mark-rx: 0deg;
   --footer-mark-ry: 0deg;
   --footer-mark-rot: 0deg;
 
-  /* Editorial Typography — Newsreader + IBM Plex Superfamily */
-  --font-display-latin: "Newsreader", "Iowan Old Style", "Bitstream Charter", Georgia, "Times New Roman", serif;
-  --font-display: var(--font-display-latin);
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Liberation Sans", sans-serif;
-  --font-arabic: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "DejaVu Sans", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
-  --font-body: var(--font-sans);
+  /* Dark Surface Scope Palette Tokens (Transcript / Dark Panels) */
+  --obsidian-canvas: #051026;
+  --obsidian-surface: #0B1A36;
+  --obsidian-surface-active: #12284F;
+  --obsidian-elevated: #0F2244;
+  --obsidian-muted: #08142C;
+  --obsidian-border: #1E2E4C;
+  --obsidian-border-subtle: #15233D;
+  --obsidian-border-strong: #6E82A3;
+  --obsidian-ink-primary: #F2F6FC;
+  --obsidian-ink-secondary: #B9C6DB;
+  --obsidian-ink-tertiary: #8E9DB6;
+  --obsidian-accent: #5CB8FF;
+  --obsidian-accent-hover: #85CAFF;
+  --obsidian-accent-subtle: #0B2244;
+  --obsidian-accent-border: #1D4D8C;
+  --obsidian-ink-on-accent: #051026;
+  --obsidian-signal: #4CD9ED;
+  --obsidian-signal-subtle: #062838;
+  --obsidian-signal-border: #1A627D;
+  --obsidian-ok: #4CE09D;
+  --obsidian-ok-subtle: #082C20;
+  --obsidian-ok-border: #1D684C;
+  --obsidian-danger: #FF7A93;
+  --obsidian-danger-subtle: #32101E;
+  --obsidian-danger-border: #822E47;
+  --obsidian-code-bg: #051026;
+  --obsidian-code-bar: #0B1A36;
+  --obsidian-code-border: #1E2E4C;
+  --obsidian-selection-bg: #0E4285;
+  --obsidian-logo-tile: #051026;
+  --obsidian-logo-tile-border: #1E2E4C;
+  --obsidian-logo-primary: #FFFFFF;
+  --obsidian-logo-accent: #0096FD;
+  --obsidian-halo-glow: rgba(0, 150, 253, 0);
+  --obsidian-halo-core: rgba(0, 150, 253, 0);
+  --obsidian-spotlight-glow: rgba(0, 150, 253, 0);
+  --obsidian-spotlight-border: rgba(0, 150, 253, 0);
 
-  /* Type Scale */
-  --text-xs: 0.78125rem;
-  --text-sm: 0.875rem;
-  --text-md: 0.96875rem;
-  --text-lead: clamp(1.03125rem, 0.35vw + 0.95rem, 1.1875rem);
-  --text-title: clamp(1.25rem, 0.55vw + 1.08rem, 1.5625rem);
-  --text-section: clamp(1.625rem, 1.35vw + 1.1rem, 2.25rem);
-  --text-statement: clamp(1.625rem, 2.4vw + 0.95rem, 2.875rem);
-  --text-display: clamp(2.625rem, 4.5vw + 1.05rem, 4.625rem);
+  --curtain-bg: #051026;
+  --curtain-bg-end: #051026;
+  --curtain-surface: #0B1A36;
+  --curtain-ink: #F2F6FC;
+  --curtain-muted: #B9C6DB;
+  --curtain-accent: #5CB8FF;
+  --curtain-border: #1E2E4C;
+  --curtain-logo-tile: #051026;
+  --curtain-logo-tile-border: #1E2E4C;
+  --curtain-logo-primary: #FFFFFF;
+  --curtain-logo-accent: #0096FD;
 
-  /* Weights */
-  --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
-
-  /* Line Heights */
-  --leading-display: 1.04;
-  --leading-heading: 1.14;
-  --leading-snug: 1.24;
-  --leading-body: 1.62;
-
-  /* Tracking (zeroed for Arabic in rtl.css) */
-  --tracking-display: -0.028em;
-  --tracking-heading: -0.018em;
-  --tracking-title: -0.012em;
-  --tracking-normal: 0;
-  --tracking-mono: -0.01em;
-
-  /* 4px / 8px Spacing Scale */
-  --space-3xs: 2px;
-  --space-2xs: 4px;
-  --space-xs: 8px;
-  --space-sm: 12px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 36px;
-  --space-2xl: 56px;
-  --space-3xl: 80px;
-
-  /* Section Rhythm */
-  --section-gap: clamp(56px, 6.5vw, 96px);
-  --section-gap-sm: clamp(44px, 5vw, 72px);
-
-  /* Layout Geometry */
-  --container-max: 1180px;
-  --container-pad: clamp(16px, 4vw, 48px);
-  --gap-columns: clamp(24px, 3.5vw, 48px);
-  --header-height: 56px;
-  --hit-target: 44px;
-
-  /* Radii & Hairlines */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --rule-hair: 1px;
-
-  /* Motion (Grounded in antigravity.google & Tactile Spring Curves) */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-reveal: cubic-bezier(0.165, 0.84, 0.44, 1);
-  --ease-velocity: cubic-bezier(0.19, 1, 0.22, 1);
-  --ease-ambient: cubic-bezier(0.37, 0, 0.63, 1);
-  --ease-spring: cubic-bezier(0.22, 1.32, 0.36, 1);
-  --ease-pop: cubic-bezier(0.34, 1.45, 0.64, 1);
-  --dur-micro: 130ms;
-  --dur-short: 220ms;
-  --dur-medium: 320ms;
-
-  /* Z-Index Stack */
-  --z-base: 1;
-  --z-raised: 10;
-  --z-sticky: 200;
-  --z-sticky-nav: 300;
-  --z-drawer: 350;
-  --z-modal: 400;
-  --z-toast: 500;
-  --z-skip: 600;
+  --split-light-bg: #FFFFFF;
+  --split-light-ink: #051026;
+  --split-light-muted: #56657F;
+  --split-dark-bg: #051026;
+  --split-dark-ink: #F2F6FC;
+  --split-dark-muted: #B9C6DB;
 }
 
-/* Dark Theme — Luminous Midnight Sapphire Stratosphere (#071633 -> #0A2A5C + Electric Blue Glow) */
+/* Dark Theme — Logo Navy Paper (#051026) */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Full-Page Dark Sapphire Sky Atmosphere (Flips Cleanly on Theme Toggle) */
-  --sky-stop-0: #051026;
-  --sky-stop-1: #071633;
-  --sky-stop-2: #0A2A5C;
-  --sky-stop-3: #0E3878;
-  --sky-atmosphere:
-    radial-gradient(ellipse 64% 52% at 24% 16%, rgba(10, 42, 92, 0.72) 0%, rgba(7, 22, 51, 0) 74%),
-    radial-gradient(ellipse 58% 54% at 86% 24%, rgba(0, 150, 253, 0.24) 0%, rgba(10, 42, 92, 0.34) 46%, rgba(7, 22, 51, 0) 78%),
-    radial-gradient(ellipse 62% 52% at 80% 84%, rgba(0, 150, 253, 0.28) 0%, rgba(14, 56, 120, 0.36) 50%, rgba(5, 16, 38, 0) 80%),
-    radial-gradient(ellipse 50% 46% at 12% 86%, rgba(14, 56, 120, 0.45) 0%, rgba(7, 22, 51, 0) 78%),
-    linear-gradient(155deg, #051026 0%, #071633 38%, #0A2452 72%, #0C316B 100%);
-  --page-sky: var(--sky-atmosphere);
+  --paper: #051026;
+  --canvas: #051026;
+  --surface: #0B1A36;
+  --surface-elevated: #0F2244;
+  --surface-active: #12284F;
+  --surface-muted: #08142C;
+  --surface-header: #051026;
+  --header-bg: #051026;
+  --header-bg-dark: #051026;
+  --header-bg-blue: #051026;
 
-  /* Dark Halftone Dot-Wave Edge Texture Tokens */
-  --dot-wave-color: #7CCBFF;
-  --dot-wave-accent: #0096FD;
-  --dot-wave-alpha: 0.42;
-  --dot-wave-accent-alpha: 0.34;
+  --ink: #F2F6FC;
+  --ink-2: #B9C6DB;
+  --ink-3: #8E9DB6;
+  --ink-primary: #F2F6FC;
+  --ink-secondary: #B9C6DB;
+  --ink-tertiary: #8E9DB6;
 
-  /* Near-Opaque Dark Sapphire Glass System (Zero backdrop-filter Repaint Cost, >=16.0:1 Primary / >=5.4:1 Accent) */
-  --glass-bg: rgba(9, 28, 64, 0.93);
-  --glass-bg-strong: rgba(8, 25, 58, 0.97);
-  --glass-bg-subtle: rgba(12, 36, 80, 0.90);
-  --glass-border: rgba(124, 203, 255, 0.24);
-  --glass-border-outer: rgba(0, 150, 253, 0.18);
-  --glass-highlight: inset 0 1px 0 rgba(187, 226, 255, 0.22), inset 0 0 0 1px rgba(124, 203, 255, 0.09);
-  --glass-shadow: 0 20px 48px -18px rgba(2, 8, 20, 0.58), 0 4px 18px -6px rgba(0, 150, 253, 0.20);
-  --glass-shadow-hover: 0 24px 56px -16px rgba(2, 8, 20, 0.68), 0 8px 24px -6px rgba(0, 150, 253, 0.28);
+  --rule: #1E2E4C;
+  --border: #1E2E4C;
+  --border-subtle: #15233D;
+  --border-strong: #6E82A3;
 
-  --glass-dark-bg: rgba(5, 16, 38, 0.95);
-  --glass-dark-bg-strong: rgba(5, 16, 38, 0.98);
-  --glass-dark-border: rgba(124, 203, 255, 0.28);
-  --glass-dark-highlight: inset 0 1px 0 rgba(187, 226, 255, 0.22), inset 0 0 0 1px rgba(124, 203, 255, 0.10);
-  --glass-dark-shadow: 0 24px 56px -18px rgba(2, 8, 20, 0.72), 0 6px 24px -6px rgba(0, 150, 253, 0.24);
-
-  /* Dark Rising Product Window Frame */
-  --window-bg: #051026;
-  --window-chrome: #0A1D42;
-  --window-border: rgba(124, 203, 255, 0.24);
-  --window-shadow: 0 36px 90px -20px rgba(2, 8, 20, 0.78), 0 0 56px rgba(0, 150, 253, 0.26);
-
-  /* Giant Levitating Footer Wordmark (Dark) */
-  --wordmark-ink: #F5FAFF;
-  --wordmark-shadow: 0 18px 44px rgba(0, 150, 253, 0.28);
-
-  --canvas: #071633;
-  --surface: #0A1D42;
-  --surface-elevated: #0F2654;
-  --surface-active: #0E244F;
-  --surface-muted: #05122B;
-  --surface-header: #071633;
-  --header-bg: rgba(7, 22, 51, 0.74);
-  --header-bg-dark: rgba(5, 16, 38, 0.88);
-  --header-bg-blue: rgba(0, 76, 168, 0.92);
-
-  --code-bg: #05122B;
-  --code-bar: #0A1D42;
-  --code-border: #1E3D78;
-  --code-fg: #F5FAFF;
-  --code-muted: #9FC0E8;
-
-  --border: #1E3D78;
-  --border-subtle: #122957;
-  --border-strong: #7397CC;
-
-  --ink-primary: #F5FAFF;
-  --ink-secondary: #D0E2FF;
-  --ink-tertiary: #9FC0E8;
-
-  --accent: #0096FD;
-  --accent-hover: #59BDFF;
-  --accent-subtle: #07224A;
-  --accent-border: #155CB0;
+  --link: #5CB8FF;
+  --link-hover: #85CAFF;
+  --accent: #5CB8FF;
+  --accent-hover: #85CAFF;
+  --accent-subtle: #0B2244;
+  --accent-border: #1D4D8C;
   --ink-on-accent: #051026;
+
+  --btn-primary-bg: #0096FD;
+  --btn-primary-ink: #051026;
+  --btn-primary-hover: #33ABFF;
+  --focus-ring: #0096FD;
+
+  --media-ring: rgba(255, 255, 255, 0.10);
+  --media-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.72);
+
+  --code-bg: #0B1A36;
+  --code-bar: #0F2244;
+  --code-border: #1E2E4C;
+  --code-fg: #F2F6FC;
+  --code-muted: #8E9DB6;
 
   --signal: #4CD9ED;
   --signal-subtle: #062838;
   --signal-border: #1A627D;
-
   --ok: #4CE09D;
   --ok-subtle: #082C20;
   --ok-border: #1D684C;
-
-  --warm: #0096FD;
-  --warm-subtle: #07224A;
-  --warm-border: #155CB0;
-
+  --warm: #5CB8FF;
+  --warm-subtle: #0B2244;
+  --warm-border: #1D4D8C;
   --danger: #FF7A93;
   --danger-subtle: #32101E;
   --danger-border: #822E47;
 
   --selection-bg: #0E4285;
-  --scrim: rgba(4, 12, 30, 0.78);
+  --scrim: rgba(2, 7, 18, 0.78);
 
-  --agy-haze-blue: rgba(0, 150, 253, 0.24);
-  --agy-sky-wash: #0A1F47;
-  --agy-shadow-ambient: 0 12px 32px -10px rgba(2, 8, 20, 0.52), 0 0 32px rgba(0, 150, 253, 0.24);
-  --ambient-light-a: rgba(0, 150, 253, 0.16);
-  --ambient-light-b: rgba(77, 184, 255, 0.10);
+  --logo-tile: #051026;
+  --logo-tile-border: #1E2E4C;
+  --logo-primary: #FFFFFF;
+  --logo-accent: #0096FD;
 
-  --logo-tile: var(--obsidian-logo-tile);
-  --logo-tile-border: var(--obsidian-logo-tile-border);
-  --logo-primary: var(--obsidian-logo-primary);
-  --logo-accent: var(--obsidian-logo-accent);
+  --wordmark-ink: #F2F6FC;
+  --wordmark-accent: #5CB8FF;
+  --wordmark-shadow: none;
 
-  --halo-glow: var(--obsidian-halo-glow);
-  --halo-core: var(--obsidian-halo-core);
-  --spotlight-glow: var(--obsidian-spotlight-glow);
-  --spotlight-border: var(--obsidian-spotlight-border);
-
-  --ag-tile-bg: #0E234E;
-  --ag-tile-border: #284D8F;
-  --ag-tile-shadow: 0 10px 28px rgba(2, 8, 20, 0.45), 0 0 22px rgba(0, 150, 253, 0.18);
-  --ag-tile-shadow-lift: 0 20px 42px rgba(2, 8, 20, 0.58), 0 0 32px rgba(0, 150, 253, 0.34);
-  --ag-chip-blue-bg: #0096FD;
-  --ag-chip-blue-ink: #051026;
-  --ag-stage-tint: rgba(0, 150, 253, 0.12);
-  --ag-shard-fill: #0096FD;
-  --ag-shard-ink: #E8F4FF;
-
-  --curtain-bg: #004CA8;
-  --curtain-bg-end: #0066D9;
-  --curtain-surface: #003F8C;
-  --curtain-ink: #FFFFFF;
-  --curtain-muted: #D4EBFF;
-  --curtain-accent: #8CE0FF;
-  --curtain-border: rgba(255, 255, 255, 0.28);
-
-  /* Midnight Showcase Steps Down One Lively Sapphire Level in Dark Mode */
-  --obsidian-canvas: #06142E;
-  --obsidian-surface: #0A1D42;
-  --obsidian-surface-active: #0E244F;
-  --obsidian-elevated: #0F2654;
-  --obsidian-muted: #041026;
-  --obsidian-code-bg: #041026;
-  --obsidian-code-bar: #0A1D42;
-  --obsidian-code-border: #1E3D78;
-
-  /* Split-Band Surface Pair */
-  --split-light-bg: #122B5E;
-  --split-light-ink: #F5FAFF;
-  --split-light-muted: #A9C8F0;
-  --split-dark-bg: #004CA8;
-  --split-dark-ink: #FFFFFF;
-  --split-dark-muted: #D4EBFF;
+  /* Transitional Flat Compatibility Aliases (Dark) */
+  --sky-stop-0: #051026;
+  --sky-stop-1: #051026;
+  --sky-stop-2: #0B1A36;
+  --sky-stop-3: #0B1A36;
+  --sky-atmosphere: none;
+  --page-sky: none;
+  --glass-bg: #0B1A36;
+  --glass-bg-strong: #0B1A36;
+  --glass-bg-subtle: #08142C;
+  --glass-border: #1E2E4C;
+  --glass-border-outer: #1E2E4C;
+  --window-bg: #051026;
+  --window-chrome: #0B1A36;
+  --window-border: rgba(255, 255, 255, 0.10);
+  --window-shadow: var(--media-shadow);
+  --ag-tile-bg: #0B1A36;
+  --ag-tile-border: #1E2E4C;
+  --split-light-bg: #0B1A36;
+  --split-light-ink: #F2F6FC;
+  --split-light-muted: #B9C6DB;
+  --split-dark-bg: #051026;
+  --split-dark-ink: #F2F6FC;
+  --split-dark-muted: #B9C6DB;
 }
 
-/* Joyful Electric-Blue Color-Block Surface Scope (AAA Crisp White Ink on Vivid Royal Blue) */
-[data-surface="electric"] {
-  color-scheme: dark;
-  --canvas: var(--curtain-bg);
-  --surface: var(--curtain-surface);
-  --border: var(--curtain-border);
-  --border-subtle: var(--curtain-border);
-  --border-strong: var(--curtain-ink);
-  --ink-primary: var(--curtain-ink);
-  --ink-secondary: var(--curtain-muted);
-  --ink-tertiary: var(--curtain-muted);
-  --accent: var(--curtain-accent);
-  --accent-hover: var(--curtain-ink);
-  --ink-on-accent: var(--brand-navy);
-  --logo-tile: var(--curtain-logo-tile);
-  --logo-tile-border: var(--curtain-logo-tile-border);
-  --logo-primary: var(--curtain-logo-primary);
-  --logo-accent: var(--curtain-logo-accent);
-  background-color: var(--curtain-bg);
-  color: var(--curtain-ink);
-}
-
-/* Inverted Midnight-Sapphire Surface Scope — Automatic Deep-Gallery Contrast Inheritance */
+/* Inverted Dark Surface Scope (Retained for Surface & Test Compatibility) */
 [data-surface="obsidian"] {
   color-scheme: dark;
+  --paper: var(--obsidian-canvas);
   --canvas: var(--obsidian-canvas);
   --surface: var(--obsidian-surface);
   --surface-active: var(--obsidian-surface-active);
@@ -564,12 +460,18 @@
   --code-border: var(--obsidian-code-border);
   --code-fg: var(--obsidian-ink-primary);
   --code-muted: var(--obsidian-ink-tertiary);
+  --rule: var(--obsidian-border);
   --border: var(--obsidian-border);
   --border-subtle: var(--obsidian-border-subtle);
   --border-strong: var(--obsidian-border-strong);
+  --ink: var(--obsidian-ink-primary);
+  --ink-2: var(--obsidian-ink-secondary);
+  --ink-3: var(--obsidian-ink-tertiary);
   --ink-primary: var(--obsidian-ink-primary);
   --ink-secondary: var(--obsidian-ink-secondary);
   --ink-tertiary: var(--obsidian-ink-tertiary);
+  --link: var(--obsidian-accent);
+  --link-hover: var(--obsidian-accent-hover);
   --accent: var(--obsidian-accent);
   --accent-hover: var(--obsidian-accent-hover);
   --accent-subtle: var(--obsidian-accent-subtle);
@@ -592,19 +494,16 @@
   --logo-tile-border: var(--obsidian-logo-tile-border);
   --logo-primary: var(--obsidian-logo-primary);
   --logo-accent: var(--obsidian-logo-accent);
-  --halo-glow: var(--obsidian-halo-glow);
-  --halo-core: var(--obsidian-halo-core);
-  --spotlight-glow: var(--obsidian-spotlight-glow);
-  --spotlight-border: var(--obsidian-spotlight-border);
   background-color: var(--canvas);
   color: var(--ink-primary);
 }
 
 @media (max-width: 768px) {
   :root {
-    --gap-columns: 24px;
-    --section-gap: 52px;
-    --section-gap-sm: 44px;
-    --glass-radius: 22px;
+    --container-pad: 20px;
+    --band-gap: 72px;
+    --section-gap-list: 48px;
+    --section-gap: 72px;
+    --section-gap-sm: 48px;
   }
 }
