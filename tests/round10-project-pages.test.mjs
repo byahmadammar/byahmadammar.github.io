@@ -181,6 +181,14 @@ export async function runRound10ProjectPagesTests(repoRoot, distDir) {
     );
     assert.match(mainJs, /projectPageLink/, "Home gallery & archive in main.js must render Project page links");
     assert.match(modalJs, /projectPageLink/, "Home modal in modal.js must render Project page link");
+
+    // Scoop install snippets must be PowerShell 5.1-safe (no `&&` separator)
+    const siteDataJs = fs.readFileSync(path.join(distDir, "data/site-data.js"), "utf8");
+    assert.equal(/scoop\s+[^"'\n]*&&/.test(siteDataJs), false, "site-data.js Scoop snippets must not use && (PowerShell 5.1 incompatible)");
+    for (const slug of PROJECT_SLUGS) {
+      const pageHtml = fs.readFileSync(path.join(distDir, slug, "index.html"), "utf8");
+      assert.equal(/scoop\s+[^<\n]*(?:&&|&amp;&amp;)/.test(pageHtml), false, `${slug}/index.html Scoop snippets must not use &&`);
+    }
   });
 
   return tests;

@@ -63,9 +63,9 @@ const SHOWCASE_SLIDES = [
     titleEn: "BuildReap · Aegis Native GUI",
     titleAr: "BuildReap · واجهة Aegis Native",
     descEn:
-      "Cleans NTFS build artifacts and local AI caches across 74 rules with Ollama hardening and exact hardlink math.",
+      "Cleans NTFS build artifacts and local AI caches across 77 rules with Ollama hardening and exact hardlink math.",
     descAr:
-      "ينظّف مخلفات البناء وكاش نماذج AI المحلية عبر 74 قاعدة مع تحصين Ollama وحساب دقيق لروابط NTFS.",
+      "ينظّف مخلفات البناء وكاش نماذج AI المحلية عبر 77 قاعدة مع تحصين Ollama وحساب دقيق لروابط NTFS.",
     dotEn: "03: BuildReap Aegis Native GUI",
     dotAr: "03: واجهة BuildReap",
   },

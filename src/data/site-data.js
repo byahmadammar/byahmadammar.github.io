@@ -59,7 +59,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust · GPUI / D3D11 · MIT · v1.3.3",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/aegisfiles",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/aegisfiles",
     runSnippet: "aegisfiles --ce-doctor",
     status: {
       en: "v1.3.3",
@@ -153,7 +153,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust · egui + ratatui · MIT · v1.2.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/buildreap",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/buildreap",
     runSnippet: "buildreap scan --html report.html",
     status: {
       en: "v1.2.0",
@@ -161,29 +161,29 @@ export const PROJECTS = [
       tone: "signal",
     },
     shortDesc: {
-      en: "NTFS build and local AI cache cleaner with Aegis Native UI and 74 rules",
-      ar: "تنظيف مخلفات البناء وكاش نماذج AI على NTFS بواجهة Aegis Native و74 قاعدة",
+      en: "NTFS build and local AI cache cleaner with Aegis Native UI and 77 rules",
+      ar: "تنظيف مخلفات البناء وكاش نماذج AI على NTFS بواجهة Aegis Native و77 قاعدة",
     },
     tagline: {
       en: "Windows build-artifact and local AI cache cleaner with Aegis Native GUI/TUI/HTML and NTFS safeguards",
       ar: "تنظيف آمن لمخلفات البناء وكاش نماذج AI المحلية على Windows بواجهة Aegis Native وحماية NTFS",
     },
     problemSolved: {
-      en: "One static-CRT Windows binary with an Aegis Native Light/Dark EN/AR egui GUI, Graphite ratatui TUI, zero-JS CSP HTML reports, CLI, and stdio MCP server across 74 rules, Ollama injection hardening, and BiDi/ANSI sanitization.",
-      ar: "ملف محمول واحد لنظام Windows يجمع واجهة Aegis Native (فاتح وداكن بالعربية والإنجليزية)، وواجهة ratatui الطرفية، وتقارير HTML بدون JavaScript، و CLI، وخادم MCP عبر 74 قاعدة مع تحصين ضد حقن Ollama وتنظيف BiDi و ANSI.",
+      en: "One static-CRT Windows binary with an Aegis Native Light/Dark EN/AR egui GUI, Graphite ratatui TUI, zero-JS CSP HTML reports, CLI, and stdio MCP server across 77 rules, Ollama injection hardening, and BiDi/ANSI sanitization.",
+      ar: "ملف محمول واحد لنظام Windows يجمع واجهة Aegis Native (فاتح وداكن بالعربية والإنجليزية)، وواجهة ratatui الطرفية، وتقارير HTML بدون JavaScript، و CLI، وخادم MCP عبر 77 قاعدة مع تحصين ضد حقن Ollama وتنظيف BiDi و ANSI.",
     },
     caseStudy: {
       evidence: {
-        en: "v1.2.0 · 74 rules · Zero-JS CSP HTML · Ollama & BiDi hardened",
-        ar: "v1.2.0 · 74 قاعدة · تقارير HTML بدون JS · تحصين Ollama و BiDi",
+        en: "v1.2.0 · 77 rules · Zero-JS CSP HTML · Ollama & BiDi hardened",
+        ar: "v1.2.0 · 77 قاعدة · تقارير HTML بدون JS · تحصين Ollama و BiDi",
       },
       problem: {
         en: "Old target/, node_modules, .venv, and local LLM caches fill up SSDs fast, while simple cleaners can wipe active Git work, miscount NTFS hardlinked stores like pnpm, or mishandle crafted model names.",
         ar: "مجلدات target/ و node_modules و .venv وكاش النماذج المحلية تملأ القرص بسرعة، وأدوات التنظيف العادية قد تحذف تعديلات Git غير المحفوظة أو تخطئ في حساب روابط NTFS الصلبة مثل pnpm أو تتأثر بأسماء نماذج خبيثة.",
       },
       contribution: {
-        en: "Redesigned the EN/AR egui GUI, ratatui TUI, and zero-JS CSP HTML reports in Aegis Native, patched Ollama command/argument injection, and added centralized BiDi/ANSI/C1 display sanitization alongside 74 artifact and AI cache rules.",
-        ar: "أعدت تصميم واجهة egui ثنائية اللغة وواجهة ratatui وتقارير HTML بدون JavaScript بلغة Aegis Native، وأصلحت ثغرة حقن في Ollama، وأضفت منقّيًا مركزيًا لعلامات BiDi و ANSI و C1 مع 74 قاعدة لمخلفات البناء وكاش AI.",
+        en: "Redesigned the EN/AR egui GUI, ratatui TUI, and zero-JS CSP HTML reports in Aegis Native, patched Ollama command/argument injection, and added centralized BiDi/ANSI/C1 display sanitization alongside 77 artifact and AI cache rules.",
+        ar: "أعدت تصميم واجهة egui ثنائية اللغة وواجهة ratatui وتقارير HTML بدون JavaScript بلغة Aegis Native، وأصلحت ثغرة حقن في Ollama، وأضفت منقّيًا مركزيًا لعلامات BiDi و ANSI و C1 مع 77 قاعدة لمخلفات البناء وكاش AI.",
       },
       decision: {
         en: "Uses Win32 GetCompressedFileSizeW and GetFileInformationByHandle to compute true reclaimed bytes across hardlinks, blocks dirty Git repos and open Restart Manager handles, sanitizes all untrusted paths/model labels before rendering, and signs dry-run plans with SHA-256 and TOCTOU file-ID locks.",
@@ -197,13 +197,13 @@ export const PROJECTS = [
     highlights: {
       en: [
         "Aegis Native Light & Dark egui GUI (EN/AR RTL), Graphite ratatui TUI, and zero-JS CSP HTML reports (buildreap scan --html)",
-        "74 manifest-anchored rules for build outputs and local AI caches (HuggingFace, Ollama, LM Studio, PyTorch) with Ollama injection hardening and BiDi/ANSI/C1 display sanitization",
+        "77 manifest-anchored rules for build outputs and local AI caches (HuggingFace, Ollama, LM Studio, PyTorch) with Ollama injection hardening and BiDi/ANSI/C1 display sanitization",
         "True NTFS physical-byte math via GetCompressedFileSizeW and GetFileInformationByHandle so pnpm hardlinks are never double-counted",
         "Active-project shield (dirty Git repos, Restart Manager handles, keep_list.json), SHA-256 signed dry-run plans, TOCTOU file-ID re-checks, and NTFS junction guards",
       ],
       ar: [
         "واجهة egui بتصميم Aegis Native (فاتح وداكن بالعربية RTL والإنجليزية)، وواجهة ratatui الطرفية، وتقارير HTML بدون JavaScript عبر buildreap scan --html",
-        "74 قاعدة مرتبطة بملفات المشاريع لمخلفات البناء وكاش AI (HuggingFace و Ollama و LM Studio و PyTorch) مع إصلاح حقن Ollama وتنظيف عرض BiDi و ANSI و C1",
+        "77 قاعدة مرتبطة بملفات المشاريع لمخلفات البناء وكاش AI (HuggingFace و Ollama و LM Studio و PyTorch) مع إصلاح حقن Ollama وتنظيف عرض BiDi و ANSI و C1",
         "حساب دقيق للمساحة الفعلية على NTFS عبر GetCompressedFileSizeW و GetFileInformationByHandle حتى لا تُحسب روابط pnpm الصلبة مرتين",
         "حماية للمشاريع النشطة (Git غير المحفوظ وملفات Restart Manager وقائمة keep_list.json)، وخطط Dry-Run موقّعة عبر SHA-256، وإعادة فحص TOCTOU وحماية وصلات NTFS Junction",
       ],
@@ -241,7 +241,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust · CLI + MCP stdio · MIT · v0.2.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/agentscrub",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/agentscrub",
     runSnippet: "cargo test 2>&1 | agentscrub --stats --summary-footer",
     status: {
       en: "v0.2.0",
@@ -329,7 +329,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust · DPAPI + AES-256-GCM · MIT · v1.2.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/clipaegis",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/clipaegis",
     runSnippet: "clipaegis mcp",
     status: { en: "v1.2.0", ar: "v1.2.0", tone: "signal" },
     shortDesc: {
@@ -426,7 +426,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust · ratatui TUI + HTML · MIT · v1.1.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/persistwatch",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/persistwatch",
     runSnippet: "persistwatch tui --demo --baseline-demo",
     status: { en: "v1.1.0", ar: "v1.1.0", tone: "signal" },
     shortDesc: {
@@ -517,7 +517,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust · IP Helper + SQLite · MIT · v0.2.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/netledger",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/netledger",
     runSnippet: "netledger --no-dns watch --json",
     status: { en: "v0.2.0", ar: "v0.2.0", tone: "signal" },
     shortDesc: {
@@ -595,7 +595,7 @@ export const PROJECTS = [
     previewShot: {
       src: "assets/screenshots/installdiff-cli.webp",
       w: 1180,
-      h: 2282,
+      h: 2129,
       altEn: "InstallDiff v1.1.0 Aegis Native aligned before/after Windows installer diff report",
       altAr: "لقطة من تقرير InstallDiff v1.1.0 لفروق التثبيت قبل وبعد على Windows",
     },
@@ -608,7 +608,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust 2024 · Win32 + HTML · MIT · v1.1.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/installdiff",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/installdiff",
     runSnippet: "installdiff watch -- .\\MyAppSetup.exe /S",
     status: { en: "v1.1.0", ar: "v1.1.0", tone: "signal" },
     shortDesc: {
@@ -685,8 +685,8 @@ export const PROJECTS = [
     ogImage: "assets/og-projmedic.png",
     previewShot: {
       src: "assets/screenshots/projmedic-light.webp",
-      w: 1280,
-      h: 820,
+      w: 1240,
+      h: 800,
       altEn: "ProjMedic v1.1.0 Aegis Native Light egui desktop dashboard",
       altAr: "لقطة من واجهة ProjMedic v1.1.0 بتصميم Aegis Native",
     },
@@ -699,7 +699,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust 2024 · egui RTL · MIT / Apache-2.0 · v1.1.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/projmedic",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/projmedic",
     runSnippet: "projmedic inspect MyEdit.prproj --search-dir /media/raid --lang ar",
     status: { en: "v1.1.0", ar: "v1.1.0", tone: "signal" },
     shortDesc: {
