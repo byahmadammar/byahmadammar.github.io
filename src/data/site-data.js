@@ -59,7 +59,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust · GPUI / D3D11 · MIT · v1.3.3",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/aegisfiles",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/aegisfiles",
     runSnippet: "aegisfiles --ce-doctor",
     status: {
       en: "v1.3.3",
@@ -153,7 +153,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust · egui + ratatui · MIT · v1.2.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/buildreap",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/buildreap",
     runSnippet: "buildreap scan --html report.html",
     status: {
       en: "v1.2.0",
@@ -241,7 +241,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust · CLI + MCP stdio · MIT · v0.2.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/agentscrub",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/agentscrub",
     runSnippet: "cargo test 2>&1 | agentscrub --stats --summary-footer",
     status: {
       en: "v0.2.0",
@@ -329,7 +329,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust · DPAPI + AES-256-GCM · MIT · v1.2.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/clipaegis",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/clipaegis",
     runSnippet: "clipaegis mcp",
     status: { en: "v1.2.0", ar: "v1.2.0", tone: "signal" },
     shortDesc: {
@@ -426,7 +426,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust · ratatui TUI + HTML · MIT · v1.1.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/persistwatch",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/persistwatch",
     runSnippet: "persistwatch tui --demo --baseline-demo",
     status: { en: "v1.1.0", ar: "v1.1.0", tone: "signal" },
     shortDesc: {
@@ -517,7 +517,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust · IP Helper + SQLite · MIT · v0.2.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/netledger",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/netledger",
     runSnippet: "netledger --no-dns watch --json",
     status: { en: "v0.2.0", ar: "v0.2.0", tone: "signal" },
     shortDesc: {
@@ -595,7 +595,7 @@ export const PROJECTS = [
     previewShot: {
       src: "assets/screenshots/installdiff-cli.webp",
       w: 1180,
-      h: 2282,
+      h: 2129,
       altEn: "InstallDiff v1.1.0 Aegis Native aligned before/after Windows installer diff report",
       altAr: "لقطة من تقرير InstallDiff v1.1.0 لفروق التثبيت قبل وبعد على Windows",
     },
@@ -608,7 +608,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust 2024 · Win32 + HTML · MIT · v1.1.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/installdiff",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/installdiff",
     runSnippet: "installdiff watch -- .\\MyAppSetup.exe /S",
     status: { en: "v1.1.0", ar: "v1.1.0", tone: "signal" },
     shortDesc: {
@@ -685,8 +685,8 @@ export const PROJECTS = [
     ogImage: "assets/og-projmedic.png",
     previewShot: {
       src: "assets/screenshots/projmedic-light.webp",
-      w: 1280,
-      h: 820,
+      w: 1240,
+      h: 800,
       altEn: "ProjMedic v1.1.0 Aegis Native Light egui desktop dashboard",
       altAr: "لقطة من واجهة ProjMedic v1.1.0 بتصميم Aegis Native",
     },
@@ -699,7 +699,7 @@ export const PROJECTS = [
     primaryLanguage: "Rust",
     stackLine: "Rust 2024 · egui RTL · MIT / Apache-2.0 · v1.1.0",
     installSnippet:
-      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/projmedic",
+      "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket; scoop install byahmadammar/projmedic",
     runSnippet: "projmedic inspect MyEdit.prproj --search-dir /media/raid --lang ar",
     status: { en: "v1.1.0", ar: "v1.1.0", tone: "signal" },
     shortDesc: {

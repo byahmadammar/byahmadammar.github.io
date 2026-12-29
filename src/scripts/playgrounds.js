@@ -340,7 +340,7 @@ export function mountAgentScrubArtifact(container, { getLang, getStrings, onCopy
         <div class="artifact-frame">
           <figure class="artifact-figure">
             <button type="button" class="artifact-shot-trigger" data-shot-open aria-label="${escapeHtml(p.openFullSize)}: ${escapeHtml(caption)}">
-              <img class="artifact-shot-img" src="${src}" alt="${escapeHtml(caption)}" width="1960" height="800" loading="lazy" decoding="async">
+              <img class="artifact-shot-img" src="${src}" alt="${escapeHtml(caption)}" width="1960" height="823" loading="lazy" decoding="async">
             </button>
             <figcaption class="artifact-figcaption">
               <span>${renderBidiHtml(caption, lang)}</span>
