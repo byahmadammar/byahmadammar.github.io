@@ -35,9 +35,11 @@ const SHOWCASE_SLIDES = [
     titleKey: "showcase.aegisWinTitle",
     descKey: "showcase.aegisWinDesc",
     titleEn: "AegisFiles",
-    titleAr: "AegisFiles",
-    descEn: "Portable Windows 11 file manager with Everything IPC search and crash-recovery journals.",
-    descAr: "مدير ملفات محمول لنظام Windows 11، ببحث سريع عبر Everything وسجلات استرداد عند الأعطال.",
+    titleAr: "AegisFiles · مدير الملفات",
+    descEn:
+      "Portable Windows 11 file manager with 9-surface WCAG AA+/AAA themes, Everything IPC search, and recovery journals.",
+    descAr:
+      "مدير ملفات محمول لنظام Windows 11 بسمات WCAG AA+/AAA على 9 أسطح وبحث Everything وسجلات استرداد.",
     dotEn: "01: AegisFiles",
     dotAr: "01: AegisFiles",
   },
@@ -47,9 +49,9 @@ const SHOWCASE_SLIDES = [
     titleKey: "showcase.aegisRtlTitle",
     descKey: "showcase.aegisRtlDesc",
     titleEn: "AegisFiles · Arabic RTL",
-    titleAr: "AegisFiles · واجهة عربية RTL",
-    descEn: "Right-to-left Arabic layout with smart Arabic search and F2 BiDi cleanup.",
-    descAr: "واجهة عربية RTL كاملة، مع بحث ذكي يوحد الحروف وتنظيف علامات BiDi عند إعادة التسمية.",
+    titleAr: "AegisFiles · العربية RTL",
+    descEn: "Right-to-left Arabic layout with Arabic search normalization, URI hardening, and F2 BiDi cleanup.",
+    descAr: "واجهة عربية كاملة من اليمين لليسار مع بحث عربي مرن وتحصين URI وتنظيف علامات BiDi عند F2.",
     dotEn: "02: AegisFiles Arabic RTL",
     dotAr: "02: AegisFiles بالعربية RTL",
   },
@@ -58,11 +60,13 @@ const SHOWCASE_SLIDES = [
     projectSlide: 1,
     titleKey: "showcase.buildGuiTitle",
     descKey: "showcase.buildGuiDesc",
-    titleEn: "BuildReap · Desktop GUI",
-    titleAr: "BuildReap · واجهة سطح المكتب",
-    descEn: "Cleans NTFS build artifacts and local AI caches across 74 rules without miscounting hardlinks.",
-    descAr: "ينظف مخلفات البناء وكاش نماذج الذكاء الاصطناعي على NTFS عبر 74 قاعدة، بحساب دقيق للروابط الصلبة.",
-    dotEn: "03: BuildReap Desktop GUI",
+    titleEn: "BuildReap · Aegis Native GUI",
+    titleAr: "BuildReap · واجهة Aegis Native",
+    descEn:
+      "Cleans NTFS build artifacts and local AI caches across 74 rules with Ollama hardening and exact hardlink math.",
+    descAr:
+      "ينظّف مخلفات البناء وكاش نماذج AI المحلية عبر 74 قاعدة مع تحصين Ollama وحساب دقيق لروابط NTFS.",
+    dotEn: "03: BuildReap Aegis Native GUI",
     dotAr: "03: واجهة BuildReap",
   },
   {
@@ -70,12 +74,42 @@ const SHOWCASE_SLIDES = [
     projectSlide: 1,
     titleKey: "showcase.buildTuiTitle",
     descKey: "showcase.buildTuiDesc",
-    titleEn: "BuildReap · Terminal TUI",
-    titleAr: "BuildReap · واجهة الطرفية TUI",
-    descEn: "One static-CRT binary with an egui GUI, ratatui TUI, CLI, and stdio MCP server.",
-    descAr: "ملف واحد محمول (Static-CRT) فيه واجهة egui و ratatui TUI و CLI وخادم MCP عبر stdio.",
-    dotEn: "04: BuildReap Terminal TUI",
+    titleEn: "BuildReap · Graphite TUI",
+    titleAr: "BuildReap · واجهة الطرفية",
+    descEn:
+      "One static-CRT binary with Light/Dark egui GUI, Graphite ratatui TUI, zero-JS HTML reports, CLI, and MCP.",
+    descAr:
+      "ملف Static-CRT واحد يضم واجهة egui فاتحة وداكنة وواجهة ratatui الطرفية وتقارير HTML بدون JS و MCP.",
+    dotEn: "04: BuildReap Graphite TUI",
     dotAr: "04: طرفية BuildReap TUI",
+  },
+  {
+    index: 4,
+    projectSlide: 3,
+    titleKey: "showcase.clipVaultTitle",
+    descKey: "showcase.clipVaultDesc",
+    titleEn: "ClipAegis · Encrypted Vault",
+    titleAr: "ClipAegis · خزنة الحافظة",
+    descEn:
+      "DPAPI + AES-256-GCM Windows clipboard vault with Aegis Native Light/Dark/RTL UI, 65 secret rules, and WinRT OCR.",
+    descAr:
+      "خزنة حافظة مشفرة بتشفير DPAPI و AES-256-GCM بواجهة Aegis Native وعربي RTL و65 قاعدة أسرار و WinRT OCR.",
+    dotEn: "05: ClipAegis Encrypted Vault",
+    dotAr: "05: خزنة ClipAegis",
+  },
+  {
+    index: 5,
+    projectSlide: null,
+    titleKey: "showcase.projMedicTitle",
+    descKey: "showcase.projMedicDesc",
+    titleEn: "ProjMedic · Premiere Inspector",
+    titleAr: "ProjMedic · فاحص Premiere",
+    descEn:
+      "Offline .prproj inspector, BLAKE3 media relinker, and byte-span XML repair tool with an EN/AR Aegis Native GUI.",
+    descAr:
+      "فحص مشاريع .prproj محليًا وإعادة ربط اللقطات ببصمات BLAKE3 بواجهة Aegis Native بالعربية والإنجليزية.",
+    dotEn: "06: ProjMedic Premiere Inspector",
+    dotAr: "06: فاحص ProjMedic",
   },
 ];
 

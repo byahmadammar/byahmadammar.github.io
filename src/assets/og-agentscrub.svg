@@ -26,7 +26,7 @@
     <path d="M30.38 11.95L43.78 36.05L38.89 36.05L36.06 30.95L29.38 30.95L27.33 27.26L34.00 27.26L30.38 20.73L27.04 26.73L24.60 22.34Z M20.96 28.88L23.40 33.27L21.86 36.05L16.97 36.05Z" fill="#0096FD"/>
   </g>
   <text x="158" y="104" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="18" font-weight="600" fill="#F4F8FF">Ahmed Ammar</text>
-  <text x="158" y="125" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" fill="#0096FD">03 · RUST · CLI + MCP STDIO · MIT</text>
+  <text x="158" y="125" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" fill="#0096FD">03 · RUST · CLI + MCP STDIO · MIT · V0.2.0</text>
 
   <!-- Project Display Name -->
   <text x="96" y="216" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="68" font-weight="700" letter-spacing="-1.8" fill="#FFFFFF">AgentScrub</text>
@@ -35,13 +35,13 @@
   <rect x="96" y="238" width="96" height="3" fill="#0096FD"/>
   <line x1="204" y1="239.5" x2="758" y2="239.5" stroke="#172D56" stroke-width="1"/>
 
-  <!-- English One-Line Pitch -->
+  <!-- English Pitch -->
   <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">Terminal log compressor and secret redactor for</text>
-  <text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">coding agents</text>
+  <text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">coding agents with Aegis Native audit reports</text>
 
   <!-- Arabic RTL Pitch Plate (Connected HarfBuzz Shaping + Unicode LRI/PDI Isolation, Clean Uniform Border) -->
   <rect x="96" y="340" width="662" height="58" rx="6" fill="#082247" stroke="#155CB0" stroke-width="1"/>
-  <text x="736" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="19" font-weight="500" fill="#F4F8FF">ضغط سجلات الطرفية وإخفاء الأسرار لوكلاء البرمجة</text>
+  <text x="738" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="17" font-weight="500" fill="#F4F8FF">ضغط سجلات الطرفية وإخفاء الأسرار مع تحصين ⁦C1⁩ و ⁦OSC52⁩ و ⁦BiDi⁩ و ⁦MCP⁩</text>
 
   <!-- Grounded Tag Chips -->
   <g font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">
@@ -51,12 +51,12 @@
     <rect x="200" y="424" width="213" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
     <rect x="212" y="437" width="6" height="6" fill="#4CD4E8"/>
     <text x="226" y="445" fill="#F4F8FF">forbid(unsafe_code)</text>
-    <rect x="425" y="424" width="121" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="425" y="424" width="194" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
     <rect x="437" y="437" width="6" height="6" fill="#0096FD"/>
-    <text x="451" y="445" fill="#F4F8FF">MCP stdio</text>
-    <rect x="558" y="424" width="185" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="570" y="437" width="6" height="6" fill="#90A9CE"/>
-    <text x="584" y="445" fill="#F4F8FF">Secret Redaction</text>
+    <text x="451" y="445" fill="#F4F8FF">C1 / OSC52 / BiDi</text>
+    <rect x="631" y="424" width="121" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="643" y="437" width="6" height="6" fill="#90A9CE"/>
+    <text x="657" y="445" fill="#F4F8FF">MCP stdio</text>
   </g>
 
   <!-- Vertical Architectural Column Rule -->
@@ -69,7 +69,7 @@
 
     <!-- Plate Header -->
     <text x="18" y="26" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.4" fill="#90A9CE">PROJECT SPEC</text>
-    <text x="272" y="26" text-anchor="end" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#0096FD">MIT · RUST</text>
+    <text x="272" y="26" text-anchor="end" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#0096FD">v0.2.0 · MIT</text>
     <line x1="0" y1="38" x2="290" y2="38" stroke="#172D56" stroke-width="1"/>
 
     <!-- Scaled Project Geometric Mark Chamber -->
@@ -84,10 +84,10 @@
     <text x="18" y="230" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#F4F8FF">Cross-Platform CLI, MCP stdio</text>
     <line x1="18" y1="242" x2="272" y2="242" stroke="#172D56" stroke-width="1"/>
     <text x="18" y="262" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.2" fill="#4DB8FF">DISTRIBUTION</text>
-    <text x="18" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#F4F8FF">Open Source, MIT</text>
+    <text x="18" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#F4F8FF">Portable .exe, Scoop, Cargo</text>
     <line x1="18" y1="294" x2="272" y2="294" stroke="#172D56" stroke-width="1"/>
     <text x="18" y="314" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.2" fill="#4DB8FF">SAFETY</text>
-    <text x="18" y="334" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#F4F8FF">forbid(unsafe_code), Opt-In Exec</text>
+    <text x="18" y="334" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#F4F8FF">forbid(unsafe), C1/BiDi/MCP</text>
   </g>
 
   <!-- Footer Strip: Clean Custom Domain Slug + GitHub Repository -->

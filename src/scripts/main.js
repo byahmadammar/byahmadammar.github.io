@@ -513,6 +513,7 @@ function initPortfolio() {
           getLang,
           getStrings,
           onCopyText: copyText,
+          onOpenLightbox: (data, trigger) => lightbox.open(data, trigger),
         })
       );
       stageControllers.set(
@@ -520,6 +521,7 @@ function initPortfolio() {
         mountClipAegisArtifact(document.getElementById("stage-clipaegis"), {
           getLang,
           getStrings,
+          onOpenLightbox: (data, trigger) => lightbox.open(data, trigger),
         })
       );
     }
@@ -532,7 +534,7 @@ function initPortfolio() {
 
       const safeRepoUrl = safeHttpUrl(project.repoUrl);
       const safeReleasesUrl = safeHttpUrl(project.releasesUrl);
-      const cmd = project.id === "agentscrub" ? project.runSnippet : project.installSnippet;
+      const cmd = project.installSnippet || project.runSnippet;
       const credit = project.caseStudy?.upstreamCredit;
       const safeCreditUrl = credit ? safeHttpUrl(credit.url) : null;
       const isDrawerOpen = expandedCaseDrawerIds.has(project.id);
@@ -659,7 +661,7 @@ function initPortfolio() {
   };
 
   /* ------------------------------------------------------------------------
-     3. Project Archive Hairline Accordions (#projects-grid — 7 Projects)
+     3. Project Archive Hairline Accordions (#projects-grid — 6 Projects)
      ------------------------------------------------------------------------ */
   const filterArchiveProjects = () => {
     const q = projectSearchQuery.trim().toLowerCase();
@@ -729,6 +731,9 @@ function initPortfolio() {
 
     const lang = getLang();
     const t = getStrings().projects;
+    const pageLabel =
+      getStrings().project?.page?.projectPageLink ||
+      (lang === "ar" ? "صفحة المشروع" : "Project page");
     const filtered = filterArchiveProjects();
 
     if (searchInput) {
@@ -780,6 +785,15 @@ function initPortfolio() {
         const highlightsMarkup = project.highlights[lang]
           .map((item) => `<li>${renderBidiHtml(item, lang)}</li>`)
           .join("");
+        const preview = project.previewShot;
+        const previewSrc = preview
+          ? new URL(`../${preview.src}`, import.meta.url).pathname
+          : "";
+        const previewAlt = preview
+          ? lang === "ar"
+            ? preview.altAr
+            : preview.altEn
+          : "";
 
         return `
           <article class="accordion-row" id="archive-${safeId}" data-scrub-row>
@@ -810,6 +824,31 @@ function initPortfolio() {
             >
               <div class="accordion-panel-inner">
                 <div class="accordion-panel-body">
+                  ${
+                    preview
+                      ? `
+                        <figure class="archive-preview-figure">
+                          <button
+                            type="button"
+                            class="archive-preview-btn"
+                            data-archive-shot="${escapeHtml(previewSrc)}"
+                            data-archive-alt="${escapeHtml(previewAlt)}"
+                            aria-label="${escapeHtml(t.openFullSize)}: ${escapeHtml(previewAlt)}"
+                          >
+                            <img
+                              class="archive-preview-img"
+                              src="${escapeHtml(previewSrc)}"
+                              alt="${escapeHtml(previewAlt)}"
+                              width="${preview.w}"
+                              height="${preview.h}"
+                              loading="lazy"
+                              decoding="async"
+                            >
+                          </button>
+                        </figure>
+                      `
+                      : ""
+                  }
                   <ul class="archive-highlights">${highlightsMarkup}</ul>
 
                   ${
@@ -833,9 +872,19 @@ function initPortfolio() {
 
                   <div class="archive-actions">
                     ${
+                      project.hasPage
+                        ? `
+                          <a class="editorial-link" href="${escapeHtml(new URL(`../${project.id}/`, import.meta.url).pathname)}">
+                            <span>${escapeHtml(pageLabel)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+                            ${UI_ICONS.arrowRight}
+                          </a>
+                        `
+                        : ""
+                    }
+                    ${
                       safeRepoUrl
                         ? `
-                          <a class="editorial-link" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
+                          <a class="editorial-link${project.hasPage ? " editorial-link--muted" : ""}" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
                             <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
                             ${UI_ICONS.arrowUpRight}
                           </a>
@@ -846,7 +895,7 @@ function initPortfolio() {
                       safeReleasesUrl
                         ? `
                           <a class="editorial-link editorial-link--muted" href="${escapeHtml(safeReleasesUrl)}" target="_blank" rel="noopener noreferrer">
-                            <span>${escapeHtml(t.releaseBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
+                            <span>${escapeHtml(t.releaseBtn)} (<bdi dir="ltr">${escapeHtml(project.status[lang])}</bdi>)<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
                             ${UI_ICONS.arrowUpRight}
                           </a>
                         `
@@ -870,6 +919,14 @@ function initPortfolio() {
 
     wireAccordion(grid, { expandedIds: expandedArchiveIds });
     story.observeReveals(grid);
+
+    grid.querySelectorAll("[data-archive-shot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const src = btn.getAttribute("data-archive-shot");
+        const caption = btn.getAttribute("data-archive-alt") || "";
+        if (src) lightbox.open({ src, alt: caption, caption }, btn);
+      });
+    });
 
     grid.querySelectorAll("[data-copy-cmd]").forEach((btn) => {
       btn.addEventListener("click", () => {

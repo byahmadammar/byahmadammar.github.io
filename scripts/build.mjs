@@ -18,11 +18,9 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { domainToASCII, fileURLToPath } from "node:url";
-import { PROJECTS, SITE_PROFILE } from "../src/data/site-data.js";
+import { PROJECT_PAGE_SLUGS, PROJECTS, SITE_PROFILE } from "../src/data/site-data.js";
 import { TRANSLATIONS } from "../src/data/i18n.js";
 import { PROJECT_MARKS } from "../src/data/icons.js";
-
-const FEATURED_PROJECT_SLUGS = ["aegisfiles", "buildreap", "agentscrub", "clipaegis"];
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -551,7 +549,7 @@ export function buildProjectJsonLd(config, project) {
   const versionMatch = /^v\d+\.\d+\.\d+/.test(project.status?.en || "") ? project.status.en : null;
 
   const operatingSystem =
-    project.id === "agentscrub"
+    project.id === "agentscrub" || project.id === "projmedic"
       ? "Windows, macOS, Linux"
       : project.id === "aegisfiles"
         ? "Windows 11"
@@ -583,50 +581,110 @@ export function buildProjectJsonLd(config, project) {
   return serializeJsonLd(payload);
 }
 
-const GROUNDED_SPECIMEN_SLIDES = {
-  agentscrub: [
+const PROJECT_SHOWCASE_SLIDES = {
+  aegisfiles: [
     {
-      index: "01 / 02",
-      ver: "README capture · -97.1% tokens",
-      barLeft: "cargo test 2>&1 | agentscrub --stats --summary-footer",
-      barRight: "248 -> 15 lines · 2 redacted",
-      leftKey: "project.page.slides.agentscrub.slide0LeftHead",
-      leftProp: "slide0LeftHead",
-      leftHead: "Raw terminal input",
-      leftTag: "248 lines · 21,524 B",
-      leftBody: [
-        "\\x1b[32mDownloading\\x1b[0m registry index [=>        ] 12%",
-        "  ... (98 inline \\r progress redraws, 604 ANSI codes) ...",
-        "⠋ Building workspace (0.2s) ... (39 spinner frames) ... ⠏ (7.8s)",
-        "2026-12-25T10:00:01Z INFO worker=1 compiled crate unit in 11ms",
-        "  ... (195 similar timestamped INFO worker lines) ...",
-        "OPENAI_API_KEY=sk-proj-9f8e7d6c5b4a3210fedcba987654",
-        "DATABASE_URL=postgres://admin:s3cr3t_pw@db.internal:5432/prod",
-        "error[E0382]: borrow of moved value: `payload`",
-        "  --> src/worker.rs:42:18",
-      ].join("\n"),
-      rightKey: "project.page.slides.agentscrub.slide0RightHead",
-      rightProp: "slide0RightHead",
-      rightHead: "Scrubbed stdout",
-      rightTag: "15 lines · 701 B",
-      rightBody: [
-        "Downloading registry index [==========] 100%",
-        "⠏ Building workspace (7.8s)",
-        "2026-12-25T10:00:01Z INFO worker=1 compiled crate unit in 11ms",
-        "  ... [195 similar lines collapsed]",
-        "OPENAI_API_KEY=[REDACTED:OPENAI_KEY]",
-        "DATABASE_URL=postgres://admin:[REDACTED:URL_CREDENTIALS]@db.internal:5432/prod",
-        "error[E0382]: borrow of moved value: `payload`",
-        "  --> src/worker.rs:42:18",
-        "[AgentScrub: 248 -> 15 lines | ~9,908 -> ~290 tokens (-97.1%) | 2 redacted]",
-      ].join("\n"),
-      foot: "stderr: Lines: 248 -> 15 (-94.0%) | Bytes: 21,524 -> 701 (-96.7%) | Tokens~: 9,908 -> 290 (-97.1%) | Secrets: 2 redacted",
+      kind: "image",
+      relSrc: "assets/screenshots/aegisfiles-workspace.webp",
+      alt: "AegisFiles v1.3.3 portable dark workspace on Windows 11",
+      w: 1023,
+      h: 607,
+      ver: "v1.3.3 · Rust + GPUI",
+      fallbackTitle: "AegisFiles · Windows 11 Workspace",
     },
     {
-      index: "02 / 02",
-      ver: "MIT · #![forbid(unsafe_code)]",
+      kind: "image",
+      relSrc: "assets/screenshots/aegisfiles-rtl.webp",
+      alt: "AegisFiles v1.3.3 Arabic RTL layout on Windows 11",
+      w: 1023,
+      h: 607,
+      ver: "v1.3.3 · Arabic RTL",
+      fallbackTitle: "AegisFiles · Arabic RTL",
+    },
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/aegisfiles-splash.webp",
+      alt: "AegisFiles v1.3.3 Aegis Native splash screen backed by 9-surface WCAG AA+/AAA audit",
+      w: 1040,
+      h: 600,
+      ver: "v1.3.3 · 9-Surface WCAG",
+      fallbackTitle: "AegisFiles · Native Splash",
+    },
+  ],
+  buildreap: [
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/buildreap-dashboard.webp",
+      alt: "BuildReap v1.2.0 Aegis Native Light egui desktop GUI showing NTFS physical and AI cache sizes",
+      w: 1440,
+      h: 900,
+      ver: "v1.2.0 · Aegis Native Light",
+      fallbackTitle: "BuildReap · Light GUI",
+    },
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/buildreap-dark.webp",
+      alt: "BuildReap v1.2.0 Aegis Native Dark egui desktop GUI with Row Inspector and verification proofs",
+      w: 1440,
+      h: 900,
+      ver: "v1.2.0 · Aegis Native Dark",
+      fallbackTitle: "BuildReap · Dark GUI",
+    },
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/buildreap-tui.webp",
+      alt: "BuildReap v1.2.0 Graphite ratatui terminal UI with hardlink-deduped disk accounting",
+      w: 1220,
+      h: 760,
+      ver: "v1.2.0 · Graphite TUI",
+      fallbackTitle: "BuildReap · Terminal TUI",
+    },
+  ],
+  clipaegis: [
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/clipaegis-light.webp",
+      alt: "ClipAegis v1.2.0 Aegis Native Light clipboard vault with inline secret blocking and OCR",
+      w: 1360,
+      h: 840,
+      ver: "v1.2.0 · Aegis Native Light",
+      fallbackTitle: "ClipAegis · Light Vault",
+    },
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/clipaegis-dark.webp",
+      alt: "ClipAegis v1.2.0 Aegis Native Dark clipboard vault with DPAPI + AES-256-GCM encryption",
+      w: 1360,
+      h: 840,
+      ver: "v1.2.0 · Aegis Native Dark",
+      fallbackTitle: "ClipAegis · Dark Vault",
+    },
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/clipaegis-rtl.webp",
+      alt: "ClipAegis v1.2.0 Arabic RTL clipboard vault with Arabic search normalization and Smart Paste",
+      w: 1360,
+      h: 840,
+      ver: "v1.2.0 · Arabic RTL",
+      fallbackTitle: "ClipAegis · Arabic RTL",
+    },
+  ],
+  agentscrub: [
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/agentscrub-stats.webp",
+      alt: "AgentScrub v0.2.0 Aegis Native tabular --stats report showing 95.9% token savings and 4 secrets redacted",
+      w: 1960,
+      h: 800,
+      contain: true,
+      ver: "v0.2.0 · Aegis Native CLI",
+      fallbackTitle: "AgentScrub · Tabular Audit Stats",
+    },
+    {
+      kind: "specimen",
+      ver: "v0.2.0 · #![forbid(unsafe_code)]",
       barLeft: "byahmadammar/agentscrub · agentscrub mcp",
-      barRight: "4 MCP tools · zero unsafe",
+      barRight: "4 MCP tools · C1/OSC52/BiDi hardened",
       leftKey: "project.page.slides.agentscrub.slide1LeftHead",
       leftProp: "slide1LeftHead",
       leftHead: "MCP stdio tools",
@@ -639,74 +697,122 @@ const GROUNDED_SPECIMEN_SLIDES = {
       ].join("\n"),
       rightKey: "project.page.slides.agentscrub.slide1RightHead",
       rightProp: "slide1RightHead",
-      rightHead: "Safety & build",
+      rightHead: "v0.2.0 safety & build",
       rightTag: "Rust · Cross-platform",
       rightBody: [
         "Memory safety : #![forbid(unsafe_code)] enforced crate-wide",
-        "Streams       : cleaned output on stdout, --stats strictly on stderr",
-        "Secret rules  : 25+ regex rules (API keys, DB URLs, JWT, PEM) + entropy",
-        "Dependencies  : zero external runtime dependencies · MIT licensed",
+        "Escape guard  : UTF-8-safe C1, OSC 52, colored \\r & BiDi stripping",
+        "Secret rules  : 25+ rules + truncated & JSON-escaped PEM/PGP",
+        "MCP hardening : Windows device-path blocks · stats only on stderr",
       ].join("\n"),
-      foot: "install: cargo install --git https://github.com/byahmadammar/agentscrub",
+      foot: "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/agentscrub",
     },
   ],
-  clipaegis: [
+  projmedic: [
     {
-      index: "01 / 02",
-      ver: "v1.1.0 · 65 DFA rules · 9.52 ms wipe",
-      barLeft: "byahmadammar/clipaegis · v1.1.0",
-      barRight: "65 DFA rules · 9.52 ms wipe",
-      leftKey: "project.page.slides.clipaegis.slide0LeftHead",
-      leftProp: "slide0LeftHead",
-      leftHead: "In-memory secret filter",
-      leftTag: "RAM-only",
-      leftBody: [
-        "1. Win32 clipboard hook (ignores Win11 exclusion flags & password managers)",
-        "2. 65-rule DFA secret filter in RAM + Luhn, BIP-39 & URL-auth checks",
-        "3. Matched secret -> kept off disk, OS clipboard auto-cleared after 30s",
-        "4. Ctrl+Shift+R paste sanitizer strips sensitive values on paste",
-        "5. Panic wipe clears vault & clipboard memory (9.52 ms measured in v1.1.0)",
-      ].join("\n"),
-      rightKey: "project.page.slides.clipaegis.slide0RightHead",
-      rightProp: "slide0RightHead",
-      rightHead: "DPAPI + AES-256-GCM vault",
-      rightTag: "DPAPI + AES-256-GCM",
-      rightBody: [
-        "Encryption : DPAPI (CryptProtectData) + AES-256-GCM portable vault",
-        "Memory     : Zeroizing key schedules cleared immediately after use",
-        "Writes     : Atomic MoveFileExW updates beside the portable .exe",
-        "OCR        : Offline Windows.Media.Ocr (English & Arabic, zero cloud)",
-        "Test suite : 78 automated tests · Scoop manifest with pinned SHA-256",
-      ].join("\n"),
-      foot: "v1.1.0 · Alt+V HUD · EN/AR egui UI · CLI · Offline WinRT OCR · 78 automated tests",
+      kind: "image",
+      relSrc: "assets/screenshots/projmedic-light.webp",
+      alt: "ProjMedic v1.1.0 Aegis Native Light desktop dashboard inspecting an Adobe Premiere Pro .prproj file",
+      w: 1280,
+      h: 820,
+      ver: "v1.1.0 · Aegis Native Light",
+      fallbackTitle: "ProjMedic · Light Dashboard",
     },
     {
-      index: "02 / 02",
-      ver: "v1.1.0 · 5 stdio tools · 78 tests",
-      barLeft: "clipaegis mcp · local stdio transport",
-      barRight: "5 tools · zero open ports",
-      leftKey: "project.page.slides.clipaegis.slide1LeftHead",
+      kind: "image",
+      relSrc: "assets/screenshots/projmedic-dark.webp",
+      alt: "ProjMedic v1.1.0 Aegis Native Dark desktop dashboard with BLAKE3 relink summary",
+      w: 1280,
+      h: 820,
+      ver: "v1.1.0 · Aegis Native Dark",
+      fallbackTitle: "ProjMedic · Dark Dashboard",
+    },
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/projmedic-ar.webp",
+      alt: "ProjMedic v1.1.0 Arabic RTL desktop dashboard inspecting Adobe Premiere Pro media",
+      w: 1280,
+      h: 820,
+      ver: "v1.1.0 · Arabic RTL",
+      fallbackTitle: "ProjMedic · Arabic RTL",
+    },
+  ],
+  persistwatch: [
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/persistwatch-tui.webp",
+      alt: "PersistWatch v1.1.0 Aegis Native Graphite ratatui TUI with Forensic Inspector and MITRE ATT&CK risk badges",
+      w: 1120,
+      h: 710,
+      ver: "v1.1.0 · Graphite TUI",
+      fallbackTitle: "PersistWatch · Graphite TUI",
+    },
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/persistwatch-html.webp",
+      alt: "PersistWatch v1.1.0 standalone zero-JS CSP Light/Dark HTML persistence audit report",
+      w: 1440,
+      h: 2350,
+      ver: "v1.1.0 · Zero-JS CSP HTML",
+      fallbackTitle: "PersistWatch · HTML Report",
+    },
+  ],
+  netledger: [
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/netledger-tui.webp",
+      alt: "NetLedger v0.2.0 Aegis Native Graphite ratatui TUI monitoring outbound TCPv4/TCPv6 connections",
+      w: 1200,
+      h: 760,
+      ver: "v0.2.0 · Graphite TUI",
+      fallbackTitle: "NetLedger · Outbound TUI",
+    },
+    {
+      kind: "specimen",
+      ver: "v0.2.0 · Read-Only · Zero Driver",
+      barLeft: "netledger --no-dns watch --json · Windows IP Helper",
+      barRight: "0 Kernel Drivers · BiDi/CSV hardened",
+      leftKey: "project.page.slides.netledger.slide1LeftHead",
       leftProp: "slide1LeftHead",
-      leftHead: "Redacting MCP tools",
-      leftTag: "clipaegis mcp",
+      leftHead: "Read-only guarantees",
+      leftTag: "No SetTcpEntry",
       leftBody: [
-        "list_recent_clips     -> returns metadata & redacted previews only",
-        "search_clips          -> local query across encrypted history",
-        "get_clip_redacted     -> masks tokens before returning to agent",
-        "sanitize_text_for_ai  -> runs 65-rule DFA redactor over arbitrary text",
-        "vault_security_status -> reports DPAPI/AES status & filter counts",
+        "Driver model : Zero kernel drivers, zero WinPcap/Npcap, zero firewall edits",
+        "Socket API   : Standard IP Helper TCPv4/TCPv6 tables (no SetTcpEntry)",
+        "Signing      : Offline WinVerifyTrust (WTD_CACHE_ONLY_URL_RETRIEVAL)",
+        "Protected    : PROCESS_QUERY_LIMITED_INFORMATION + Toolhelp32 PPL fallback",
       ].join("\n"),
-      rightKey: "project.page.slides.clipaegis.slide1RightHead",
+      rightKey: "project.page.slides.netledger.slide1RightHead",
       rightProp: "slide1RightHead",
-      rightHead: "Security & distribution",
-      rightTag: "Redacted stdio",
+      rightHead: "v0.2.0 baselines & exports",
+      rightTag: "SQLite WAL",
       rightBody: [
-        "Transport   : Local stdio MCP server (clipaegis mcp), zero open ports",
-        "Secret gate : Raw secrets never persisted and never returned over MCP",
-        "Exclusions  : Honors Win11 exclusion flags & major password managers",
-        "Install     : scoop install clipaegis (isolated portable data/ folder)",
+        "Baselines    : Per-process outbound destination & binary SHA-256 history",
+        "Air-gap mode : --no-dns disables PTR/FCrDNS lookups cleanly",
+        "Display guard: Strips BiDi/ANSI/C1 escapes across TUI and Inspector",
+        "Exports      : Filtered CSV (formula-safe), JSON, and NDJSON reports",
       ].join("\n"),
-      foot: "install: scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install clipaegis",
+      foot: "scoop bucket add byahmadammar https://github.com/byahmadammar/scoop-bucket && scoop install byahmadammar/netledger",
+    },
+  ],
+  installdiff: [
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/installdiff-cli.webp",
+      alt: "InstallDiff v1.1.0 Aegis Native aligned before/after Windows installer CLI diff report",
+      w: 1180,
+      h: 2282,
+      ver: "v1.1.0 · Aegis Native CLI",
+      fallbackTitle: "InstallDiff · CLI Diff Report",
+    },
+    {
+      kind: "image",
+      relSrc: "assets/screenshots/installdiff-html.webp",
+      alt: "InstallDiff v1.1.0 zero-JS CSP Light/Dark HTML installer footprint audit report",
+      w: 1280,
+      h: 3300,
+      ver: "v1.1.0 · Zero-JS CSP HTML",
+      fallbackTitle: "InstallDiff · HTML Report",
     },
   ],
 };
@@ -714,173 +820,90 @@ const GROUNDED_SPECIMEN_SLIDES = {
 function buildProjectShowcaseMarkup(project, basePath) {
   const prefix = basePath || "";
   const slideI18n = TRANSLATIONS?.en?.project?.page?.slides?.[project.id] || {};
-  let slidesHtml = "";
-  let captionsHtml = "";
-  let dotsHtml = "";
-  let slideCount = 2;
+  const entries = PROJECT_SHOWCASE_SLIDES[project.id] || [];
+  const slideCount = entries.length;
+  const totalStr = String(slideCount).padStart(2, "0");
 
-  if (project.id === "aegisfiles" || project.id === "buildreap") {
-    const mediaList =
-      project.id === "aegisfiles"
-        ? [
-            {
-              src: `${prefix}/assets/screenshots/aegisfiles-workspace.webp`,
-              alt: "AegisFiles v1.3.2 portable dark workspace on Windows 11",
-              w: 1023,
-              h: 607,
-              index: "01 / 02",
-              ver: "v1.3.2 · Rust + GPUI",
-              title: slideI18n.slide0Title || "AegisFiles · Windows 11 Workspace",
-              desc: slideI18n.slide0Desc || project.tagline.en,
-              dotLabel: `01: ${slideI18n.slide0Title || "AegisFiles"}`,
-            },
-            {
-              src: `${prefix}/assets/screenshots/aegisfiles-rtl.webp`,
-              alt: "AegisFiles v1.3.2 Arabic RTL layout on Windows 11",
-              w: 1023,
-              h: 607,
-              index: "02 / 02",
-              ver: "v1.3.2 · Arabic RTL",
-              title: slideI18n.slide1Title || "AegisFiles · Arabic RTL",
-              desc: slideI18n.slide1Desc || project.tagline.en,
-              dotLabel: `02: ${slideI18n.slide1Title || "AegisFiles Arabic RTL"}`,
-            },
-          ]
-        : [
-            {
-              src: `${prefix}/assets/screenshots/buildreap-dashboard.webp`,
-              alt: "BuildReap v1.1.0 egui desktop GUI showing NTFS physical and hardlink sizes",
-              w: 1120,
-              h: 700,
-              index: "01 / 02",
-              ver: "v1.1.0 · egui + NTFS",
-              title: slideI18n.slide0Title || "BuildReap · Desktop GUI",
-              desc: slideI18n.slide0Desc || project.tagline.en,
-              dotLabel: `01: ${slideI18n.slide0Title || "BuildReap Desktop GUI"}`,
-            },
-            {
-              src: `${prefix}/assets/screenshots/buildreap-tui.webp`,
-              alt: "BuildReap v1.1.0 ratatui terminal UI with hardlink-deduped disk sizes",
-              w: 992,
-              h: 574,
-              index: "02 / 02",
-              ver: "v1.1.0 · ratatui TUI",
-              title: slideI18n.slide1Title || "BuildReap · Terminal TUI",
-              desc: slideI18n.slide1Desc || project.tagline.en,
-              dotLabel: `02: ${slideI18n.slide1Title || "BuildReap Terminal TUI"}`,
-            },
-          ];
-
-    slideCount = mediaList.length;
-    slidesHtml = mediaList
-      .map(
-        (m, idx) => `                <figure class="ag-window-slide${idx === 0 ? " is-active" : ""}" data-ag-slide="${idx}">
+  const slidesHtml = entries
+    .map((item, idx) => {
+      if (item.kind === "image") {
+        const src = `${prefix}/${item.relSrc}`;
+        const imgClass = item.contain ? "ag-window-img ag-window-img--contain" : "ag-window-img";
+        return `                <figure class="ag-window-slide${idx === 0 ? " is-active" : ""}" data-ag-slide="${idx}">
                   <img
-                    class="ag-window-img"
-                    src="${escapeHtmlAttr(m.src)}"
-                    alt="${escapeHtmlAttr(m.alt)}"
-                    width="${m.w}"
-                    height="${m.h}"
+                    class="${imgClass}"
+                    src="${escapeHtmlAttr(src)}"
+                    alt="${escapeHtmlAttr(item.alt)}"
+                    width="${item.w}"
+                    height="${item.h}"
                     loading="${idx === 0 ? "eager" : "lazy"}"${idx === 0 ? '\n                    fetchpriority="high"' : ""}
                     decoding="async"
                   >
-                </figure>`
-      )
-      .join("\n");
-
-    captionsHtml = mediaList
-      .map(
-        (m, idx) => `              <div class="ag-caption-item${idx === 0 ? " is-active" : ""}" data-ag-caption="${idx}"${idx === 0 ? "" : ' aria-hidden="true"'}>
-                <div class="ag-caption-head">
-                  <span class="ag-caption-index measured" dir="ltr">${escapeHtmlText(m.index)}</span>
-                  <span class="ag-caption-ver measured" dir="ltr">${escapeHtmlText(m.ver)}</span>
-                </div>
-                <h3 class="ag-caption-title" data-project-slide-title="${idx}">${escapeHtmlText(m.title)}</h3>
-                <p class="ag-caption-desc" data-project-slide-desc="${idx}">${escapeHtmlText(m.desc)}</p>
-              </div>`
-      )
-      .join("\n");
-
-    dotsHtml = mediaList
-      .map(
-        (m, idx) => `              <button
-                type="button"
-                role="tab"
-                class="ag-dot${idx === 0 ? " is-active" : ""}"
-                data-ag-dot="${idx}"
-                aria-selected="${idx === 0 ? "true" : "false"}"
-                aria-label="${escapeHtmlAttr(m.dotLabel)}"
-              >
-                <span class="ag-dot-track" aria-hidden="true"><span class="ag-dot-fill"></span></span>
-              </button>`
-      )
-      .join("\n");
-  } else {
-    const specs = GROUNDED_SPECIMEN_SLIDES[project.id] || [];
-    slideCount = specs.length;
-    slidesHtml = specs
-      .map(
-        (sp, idx) => `                <figure class="ag-window-slide${idx === 0 ? " is-active" : ""}" data-ag-slide="${idx}">
+                </figure>`;
+      }
+      return `                <figure class="ag-window-slide${idx === 0 ? " is-active" : ""}" data-ag-slide="${idx}">
                   <div class="ag-window-specimen">
                     <div class="ag-specimen-bar">
-                      <span>${escapeHtmlText(sp.barLeft)}</span>
-                      <span class="ag-specimen-badge">${escapeHtmlText(sp.barRight)}</span>
+                      <span>${escapeHtmlText(item.barLeft)}</span>
+                      <span class="ag-specimen-badge">${escapeHtmlText(item.barRight)}</span>
                     </div>
                     <div class="ag-specimen-grid">
                       <div class="ag-specimen-pane">
                         <div class="ag-specimen-pane-head">
-                          <span data-specimen-label="${escapeHtmlAttr(sp.leftKey)}">${escapeHtmlText(slideI18n[sp.leftProp] || sp.leftHead)}</span>
-                          <span dir="ltr">${escapeHtmlText(sp.leftTag)}</span>
+                          <span data-specimen-label="${escapeHtmlAttr(item.leftKey)}">${escapeHtmlText(slideI18n[item.leftProp] || item.leftHead)}</span>
+                          <span dir="ltr">${escapeHtmlText(item.leftTag)}</span>
                         </div>
-                        <pre class="ag-specimen-pre">${escapeHtmlText(sp.leftBody)}</pre>
+                        <pre class="ag-specimen-pre">${escapeHtmlText(item.leftBody)}</pre>
                       </div>
                       <div class="ag-specimen-pane">
                         <div class="ag-specimen-pane-head">
-                          <span data-specimen-label="${escapeHtmlAttr(sp.rightKey)}">${escapeHtmlText(slideI18n[sp.rightProp] || sp.rightHead)}</span>
-                          <span dir="ltr">${escapeHtmlText(sp.rightTag)}</span>
+                          <span data-specimen-label="${escapeHtmlAttr(item.rightKey)}">${escapeHtmlText(slideI18n[item.rightProp] || item.rightHead)}</span>
+                          <span dir="ltr">${escapeHtmlText(item.rightTag)}</span>
                         </div>
-                        <pre class="ag-specimen-pre">${escapeHtmlText(sp.rightBody)}</pre>
+                        <pre class="ag-specimen-pre">${escapeHtmlText(item.rightBody)}</pre>
                       </div>
                     </div>
-                    <div class="ag-specimen-foot">${escapeHtmlText(sp.foot)}</div>
+                    <div class="ag-specimen-foot">${escapeHtmlText(item.foot)}</div>
                   </div>
-                </figure>`
-      )
-      .join("\n");
+                </figure>`;
+    })
+    .join("\n");
 
-    captionsHtml = specs
-      .map((sp, idx) => {
-        const title = slideI18n[`slide${idx}Title`] || project.name;
-        const desc = slideI18n[`slide${idx}Desc`] || project.tagline.en;
-        return `              <div class="ag-caption-item${idx === 0 ? " is-active" : ""}" data-ag-caption="${idx}"${idx === 0 ? "" : ' aria-hidden="true"'}>
+  const captionsHtml = entries
+    .map((item, idx) => {
+      const idxStr = `${String(idx + 1).padStart(2, "0")} / ${totalStr}`;
+      const title = slideI18n[`slide${idx}Title`] || item.fallbackTitle || project.name;
+      const desc = slideI18n[`slide${idx}Desc`] || project.tagline.en;
+      return `              <div class="ag-caption-item${idx === 0 ? " is-active" : ""}" data-ag-caption="${idx}"${idx === 0 ? "" : ' aria-hidden="true"'}>
                 <div class="ag-caption-head">
-                  <span class="ag-caption-index measured" dir="ltr">${escapeHtmlText(sp.index)}</span>
-                  <span class="ag-caption-ver measured" dir="ltr">${escapeHtmlText(sp.ver)}</span>
+                  <span class="ag-caption-index measured" dir="ltr">${escapeHtmlText(idxStr)}</span>
+                  <span class="ag-caption-ver measured" dir="ltr">${escapeHtmlText(item.ver)}</span>
                 </div>
                 <h3 class="ag-caption-title" data-project-slide-title="${idx}">${escapeHtmlText(title)}</h3>
                 <p class="ag-caption-desc" data-project-slide-desc="${idx}">${escapeHtmlText(desc)}</p>
               </div>`;
-      })
-      .join("\n");
+    })
+    .join("\n");
 
-    dotsHtml = specs
-      .map((sp, idx) => {
-        const title = slideI18n[`slide${idx}Title`] || project.name;
-        return `              <button
+  const dotsHtml = entries
+    .map((item, idx) => {
+      const numStr = String(idx + 1).padStart(2, "0");
+      const title = slideI18n[`slide${idx}Title`] || item.fallbackTitle || project.name;
+      return `              <button
                 type="button"
                 role="tab"
                 class="ag-dot${idx === 0 ? " is-active" : ""}"
                 data-ag-dot="${idx}"
                 aria-selected="${idx === 0 ? "true" : "false"}"
-                aria-label="${escapeHtmlAttr(`${sp.index.slice(0, 2)}: ${title}`)}"
+                aria-label="${escapeHtmlAttr(`${numStr}: ${title}`)}"
               >
                 <span class="ag-dot-track" aria-hidden="true"><span class="ag-dot-fill"></span></span>
               </button>`;
-      })
-      .join("\n");
-  }
+    })
+    .join("\n");
 
-  return { slideCount: String(slideCount), slidesHtml, captionsHtml, dotsHtml };
+  const firstImg = entries[0]?.kind === "image" ? `${prefix}/${entries[0].relSrc}` : "";
+  return { slideCount: String(slideCount), slidesHtml, captionsHtml, dotsHtml, lcpPreloadSrc: firstImg };
 }
 
 function renderProjectTokens(config, project, nextProject) {
@@ -1041,12 +1064,7 @@ ${creditsHtml}`;
             <span class="project-next-arrow" data-icon-slot="arrowRight" aria-hidden="true"></span>
           </div>`;
 
-  const lcpPreloadSrc =
-    project.id === "aegisfiles"
-      ? `${basePath}/assets/screenshots/aegisfiles-workspace.webp`
-      : project.id === "buildreap"
-        ? `${basePath}/assets/screenshots/buildreap-dashboard.webp`
-        : "";
+  const lcpPreloadSrc = showcase.lcpPreloadSrc || "";
   const lcpPreloadHtml = lcpPreloadSrc
     ? `<link rel="preload" as="image" href="${escapeHtmlAttr(lcpPreloadSrc)}" fetchpriority="high">`
     : "";
@@ -1132,7 +1150,7 @@ export function generateSitemapXml(config) {
 
   const urlBlocks = [
     ...rootBlocks,
-    ...FEATURED_PROJECT_SLUGS.flatMap((slug) =>
+    ...PROJECT_PAGE_SLUGS.flatMap((slug) =>
       buildProjectUrlBlock(`${config.siteUrl}/${slug}/`, "0.85")
     ),
   ];
@@ -1472,22 +1490,22 @@ export function buildSite(options = {}) {
     ? [...htmlFiles, "ar/index.html"]
     : [...htmlFiles];
 
-  // Render dedicated selected-project pages: dist/<slug>/index.html from src/project.html
+  // Render dedicated tool pages for all 8 tools: dist/<slug>/index.html from src/project.html
   const projectPages = [];
   const projectTemplatePath = path.join(srcDir, "project.html");
   if (fs.existsSync(projectTemplatePath)) {
     const projectTemplate = fs.readFileSync(projectTemplatePath, "utf8");
-    const featuredList = FEATURED_PROJECT_SLUGS.map((slug) => {
+    const pageProjectList = PROJECT_PAGE_SLUGS.map((slug) => {
       const found = PROJECTS.find((p) => p.id === slug);
       if (!found) {
-        throw new Error(`Featured project "${slug}" missing from src/data/site-data.js`);
+        throw new Error(`Dedicated project "${slug}" missing from src/data/site-data.js`);
       }
       return found;
     });
 
-    for (let i = 0; i < featuredList.length; i += 1) {
-      const project = featuredList[i];
-      const nextProject = featuredList[(i + 1) % featuredList.length];
+    for (let i = 0; i < pageProjectList.length; i += 1) {
+      const project = pageProjectList[i];
+      const nextProject = pageProjectList[(i + 1) % pageProjectList.length];
       const tokens = renderProjectTokens(config, project, nextProject);
       const rendered = fingerprintHtmlAssets(
         renderHtmlTemplate(projectTemplate, tokens, `${project.id}/index.html`),

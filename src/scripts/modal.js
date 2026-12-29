@@ -92,7 +92,7 @@ export function createProjectModal({
       getStrings().project?.page?.projectPageLink ||
       (lang === "ar" ? "صفحة المشروع" : "Project page");
 
-    if (project.featured) {
+    if (project.hasPage) {
       const projectPageHref = new URL(`../${project.id}/`, import.meta.url).pathname;
       footerActions.push(`
         <a class="editorial-link" href="${escapeHtml(projectPageHref)}">
@@ -104,7 +104,7 @@ export function createProjectModal({
 
     if (safeRepoUrl) {
       footerActions.push(`
-        <a class="editorial-link${project.featured ? " editorial-link--muted" : ""}" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
+        <a class="editorial-link${project.hasPage ? " editorial-link--muted" : ""}" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
           <span>${escapeHtml(t.repoBtn)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span>
           ${uiIcons.arrowUpRight}
         </a>

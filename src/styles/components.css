@@ -1703,6 +1703,31 @@
   min-inline-size: 0;
 }
 
+.archive-preview-figure {
+  margin: 0;
+  border: var(--rule-hair) solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-muted);
+  overflow: hidden;
+  max-inline-size: 560px;
+}
+
+.archive-preview-btn {
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.archive-preview-img {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center top;
+}
+
 .scoop-tabs {
   display: flex;
   flex-wrap: wrap;

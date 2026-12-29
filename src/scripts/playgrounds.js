@@ -284,10 +284,10 @@ function renderScrubLinesHtml(lines) {
     .join("\n");
 }
 
-export function mountAgentScrubArtifact(container, { getLang, getStrings, onCopyText }) {
+export function mountAgentScrubArtifact(container, { getLang, getStrings, onCopyText, onOpenLightbox }) {
   if (!container) return { refresh: () => {} };
 
-  let mode = "sourced";
+  let mode = "stats";
   let presetKey = "cargo";
   let rawText = SCRUB_PRESETS.cargo.raw;
   const options = { redact: true, collapseProgress: true, dedupInfo: true };
@@ -315,9 +315,13 @@ export function mountAgentScrubArtifact(container, { getLang, getStrings, onCopy
   const render = (focusSelector = null) => {
     const lang = resolveLang();
     const t = getStrings().artifacts.agentscrub;
+    const p = getStrings().projects;
     const tabsMarkup = `
       <div class="artifact-header">
         <div class="artifact-tabs" role="tablist" aria-label="AgentScrub views">
+          <button type="button" role="tab" class="stage-tab ${mode === "stats" ? "is-active" : ""}" aria-selected="${mode === "stats"}" tabindex="${mode === "stats" ? "0" : "-1"}" data-mode="stats">
+            ${escapeHtml(t.tabStats)}
+          </button>
           <button type="button" role="tab" class="stage-tab ${mode === "sourced" ? "is-active" : ""}" aria-selected="${mode === "sourced"}" tabindex="${mode === "sourced" ? "0" : "-1"}" data-mode="sourced">
             ${escapeHtml(t.tabSourced)}
           </button>
@@ -329,7 +333,25 @@ export function mountAgentScrubArtifact(container, { getLang, getStrings, onCopy
     `;
 
     let bodyMarkup = "";
-    if (mode === "sourced") {
+    if (mode === "stats") {
+      const src = resolveAssetPath("assets/screenshots/agentscrub-stats.webp");
+      const caption = t.statsCaption;
+      bodyMarkup = `
+        <div class="artifact-frame">
+          <figure class="artifact-figure">
+            <button type="button" class="artifact-shot-trigger" data-shot-open aria-label="${escapeHtml(p.openFullSize)}: ${escapeHtml(caption)}">
+              <img class="artifact-shot-img" src="${src}" alt="${escapeHtml(caption)}" width="1960" height="800" loading="lazy" decoding="async">
+            </button>
+            <figcaption class="artifact-figcaption">
+              <span>${renderBidiHtml(caption, lang)}</span>
+              <button type="button" class="artifact-zoom-btn" data-shot-open>
+                ${escapeHtml(p.openFullSize)}
+              </button>
+            </figcaption>
+          </figure>
+        </div>
+      `;
+    } else if (mode === "sourced") {
       bodyMarkup = `
         <div class="artifact-frame">
           <div class="code-specimen" dir="ltr">
@@ -431,7 +453,15 @@ export function mountAgentScrubArtifact(container, { getLang, getStrings, onCopy
     });
     wireArtifactTabKeyboard(container, selectMode);
 
-    if (mode === "sample") {
+    if (mode === "stats") {
+      const src = resolveAssetPath("assets/screenshots/agentscrub-stats.webp");
+      const caption = t.statsCaption;
+      container.querySelectorAll("[data-shot-open]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (onOpenLightbox) onOpenLightbox({ src, alt: caption, caption }, btn);
+        });
+      });
+    } else if (mode === "sample") {
       container.querySelectorAll("[data-preset]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const next = btn.getAttribute("data-preset");
@@ -569,6 +599,31 @@ export function mountBuildReapArtifact(container, { getLang, getStrings, onOpenL
     }
   };
 
+  const resolveShot = (currentMode, t) => {
+    if (currentMode === "dark") {
+      return {
+        src: resolveAssetPath("assets/screenshots/buildreap-dark.webp"),
+        caption: t.darkCaption,
+        w: 1440,
+        h: 900,
+      };
+    }
+    if (currentMode === "tui") {
+      return {
+        src: resolveAssetPath("assets/screenshots/buildreap-tui.webp"),
+        caption: t.tuiCaption,
+        w: 1220,
+        h: 760,
+      };
+    }
+    return {
+      src: resolveAssetPath("assets/screenshots/buildreap-dashboard.webp"),
+      caption: t.guiCaption,
+      w: 1440,
+      h: 900,
+    };
+  };
+
   const render = (focusSelector = null) => {
     const lang = resolveLang();
     const t = getStrings().artifacts.buildreap;
@@ -579,6 +634,9 @@ export function mountBuildReapArtifact(container, { getLang, getStrings, onOpenL
         <div class="artifact-tabs" role="tablist" aria-label="BuildReap views">
           <button type="button" role="tab" class="stage-tab ${mode === "gui" ? "is-active" : ""}" aria-selected="${mode === "gui"}" tabindex="${mode === "gui" ? "0" : "-1"}" data-mode="gui">
             ${escapeHtml(t.tabGui)}
+          </button>
+          <button type="button" role="tab" class="stage-tab ${mode === "dark" ? "is-active" : ""}" aria-selected="${mode === "dark"}" tabindex="${mode === "dark" ? "0" : "-1"}" data-mode="dark">
+            ${escapeHtml(t.tabDark)}
           </button>
           <button type="button" role="tab" class="stage-tab ${mode === "tui" ? "is-active" : ""}" aria-selected="${mode === "tui"}" tabindex="${mode === "tui" ? "0" : "-1"}" data-mode="tui">
             ${escapeHtml(t.tabTui)}
@@ -591,20 +649,16 @@ export function mountBuildReapArtifact(container, { getLang, getStrings, onOpenL
     `;
 
     let bodyMarkup = "";
-    if (mode === "gui" || mode === "tui") {
-      const src =
-        mode === "gui"
-          ? resolveAssetPath("assets/screenshots/buildreap-dashboard.webp")
-          : resolveAssetPath("assets/screenshots/buildreap-tui.webp");
-      const caption = mode === "gui" ? t.guiCaption : t.tuiCaption;
+    if (mode === "gui" || mode === "dark" || mode === "tui") {
+      const shot = resolveShot(mode, t);
       bodyMarkup = `
         <div class="artifact-frame">
           <figure class="artifact-figure">
-            <button type="button" class="artifact-shot-trigger" data-shot-open aria-label="${escapeHtml(p.openFullSize)}: ${escapeHtml(caption)}">
-              <img class="artifact-shot-img" src="${src}" alt="${escapeHtml(caption)}" width="1280" height="760" loading="lazy" decoding="async">
+            <button type="button" class="artifact-shot-trigger" data-shot-open aria-label="${escapeHtml(p.openFullSize)}: ${escapeHtml(shot.caption)}">
+              <img class="artifact-shot-img" src="${shot.src}" alt="${escapeHtml(shot.caption)}" width="${shot.w}" height="${shot.h}" loading="lazy" decoding="async">
             </button>
             <figcaption class="artifact-figcaption">
-              <span>${renderBidiHtml(caption, lang)}</span>
+              <span>${renderBidiHtml(shot.caption, lang)}</span>
               <button type="button" class="artifact-zoom-btn" data-shot-open>
                 ${escapeHtml(p.openFullSize)}
               </button>
@@ -613,8 +667,7 @@ export function mountBuildReapArtifact(container, { getLang, getStrings, onOpenL
         </div>
       `;
     } else {
-      const { chosen, totalMib, maxMib } = computeSelection();
-      const pct = maxMib > 0 ? Math.round((totalMib / maxMib) * 100) : 0;
+      const { chosen, totalMib } = computeSelection();
       bodyMarkup = `
         <div class="artifact-frame">
           <div class="sandbox-body">
@@ -683,15 +736,11 @@ export function mountBuildReapArtifact(container, { getLang, getStrings, onOpenL
     });
     wireArtifactTabKeyboard(container, selectMode);
 
-    if (mode === "gui" || mode === "tui") {
-      const src =
-        mode === "gui"
-          ? resolveAssetPath("assets/screenshots/buildreap-dashboard.webp")
-          : resolveAssetPath("assets/screenshots/buildreap-tui.webp");
-      const caption = mode === "gui" ? t.guiCaption : t.tuiCaption;
+    if (mode === "gui" || mode === "dark" || mode === "tui") {
+      const shot = resolveShot(mode, t);
       container.querySelectorAll("[data-shot-open]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (onOpenLightbox) onOpenLightbox({ src, alt: caption, caption }, btn);
+          if (onOpenLightbox) onOpenLightbox({ src: shot.src, alt: shot.caption, caption: shot.caption }, btn);
         });
       });
     } else {
@@ -739,7 +788,7 @@ export function mountBuildReapArtifact(container, { getLang, getStrings, onOpenL
 }
 
 /* ==========================================================================
-   3. AegisFiles — Real v1.3.2 Win11/RTL Captures + Opt-In Arabic Search & .rnj v2
+   3. AegisFiles — Real v1.3.3 Win11/RTL/Splash Captures + Arabic Search & .rnj v2
    ========================================================================== */
 export function normalizeArabicSmart(text) {
   return String(text || "")
@@ -757,7 +806,7 @@ export function normalizeArabicSmart(text) {
 const INITIAL_AEGIS_FILES = [
   { id: 1, name: "أحمد_تقرير_الأمان_2026.txt", size: "59 B", note: "sha256:9d4a…" },
   { id: 2, name: "تقارير_المشروع_النهائية.md", size: "4.2 KB", note: "sha256:41bc…" },
-  { id: 3, name: "release-v1.3.2-portable.zip.sha256", size: "106 B", note: "verified" },
+  { id: 3, name: "release-v1.3.3-portable.zip.sha256", size: "106 B", note: "verified" },
   { id: 4, name: "Cargo.toml", size: "1.8 KB", note: "sha256:e812…" },
   { id: 5, name: "Launch_AegisFiles_Portable.cmd", size: "412 B", note: "0 reg writes" },
 ];
@@ -824,6 +873,31 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
     }
   };
 
+  const resolveShot = (currentMode, t) => {
+    if (currentMode === "rtl") {
+      return {
+        src: resolveAssetPath("assets/screenshots/aegisfiles-rtl.webp"),
+        caption: t.rtlCaption,
+        w: 1023,
+        h: 607,
+      };
+    }
+    if (currentMode === "splash") {
+      return {
+        src: resolveAssetPath("assets/screenshots/aegisfiles-splash.webp"),
+        caption: t.splashCaption,
+        w: 1040,
+        h: 600,
+      };
+    }
+    return {
+      src: resolveAssetPath("assets/screenshots/aegisfiles-workspace.webp"),
+      caption: t.win11Caption,
+      w: 1023,
+      h: 607,
+    };
+  };
+
   const render = (focusSelector = null) => {
     const lang = getLang ? getLang() : document.documentElement.lang || "en";
     if (!userPickedMode && getLang) {
@@ -841,6 +915,9 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
           <button type="button" role="tab" class="stage-tab ${mode === "rtl" ? "is-active" : ""}" aria-selected="${mode === "rtl"}" tabindex="${mode === "rtl" ? "0" : "-1"}" data-mode="rtl">
             ${escapeHtml(t.tabRtl)}
           </button>
+          <button type="button" role="tab" class="stage-tab ${mode === "splash" ? "is-active" : ""}" aria-selected="${mode === "splash"}" tabindex="${mode === "splash" ? "0" : "-1"}" data-mode="splash">
+            ${escapeHtml(t.tabSplash)}
+          </button>
           <button type="button" role="tab" class="stage-tab ${mode === "sample" ? "is-active" : ""}" aria-selected="${mode === "sample"}" tabindex="${mode === "sample" ? "0" : "-1"}" data-mode="sample">
             ${escapeHtml(t.tabSample)}
           </button>
@@ -849,20 +926,16 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
     `;
 
     let bodyMarkup = "";
-    if (mode === "win11" || mode === "rtl") {
-      const src =
-        mode === "rtl"
-          ? resolveAssetPath("assets/screenshots/aegisfiles-rtl.webp")
-          : resolveAssetPath("assets/screenshots/aegisfiles-workspace.webp");
-      const caption = mode === "rtl" ? t.rtlCaption : t.win11Caption;
+    if (mode === "win11" || mode === "rtl" || mode === "splash") {
+      const shot = resolveShot(mode, t);
       bodyMarkup = `
         <div class="artifact-frame">
           <figure class="artifact-figure">
-            <button type="button" class="artifact-shot-trigger" data-shot-open aria-label="${escapeHtml(p.openFullSize)}: ${escapeHtml(caption)}">
-              <img class="artifact-shot-img" src="${src}" alt="${escapeHtml(caption)}" width="1280" height="760" loading="lazy" decoding="async">
+            <button type="button" class="artifact-shot-trigger" data-shot-open aria-label="${escapeHtml(p.openFullSize)}: ${escapeHtml(shot.caption)}">
+              <img class="artifact-shot-img" src="${shot.src}" alt="${escapeHtml(shot.caption)}" width="${shot.w}" height="${shot.h}" loading="lazy" decoding="async">
             </button>
             <figcaption class="artifact-figcaption">
-              <span>${renderBidiHtml(caption, lang)}</span>
+              <span>${renderBidiHtml(shot.caption, lang)}</span>
               <button type="button" class="artifact-zoom-btn" data-shot-open>
                 ${escapeHtml(p.openFullSize)}
               </button>
@@ -922,15 +995,11 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
     });
     wireArtifactTabKeyboard(container, selectMode);
 
-    if (mode === "win11" || mode === "rtl") {
-      const src =
-        mode === "rtl"
-          ? resolveAssetPath("assets/screenshots/aegisfiles-rtl.webp")
-          : resolveAssetPath("assets/screenshots/aegisfiles-workspace.webp");
-      const caption = mode === "rtl" ? t.rtlCaption : t.win11Caption;
+    if (mode === "win11" || mode === "rtl" || mode === "splash") {
+      const shot = resolveShot(mode, t);
       container.querySelectorAll("[data-shot-open]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (onOpenLightbox) onOpenLightbox({ src, alt: caption, caption }, btn);
+          if (onOpenLightbox) onOpenLightbox({ src: shot.src, alt: shot.caption, caption: shot.caption }, btn);
         });
       });
     } else {
@@ -984,22 +1053,14 @@ export function mountAegisFilesArtifact(container, { getLang, getStrings, onOpen
 }
 
 /* ==========================================================================
-   4. ClipAegis — Verified v1.1.0 Vault Pipeline & Redacting MCP Specimen
+   4. ClipAegis — Real v1.2.0 Light/Dark/RTL Captures + Verified Vault & MCP Spec
    ========================================================================== */
 const CLIPAEGIS_FIREWALL_SPEC = [
-  "1. Win32 clipboard hook (ignores Win11 exclusion flags & password managers)",
-  "2. 65-rule DFA secret filter in RAM + Luhn, BIP-39 & URL-auth checks",
-  "3. Matched secret -> kept off disk, OS clipboard auto-cleared after 30s",
-  "4. Ctrl+Shift+R paste sanitizer strips sensitive values on paste",
-  "5. Panic Wipe clears vault & clipboard memory (9.52 ms measured in v1.1.0)",
-].join("\n");
-
-const CLIPAEGIS_VAULT_SPEC = [
-  "Encryption : DPAPI (CryptProtectData) + AES-256-GCM portable vault",
-  "Memory     : Zeroizing key schedules cleared immediately after use",
-  "Writes     : Atomic MoveFileExW updates beside the portable .exe",
-  "OCR        : Offline Windows.Media.Ocr (English & Arabic, zero cloud)",
-  "Test suite : 78 automated tests · Scoop manifest with pinned SHA-256",
+  "1. Win32 clipboard hook (honors Win11 exclusion flags & password managers)",
+  "2. 65-rule DFA secret filter + Luhn, BIP-39 & URL-auth checks in RAM",
+  "3. Matched secret -> kept off disk, auto-cleared after 30s, BiDi/C1 sanitized",
+  "4. DPAPI (CryptProtectData) + AES-256-GCM vault with Zeroizing keys",
+  "5. Offline WinRT OCR (EN/AR) · Ctrl+Shift+R Smart Paste · 9.52 ms Panic Wipe",
 ].join("\n");
 
 const CLIPAEGIS_MCP_TOOLS_SPEC = [
@@ -1007,90 +1068,140 @@ const CLIPAEGIS_MCP_TOOLS_SPEC = [
   "search_clips           -> local query across encrypted history",
   "get_clip_redacted      -> masks tokens before returning to agent",
   "sanitize_text_for_ai   -> runs 65-rule DFA redactor over arbitrary text",
-  "vault_security_status  -> reports DPAPI/AES status & firewall counts",
+  "vault_security_status  -> reports DPAPI/AES status & filter counts",
 ].join("\n");
 
-const CLIPAEGIS_MCP_GUARANTEES_SPEC = [
-  "Transport  : Local stdio MCP server (clipaegis mcp), zero open ports",
-  "Secret gate: Raw secrets never persisted and never returned over MCP",
-  "Interfaces : Alt+V HUD · EN/AR egui UI · CLI · stdio MCP in 1 binary",
-  "Install    : scoop install clipaegis (isolated portable data/ folder)",
-].join("\n");
-
-export function mountClipAegisArtifact(container, { getLang, getStrings }) {
+export function mountClipAegisArtifact(container, { getLang, getStrings, onOpenLightbox }) {
   if (!container) return { refresh: () => {} };
-  let mode = "vault";
+
+  let userPickedMode = false;
+  let mode = getLang && getLang() === "ar" ? "rtl" : "light";
+
+  const resolveShot = (currentMode, t) => {
+    if (currentMode === "dark") {
+      return {
+        src: resolveAssetPath("assets/screenshots/clipaegis-dark.webp"),
+        caption: t.darkCaption,
+        w: 1360,
+        h: 840,
+      };
+    }
+    if (currentMode === "rtl") {
+      return {
+        src: resolveAssetPath("assets/screenshots/clipaegis-rtl.webp"),
+        caption: t.rtlCaption,
+        w: 1360,
+        h: 840,
+      };
+    }
+    return {
+      src: resolveAssetPath("assets/screenshots/clipaegis-light.webp"),
+      caption: t.lightCaption,
+      w: 1360,
+      h: 840,
+    };
+  };
 
   const render = (focusSelector = null) => {
-    const lang = getLang();
+    const lang = getLang ? getLang() : document.documentElement.lang || "en";
+    if (!userPickedMode && getLang) {
+      mode = lang === "ar" ? "rtl" : "light";
+    }
     const t = getStrings().artifacts.clipaegis;
-    const isVault = mode === "vault";
+    const p = getStrings().projects;
 
-    container.innerHTML = `
+    const tabsMarkup = `
       <div class="artifact-header">
-        <div class="artifact-tabs" role="tablist" aria-label="ClipAegis">
-          <button
-            type="button"
-            role="tab"
-            class="stage-tab ${isVault ? "is-active" : ""}"
-            aria-selected="${isVault}"
-            tabindex="${isVault ? "0" : "-1"}"
-            data-mode="vault"
-          >${escapeHtml(t.tabVault)}</button>
-          <button
-            type="button"
-            role="tab"
-            class="stage-tab ${!isVault ? "is-active" : ""}"
-            aria-selected="${!isVault}"
-            tabindex="${!isVault ? "0" : "-1"}"
-            data-mode="mcp"
-          >${escapeHtml(t.tabMcp)}</button>
-        </div>
-      </div>
-
-      <div class="artifact-frame">
-        <div class="code-specimen">
-          <div class="specimen-meta-bar">
-            <span dir="ltr">byahmadammar/clipaegis · v1.1.0</span>
-            <span class="specimen-stat" dir="ltr">${isVault ? "65 DFA rules · 9.52 ms wipe" : "5 stdio tools · 78 tests"}</span>
-          </div>
-          <div class="specimen-split">
-            <div class="specimen-pane">
-              <div class="scrub-pane-head">
-                <span>${escapeHtml(isVault ? t.vaultLeftHeading : t.mcpLeftHeading)}</span>
-                <span dir="ltr">${isVault ? "RAM-only" : "clipaegis mcp"}</span>
-              </div>
-              <pre class="specimen-pre" dir="ltr">${escapeHtml(isVault ? CLIPAEGIS_FIREWALL_SPEC : CLIPAEGIS_MCP_TOOLS_SPEC)}</pre>
-            </div>
-            <div class="specimen-pane">
-              <div class="scrub-pane-head">
-                <span>${escapeHtml(isVault ? t.vaultRightHeading : t.mcpRightHeading)}</span>
-                <span dir="ltr">${isVault ? "DPAPI + AES-256-GCM" : "Redacted stdio"}</span>
-              </div>
-              <pre class="specimen-pre" dir="ltr">${escapeHtml(isVault ? CLIPAEGIS_VAULT_SPEC : CLIPAEGIS_MCP_GUARANTEES_SPEC)}</pre>
-            </div>
-          </div>
-        </div>
-        <div class="artifact-figcaption">
-          <span>${renderBidiHtml(isVault ? t.vaultCaption : t.mcpCaption, lang)}</span>
+        <div class="artifact-tabs" role="tablist" aria-label="ClipAegis views">
+          <button type="button" role="tab" class="stage-tab ${mode === "light" ? "is-active" : ""}" aria-selected="${mode === "light"}" tabindex="${mode === "light" ? "0" : "-1"}" data-mode="light">
+            ${escapeHtml(t.tabLight)}
+          </button>
+          <button type="button" role="tab" class="stage-tab ${mode === "dark" ? "is-active" : ""}" aria-selected="${mode === "dark"}" tabindex="${mode === "dark" ? "0" : "-1"}" data-mode="dark">
+            ${escapeHtml(t.tabDark)}
+          </button>
+          <button type="button" role="tab" class="stage-tab ${mode === "rtl" ? "is-active" : ""}" aria-selected="${mode === "rtl"}" tabindex="${mode === "rtl" ? "0" : "-1"}" data-mode="rtl">
+            ${escapeHtml(t.tabRtl)}
+          </button>
+          <button type="button" role="tab" class="stage-tab ${mode === "vault" ? "is-active" : ""}" aria-selected="${mode === "vault"}" tabindex="${mode === "vault" ? "0" : "-1"}" data-mode="vault">
+            ${escapeHtml(t.tabVault)}
+          </button>
         </div>
       </div>
     `;
 
-    container.querySelectorAll("[data-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const nextMode = btn.getAttribute("data-mode");
-        if (nextMode && nextMode !== mode) {
-          mode = nextMode;
-          render();
-        }
-      });
-    });
+    let bodyMarkup = "";
+    if (mode === "light" || mode === "dark" || mode === "rtl") {
+      const shot = resolveShot(mode, t);
+      bodyMarkup = `
+        <div class="artifact-frame">
+          <figure class="artifact-figure">
+            <button type="button" class="artifact-shot-trigger" data-shot-open aria-label="${escapeHtml(p.openFullSize)}: ${escapeHtml(shot.caption)}">
+              <img class="artifact-shot-img" src="${shot.src}" alt="${escapeHtml(shot.caption)}" width="${shot.w}" height="${shot.h}" loading="lazy" decoding="async">
+            </button>
+            <figcaption class="artifact-figcaption">
+              <span>${renderBidiHtml(shot.caption, lang)}</span>
+              <button type="button" class="artifact-zoom-btn" data-shot-open>
+                ${escapeHtml(p.openFullSize)}
+              </button>
+            </figcaption>
+          </figure>
+        </div>
+      `;
+    } else {
+      bodyMarkup = `
+        <div class="artifact-frame">
+          <div class="code-specimen">
+            <div class="specimen-meta-bar">
+              <span dir="ltr">byahmadammar/clipaegis · v1.2.0</span>
+              <span class="specimen-stat" dir="ltr">65 DFA rules · BiDi/C1 · 5 stdio tools</span>
+            </div>
+            <div class="specimen-split">
+              <div class="specimen-pane">
+                <div class="scrub-pane-head">
+                  <span>${escapeHtml(t.vaultLeftHeading)}</span>
+                  <span dir="ltr">DPAPI + AES-256-GCM</span>
+                </div>
+                <pre class="specimen-pre" dir="ltr">${escapeHtml(CLIPAEGIS_FIREWALL_SPEC)}</pre>
+              </div>
+              <div class="specimen-pane">
+                <div class="scrub-pane-head">
+                  <span>${escapeHtml(t.vaultRightHeading)}</span>
+                  <span dir="ltr">clipaegis mcp</span>
+                </div>
+                <pre class="specimen-pre" dir="ltr">${escapeHtml(CLIPAEGIS_MCP_TOOLS_SPEC)}</pre>
+              </div>
+            </div>
+          </div>
+          <div class="artifact-figcaption">
+            <span>${renderBidiHtml(t.vaultCaption, lang)}</span>
+          </div>
+        </div>
+      `;
+    }
 
-    wireArtifactTabKeyboard(container, (nextMode) => {
-      mode = nextMode;
-      render(`[data-mode="${nextMode}"]`);
+    container.innerHTML = `${tabsMarkup}${bodyMarkup}`;
+
+    const selectMode = (next) => {
+      if (next && next !== mode) {
+        userPickedMode = true;
+        mode = next;
+        render(`[data-mode="${next}"]`);
+      }
+    };
+
+    container.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => selectMode(btn.getAttribute("data-mode")));
     });
+    wireArtifactTabKeyboard(container, selectMode);
+
+    if (mode === "light" || mode === "dark" || mode === "rtl") {
+      const shot = resolveShot(mode, t);
+      container.querySelectorAll("[data-shot-open]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (onOpenLightbox) onOpenLightbox({ src: shot.src, alt: shot.caption, caption: shot.caption }, btn);
+        });
+      });
+    }
 
     restoreFocus(container, focusSelector);
   };
@@ -1098,4 +1209,5 @@ export function mountClipAegisArtifact(container, { getLang, getStrings }) {
   render();
   return { refresh: () => render() };
 }
+
 

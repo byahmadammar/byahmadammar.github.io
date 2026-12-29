@@ -176,10 +176,13 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
         .readdirSync(path.join(distDir, "assets/svg"))
         .filter((f) => f.endsWith(".svg"))
         .map((f) => path.join(distDir, "assets/svg", f)),
-      path.join(distDir, "assets/og-card.svg"),
+      ...fs
+        .readdirSync(path.join(distDir, "assets"))
+        .filter((f) => f.startsWith("og-") && f.endsWith(".svg"))
+        .map((f) => path.join(distDir, "assets", f)),
     ];
 
-    assert.ok(svgFiles.length >= 9, "Expected at least 9 original SVG files");
+    assert.ok(svgFiles.length >= 17, `Expected at least 17 SVG files (icons + 9 OG cards), found ${svgFiles.length}`);
     for (const filePath of svgFiles) {
       assertSafeSvg(fs.readFileSync(filePath, "utf8"), path.basename(filePath));
     }
@@ -206,7 +209,7 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
     assert.equal(height, 630, `Expected og-card.png height 630, got ${height}`);
   });
 
-  add("Showcase software WebP screenshots exist with valid WebP headers and removed cairo-window.webp is absent", () => {
+  add("All 18 Aegis Native software WebP screenshots exist with valid WebP headers and removed cairo-window.webp is absent", () => {
     assert.equal(
       fs.existsSync(path.join(distDir, "assets/screenshots/cairo-window.webp")),
       false,
@@ -215,8 +218,22 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
     const requiredWebps = [
       "assets/screenshots/aegisfiles-workspace.webp",
       "assets/screenshots/aegisfiles-rtl.webp",
+      "assets/screenshots/aegisfiles-splash.webp",
       "assets/screenshots/buildreap-dashboard.webp",
+      "assets/screenshots/buildreap-dark.webp",
       "assets/screenshots/buildreap-tui.webp",
+      "assets/screenshots/clipaegis-light.webp",
+      "assets/screenshots/clipaegis-dark.webp",
+      "assets/screenshots/clipaegis-rtl.webp",
+      "assets/screenshots/projmedic-light.webp",
+      "assets/screenshots/projmedic-dark.webp",
+      "assets/screenshots/projmedic-ar.webp",
+      "assets/screenshots/persistwatch-tui.webp",
+      "assets/screenshots/persistwatch-html.webp",
+      "assets/screenshots/netledger-tui.webp",
+      "assets/screenshots/installdiff-cli.webp",
+      "assets/screenshots/installdiff-html.webp",
+      "assets/screenshots/agentscrub-stats.webp",
     ];
     for (const rel of requiredWebps) {
       const fullPath = path.join(distDir, rel);
