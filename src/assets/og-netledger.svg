@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+  <defs>
+    <radialGradient id="projGlow" cx="16%" cy="20%" r="58%">
+      <stop offset="0%" stop-color="#0096FD" stop-opacity="0.18"/>
+      <stop offset="58%" stop-color="#0096FD" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#051026" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Midnight Navy Canvas (#051026) -->
+  <rect width="1200" height="630" fill="#051026"/>
+
+  <!-- Precision Architectural Plate -->
+  <rect x="44" y="44" width="1112" height="542" fill="#0A1936" stroke="#172D56" stroke-width="1"/>
+  <rect x="44" y="44" width="1112" height="542" fill="url(#projGlow)"/>
+
+  <!-- Corner Registration Brackets & Top Electric Blue Brand Rule -->
+  <path d="M44 62V47M1156 47V62M44 568V586H62M1138 586H1156V568" stroke="#365A94" stroke-width="1.5" stroke-linecap="square"/>
+  <rect x="44" y="44" width="1112" height="3" fill="#0096FD"/>
+  <path d="M160 47V53M280 47V53M400 47V53M520 47V53M640 47V53M760 47V53M880 47V53M1000 47V53" stroke="#172D56" stroke-width="1"/>
+
+  <!-- Top Identity Strip: Interlocked AA Monogram + Author + Stack -->
+  <g transform="translate(96, 84) scale(0.95)">
+    <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="9" fill="#051026" stroke="#1E3A6D" stroke-width="1.5"/>
+    <path d="M17.62 11.95L31.03 36.05L26.14 36.05L17.62 20.73L14.00 27.26L20.67 27.26L18.62 30.95L11.94 30.95L9.11 36.05L4.22 36.05Z" fill="#FFFFFF"/>
+    <path d="M30.38 11.95L43.78 36.05L38.89 36.05L36.06 30.95L29.38 30.95L27.33 27.26L34.00 27.26L30.38 20.73L27.04 26.73L24.60 22.34Z M20.96 28.88L23.40 33.27L21.86 36.05L16.97 36.05Z" fill="#0096FD"/>
+  </g>
+  <text x="158" y="104" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="18" font-weight="600" fill="#F4F8FF">Ahmed Ammar</text>
+  <text x="158" y="125" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" fill="#0096FD">06 · RUST · IP HELPER + SQLITE · MIT · V0.2.0</text>
+
+  <!-- Project Display Name -->
+  <text x="96" y="216" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="68" font-weight="700" letter-spacing="-1.8" fill="#FFFFFF">NetLedger</text>
+
+  <!-- Electric Blue Accent Bar + Hairline -->
+  <rect x="96" y="238" width="96" height="3" fill="#0096FD"/>
+  <line x1="204" y1="239.5" x2="758" y2="239.5" stroke="#172D56" stroke-width="1"/>
+
+  <!-- English Pitch -->
+  <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="20.5" font-weight="400" fill="#D0E2FF">Driverless, read-only Windows outbound connection logger</text>
+  <text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="20.5" font-weight="400" fill="#D0E2FF">with Aegis Native Graphite TUI and SQLite baselines</text>
+
+  <!-- Arabic RTL Pitch Plate (Connected HarfBuzz Shaping + Unicode LRI/PDI Isolation, Clean Uniform Border) -->
+  <rect x="96" y="340" width="662" height="58" rx="6" fill="#082247" stroke="#155CB0" stroke-width="1"/>
+  <text x="738" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#F4F8FF">مسجّل للقراءة فقط للاتصالات الصادرة في ⁦Windows⁩ بدون ⁦Kernel Driver⁩ وواجهة ⁦TUI⁩</text>
+
+  <!-- Grounded Tag Chips -->
+  <g font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">
+    <rect x="96" y="424" width="92" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="108" y="437" width="6" height="6" fill="#0096FD"/>
+    <text x="122" y="445" fill="#F4F8FF">Rust</text>
+    <rect x="200" y="424" width="158" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="212" y="437" width="6" height="6" fill="#4CD4E8"/>
+    <text x="226" y="445" fill="#F4F8FF">IP Helper API</text>
+    <rect x="370" y="424" width="130" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="382" y="437" width="6" height="6" fill="#0096FD"/>
+    <text x="396" y="445" fill="#F4F8FF">SQLite WAL</text>
+    <rect x="512" y="424" width="148" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="524" y="437" width="6" height="6" fill="#90A9CE"/>
+    <text x="538" y="445" fill="#F4F8FF">Graphite TUI</text>
+  </g>
+
+  <!-- Vertical Architectural Column Rule -->
+  <line x1="792" y1="84" x2="792" y2="466" stroke="#172D56" stroke-width="1"/>
+
+  <!-- Right Column: Project Mark & Verified Grounded Specifications -->
+  <g transform="translate(820, 86)">
+    <rect x="0" y="0" width="290" height="372" fill="#030B1B" stroke="#172D56" stroke-width="1"/>
+    <path d="M0 10V0H10M280 0H290V10M0 362V372H10M280 372H290V362" stroke="#365A94" stroke-width="1.4" stroke-linecap="square"/>
+
+    <!-- Plate Header -->
+    <text x="18" y="26" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.4" fill="#90A9CE">PROJECT SPEC</text>
+    <text x="272" y="26" text-anchor="end" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" font-weight="600" fill="#0096FD">v0.2.0 · MIT</text>
+    <line x1="0" y1="38" x2="290" y2="38" stroke="#172D56" stroke-width="1"/>
+
+    <!-- Scaled Project Geometric Mark Chamber -->
+    <rect x="97" y="58" width="96" height="96" rx="14" fill="#0A1936" stroke="#1E3A6D" stroke-width="1.5"/>
+    <g transform="translate(109, 70) scale(1.5)">
+      <rect x="7" y="8" width="34" height="32" rx="4" stroke="#F4F8FF" stroke-width="2"/><circle cx="15" cy="18" r="3" fill="#0096FD"/><circle cx="33" cy="18" r="3" stroke="#4CD4E8" stroke-width="2"/><circle cx="24" cy="31" r="3" fill="#4CD4E8"/><path d="M18 18H30M16.5 20.5L22.2 28.5M31.5 20.5L25.8 28.5" stroke="#90A9CE" stroke-width="1.75"/>
+    </g>
+
+    <!-- Grounded Specification Facts -->
+    <line x1="18" y1="190" x2="272" y2="190" stroke="#172D56" stroke-width="1"/>
+    <text x="18" y="210" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.2" fill="#4DB8FF">INTERFACE</text>
+    <text x="18" y="230" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#F4F8FF">ratatui TUI, CLI, CSV/JSON</text>
+    <line x1="18" y1="242" x2="272" y2="242" stroke="#172D56" stroke-width="1"/>
+    <text x="18" y="262" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.2" fill="#4DB8FF">DISTRIBUTION</text>
+    <text x="18" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#F4F8FF">Portable .exe, Scoop</text>
+    <line x1="18" y1="294" x2="272" y2="294" stroke="#172D56" stroke-width="1"/>
+    <text x="18" y="314" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="11" letter-spacing="1.2" fill="#4DB8FF">SAFETY</text>
+    <text x="18" y="334" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#F4F8FF">No Driver, Read-Only, BiDi/CSV</text>
+  </g>
+
+  <!-- Footer Strip: Clean Custom Domain Slug + GitHub Repository -->
+  <line x1="44" y1="494" x2="1156" y2="494" stroke="#172D56" stroke-width="1"/>
+  <rect x="96" y="534" width="8" height="8" fill="#0096FD"/>
+  <text x="116" y="544" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="20" font-weight="500" fill="#F4F8FF">ahmedtechno.info/netledger</text>
+  <text x="1108" y="544" text-anchor="end" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#90A9CE">github.com/byahmadammar/netledger</text>
+</svg>

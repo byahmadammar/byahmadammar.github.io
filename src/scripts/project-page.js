@@ -7,7 +7,7 @@
  *   Details grid, Credits, Next-project fold-in card, and giant levitating footer wordmark.
  */
 
-import { PROJECTS, SITE_PROFILE } from "../data/site-data.js";
+import { PROJECT_PAGE_SLUGS, PROJECTS, SITE_PROFILE } from "../data/site-data.js";
 import { MONOGRAM_SVG, PROJECT_MARKS, UI_ICONS } from "../data/icons.js";
 import {
   applyLanguageAttributes,
@@ -22,8 +22,8 @@ import { initPointerEffects } from "./pointer.js";
 import { initStory } from "./story.js";
 import "./antigravity.js";
 
-const FEATURED_PROJECTS = PROJECTS.filter((p) => p.featured);
-const FEATURED_SLUGS = FEATURED_PROJECTS.map((p) => p.id);
+const PAGE_PROJECTS = PROJECT_PAGE_SLUGS.map((id) => PROJECTS.find((p) => p.id === id)).filter(Boolean);
+const PAGE_SLUGS = PAGE_PROJECTS.map((p) => p.id);
 
 function hydrateIcons() {
   document.querySelectorAll("[data-monogram-slot]").forEach((slot) => {
@@ -51,12 +51,12 @@ function bootProjectPage() {
     ""
   ).toLowerCase();
 
-  const projectIdx = FEATURED_SLUGS.indexOf(slug);
+  const projectIdx = PAGE_SLUGS.indexOf(slug);
   const project =
-    (projectIdx !== -1 ? FEATURED_PROJECTS[projectIdx] : PROJECTS.find((p) => p.id === slug)) ||
-    FEATURED_PROJECTS[0];
+    (projectIdx !== -1 ? PAGE_PROJECTS[projectIdx] : PROJECTS.find((p) => p.id === slug)) ||
+    PAGE_PROJECTS[0];
   const nextProject =
-    FEATURED_PROJECTS[(Math.max(0, projectIdx) + 1) % FEATURED_PROJECTS.length];
+    PAGE_PROJECTS[(Math.max(0, projectIdx) + 1) % PAGE_PROJECTS.length];
 
   let currentLang = applyLanguageAttributes(resolveInitialLang(), {
     persist: false,
@@ -119,6 +119,7 @@ function bootProjectPage() {
       architectureHeading:
         pp.architectureHeading || pr.dialogArchitectureTitle || (isAr ? "ملاحظة معمارية" : "Architecture"),
       mcpHeading: pp.mcpToolsLabel || pr.mcpHeading || (isAr ? "أدوات MCP" : "MCP tools"),
+      runLabel: pp.runLabel || (isAr ? "التشغيل" : "Run"),
       creditsHeading: pp.creditsTitle || (isAr ? "الإسناد والترخيص" : "Credits & license"),
       licenseLabel: pr.dialogFactLicense || (isAr ? "الترخيص" : "License"),
       interfaceLabel: pr.dialogFactInterface || (isAr ? "الواجهة" : "Interface"),
@@ -130,6 +131,11 @@ function bootProjectPage() {
         (isAr
           ? "مفتوح المصدر برخصة MIT، والكود الكامل والإصدارات متاحة على GitHub:"
           : "Open source under the MIT license. Full source code and releases live on GitHub:"),
+      dualLicenseNote:
+        pp.dualLicenseNote ||
+        (isAr
+          ? "مرخّص بترخيص مزدوج MIT أو Apache-2.0. الكود الكامل والإصدارات على GitHub:"
+          : "Dual-licensed under MIT or Apache-2.0. Full source code and releases are on GitHub:"),
       meta: pp.meta?.[project.id] || null,
     };
   };
@@ -435,30 +441,37 @@ function bootProjectPage() {
       { label: ps.safetyLabel, value: renderBidiHtml(project.facts.safety[lang], lang) },
     ];
 
-    const mcpMarkup =
-      Array.isArray(project.mcpTools) && project.mcpTools.length > 0
+    const runBarMarkup = project.runSnippet
+      ? `
+        <div class="snippet-bar">
+          <code class="snippet-code">${escapeHtml(project.runSnippet)}</code>
+          <button
+            type="button"
+            class="copy-btn"
+            data-copy-cmd="${escapeHtml(project.runSnippet)}"
+            aria-label="${escapeHtml(ps.copyAriaPrefix)} ${escapeHtml(project.name)}"
+          >
+            ${UI_ICONS.copy}
+            <span>${escapeHtml(ps.copyBtn)}</span>
+          </button>
+        </div>
+      `
+      : "";
+
+    const hasMcp = Array.isArray(project.mcpTools) && project.mcpTools.length > 0;
+    const mcpMarkup = hasMcp
+      ? `
+        <div class="project-tools-block">
+          <h3 class="project-detail-subhead">${escapeHtml(ps.mcpHeading)}</h3>
+          <p class="project-mcp-inline"><bdi dir="ltr">${escapeHtml(project.mcpTools.join(" · "))}</bdi></p>
+          ${runBarMarkup}
+        </div>
+      `
+      : runBarMarkup
         ? `
           <div class="project-tools-block">
-            <h3 class="project-detail-subhead">${escapeHtml(ps.mcpHeading)}</h3>
-            <p class="project-mcp-inline"><bdi dir="ltr">${escapeHtml(project.mcpTools.join(" · "))}</bdi></p>
-            ${
-              project.runSnippet
-                ? `
-                  <div class="snippet-bar">
-                    <code class="snippet-code">${escapeHtml(project.runSnippet)}</code>
-                    <button
-                      type="button"
-                      class="copy-btn"
-                      data-copy-cmd="${escapeHtml(project.runSnippet)}"
-                      aria-label="${escapeHtml(ps.copyAriaPrefix)} ${escapeHtml(project.name)}"
-                    >
-                      ${UI_ICONS.copy}
-                      <span>${escapeHtml(ps.copyBtn)}</span>
-                    </button>
-                  </div>
-                `
-                : ""
-            }
+            <h3 class="project-detail-subhead">${escapeHtml(ps.runLabel)}</h3>
+            ${runBarMarkup}
           </div>
         `
         : "";
@@ -466,6 +479,8 @@ function bootProjectPage() {
     const credit = project.caseStudy?.upstreamCredit;
     const safeCreditUrl = credit ? safeHttpUrl(credit.url) : null;
     const safeRepoUrl = safeHttpUrl(project.repoUrl);
+    const licenseNote =
+      project.license === "MIT OR Apache-2.0" ? ps.dualLicenseNote : ps.mitLicenseNote;
     const creditsMarkup =
       credit && safeCreditUrl
         ? `
@@ -484,7 +499,7 @@ function bootProjectPage() {
             <div class="project-credits-box" id="project-credits">
               <p class="project-credits-copy">
                 <strong>${escapeHtml(ps.creditsHeading)}:</strong>
-                ${renderBidiHtml(ps.mitLicenseNote, lang)}
+                ${renderBidiHtml(licenseNote, lang)}
               </p>
               <a class="project-credits-link" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer">
                 <bdi dir="ltr">${escapeHtml(project.repoSlug)}</bdi>
@@ -493,6 +508,7 @@ function bootProjectPage() {
           `
           : "";
 
+    const decisionCopy = project.caseStudy?.decision?.[lang] || project.problemSolved?.[lang] || "";
     card.innerHTML = `
       <dl class="project-facts-grid">
         ${facts
@@ -510,7 +526,7 @@ function bootProjectPage() {
       <div class="project-details-columns">
         <div class="project-arch-block">
           <h3 class="project-detail-subhead">${escapeHtml(ps.decisionHeading)}</h3>
-          <p class="project-arch-copy">${renderBidiHtml(project.caseStudy.decision[lang], lang)}</p>
+          <p class="project-arch-copy">${renderBidiHtml(decisionCopy, lang)}</p>
           <h3 class="project-detail-subhead">${escapeHtml(ps.architectureHeading)}</h3>
           <p class="project-arch-copy">${renderBidiHtml(project.architectureNote[lang], lang)}</p>
         </div>

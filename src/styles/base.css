@@ -530,7 +530,27 @@ body::before {
   }
 }
 
-/* Compact 2-slide runway for dedicated project pages */
+/* Compact 3-slide & 2-slide runways for dedicated project pages, and 6-slide runway for home showcase */
+.ag-showcase[data-slide-count="6"] {
+  block-size: 335svh;
+}
+
+@media (min-width: 900px) {
+  .ag-showcase[data-slide-count="6"] {
+    block-size: 350svh;
+  }
+}
+
+.ag-showcase[data-slide-count="3"] {
+  block-size: 255svh;
+}
+
+@media (min-width: 900px) {
+  .ag-showcase[data-slide-count="3"] {
+    block-size: 270svh;
+  }
+}
+
 .ag-showcase[data-slide-count="2"] {
   block-size: 220svh;
 }
@@ -659,6 +679,12 @@ body::before {
   object-fit: cover;
   object-position: center top;
   display: block;
+}
+
+.ag-window-img--contain {
+  object-fit: contain;
+  object-position: center center;
+  background-color: #08080A;
 }
 
 /* Verbatim Grounded CLI / Security Specimen Frame Inside 3D Product Window (AgentScrub & ClipAegis) */
