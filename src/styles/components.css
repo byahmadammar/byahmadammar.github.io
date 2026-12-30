@@ -80,8 +80,8 @@
   border-color: var(--link);
 }
 
-/* Inset focus ring on scrollable code/transcript boxes so parent overflow:hidden never clips it */
-:is(.terminal-transcript-pre, .copy-bar-cmd, .project-dl-code):focus-visible {
+/* Inset focus ring on scrollable code/transcript/lightbox boxes so parent overflow never clips it */
+:is(.terminal-transcript-pre, .copy-bar-cmd, .project-dl-code, .lightbox-viewport, .shot-zoom-btn, .project-shot-btn):focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
   box-shadow: none;
@@ -194,9 +194,10 @@ html[lang="ar"] .shot-zoom-btn [data-shot-lang="ar"] {
 
 .other-tool-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-16);
+  gap: var(--space-4) var(--space-16);
   min-inline-size: 0;
 }
 
@@ -214,8 +215,19 @@ html[lang="ar"] .shot-zoom-btn [data-shot-lang="ar"] {
 }
 
 .other-tool-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+.other-tool-source {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--hit-target);
+  margin-block: calc(var(--space-8) * -1);
+  font-weight: var(--weight-medium);
 }
 
 .other-tool-desc {
@@ -430,6 +442,8 @@ html[lang="ar"] .shot-zoom-btn [data-shot-lang="ar"] {
 }
 
 .lightbox-viewport {
+  flex: 1 1 auto;
+  min-block-size: 0;
   padding: var(--space-16);
   background-color: var(--surface);
   overflow: auto;
@@ -439,9 +453,9 @@ html[lang="ar"] .shot-zoom-btn [data-shot-lang="ar"] {
 }
 
 .lightbox-picture {
-  display: flex;
-  justify-content: center;
+  display: block;
   max-inline-size: 100%;
+  min-inline-size: 0;
 }
 
 .lightbox-image {
@@ -451,6 +465,11 @@ html[lang="ar"] .shot-zoom-btn [data-shot-lang="ar"] {
   block-size: auto;
   border-radius: var(--radius-media);
   box-shadow: 0 0 0 1px var(--media-ring);
+}
+
+/* Tall full-page report / portrait CLI screenshots scroll vertically at crisp readable width */
+.lightbox-image--tall {
+  max-block-size: none;
 }
 
 .toast {

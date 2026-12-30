@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Regenerates the @generated block of src/data/media.js from the encoded files in
 // src/assets/screenshots/<repo>/ plus the originals in $MEDIA_SRC (default
-// /home/antigravity/media-src). Captions/alt text live OUTSIDE the generated block
+// /home/antigravity/media-src-r13). Captions/alt text live OUTSIDE the generated block
 // and are never touched here, so copy edits survive a re-run.
 //
 //   node scripts/media/manifest.mjs
@@ -12,51 +12,97 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SHOTS = path.join(ROOT, "src/assets/screenshots");
-const SRC = process.env.MEDIA_SRC || "/home/antigravity/media-src";
+const SRC = process.env.MEDIA_SRC || "/home/antigravity/media-src-r13";
 const MEDIA_JS = path.join(ROOT, "src/data/media.js");
 
 // Story order per project, and the upstream commit the originals were fetched from.
 const ORDER = {
   aegisfiles: {
-    commit: "a13570fa28957679b086c62253dfbaa1b6ed5ba6",
+    commit: "40a28f256d337db1155b20f2ee6644270771b238",
     demo: "aegisfiles-demo.gif",
     shots: [
       "06_live_v132_workspace_dark_en.png",
       "07_live_v132_arabic_rtl_dark.png",
+      "08_aegis_native_splash_v133.png",
+      "05_real_archive_opened_dual_pane_dark.png",
       "03_live_ui_search_everything.png",
       "04_live_ui_search_native_fallback.png",
-      "05_real_archive_opened_dual_pane_dark.png",
       "01_arabic_settings_multiline_cards.png",
     ],
   },
   buildreap: {
-    commit: "72e7190d3b97f57b8b5ae808027057f82ae631be",
-    demo: "buildreap-demo.gif",
+    commit: "1c6b106c248c23a49a8afe82c8012d1a956d970f",
+    demo: null,
     shots: [
+      "buildreap-gui-dark.png",
       "buildreap-gui-dashboard.png",
-      "buildreap-gui-biggest-wins.png",
+      "buildreap-gui-arabic.png",
       "buildreap-gui-ai-models.png",
       "buildreap-gui-dryrun-modal.png",
-      "buildreap-gui-arabic.png",
       "buildreap-tui.png",
+      "buildreap-html-report-dark.png",
+      "buildreap-html-report.png",
     ],
   },
   clipaegis: {
-    commit: "ac16994ae180ed04d20e855972c163ed1a719406",
-    demo: "clipaegis-demo.gif",
+    commit: "8cc177ae353bd1808bc5de60f484ef1bda6cdcdd",
+    demo: null,
     shots: [
+      "07-vault-dark-mode.png",
       "01-vault-overview-en.png",
+      "04-arabic-rtl-vault.png",
       "06-live-secret-blocked.png",
       "02-secret-firewall-redactor.png",
       "03-offline-ocr-vault.png",
-      "04-arabic-rtl-vault.png",
       "05-quick-popup-incognito.png",
     ],
   },
+  agentscrub: {
+    commit: "3ae75804e3679d1d6ad17589a4a5b9e631998cf2",
+    demo: null,
+    shots: ["agentscrub-stats.png"],
+  },
+  projmedic: {
+    commit: "ba005a7646da2c8e7bc5086bf59fef2bc483bd60",
+    demo: null,
+    shots: [
+      "projmedic-gui-dark.png",
+      "projmedic-gui-light.png",
+      "projmedic-gui-arabic-rtl.png",
+      "projmedic-html-report.png",
+    ],
+  },
+  persistwatch: {
+    commit: "34d44f9a69abf81e3a6efb04a1e890ba500316b3",
+    demo: null,
+    shots: [
+      "persistwatch-tui.png",
+      "persistwatch-html-dark.png",
+      "persistwatch-html-light.png",
+    ],
+  },
+  netledger: {
+    commit: "6d3572cffcfc45f62ed63365853a9593fe8320d7",
+    demo: null,
+    shots: ["netledger-tui.png"],
+  },
+  installdiff: {
+    commit: "77f54027a445d51a39b4424ec92124044f0de242",
+    demo: null,
+    shots: [
+      "installdiff-cli.png",
+      "installdiff-html-dark.png",
+      "installdiff-html-light.png",
+    ],
+  },
 };
-const AGENTSCRUB_COMMIT = "b3962289e9a2e74db41f9f7860e8ac721d19e7b1";
+const AGENTSCRUB_COMMIT = ORDER.agentscrub.commit;
 
 const slug = (f) => path.basename(f, path.extname(f)).replace(/_/g, "-").toLowerCase();
+const canonicalId = (repo, f) => {
+  const s = slug(f);
+  return s.startsWith(`${repo}-`) ? s : `${repo}-${s}`;
+};
 const probe = (file, entries) =>
   execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", entries, "-of", "json", file], {
     encoding: "utf8",
@@ -91,7 +137,7 @@ function dominantColor(file) {
   return "#" + [r, g, bl].map((v) => Math.round(v / n).toString(16).padStart(2, "0")).join("");
 }
 
-function imageSet(repo, base, intrinsic) {
+function imageSet(repo, base) {
   const dir = path.join(SHOTS, repo);
   const re = new RegExp(`^${base}-(\\d+)\\.(avif|webp)$`);
   const found = {};
@@ -100,7 +146,8 @@ function imageSet(repo, base, intrinsic) {
     if (!m) continue;
     const w = Number(m[1]);
     const rel = `assets/screenshots/${repo}/${f}`;
-    (found[m[2]] ||= []).push({ src: rel, w, h: Math.round((intrinsic.height / intrinsic.width) * w), bytes: bytes(rel) });
+    const d = dims(path.join(dir, f));
+    (found[m[2]] ||= []).push({ src: rel, w, h: d.height, bytes: bytes(rel) });
   }
   for (const k of Object.keys(found)) found[k].sort((a, b) => a.w - b.w);
   if (!found.avif?.length || !found.webp?.length) throw new Error(`missing derivatives for ${repo}/${base}`);
@@ -110,34 +157,40 @@ function imageSet(repo, base, intrinsic) {
 const files = {};
 for (const [repo, spec] of Object.entries(ORDER)) {
   const raw = (f) => `https://raw.githubusercontent.com/byahmadammar/${repo}/${spec.commit}/docs/screenshots/${f}`;
-  const demoSrc = path.join(SRC, repo, spec.demo);
-  const demoBase = slug(spec.demo);
-  const d = dims(demoSrc);
-  const dur = Number(JSON.parse(probe(path.join(SHOTS, repo, `${demoBase}.mp4`), "format=duration")).format?.duration ?? 0);
-  const mp4 = `assets/screenshots/${repo}/${demoBase}.mp4`;
-  const webm = `assets/screenshots/${repo}/${demoBase}.webm`;
-  const demo = {
-    id: `${repo}-demo`,
-    kind: "video",
-    width: d.width,
-    height: d.height,
-    duration: Math.round(dur * 10) / 10,
-    bg: dominantColor(demoSrc),
-    mp4: { src: mp4, bytes: bytes(mp4) },
-    webm: { src: webm, bytes: bytes(webm) },
-    poster: imageSet(repo, `${demoBase}-poster`, d),
-    original: raw(spec.demo),
-  };
+  let demo = null;
+  if (spec.demo) {
+    const demoSrc = path.join(SRC, repo, spec.demo);
+    const demoBase = slug(spec.demo);
+    const d = dims(demoSrc);
+    const dur = Number(JSON.parse(probe(path.join(SHOTS, repo, `${demoBase}.mp4`), "format=duration")).format?.duration ?? 0);
+    const mp4 = `assets/screenshots/${repo}/${demoBase}.mp4`;
+    const webm = `assets/screenshots/${repo}/${demoBase}.webm`;
+    demo = {
+      id: `${repo}-demo`,
+      kind: "video",
+      width: d.width,
+      height: d.height,
+      duration: Math.round(dur * 10) / 10,
+      bg: dominantColor(demoSrc),
+      mp4: { src: mp4, bytes: bytes(mp4) },
+      webm: { src: webm, bytes: bytes(webm) },
+      poster: imageSet(repo, `${demoBase}-poster`),
+      original: raw(spec.demo),
+    };
+  }
   const shots = spec.shots.map((f) => {
     const p = path.join(SRC, repo, f);
     const i = dims(p);
+    const s = slug(f);
+    const isTallReport = i.height > i.width && s.includes("html");
     return {
-      id: `${repo}-${slug(f)}`,
+      id: canonicalId(repo, f),
       kind: "image",
       width: i.width,
       height: i.height,
+      ...(isTallReport ? { tall: true } : {}),
       bg: dominantColor(p),
-      ...imageSet(repo, slug(f), i),
+      ...imageSet(repo, s),
       original: raw(f),
     };
   });
@@ -159,16 +212,21 @@ const line = (prefix) => {
 };
 const bash = (heading) => {
   const start = readme.indexOf(heading);
+  if (start < 0) throw new Error(`README heading not found: ${heading}`);
   const open = readme.indexOf("```bash\n", start) + "```bash\n".length;
   return readme.slice(open, readme.indexOf("\n```", open));
 };
+const stderrHeadingPrefix = readme.includes("**Aegis Native report printed to")
+  ? "**Aegis Native report printed to"
+  : "**Report printed to stderr";
+
 const transcript = {
   id: "agentscrub-transcript",
   kind: "transcript",
   source: {
     repo: "byahmadammar/agentscrub",
     commit: AGENTSCRUB_COMMIT,
-    url: `https://github.com/byahmadammar/agentscrub/blob/${AGENTSCRUB_COMMIT}/README.md#real-world-example`,
+    url: `https://github.com/byahmadammar/agentscrub/blob/${AGENTSCRUB_COMMIT}/README.md#real-world-example--aegis-native-terminal-report`,
   },
   command: "agentscrub --stats --summary-footer",
   context: {
@@ -177,8 +235,11 @@ const transcript = {
   },
   stdoutLabel: line("**Scrubbed stdout").replace(/\*\*/g, "").replace(/:$/, ""),
   stdout: block("**Scrubbed stdout"),
-  stderrLabel: line("**Report printed to stderr").replace(/\*\*/g, "").replace(/:$/, ""),
-  stderr: block("**Report printed to stderr"),
+  stderrLabel: line(stderrHeadingPrefix).replace(/\*\*/g, "").replace(/`/g, "").replace(/:$/, ""),
+  stderr: block(stderrHeadingPrefix),
+  audit: readme.includes("**Aligned `agentscrub audit` report")
+    ? block("**Aligned `agentscrub audit` report")
+    : undefined,
   examples: [
     { title: "Pipe any noisy command directly", commands: bash("#### 1. Pipe any noisy command directly") },
     { title: "Wrap a command cross-platform (`exec`) — preserves exit code!", commands: bash("#### 2. Wrap a command cross-platform") },
@@ -196,4 +257,5 @@ const current = fs.readFileSync(MEDIA_JS, "utf8");
 const next = current.replace(/\/\/ @generated:start[\s\S]*?\/\/ @generated:end/, generated);
 if (next === current && !current.includes(generated)) throw new Error("generated markers not found in media.js");
 fs.writeFileSync(MEDIA_JS, next);
-console.log(`media.js updated: ${Object.values(files).reduce((n, p) => n + p.shots.length + 1, 0)} items + transcript`);
+const totalItems = Object.values(files).reduce((n, p) => n + p.shots.length + (p.demo ? 1 : 0), 0);
+console.log(`media.js updated: ${totalItems} items across ${Object.keys(files).length} projects + transcript`);

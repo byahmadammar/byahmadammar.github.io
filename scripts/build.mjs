@@ -18,7 +18,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { domainToASCII, fileURLToPath } from "node:url";
-import { PROJECTS, SITE_PROFILE } from "../src/data/site-data.js";
+import { PROJECT_PAGE_SLUGS, PROJECTS, SITE_PROFILE } from "../src/data/site-data.js";
 import { TRANSLATIONS } from "../src/data/i18n.js";
 import { PROJECT_MARKS } from "../src/data/icons.js";
 import { renderBidiHtml } from "../src/scripts/sanitize.js";
@@ -37,6 +37,7 @@ import {
 export {
   AGENTSCRUB_TRANSCRIPT,
   MEDIA,
+  PROJECT_PAGE_SLUGS,
   TRANSCRIPT_LABEL,
   expandMediaPlaceholders,
   getMedia,
@@ -45,8 +46,6 @@ export {
   renderPicture,
   renderVideo,
 };
-
-const FEATURED_PROJECT_SLUGS = ["aegisfiles", "buildreap", "agentscrub", "clipaegis"];
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -575,11 +574,18 @@ export function buildProjectJsonLd(config, project) {
   const versionMatch = /^v\d+\.\d+\.\d+/.test(project.status?.en || "") ? project.status.en : null;
 
   const operatingSystem =
-    project.id === "agentscrub"
+    project.id === "agentscrub" || project.id === "projmedic"
       ? "Windows, macOS, Linux"
       : project.id === "aegisfiles"
         ? "Windows 11"
         : "Windows";
+
+  const license =
+    project.license === "MIT"
+      ? "https://opensource.org/licenses/MIT"
+      : project.license === "MIT OR Apache-2.0"
+        ? ["https://opensource.org/licenses/MIT", "https://www.apache.org/licenses/LICENSE-2.0"]
+        : project.license;
 
   const payload = {
     "@context": "https://schema.org",
@@ -591,7 +597,7 @@ export function buildProjectJsonLd(config, project) {
     codeRepository: project.repoUrl,
     programmingLanguage: project.primaryLanguage || "Rust",
     operatingSystem,
-    license: project.license === "MIT" ? "https://opensource.org/licenses/MIT" : project.license,
+    license,
     ...(versionMatch ? { version: versionMatch } : {}),
     inLanguage: config.supportedLangs,
     image: `${config.siteUrl}/${project.ogImage || `assets/og-${project.id}.png`}`,
@@ -607,33 +613,36 @@ export function buildProjectJsonLd(config, project) {
   return serializeJsonLd(payload);
 }
 
-const PROJECT_SCREEN_SEQUENCES = {
+const PROJECT_MEDIA_LAYOUTS = {
   aegisfiles: {
-    pair: {
+    lead: { kind: "video", id: "aegisfiles-demo" },
+    bilingualPair: {
       en: "aegisfiles-06-live-v132-workspace-dark-en",
       ar: "aegisfiles-07-live-v132-arabic-rtl-dark",
     },
     stack: [
+      "aegisfiles-08-aegis-native-splash-v133",
       "aegisfiles-05-real-archive-opened-dual-pane-dark",
       "aegisfiles-03-live-ui-search-everything",
-      "aegisfiles-04-live-ui-search-native-fallback",
       "aegisfiles-01-arabic-settings-multiline-cards",
     ],
   },
   buildreap: {
-    pair: {
-      en: "buildreap-buildreap-gui-dashboard",
-      ar: "buildreap-buildreap-gui-arabic",
+    lead: { kind: "image", id: "buildreap-gui-dark" },
+    bilingualPair: {
+      en: "buildreap-gui-dashboard",
+      ar: "buildreap-gui-arabic",
     },
     stack: [
-      "buildreap-buildreap-gui-dryrun-modal",
-      "buildreap-buildreap-gui-ai-models",
-      "buildreap-buildreap-gui-biggest-wins",
-      "buildreap-buildreap-tui",
+      "buildreap-gui-ai-models",
+      "buildreap-gui-dryrun-modal",
+      "buildreap-tui",
+      "buildreap-html-report-dark",
     ],
   },
   clipaegis: {
-    pair: {
+    lead: { kind: "image", id: "clipaegis-07-vault-dark-mode" },
+    bilingualPair: {
       en: "clipaegis-01-vault-overview-en",
       ar: "clipaegis-04-arabic-rtl-vault",
     },
@@ -644,16 +653,56 @@ const PROJECT_SCREEN_SEQUENCES = {
       "clipaegis-05-quick-popup-incognito",
     ],
   },
+  agentscrub: {
+    lead: { kind: "image", id: "agentscrub-stats", includeTranscriptBelow: true },
+  },
+  projmedic: {
+    lead: { kind: "image", id: "projmedic-gui-dark" },
+    bilingualPair: {
+      en: "projmedic-gui-light",
+      ar: "projmedic-gui-arabic-rtl",
+    },
+    stack: ["projmedic-html-report"],
+  },
+  persistwatch: {
+    lead: { kind: "image", id: "persistwatch-tui" },
+    reportPair: ["persistwatch-html-dark", "persistwatch-html-light"],
+  },
+  netledger: {
+    lead: { kind: "image", id: "netledger-tui" },
+  },
+  installdiff: {
+    lead: {
+      kind: "image",
+      id: "installdiff-cli",
+      figureClassMod: "project-figure--cli-portrait",
+    },
+    reportPair: ["installdiff-html-dark", "installdiff-html-light"],
+  },
 };
 
 function widthCapClassFor(width) {
-  if (width === 960 || width === 992 || width === 1023 || width === 1024) {
+  if ([960, 992, 1023, 1024, 1040, 1120, 1180].includes(width)) {
     return ` project-figure--w${width}`;
   }
   return "";
 }
 
-function renderProjectShotFigure(shotId, basePath, { pairLang = "", sizes = "" } = {}) {
+function buildAvifPreloadHtml(item, { prefix = ".", sizes = "" } = {}) {
+  const resolved = typeof item === "string" ? getMedia(item) : item;
+  if (!resolved || !resolved.avif?.length) return "";
+  const effectiveSizes = sizes || `(min-width: 1248px) ${Math.min(resolved.width, 1200)}px, 100vw`;
+  const srcset = resolved.avif
+    .map((c) => `${mediaUrl(c.src, { prefix, version: "" })} ${c.w}w`)
+    .join(", ");
+  return `<link rel="preload" as="image" type="image/avif" imagesrcset="${escapeHtmlAttr(srcset)}" imagesizes="${escapeHtmlAttr(effectiveSizes)}" fetchpriority="high">`;
+}
+
+function renderProjectShotFigure(
+  shotId,
+  basePath,
+  { pairLang = "", sizes = "", lead = false, fold = false, figureClassMod = "" } = {}
+) {
   const shot = getMedia(shotId);
   if (!shot) {
     throw new Error(`Missing screenshot "${shotId}" in src/data/media.js`);
@@ -665,14 +714,29 @@ function renderProjectShotFigure(shotId, basePath, { pairLang = "", sizes = "" }
     prefix,
     version: "",
     lang: "en",
+    eager: Boolean(lead),
     ...(sizes ? { sizes } : {}),
   };
-  const widthCls = pairLang ? "" : widthCapClassFor(shot.width);
+  const widthCls = figureClassMod
+    ? ` ${figureClassMod}`
+    : pairLang
+      ? ""
+      : widthCapClassFor(shot.width);
+  const leadCls = lead ? " project-figure--lead" : "";
   const pairAttr = pairLang ? ` data-pair-lang="${escapeHtmlAttr(pairLang)}"` : "";
+  const tallAttr = shot.tall ? ' data-tall="true"' : "";
+  const foldAttr = fold ? " data-fold" : "";
+  const frameCls = [
+    "media-frame",
+    lead ? "media-frame--lead" : "",
+    shot.tall ? "media-frame--tall" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   const cap = shot.caption?.en || "";
 
-  return `<figure class="project-figure${widthCls}" data-media="${escapeHtmlAttr(shot.id)}" data-kind="image"${pairAttr}>
-            <div class="media-frame">
+  return `<figure class="project-figure${leadCls}${widthCls}" data-media="${escapeHtmlAttr(shot.id)}" data-kind="image"${tallAttr}${pairAttr}${foldAttr}>
+            <div class="${frameCls}">
               <button
                 type="button"
                 class="project-shot-btn"
@@ -686,13 +750,10 @@ function renderProjectShotFigure(shotId, basePath, { pairLang = "", sizes = "" }
           </figure>`;
 }
 
-function buildProjectMediaSections(project, basePath, ppEn) {
-  const prefix = basePath || "";
-
-  if (project.id === "agentscrub") {
-    const capText = TRANSCRIPT_LABEL?.en || ppEn.transcriptLabel || "Terminal transcript from the README";
-    const pipeCmd = `cargo test 2>&1 | ${AGENTSCRUB_TRANSCRIPT.command}`;
-    const leadMediaHtml = `<figure class="project-figure project-figure--transcript" data-kind="transcript">
+function renderAgentScrubTranscriptFigure(ppEn) {
+  const capText = TRANSCRIPT_LABEL?.en || ppEn.transcriptLabel || "Terminal transcript from the README";
+  const pipeCmd = `cargo test 2>&1 | ${AGENTSCRUB_TRANSCRIPT.command}`;
+  return `<figure class="project-figure project-figure--transcript project-figure--transcript-below" data-kind="transcript">
           <div class="terminal-transcript">
             <div class="terminal-transcript-head">
               <code class="terminal-transcript-cmd" dir="ltr">${escapeHtmlText(AGENTSCRUB_TRANSCRIPT.command)}</code>
@@ -706,50 +767,102 @@ ${escapeHtmlText(AGENTSCRUB_TRANSCRIPT.stderr)}</pre>
           </div>
           <figcaption data-transcript-caption>${escapeHtmlText(capText)}</figcaption>
         </figure>`;
-    return { leadMediaHtml, screensSectionHtml: "", lcpPreloadSrc: "" };
+}
+
+function buildProjectMediaSections(project, basePath, ppEn) {
+  const prefix = basePath || "";
+  const layout = PROJECT_MEDIA_LAYOUTS[project.id];
+  if (!layout || !layout.lead) {
+    throw new Error(`Missing PROJECT_MEDIA_LAYOUTS entry for "${project.id}" in scripts/build.mjs`);
   }
 
-  const projectMedia = MEDIA[project.id];
-  if (!projectMedia || !projectMedia.demo) {
-    throw new Error(`Missing demo video for "${project.id}" in src/data/media.js`);
-  }
-  const demo = projectMedia.demo;
-  const posterCandidate = [...demo.poster.webp].reverse().find((c) => c.w <= 1280) || demo.poster.webp[0];
-  const lcpPreloadSrc = mediaUrl(posterCandidate.src, { prefix, version: "" });
+  let leadMediaHtml = "";
+  let lcpPreloadHtml = "";
 
-  const leadMediaHtml = `<figure class="project-figure project-figure--lead${widthCapClassFor(demo.width)}" data-media="${escapeHtmlAttr(demo.id)}" data-kind="video" data-fold>
+  if (layout.lead.kind === "video") {
+    const demo = getMedia(layout.lead.id);
+    if (!demo || demo.kind !== "video") {
+      throw new Error(`Missing demo video "${layout.lead.id}" for "${project.id}" in src/data/media.js`);
+    }
+    const posterCandidate =
+      [...demo.poster.webp].reverse().find((c) => c.w <= 1280) || demo.poster.webp[0];
+    const lcpPreloadSrc = mediaUrl(posterCandidate.src, { prefix, version: "" });
+    lcpPreloadHtml = `<link rel="preload" as="image" href="${escapeHtmlAttr(lcpPreloadSrc)}" fetchpriority="high">`;
+
+    leadMediaHtml = `<figure class="project-figure project-figure--lead${widthCapClassFor(demo.width)}" data-media="${escapeHtmlAttr(demo.id)}" data-kind="video" data-fold>
           <div class="media-frame media-frame--lead">
             ${renderVideo(demo, { prefix, version: "", lang: "en", className: "project-video" })}
           </div>
           <figcaption data-media-caption="${escapeHtmlAttr(demo.id)}">${escapeHtmlText(demo.caption?.en || "")}</figcaption>
         </figure>`;
+  } else {
+    const leadShot = getMedia(layout.lead.id);
+    if (!leadShot) {
+      throw new Error(`Missing lead screenshot "${layout.lead.id}" for "${project.id}" in src/data/media.js`);
+    }
+    const leadSizes =
+      layout.lead.sizes || `(min-width: 1248px) ${Math.min(leadShot.width, 1200)}px, 100vw`;
+    lcpPreloadHtml = buildAvifPreloadHtml(leadShot, { prefix, sizes: leadSizes });
 
-  const seq = PROJECT_SCREEN_SEQUENCES[project.id];
-  if (!seq) {
-    return { leadMediaHtml, screensSectionHtml: "", lcpPreloadSrc };
+    leadMediaHtml = renderProjectShotFigure(leadShot.id, basePath, {
+      lead: true,
+      fold: true,
+      sizes: leadSizes,
+      figureClassMod: layout.lead.figureClassMod || "",
+    });
+
+    if (layout.lead.includeTranscriptBelow) {
+      leadMediaHtml = `${leadMediaHtml}\n          ${renderAgentScrubTranscriptFigure(ppEn)}`;
+    }
   }
 
   const pairSizes = "(min-width: 768px) 576px, calc(100vw - 40px)";
-  const enPairHtml = renderProjectShotFigure(seq.pair.en, basePath, { pairLang: "en", sizes: pairSizes });
-  const arPairHtml = renderProjectShotFigure(seq.pair.ar, basePath, { pairLang: "ar", sizes: pairSizes });
-  const stackHtml = seq.stack.map((id) => renderProjectShotFigure(id, basePath)).join("\n          ");
-  const screensTitle = ppEn.screensTitle || "Screens";
+  let pairBlockHtml = "";
+  if (layout.bilingualPair) {
+    const enPairHtml = renderProjectShotFigure(layout.bilingualPair.en, basePath, {
+      pairLang: "en",
+      sizes: pairSizes,
+    });
+    const arPairHtml = renderProjectShotFigure(layout.bilingualPair.ar, basePath, {
+      pairLang: "ar",
+      sizes: pairSizes,
+    });
+    pairBlockHtml = `        <div class="project-pair" data-en-ar-pair>
+          ${enPairHtml}
+          ${arPairHtml}
+        </div>`;
+  } else if (Array.isArray(layout.reportPair) && layout.reportPair.length > 0) {
+    const pairItemsHtml = layout.reportPair
+      .map((id) => renderProjectShotFigure(id, basePath, { sizes: pairSizes }))
+      .join("\n          ");
+    pairBlockHtml = `        <div class="project-pair">
+          ${pairItemsHtml}
+        </div>`;
+  }
 
-  const screensSectionHtml = `    <!-- Section 2: Real Screenshot Sequence (EN + Arabic RTL Pair, Then Key Feature Screens) -->
+  const stackIds = Array.isArray(layout.stack) ? layout.stack : [];
+  const stackBlockHtml =
+    stackIds.length > 0
+      ? `        <div class="project-screens-stack">
+          ${stackIds.map((id) => renderProjectShotFigure(id, basePath)).join("\n          ")}
+        </div>`
+      : "";
+
+  if (!pairBlockHtml && !stackBlockHtml) {
+    return { leadMediaHtml, screensSectionHtml: "", lcpPreloadHtml };
+  }
+
+  const screensTitle = ppEn.screensTitle || "Screens";
+  const innerBlocks = [pairBlockHtml, stackBlockHtml].filter(Boolean).join("\n");
+  const screensSectionHtml = `    <!-- Section 2: Real Screenshot Sequence -->
     <section class="project-band project-screens-band" id="screens" aria-labelledby="screens-heading">
       <div class="container">
         <h2 class="project-section-title" id="screens-heading" data-i18n="project.page.screensTitle">${escapeHtmlText(screensTitle)}</h2>
-        <div class="project-pair" data-en-ar-pair>
-          ${enPairHtml}
-          ${arPairHtml}
-        </div>
-        <div class="project-screens-stack">
-          ${stackHtml}
-        </div>
+${innerBlocks}
       </div>
     </section>`;
 
-  return { leadMediaHtml, screensSectionHtml, lcpPreloadSrc };
+  return { leadMediaHtml, screensSectionHtml, lcpPreloadHtml };
 }
 
 function renderProjectTokens(config, project, nextProject) {
@@ -809,7 +922,7 @@ function renderProjectTokens(config, project, nextProject) {
               <span data-copy-label>${escapeHtmlText(copyLabel)}</span>
             </button>`;
 
-  const { leadMediaHtml, screensSectionHtml, lcpPreloadSrc } = buildProjectMediaSections(
+  const { leadMediaHtml, screensSectionHtml, lcpPreloadHtml } = buildProjectMediaSections(
     project,
     basePath,
     ppEn
@@ -886,9 +999,12 @@ function renderProjectTokens(config, project, nextProject) {
     .join("\n");
 
   const upstream = project.caseStudy?.upstreamCredit;
+  const licenseNote = /apache/i.test(project.license || "")
+    ? ppEn.dualLicenseNote || "Open source under MIT or Apache-2.0. Full source code and releases are on GitHub:"
+    : ppEn.mitLicenseNote || "Open source under the MIT license. Full source code and releases are on GitHub:";
   const creditsHtml = upstream
     ? `<p class="project-credits-copy">${escapeHtmlText(upstream.en)} <a class="text-link" href="${escapeHtmlAttr(upstream.url)}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">${escapeHtmlText(upstream.repo)}</bdi></a></p>`
-    : `<p class="project-credits-copy">${escapeHtmlText(ppEn.mitLicenseNote || "Open source under the MIT license:")} <a class="text-link" href="${escapeHtmlAttr(project.repoUrl)}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">${escapeHtmlText(project.repoSlug)}</bdi></a></p>`;
+    : `<p class="project-credits-copy">${escapeHtmlText(licenseNote)} <a class="text-link" href="${escapeHtmlAttr(project.repoUrl)}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">${escapeHtmlText(project.repoSlug)}</bdi></a></p>`;
 
   const nextLabel = ppEn.nextProjectLabel || "Next";
   const nextHtml = `<span class="small project-next-label" data-project-next-kicker aria-hidden="true">${escapeHtmlText(nextLabel)}</span>
@@ -896,10 +1012,6 @@ function renderProjectTokens(config, project, nextProject) {
             <bdi class="project-next-title" dir="ltr">${escapeHtmlText(nextProject.name)}</bdi>
           </a>
           <p class="project-next-desc" id="project-next-pitch">${escapeHtmlText(nextProject.tagline.en)}</p>`;
-
-  const lcpPreloadHtml = lcpPreloadSrc
-    ? `<link rel="preload" as="image" href="${escapeHtmlAttr(lcpPreloadSrc)}" fetchpriority="high">`
-    : "";
 
   return {
     SITE_URL: escapeHtmlAttr(config.siteUrl),
@@ -930,7 +1042,7 @@ function renderProjectTokens(config, project, nextProject) {
 
 /**
  * Generate a standards-compliant sitemap.xml with xhtml:link hreflang alternates
- * for the home page and all 4 dedicated selected-project pages.
+ * for the home page (/ and /ar/) and all 8 dedicated project pages.
  */
 export function generateSitemapXml(config) {
   const rootUrl = `${config.siteUrl}/`;
@@ -978,7 +1090,7 @@ export function generateSitemapXml(config) {
 
   const urlBlocks = [
     ...rootBlocks,
-    ...FEATURED_PROJECT_SLUGS.flatMap((slug) =>
+    ...PROJECT_PAGE_SLUGS.flatMap((slug) =>
       buildProjectUrlBlock(`${config.siteUrl}/${slug}/`, "0.85")
     ),
   ];
@@ -1134,20 +1246,20 @@ const LOCAL_HTML_ASSET_RE = new RegExp(
   `\\b(href|src|poster|data-full-src)="((?:\\.{1,2}\\/|\\/)[^"#?]*\\.${LOCAL_ASSET_EXT_PART})"`,
   "gi"
 );
-const LOCAL_SRCSET_ATTR_RE = /\bsrcset="([^"]+)"/gi;
+const LOCAL_SRCSET_ATTR_RE = /\b(srcset|imagesrcset)="([^"]+)"/gi;
 const LOCAL_SRCSET_CANDIDATE_RE = new RegExp(
   `^((?:\\.{1,2}\\/|\\/)[^"#?\\s]*\\.${LOCAL_ASSET_EXT_PART})(\\s+.+)?$`,
   "i"
 );
 
 /**
- * Append ?v=<assetHash> to every local static asset href/src/poster/srcset candidate
+ * Append ?v=<assetHash> to every local static asset href/src/poster/srcset/imagesrcset candidate
  * in rendered HTML documents without touching external URLs, fragment anchors, or root navigation paths.
  */
 export function fingerprintHtmlAssets(html, assetHash) {
   return html
     .replace(LOCAL_HTML_ASSET_RE, (_, attr, url) => `${attr}="${url}?v=${assetHash}"`)
-    .replace(LOCAL_SRCSET_ATTR_RE, (_, rawSrcset) => {
+    .replace(LOCAL_SRCSET_ATTR_RE, (_, attrName, rawSrcset) => {
       const rewritten = rawSrcset
         .split(",")
         .map((part) => {
@@ -1157,7 +1269,7 @@ export function fingerprintHtmlAssets(html, assetHash) {
           return `${m[1]}?v=${assetHash}${m[2] || ""}`;
         })
         .join(", ");
-      return `srcset="${rewritten}"`;
+      return `${attrName}="${rewritten}"`;
     });
 }
 
@@ -1186,11 +1298,15 @@ export function localizeIndexHtmlToArabic(rawIndexHtml, config, tokens) {
     config.titleAr || "أحمد عمار (@byahmadammar) | أدوات Rust و Windows";
   const arDesc =
     config.descriptionAr ||
-    "الموقع الشخصي لأحمد عمار (@byahmadammar)، طالب ثانوي في مصر يبني أدوات محلية بلغة Rust لنظام Windows والأمان ودعم العربية RTL.";
+    "أحمد عمار (@byahmadammar)، طالب ثانوي في مصر يبني أدوات محمولة بلغة Rust لنظام Windows والأمان ووكلاء البرمجة ودعم العربية RTL.";
 
   const arTokens = {
     ...tokens,
     CANONICAL_URL: escapeHtmlAttr(`${config.siteUrl}/ar/`),
+    LCP_PRELOAD_HTML: buildAvifPreloadHtml("buildreap-gui-arabic", {
+      prefix: ".",
+      sizes: "(min-width: 1280px) 1200px, 100vw",
+    }),
   };
 
   const escapedTitle = escapeHtmlAttr(arTitle);
@@ -1235,12 +1351,17 @@ export function localizeIndexHtmlToArabic(rawIndexHtml, config, tokens) {
     `<meta name="twitter:description" content="${escapedDesc}">`
   );
   html = swapArabicHeroEagerLoading(html);
-  // Rewrite root-relative ./ asset URLs (including srcset candidates and video posters) to ../ for nested /ar/index.html.
+  // Rewrite root-relative ./ asset URLs (including srcset/imagesrcset candidates and video posters) to ../ for nested /ar/index.html.
   html = html.replace(/\b(href|src|poster|data-full-src)="\.\//g, '$1="../');
-  html = html.replace(/\bsrcset="([^"]+)"/gi, (_, rawSrcset) => {
+  html = html.replace(/\b(srcset|imagesrcset)="([^"]+)"/gi, (_, attrName, rawSrcset) => {
     const rewritten = rawSrcset.replace(/(^|,\s*)\.\//g, "$1../");
-    return `srcset="${rewritten}"`;
+    return `${attrName}="${rewritten}"`;
   });
+  const slugPattern = PROJECT_PAGE_SLUGS.join("|");
+  html = html.replace(
+    new RegExp(`\\bhref="\\.\\.\\/(${slugPattern})\\/"`, "g"),
+    'href="../$1/?lang=ar"'
+  );
   return html;
 }
 
@@ -1330,6 +1451,10 @@ export function buildSite(options = {}) {
 
   // Render top-level HTML templates (index.html, 404.html — excluding src/project.html template).
   const jsonLd = buildJsonLd(config);
+  const homeEnLcpPreload = buildAvifPreloadHtml("buildreap-gui-dark", {
+    prefix: ".",
+    sizes: "(min-width: 1280px) 1200px, 100vw",
+  });
   const htmlFiles = fs
     .readdirSync(srcDir, { withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith(".html") && entry.name !== "project.html")
@@ -1347,6 +1472,7 @@ export function buildSite(options = {}) {
       BASE_PATH: escapeHtmlAttr(config.basePath),
       CANONICAL_URL: escapeHtmlAttr(canonicalUrl),
       OG_IMAGE_URL: escapeHtmlAttr(config.ogImageUrl),
+      LCP_PRELOAD_HTML: fileName === "index.html" ? homeEnLcpPreload : "",
       JSON_LD: jsonLd,
       BUILD_DATE: escapeHtmlAttr(config.buildDate),
     };
@@ -1374,22 +1500,22 @@ export function buildSite(options = {}) {
     ? [...htmlFiles, "ar/index.html"]
     : [...htmlFiles];
 
-  // Render dedicated selected-project pages: dist/<slug>/index.html from src/project.html
+  // Render dedicated project pages: dist/<slug>/index.html from src/project.html for all 8 PROJECT_PAGE_SLUGS
   const projectPages = [];
   const projectTemplatePath = path.join(srcDir, "project.html");
   if (fs.existsSync(projectTemplatePath)) {
     const projectTemplate = fs.readFileSync(projectTemplatePath, "utf8");
-    const featuredList = FEATURED_PROJECT_SLUGS.map((slug) => {
+    const pageProjectList = PROJECT_PAGE_SLUGS.map((slug) => {
       const found = PROJECTS.find((p) => p.id === slug);
       if (!found) {
-        throw new Error(`Featured project "${slug}" missing from src/data/site-data.js`);
+        throw new Error(`Project page slug "${slug}" missing from src/data/site-data.js`);
       }
       return found;
     });
 
-    for (let i = 0; i < featuredList.length; i += 1) {
-      const project = featuredList[i];
-      const nextProject = featuredList[(i + 1) % featuredList.length];
+    for (let i = 0; i < pageProjectList.length; i += 1) {
+      const project = pageProjectList[i];
+      const nextProject = pageProjectList[(i + 1) % pageProjectList.length];
       const tokens = renderProjectTokens(config, project, nextProject);
       const expanded = expandMediaPlaceholders(
         renderHtmlTemplate(projectTemplate, tokens, `${project.id}/index.html`),

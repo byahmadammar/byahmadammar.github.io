@@ -32,7 +32,7 @@
 
   <!-- Handle & Portfolio Classification -->
   <text x="176" y="119" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="22" font-weight="600" fill="#0096FD">@byahmadammar</text>
-  <text x="176" y="143" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" letter-spacing="1.6" fill="#90A9CE">RUST &amp; WINDOWS SYSTEMS · EGYPT</text>
+  <text x="176" y="143" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" letter-spacing="1.6" fill="#90A9CE">RUST &amp; WINDOWS SYSTEMS · EGYPT · EN / AR</text>
 
   <!-- Display Name -->
   <text x="96" y="256" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="74" font-weight="700" letter-spacing="-2" fill="#FFFFFF">Ahmed Ammar</text>
@@ -44,46 +44,47 @@
   <!-- Core Disciplines -->
   <text x="96" y="338" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="23" font-weight="400" fill="#C3D4ED">Rust · Windows Internals · Local-First Security · Arabic RTL</text>
 
-  <!-- Featured Software Ledger Chips (4 Selected Work first, all public repos) -->
+  <!-- All 8 Public Rust Tools Ledger Chips (4x2 architectural grid, brand navy/blue/cyan palette only) -->
   <g font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500">
-    <!-- Row 1: 4 Selected Work projects -->
-    <rect x="96" y="378" width="122" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <!-- Row 1: Featured flagship tools -->
+    <rect x="96" y="378" width="128" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
     <rect x="108" y="391" width="6" height="6" fill="#0096FD"/>
     <text x="122" y="399" fill="#F4F8FF">AegisFiles</text>
 
-    <rect x="230" y="378" width="114" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="242" y="391" width="6" height="6" fill="#4CD4E8"/>
-    <text x="256" y="399" fill="#F4F8FF">BuildReap</text>
+    <rect x="236" y="378" width="122" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="248" y="391" width="6" height="6" fill="#4CD4E8"/>
+    <text x="262" y="399" fill="#F4F8FF">BuildReap</text>
 
-    <rect x="356" y="378" width="124" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="368" y="391" width="6" height="6" fill="#0096FD"/>
-    <text x="382" y="399" fill="#F4F8FF">AgentScrub</text>
+    <rect x="370" y="378" width="120" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="382" y="391" width="6" height="6" fill="#0096FD"/>
+    <text x="396" y="399" fill="#F4F8FF">ClipAegis</text>
 
-    <rect x="492" y="378" width="116" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="504" y="391" width="6" height="6" fill="#4CD4E8"/>
-    <text x="518" y="399" fill="#F4F8FF">ClipAegis</text>
+    <rect x="502" y="378" width="132" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="514" y="391" width="6" height="6" fill="#4CD4E8"/>
+    <text x="528" y="399" fill="#F4F8FF">AgentScrub</text>
 
-    <!-- Row 2: Public Rust tools + bilingual tag -->
-    <rect x="96" y="422" width="140" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="108" y="435" width="6" height="6" fill="#90A9CE"/>
-    <text x="122" y="443" fill="#C3D4ED">PersistWatch</text>
+    <!-- Row 2: Dedicated Rust utility & security tools -->
+    <rect x="96" y="422" width="128" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="108" y="435" width="6" height="6" fill="#0096FD"/>
+    <text x="122" y="443" fill="#C3D4ED">ProjMedic</text>
 
-    <rect x="248" y="422" width="116" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="260" y="435" width="6" height="6" fill="#90A9CE"/>
-    <text x="274" y="443" fill="#C3D4ED">NetLedger</text>
+    <rect x="236" y="422" width="146" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="248" y="435" width="6" height="6" fill="#90A9CE"/>
+    <text x="262" y="443" fill="#C3D4ED">PersistWatch</text>
 
-    <rect x="376" y="422" width="132" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="388" y="435" width="6" height="6" fill="#90A9CE"/>
-    <text x="402" y="443" fill="#C3D4ED">InstallDiff</text>
+    <rect x="394" y="422" width="122" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="406" y="435" width="6" height="6" fill="#90A9CE"/>
+    <text x="420" y="443" fill="#C3D4ED">NetLedger</text>
 
-    <rect x="520" y="422" width="186" height="32" rx="3" fill="#082247" stroke="#12529C" stroke-width="1"/>
-    <text x="613" y="443" text-anchor="middle" fill="#4DB8FF">BILINGUAL · EN / AR</text>
+    <rect x="528" y="422" width="136" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="540" y="435" width="6" height="6" fill="#90A9CE"/>
+    <text x="554" y="443" fill="#C3D4ED">InstallDiff</text>
   </g>
 
   <!-- Vertical Architectural Column Rule -->
   <line x1="792" y1="84" x2="792" y2="466" stroke="#172D56" stroke-width="1"/>
 
-  <!-- Right Column: 4-Layer Systems Blueprint Plate -->
+  <!-- Right Column: 4-Layer Systems Blueprint Plate (bar-free & mint-dot-free) -->
   <g transform="translate(822, 94)">
     <rect x="0" y="0" width="286" height="362" fill="#030B1B" stroke="#172D56" stroke-width="1"/>
     <path d="M0 10V0H10M276 0H286V10M0 352V362H10M276 362H286V352" stroke="#365A94" stroke-width="1.4" stroke-linecap="square"/>

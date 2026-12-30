@@ -61,7 +61,7 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
       while ((match = regex.exec(html)) !== null) {
         refs.push(match[1]);
       }
-      const srcsetRe = /\bsrcset="([^"]+)"/g;
+      const srcsetRe = /\b(?:srcset|imagesrcset)="([^"]+)"/g;
       while ((match = srcsetRe.exec(html)) !== null) {
         for (const item of match[1].split(",")) {
           const urlPart = item.trim().split(/\s+/)[0] || "";
@@ -108,7 +108,7 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
     const hashes = new Set();
     const assetExtRe = /\.(?:css|js|mjs|svg|webp|avif|png|jpg|jpeg|gif|mp4|webm|ico|webmanifest)$/i;
     const htmlUrlRe = /\b(?:href|src|poster)="((?:\.{1,2}\/|\/)[^"#]+)"/g;
-    const srcsetRe = /\bsrcset="([^"]+)"/g;
+    const srcsetRe = /\b(?:srcset|imagesrcset)="([^"]+)"/g;
 
     for (const [label, html] of [
       ["index.html", indexHtml],
@@ -228,17 +228,23 @@ export async function runLinksAssetsTests(repoRoot, distDir) {
     assert.equal(height, 630, `Expected og-card.png height 630, got ${height}`);
   });
 
-  add("Showcase software WebP screenshots exist with valid WebP headers and removed cairo-window.webp is absent", () => {
+  add("Real product WebP screenshots across all 8 tools exist with valid WebP headers and removed cairo-window.webp is absent", () => {
     assert.equal(
       fs.existsSync(path.join(distDir, "assets/screenshots/cairo-window.webp")),
       false,
       "Removed cairo-window.webp must not be emitted into dist/"
     );
     const requiredWebps = [
-      "assets/screenshots/aegisfiles-workspace.webp",
-      "assets/screenshots/aegisfiles-rtl.webp",
-      "assets/screenshots/buildreap-dashboard.webp",
-      "assets/screenshots/buildreap-tui.webp",
+      "assets/screenshots/aegisfiles/06-live-v132-workspace-dark-en-1023.webp",
+      "assets/screenshots/aegisfiles/08-aegis-native-splash-v133-1040.webp",
+      "assets/screenshots/buildreap/buildreap-gui-dark-1440.webp",
+      "assets/screenshots/buildreap/buildreap-gui-arabic-1440.webp",
+      "assets/screenshots/clipaegis/07-vault-dark-mode-1360.webp",
+      "assets/screenshots/agentscrub/agentscrub-stats-1920.webp",
+      "assets/screenshots/projmedic/projmedic-gui-dark-1240.webp",
+      "assets/screenshots/persistwatch/persistwatch-tui-1120.webp",
+      "assets/screenshots/netledger/netledger-tui-1200.webp",
+      "assets/screenshots/installdiff/installdiff-cli-1180.webp",
     ];
     for (const rel of requiredWebps) {
       const fullPath = path.join(distDir, rel);

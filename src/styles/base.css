@@ -368,19 +368,37 @@ html.is-scroll-locked body {
   padding-block: var(--space-4);
 }
 
-/* Real Product Windows & Captions (8px Win11 corner, 1px ring, shadow on lead only) */
+/* Real Product Windows & Captions (8px Win11 corner, crisp 1px ring + subtle window shadow; deeper elevation on lead) */
 .media-frame,
 .shot-frame {
   position: relative;
   border-radius: var(--radius-media);
   overflow: hidden;
   background-color: var(--surface);
-  box-shadow: 0 0 0 1px var(--media-ring);
+  box-shadow: 0 0 0 1px var(--media-ring), var(--media-shadow-subtle);
 }
 
 .media-frame--lead,
 .shot-frame--lead {
   box-shadow: 0 0 0 1px var(--media-ring), var(--media-shadow);
+}
+
+.media-frame:has(> :focus-visible),
+.shot-frame:has(> :focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Tall Full-Page HTML Reports (height > width): Cap preview height cleanly at top, never squish aspect-ratio */
+.media-frame--tall {
+  max-block-size: 540px;
+  overflow: hidden;
+}
+
+.media-frame--tall picture,
+.media-frame--tall img {
+  inline-size: 100%;
+  block-size: auto;
 }
 
 figcaption {

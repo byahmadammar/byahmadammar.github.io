@@ -148,15 +148,16 @@ export async function runRound6AntigravityChoreographyTests(repoRoot, distDir) {
     assert.equal(/ag-window-specimen/.test(indexHtml), false, "Fake UI code specimens must stay removed");
 
     for (const realAsset of [
-      "buildreap/buildreap-gui-dashboard-1280.avif",
+      "buildreap/buildreap-gui-dark-1280.avif",
       "buildreap/buildreap-gui-arabic-1280.avif",
       "aegisfiles/aegisfiles-demo.webm",
       "aegisfiles/06-live-v132-workspace-dark-en-1023.avif",
       "aegisfiles/07-live-v132-arabic-rtl-dark-1023.avif",
-      "buildreap/buildreap-demo.mp4",
-      "buildreap/buildreap-tui-992.avif",
       "buildreap/buildreap-gui-dryrun-modal-1280.avif",
-      "clipaegis/06-live-secret-blocked-1024.avif",
+      "buildreap/buildreap-gui-dashboard-1280.avif",
+      "clipaegis/07-vault-dark-mode-1280.avif",
+      "clipaegis/01-vault-overview-en-1280.avif",
+      "clipaegis/04-arabic-rtl-vault-1280.avif",
     ]) {
       assert.ok(indexHtml.includes(realAsset), `index.html must include real product media ${realAsset}`);
       assert.ok(arIndexHtml.includes(`../assets/screenshots/${realAsset}`), `ar/index.html must rewrite ../${realAsset}`);

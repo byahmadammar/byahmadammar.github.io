@@ -3,7 +3,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const PROJECT_SLUGS = ["aegisfiles", "buildreap", "agentscrub", "clipaegis"];
+const PROJECT_SLUGS = [
+  "aegisfiles",
+  "buildreap",
+  "clipaegis",
+  "agentscrub",
+  "projmedic",
+  "persistwatch",
+  "netledger",
+  "installdiff",
+];
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 function assertValid1200x630Png(filePath, label) {
@@ -22,7 +31,7 @@ export async function runRound10ProjectPagesTests(repoRoot, distDir) {
   const tests = [];
   const add = (name, fn) => tests.push({ name, fn });
 
-  add("All 4 /<slug>/index.html pages exist with valid HTML5, single H1, strict CSP, explicit button types, and fingerprinted assets", () => {
+  add("All 8 /<slug>/index.html pages exist with valid HTML5, single H1, strict CSP, explicit button types, real AVIF/WebP media, and fingerprinted assets", () => {
     assert.equal(
       fs.existsSync(path.join(distDir, "project.html")),
       false,
@@ -71,8 +80,35 @@ export async function runRound10ProjectPagesTests(repoRoot, distDir) {
         assert.match(attrs, /\btype\s*=\s*["'](?:button|submit|reset)["']/i, `${slug}: button missing explicit type: ${tag}`);
       }
 
-      // Every local asset href/src resolves in dist/ and carries ?v=<hash>
-      const assetRefs = [...html.matchAll(/\b(?:href|src)="(\/(?!\/)[^"#]+)"/g)].map((m) => m[1]);
+      // Every dedicated tool page must render real fingerprinted AVIF + WebP product media
+      assert.match(
+        html,
+        /\/assets\/screenshots\/[a-z0-9/-]+\.webp\?v=[0-9a-f]{8,16}/,
+        `${slug}: missing fingerprinted WebP screenshot`
+      );
+      if (slug !== "aegisfiles") {
+        assert.match(
+          html,
+          /\/assets\/screenshots\/[a-z0-9/-]+\.avif\?v=[0-9a-f]{8,16}/,
+          `${slug}: missing fingerprinted AVIF screenshot srcset`
+        );
+      }
+
+      // Single-shot tools (netledger, agentscrub) must omit empty #screens section cleanly
+      if (slug === "netledger" || slug === "agentscrub") {
+        assert.equal(
+          /id="screens"/.test(html),
+          false,
+          `${slug}: must not render empty #screens section`
+        );
+      } else {
+        assert.match(html, /id="screens"/, `${slug}: expected #screens screenshot section`);
+      }
+
+      // Every local asset href/src/poster/data-full-src resolves in dist/ and carries ?v=<hash>
+      const assetRefs = [
+        ...html.matchAll(/\b(?:href|src|poster|data-full-src)="(\/(?!\/)[^"#]+)"/g),
+      ].map((m) => m[1]);
       assert.ok(assetRefs.length >= 8, `${slug}: expected root-anchored asset links`);
       for (const ref of assetRefs) {
         if (ref === "/" || PROJECT_SLUGS.some((s) => ref === `/${s}/`)) continue;
@@ -84,7 +120,7 @@ export async function runRound10ProjectPagesTests(repoRoot, distDir) {
     }
   });
 
-  add("Each project page has canonical https://ahmedtechno.info/<slug>/, hreflang, SoftwareSourceCode JSON-LD, and valid 1200x630 OG PNG", () => {
+  add("Each of the 8 project pages has canonical https://ahmedtechno.info/<slug>/, hreflang, SoftwareSourceCode JSON-LD, and valid 1200x630 OG PNG", () => {
     for (const slug of PROJECT_SLUGS) {
       const html = fs.readFileSync(path.join(distDir, slug, "index.html"), "utf8");
       const expectedUrl = `https://ahmedtechno.info/${slug}/`;
@@ -122,9 +158,10 @@ export async function runRound10ProjectPagesTests(repoRoot, distDir) {
     }
   });
 
-  add("sitemap.xml includes all 4 project URLs with EN/AR alternates and 404.html stays intact", () => {
+  add("sitemap.xml includes all 8 project URLs with EN/AR alternates and 404.html stays intact", () => {
     const sitemap = fs.readFileSync(path.join(distDir, "sitemap.xml"), "utf8");
     assert.ok(sitemap.includes("<loc>https://ahmedtechno.info/</loc>"), "sitemap.xml missing root URL");
+    assert.ok(sitemap.includes("<loc>https://ahmedtechno.info/ar/</loc>"), "sitemap.xml missing /ar/ URL");
     for (const slug of PROJECT_SLUGS) {
       assert.ok(
         sitemap.includes(`<loc>https://ahmedtechno.info/${slug}/</loc>`),
@@ -140,7 +177,7 @@ export async function runRound10ProjectPagesTests(repoRoot, distDir) {
     assert.match(notFound, /404/, "404.html must remain intact");
   });
 
-  add("project.page.* EN/AR parity, Arabic 'الكود' & 'صفحة المشروع', rustyfiles credit on AegisFiles, and Home->Project links", async () => {
+  add("project.page.* EN/AR parity across all 8 tools, Arabic 'الكود' & 'صفحة المشروع', Home->Project links, and PowerShell 5.1-safe Scoop commands", async () => {
     const i18nMod = await import(pathToFileURL(path.join(distDir, "data/i18n.js")).href);
     const enPage = i18nMod.TRANSLATIONS.en.project?.page;
     const arPage = i18nMod.TRANSLATIONS.ar.project?.page;
@@ -149,18 +186,58 @@ export async function runRound10ProjectPagesTests(repoRoot, distDir) {
     assert.equal(arPage.projectPageLink, "صفحة المشروع");
     assert.equal(arPage.sourceBtn, "الكود");
 
+    for (const slug of PROJECT_SLUGS) {
+      assert.ok(enPage.meta?.[slug] && arPage.meta?.[slug], `Missing EN/AR project.page.meta.${slug}`);
+      assert.ok(
+        Array.isArray(enPage.how?.[slug]) &&
+          enPage.how[slug].length === 3 &&
+          Array.isArray(arPage.how?.[slug]) &&
+          arPage.how[slug].length === 3,
+        `Expected 3 EN/AR project.page.how.${slug} blocks`
+      );
+    }
+
     const aegisHtml = fs.readFileSync(path.join(distDir, "aegisfiles/index.html"), "utf8");
     assert.ok(aegisHtml.includes("gelenmedya/rustyfiles"), "AegisFiles page must credit gelenmedya/rustyfiles");
 
+    const projmedicHtml = fs.readFileSync(path.join(distDir, "projmedic/index.html"), "utf8");
+    assert.ok(projmedicHtml.includes("Apache-2.0"), "ProjMedic page must mention MIT / Apache-2.0 dual license");
+
     const homeHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+    const arHomeHtml = fs.readFileSync(path.join(distDir, "ar/index.html"), "utf8");
     const mainJs = fs.readFileSync(path.join(distDir, "scripts/main.js"), "utf8");
-    const modalJs = fs.readFileSync(path.join(distDir, "scripts/modal.js"), "utf8");
-    assert.ok(
-      homeHtml.includes("./aegisfiles/") && homeHtml.includes("./buildreap/"),
-      "Home #showcase must link to ./aegisfiles/ and ./buildreap/"
+    for (const slug of PROJECT_SLUGS) {
+      assert.ok(
+        homeHtml.includes(`./${slug}/`),
+        `Home index.html must link directly to ./${slug}/`
+      );
+      assert.ok(
+        arHomeHtml.includes(`../${slug}/?lang=ar`),
+        `Arabic ar/index.html must link directly to ../${slug}/?lang=ar`
+      );
+    }
+    assert.match(mainJs, /projectPageLink/, "Home bands in main.js must render Project page links");
+
+    // Scoop install snippets must be PowerShell 5.1-safe (no `&&` separator)
+    const siteDataJs = fs.readFileSync(path.join(distDir, "data/site-data.js"), "utf8");
+    assert.equal(
+      /scoop\s+[^"'\n]*&&/.test(siteDataJs),
+      false,
+      "site-data.js Scoop snippets must not use && (PowerShell 5.1 incompatible)"
     );
-    assert.match(mainJs, /projectPageLink/, "Home gallery slides in main.js must render Project page links");
-    assert.match(modalJs, /projectPageLink/, "Home modal in modal.js must render Project page link");
+    assert.equal(
+      /scoop\s+[^<\n]*(?:&&|&amp;&amp;)/.test(homeHtml),
+      false,
+      "index.html Scoop snippets must not use &&"
+    );
+    for (const slug of PROJECT_SLUGS) {
+      const pageHtml = fs.readFileSync(path.join(distDir, slug, "index.html"), "utf8");
+      assert.equal(
+        /scoop\s+[^<\n]*(?:&&|&amp;&amp;)/.test(pageHtml),
+        false,
+        `${slug}/index.html Scoop snippets must not use &&`
+      );
+    }
   });
 
   return tests;

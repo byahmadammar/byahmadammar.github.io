@@ -2,11 +2,15 @@
 /**
  * Generates the Midnight Navy & Electric Blue OpenGraph social cards (1200x630):
  *   - Home portfolio card: src/assets/og-card.{svg,png}
- *   - Per-project cards for all featured projects:
+ *   - Per-project cards for all 8 public tools with dedicated pages:
  *       src/assets/og-aegisfiles.{svg,png}
  *       src/assets/og-buildreap.{svg,png}
- *       src/assets/og-agentscrub.{svg,png}
  *       src/assets/og-clipaegis.{svg,png}
+ *       src/assets/og-agentscrub.{svg,png}
+ *       src/assets/og-projmedic.{svg,png}
+ *       src/assets/og-persistwatch.{svg,png}
+ *       src/assets/og-netledger.{svg,png}
+ *       src/assets/og-installdiff.{svg,png}
  *
  * Reads domain/author metadata from site.config.json and grounded project facts
  * from src/data/site-data.js + src/data/icons.js (zero invented stats/claims).
@@ -19,7 +23,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolveConfig } from "./build.mjs";
-import { PROJECTS } from "../src/data/site-data.js";
+import { PROJECT_PAGE_SLUGS, PROJECTS } from "../src/data/site-data.js";
 import { PROJECT_MARKS } from "../src/data/icons.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -40,11 +44,13 @@ function escapeXml(value) {
 }
 
 /**
- * Wrap Latin/numeric runs inside Arabic SVG text in <tspan direction="ltr" unicode-bidi="isolate">
- * so HarfBuzz preserves connected Arabic shaping and crisp BiDi ordering for technical tokens.
+ * Isolate Latin/numeric runs (including leading-dot extensions like .reg / .prproj)
+ * inside Arabic SVG text using Unicode LRI/PDI (U+2066 .. U+2069) so HarfBuzz
+ * preserves connected Arabic shaping and crisp BiDi ordering.
  */
 function formatArabicSvgTspans(text) {
-  const tokenRe = /[A-Za-z0-9][A-Za-z0-9._+\-/]*(?:\s+[A-Za-z0-9][A-Za-z0-9._+\-/]*)*/g;
+  const token = String.raw`\.?[A-Za-z0-9][A-Za-z0-9._+\-/]*`;
+  const tokenRe = new RegExp(`${token}(?:\\s+${token})*`, "g");
   let out = "";
   let last = 0;
   let match;
@@ -52,7 +58,7 @@ function formatArabicSvgTspans(text) {
     if (match.index > last) {
       out += escapeXml(text.slice(last, match.index));
     }
-    out += `\u2066${escapeXml(match[0])}\u2069`;
+    out += `\u2066\u200E${escapeXml(match[0])}\u200E\u2069`;
     last = match.index + match[0].length;
   }
   if (last < text.length) {
@@ -62,10 +68,29 @@ function formatArabicSvgTspans(text) {
 }
 
 /**
- * Simple word-wrapper for crisp 2-line SVG pitches.
+ * Balanced word-wrapper for crisp 2-line SVG pitches so line 2 never overflows the column rule.
  */
 function wrapText(text, maxCharsPerLine, maxLines = 2) {
-  const words = String(text).trim().split(/\s+/);
+  const clean = String(text).trim();
+  if (clean.length <= maxCharsPerLine) return [clean];
+  const words = clean.split(/\s+/);
+  if (maxLines === 2) {
+    const target = Math.min(maxCharsPerLine, Math.ceil(clean.length / 2) + 3);
+    let bestIdx = 1;
+    let bestScore = Infinity;
+    for (let i = 1; i < words.length; i += 1) {
+      const l1 = words.slice(0, i).join(" ");
+      const l2 = words.slice(i).join(" ");
+      const maxLen = Math.max(l1.length, l2.length);
+      const diff = Math.abs(l1.length - l2.length);
+      const score = maxLen * 3 + diff + (l1.length > target ? (l1.length - target) * 4 : 0);
+      if (score < bestScore) {
+        bestScore = score;
+        bestIdx = i;
+      }
+    }
+    return [words.slice(0, bestIdx).join(" "), words.slice(bestIdx).join(" ")];
+  }
   const lines = [];
   let current = "";
   for (const word of words) {
@@ -162,7 +187,7 @@ function buildHomeOgCardSvg(config) {
 
   <!-- Handle & Portfolio Classification -->
   <text x="176" y="119" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="22" font-weight="600" fill="#0096FD">@${escapeXml(handle)}</text>
-  <text x="176" y="143" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" letter-spacing="1.6" fill="#90A9CE">RUST &amp; WINDOWS SYSTEMS · ${escapeXml(location)}</text>
+  <text x="176" y="143" font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" letter-spacing="1.6" fill="#90A9CE">RUST &amp; WINDOWS SYSTEMS · ${escapeXml(location)} · EN / AR</text>
 
   <!-- Display Name -->
   <text x="96" y="256" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="74" font-weight="700" letter-spacing="-2" fill="#FFFFFF">${escapeXml(authorName)}</text>
@@ -174,46 +199,47 @@ function buildHomeOgCardSvg(config) {
   <!-- Core Disciplines -->
   <text x="96" y="338" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="23" font-weight="400" fill="#C3D4ED">Rust · Windows Internals · Local-First Security · Arabic RTL</text>
 
-  <!-- Featured Software Ledger Chips (4 Selected Work first, all public repos) -->
+  <!-- All 8 Public Rust Tools Ledger Chips (4x2 architectural grid, brand navy/blue/cyan palette only) -->
   <g font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500">
-    <!-- Row 1: 4 Selected Work projects -->
-    <rect x="96" y="378" width="122" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <!-- Row 1: Featured flagship tools -->
+    <rect x="96" y="378" width="128" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
     <rect x="108" y="391" width="6" height="6" fill="#0096FD"/>
     <text x="122" y="399" fill="#F4F8FF">AegisFiles</text>
 
-    <rect x="230" y="378" width="114" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="242" y="391" width="6" height="6" fill="#4CD4E8"/>
-    <text x="256" y="399" fill="#F4F8FF">BuildReap</text>
+    <rect x="236" y="378" width="122" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="248" y="391" width="6" height="6" fill="#4CD4E8"/>
+    <text x="262" y="399" fill="#F4F8FF">BuildReap</text>
 
-    <rect x="356" y="378" width="124" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="368" y="391" width="6" height="6" fill="#0096FD"/>
-    <text x="382" y="399" fill="#F4F8FF">AgentScrub</text>
+    <rect x="370" y="378" width="120" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="382" y="391" width="6" height="6" fill="#0096FD"/>
+    <text x="396" y="399" fill="#F4F8FF">ClipAegis</text>
 
-    <rect x="492" y="378" width="116" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="504" y="391" width="6" height="6" fill="#4CD4E8"/>
-    <text x="518" y="399" fill="#F4F8FF">ClipAegis</text>
+    <rect x="502" y="378" width="132" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="514" y="391" width="6" height="6" fill="#4CD4E8"/>
+    <text x="528" y="399" fill="#F4F8FF">AgentScrub</text>
 
-    <!-- Row 2: Public Rust tools + bilingual tag -->
-    <rect x="96" y="422" width="140" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="108" y="435" width="6" height="6" fill="#90A9CE"/>
-    <text x="122" y="443" fill="#C3D4ED">PersistWatch</text>
+    <!-- Row 2: Dedicated Rust utility & security tools -->
+    <rect x="96" y="422" width="128" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="108" y="435" width="6" height="6" fill="#0096FD"/>
+    <text x="122" y="443" fill="#C3D4ED">ProjMedic</text>
 
-    <rect x="248" y="422" width="116" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="260" y="435" width="6" height="6" fill="#90A9CE"/>
-    <text x="274" y="443" fill="#C3D4ED">NetLedger</text>
+    <rect x="236" y="422" width="146" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="248" y="435" width="6" height="6" fill="#90A9CE"/>
+    <text x="262" y="443" fill="#C3D4ED">PersistWatch</text>
 
-    <rect x="376" y="422" width="132" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
-    <rect x="388" y="435" width="6" height="6" fill="#90A9CE"/>
-    <text x="402" y="443" fill="#C3D4ED">InstallDiff</text>
+    <rect x="394" y="422" width="122" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="406" y="435" width="6" height="6" fill="#90A9CE"/>
+    <text x="420" y="443" fill="#C3D4ED">NetLedger</text>
 
-    <rect x="520" y="422" width="186" height="32" rx="3" fill="#082247" stroke="#12529C" stroke-width="1"/>
-    <text x="613" y="443" text-anchor="middle" fill="#4DB8FF">BILINGUAL · EN / AR</text>
+    <rect x="528" y="422" width="136" height="32" rx="3" fill="#0E2042" stroke="#1E3A6D" stroke-width="1"/>
+    <rect x="540" y="435" width="6" height="6" fill="#90A9CE"/>
+    <text x="554" y="443" fill="#C3D4ED">InstallDiff</text>
   </g>
 
   <!-- Vertical Architectural Column Rule -->
   <line x1="792" y1="84" x2="792" y2="466" stroke="#172D56" stroke-width="1"/>
 
-  <!-- Right Column: 4-Layer Systems Blueprint Plate -->
+  <!-- Right Column: 4-Layer Systems Blueprint Plate (bar-free & mint-dot-free) -->
   <g transform="translate(822, 94)">
     <rect x="0" y="0" width="286" height="362" fill="#030B1B" stroke="#172D56" stroke-width="1"/>
     <path d="M0 10V0H10M276 0H286V10M0 352V362H10M276 362H286V352" stroke="#365A94" stroke-width="1.4" stroke-linecap="square"/>
@@ -296,7 +322,7 @@ function buildHomeOgCardSvg(config) {
 }
 
 /**
- * Build a bespoke 1200x630 OpenGraph / WhatsApp share card for a featured project.
+ * Build a bespoke 1200x630 OpenGraph / WhatsApp share card for a project page.
  * Displays grounded EN + properly shaped AR pitch, project SVG mark, verified facts,
  * and clean ahmedtechno.info/<slug> URL.
  */
@@ -308,13 +334,27 @@ function buildProjectOgCardSvg(config, project) {
   const repoDisplay = `github.com/${project.repoSlug || `${handle}/${project.id}`}`;
   const markInner = resolveProjectMarkInner(project.id);
 
-  const enLines = wrapText(project.tagline?.en || project.shortDesc?.en || "", 48, 2);
+  const enLines = wrapText(project.tagline?.en || project.shortDesc?.en || "", 54, 2);
+  const maxEnLineLen = Math.max(...enLines.map((l) => l.length));
+  const enFontSize = maxEnLineLen > 58 ? 19 : maxEnLineLen > 52 ? 20.5 : 22;
+
   const arPitch = project.shortDesc?.ar || project.tagline?.ar || "";
   const arFormatted = formatArabicSvgTspans(arPitch);
-  const arFontSize = arPitch.length > 54 ? 17.5 : arPitch.length > 46 ? 19 : 20;
+  const weightedArLen = Array.from(arPitch).reduce((sum, ch) => {
+    if (/[A-Za-z0-9]/.test(ch)) return sum + 0.64;
+    if (/\s/.test(ch)) return sum + 0.34;
+    return sum + 0.56;
+  }, 0);
+  const arFontSize = Math.min(
+    19.5,
+    Math.max(14.0, Math.floor((590 / Math.max(1, weightedArLen)) * 10) / 10)
+  );
 
-  const badgeText = `${project.status?.en || project.license || "MIT"} · ${project.license || "MIT"}`
-    .replace(/^MIT · MIT$/, "MIT · RUST");
+  const shortLicense = (project.license || "MIT").replace("MIT OR Apache-2.0", "MIT/Apache");
+  const badgeText = `${project.status?.en || shortLicense} · ${shortLicense}`.replace(
+    /^MIT · MIT$/,
+    "MIT · RUST"
+  );
 
   // Layout grounded tag chips dynamically without overflow (brand navy/blue/cyan palette only)
   const tagChips = (project.tags || []).slice(0, 4);
@@ -387,13 +427,13 @@ function buildProjectOgCardSvg(config, project) {
   <rect x="96" y="238" width="96" height="3" fill="#0096FD"/>
   <line x1="204" y1="239.5" x2="758" y2="239.5" stroke="#172D56" stroke-width="1"/>
 
-  <!-- English One-Line Pitch -->
-  <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">${escapeXml(enLines[0] || "")}</text>
-  ${enLines[1] ? `<text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="22" font-weight="400" fill="#D0E2FF">${escapeXml(enLines[1])}</text>` : ""}
+  <!-- English Pitch -->
+  <text x="96" y="282" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="${enFontSize}" font-weight="400" fill="#D0E2FF">${escapeXml(enLines[0] || "")}</text>
+  ${enLines[1] ? `<text x="96" y="312" font-family="'IBM Plex Sans', 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="${enFontSize}" font-weight="400" fill="#D0E2FF">${escapeXml(enLines[1])}</text>` : ""}
 
   <!-- Arabic RTL Pitch Plate (Connected HarfBuzz Shaping + Unicode LRI/PDI Isolation, Clean Uniform Border) -->
   <rect x="96" y="340" width="662" height="58" rx="6" fill="#082247" stroke="#155CB0" stroke-width="1"/>
-  <text x="736" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="${arFontSize}" font-weight="500" fill="#F4F8FF">${arFormatted}</text>
+  <text x="738" y="375" text-anchor="start" direction="rtl" unicode-bidi="embed" font-family="'IBM Plex Sans Arabic', 'DejaVu Sans', sans-serif" font-size="${arFontSize}" font-weight="500" fill="#F4F8FF">${arFormatted}</text>
 
   <!-- Grounded Tag Chips -->
   <g font-family="'IBM Plex Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">
@@ -545,11 +585,15 @@ function main() {
   const config = resolveConfig({ repoRoot: ROOT, cliSiteUrl });
   const renderer = detectRenderer();
 
+  const pageProjects = PROJECT_PAGE_SLUGS.map((slug) => PROJECTS.find((p) => p.id === slug)).filter(
+    Boolean
+  );
+
   const workDir = mkdtempSync(join(tmpdir(), "og-render-"));
   try {
     const cards = [
       { baseName: "og-card", svgContent: buildHomeOgCardSvg(config) },
-      ...PROJECTS.filter((p) => p.featured).map((project) => ({
+      ...pageProjects.map((project) => ({
         baseName: `og-${project.id}`,
         svgContent: buildProjectOgCardSvg(config, project),
       })),

@@ -8,7 +8,7 @@
  * - Scroll-linked hero 3D fold-flatten, in-view video control, and levitating footer wordmark via story.js.
  */
 
-import { OSS_GROUPS, PROJECTS, SITE_PROFILE } from "../data/site-data.js";
+import { OSS_GROUPS, PROJECT_PAGE_SLUGS, PROJECTS, SITE_PROFILE } from "../data/site-data.js";
 import { MONOGRAM_SVG, UI_ICONS } from "../data/icons.js";
 import { CAPTIONS, TRANSCRIPT_LABEL, getMedia, mediaUrl } from "../data/media.js";
 import {
@@ -25,6 +25,7 @@ import "./antigravity.js";
 
 const FEATURED_PROJECTS = PROJECTS.filter((p) => p.featured);
 const ARCHIVE_PROJECTS = PROJECTS.filter((p) => !p.featured);
+const PAGE_SLUG_SET = new Set(PROJECT_PAGE_SLUGS);
 const SITE_ROOT_PATH = new URL("../", import.meta.url).pathname.replace(/\/$/, "") || "";
 
 function resolveRootPrefix() {
@@ -50,27 +51,32 @@ function createLightbox({ dialog, uiIcons, getLang, getStrings }) {
     const webpUrl = mediaUrl(topWebp.src, { prefix: prefix || "." });
     const altText = (item.alt && (item.alt[lang] || item.alt.en)) || "";
     const captionText = (item.caption && (item.caption[lang] || item.caption.en)) || altText;
+    const isTall = Boolean(item.tall || item.height > item.width);
+    const imgCls = isTall ? "lightbox-image lightbox-image--tall" : "lightbox-image";
 
     dialog.setAttribute("aria-label", p.lightboxLabel);
     dialog.innerHTML = `
       <div class="lightbox-surface">
         <header class="lightbox-header">
           <p class="lightbox-caption" id="lightbox-caption">${renderBidiHtml(captionText, lang)}</p>
-          <button
-            type="button"
-            class="dialog-close"
-            id="lightbox-close"
-            aria-label="${escapeHtml(p.lightboxClose)}"
-          >
-            ${uiIcons.close}
-          </button>
+          <div class="lightbox-header-actions">
+            <a class="text-link small" href="${escapeHtml(webpUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.lightboxOpenRaw)}</a>
+            <button
+              type="button"
+              class="dialog-close"
+              id="lightbox-close"
+              aria-label="${escapeHtml(p.lightboxClose)}"
+            >
+              ${uiIcons.close}
+            </button>
+          </div>
         </header>
-        <div class="lightbox-viewport">
+        <div class="lightbox-viewport" tabindex="0">
           <picture class="lightbox-picture">
             <source type="image/avif" srcset="${escapeHtml(avifUrl)}">
             <source type="image/webp" srcset="${escapeHtml(webpUrl)}">
             <img
-              class="lightbox-image"
+              class="${imgCls}"
               src="${escapeHtml(webpUrl)}"
               alt="${escapeHtml(altText)}"
               width="${topWebp.w}"
@@ -146,7 +152,7 @@ function buildToolFactsHtml(project, lang) {
   const parts = [];
   const statusVal = project.status?.[lang] || project.status?.en || "";
   if (/^v\d+\.\d+/.test(statusVal)) {
-    parts.push(`<bdi dir="ltr">${escapeHtml(statusVal)}</bdi>`);
+    parts.push(`<bdi class="measured" dir="ltr">${escapeHtml(statusVal)}</bdi>`);
   }
   if (project.license) {
     parts.push(`<bdi dir="ltr">${escapeHtml(project.license)}</bdi>`);
@@ -248,6 +254,14 @@ function initPortfolio() {
     slot.innerHTML = MONOGRAM_SVG;
   });
 
+  // Sync Section 8 Scoop command bar with PowerShell 5.1-safe SITE_PROFILE.scoopCommand.
+  const scoopCmdEl = document.getElementById("scoop-cmd");
+  const scoopCopyBtnEl = document.getElementById("scoop-copy-btn");
+  if (SITE_PROFILE.scoopCommand) {
+    if (scoopCmdEl) scoopCmdEl.textContent = SITE_PROFILE.scoopCommand;
+    if (scoopCopyBtnEl) scoopCopyBtnEl.setAttribute("data-copy-cmd", SITE_PROFILE.scoopCommand);
+  }
+
   const lightbox = createLightbox({
     dialog: document.getElementById("lightbox-dialog"),
     uiIcons: UI_ICONS,
@@ -261,8 +275,8 @@ function initPortfolio() {
     heroZoomBtn.addEventListener("click", () => {
       const heroMediaId =
         getLang() === "ar"
-          ? "buildreap-buildreap-gui-arabic"
-          : "buildreap-buildreap-gui-dashboard";
+          ? "buildreap-gui-arabic"
+          : "buildreap-gui-dark";
       lightbox.openById(heroMediaId, heroZoomBtn);
     });
   }
@@ -306,11 +320,11 @@ function initPortfolio() {
     // Hero EN/AR screenshot alt text
     const heroEnImg = document.querySelector('#hero-window [data-shot-lang="en"] img');
     const heroArImg = document.querySelector('#hero-window [data-shot-lang="ar"] img');
-    if (heroEnImg && CAPTIONS["buildreap-buildreap-gui-dashboard"]) {
-      heroEnImg.setAttribute("alt", CAPTIONS["buildreap-buildreap-gui-dashboard"].alt[lang]);
+    if (heroEnImg && CAPTIONS["buildreap-gui-dark"]) {
+      heroEnImg.setAttribute("alt", CAPTIONS["buildreap-gui-dark"].alt[lang]);
     }
-    if (heroArImg && CAPTIONS["buildreap-buildreap-gui-arabic"]) {
-      heroArImg.setAttribute("alt", CAPTIONS["buildreap-buildreap-gui-arabic"].alt[lang]);
+    if (heroArImg && CAPTIONS["buildreap-gui-arabic"]) {
+      heroArImg.setAttribute("alt", CAPTIONS["buildreap-gui-arabic"].alt[lang]);
     }
 
     // All [data-media] figures (videos + stills): update alt / aria-label & figcaption in place
@@ -328,7 +342,7 @@ function initPortfolio() {
       }
       const capEl = fig.querySelector("figcaption");
       if (capEl && cap.caption?.[lang]) {
-        capEl.textContent = cap.caption[lang];
+        capEl.innerHTML = renderBidiHtml(cap.caption[lang], lang);
       }
     });
 
@@ -343,7 +357,7 @@ function initPortfolio() {
 
     const transcriptCap = document.getElementById("agentscrub-transcript-caption");
     if (transcriptCap && TRANSCRIPT_LABEL[lang]) {
-      transcriptCap.textContent = TRANSCRIPT_LABEL[lang];
+      transcriptCap.innerHTML = renderBidiHtml(TRANSCRIPT_LABEL[lang], lang);
     }
 
     for (const project of FEATURED_PROJECTS) {
@@ -391,22 +405,50 @@ function initPortfolio() {
     const list = document.getElementById("projects-grid");
     if (!list) return;
     const lang = getLang();
+    const strings = getStrings();
+    const sourceLabel =
+      strings.project?.page?.sourceBtn || strings.projects?.repoBtn || (lang === "ar" ? "الكود" : "Source");
 
     list.innerHTML = ARCHIVE_PROJECTS.map((project) => {
       const safeId = escapeHtml(project.id);
       const safeRepoUrl = safeHttpUrl(project.repoUrl);
-      const langBadge = safeRepoUrl
-        ? `<bdi dir="ltr">${escapeHtml(project.primaryLanguage)}</bdi>`
-        : escapeHtml(lang === "ar" ? "خاص" : "Private");
-      const nameHtml = safeRepoUrl
-        ? `<a class="text-link other-tool-name" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer"><bdi lang="en" dir="ltr">${escapeHtml(project.name)}</bdi></a>`
-        : `<span class="other-tool-name other-tool-name--private"><bdi lang="en" dir="ltr">${escapeHtml(project.name)}</bdi></span>`;
+      const hasDedicatedPage = Boolean(project.hasPage || PAGE_SLUG_SET.has(project.id));
+
+      let nameHtml;
+      let metaHtml;
+
+      if (hasDedicatedPage) {
+        const baseHref = new URL(`../${project.id}/`, import.meta.url).pathname;
+        const pageHref = lang === "ar" ? `${baseHref}?lang=ar` : baseHref;
+        nameHtml = `<a class="text-link other-tool-name" href="${escapeHtml(pageHref)}"><bdi lang="en" dir="ltr">${escapeHtml(project.name)}</bdi></a>`;
+
+        const versionVal = project.version || project.status?.[lang] || project.status?.en || "";
+        const metaParts = [];
+        if (/^v\d+\.\d+/.test(versionVal)) {
+          metaParts.push(`<bdi class="measured" dir="ltr">${escapeHtml(versionVal)}</bdi>`);
+        }
+        if (project.primaryLanguage) {
+          metaParts.push(`<bdi dir="ltr">${escapeHtml(project.primaryLanguage)}</bdi>`);
+        }
+        if (safeRepoUrl) {
+          metaParts.push(
+            `<a class="text-link other-tool-source" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(sourceLabel)}<span class="sr-only">: ${escapeHtml(project.name)}</span></span></a>`
+          );
+        }
+        metaHtml = metaParts.join('<span aria-hidden="true"> · </span>');
+      } else if (safeRepoUrl) {
+        nameHtml = `<a class="text-link other-tool-name" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer"><bdi lang="en" dir="ltr">${escapeHtml(project.name)}</bdi></a>`;
+        metaHtml = `<bdi dir="ltr">${escapeHtml(project.primaryLanguage)}</bdi>`;
+      } else {
+        nameHtml = `<span class="other-tool-name other-tool-name--private"><bdi lang="en" dir="ltr">${escapeHtml(project.name)}</bdi></span>`;
+        metaHtml = escapeHtml(lang === "ar" ? "خاص" : "Private");
+      }
 
       return `
         <li class="other-tool-row" id="archive-${safeId}">
           <div class="other-tool-head">
             ${nameHtml}
-            <span class="other-tool-lang small">${langBadge}</span>
+            <span class="other-tool-lang small">${metaHtml}</span>
           </div>
           <p class="other-tool-desc">${renderBidiHtml(project.tagline[lang], lang)}</p>
         </li>
@@ -666,7 +708,7 @@ function initPortfolio() {
   }
 
   // Legacy #project=<slug> hash support: scroll cleanly to the tool band or archive row.
-  const syncFromProjectHash = () => {
+  const syncFromProjectHash = (isInitial = false) => {
     const raw = String(window.location.hash || "").replace(/^#/, "");
     const match = raw.match(/^project=([a-z0-9-]+)$/i);
     if (!match) return;
@@ -677,12 +719,15 @@ function initPortfolio() {
     const reduced =
       (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
       document.documentElement.dataset.motion === "calm";
-    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    target.scrollIntoView({
+      behavior: isInitial === true || reduced ? "instant" : "smooth",
+      block: "start",
+    });
   };
 
   renderAll();
-  syncFromProjectHash();
-  window.addEventListener("hashchange", syncFromProjectHash);
+  syncFromProjectHash(true);
+  window.addEventListener("hashchange", () => syncFromProjectHash(false));
 }
 
 export { resolveRootPrefix };

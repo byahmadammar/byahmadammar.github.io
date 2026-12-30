@@ -56,8 +56,9 @@
   --btn-primary-hover: #33ABFF;
   --focus-ring: #0096FD;
 
-  /* Real Product Media Ring & Lead Window Shadow */
-  --media-ring: rgba(5, 16, 38, 0.12);
+  /* Real Product Media Ring & Window Shadows (Crisp Win11 borders even for white Aegis Native windows on #FFFFFF paper) */
+  --media-ring: rgba(5, 16, 38, 0.18);
+  --media-shadow-subtle: 0 10px 28px -18px rgba(5, 16, 38, 0.22);
   --media-shadow: 0 24px 48px -28px rgba(5, 16, 38, 0.45);
 
   /* Verbatim Terminal Transcript (Consistent Dark Terminal Across Both Themes) */
@@ -386,7 +387,8 @@
   --btn-primary-hover: #33ABFF;
   --focus-ring: #0096FD;
 
-  --media-ring: rgba(255, 255, 255, 0.10);
+  --media-ring: rgba(255, 255, 255, 0.12);
+  --media-shadow-subtle: 0 10px 28px -18px rgba(0, 0, 0, 0.52);
   --media-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.72);
 
   --code-bg: #0B1A36;

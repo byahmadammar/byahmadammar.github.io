@@ -7,9 +7,9 @@
  *   Calm/Full motion toggle (antigravity.js), single-rAF 3D fold + in-view video + footer wordmark (story.js).
  */
 
-import { PROJECTS, SITE_PROFILE } from "../data/site-data.js";
+import { PROJECT_PAGE_SLUGS, PROJECTS, SITE_PROFILE } from "../data/site-data.js";
 import { MONOGRAM_SVG, UI_ICONS } from "../data/icons.js";
-import { CAPTIONS, TRANSCRIPT_LABEL, getMedia } from "../data/media.js";
+import { CAPTIONS, TRANSCRIPT_LABEL, getMedia, mediaUrl } from "../data/media.js";
 import {
   applyLanguageAttributes,
   getStringsForLang,
@@ -22,8 +22,8 @@ import { escapeHtml, renderBidiHtml, safeHttpUrl } from "./sanitize.js";
 import { initStory } from "./story.js";
 import "./antigravity.js";
 
-const FEATURED_PROJECTS = PROJECTS.filter((p) => p.featured);
-const FEATURED_SLUGS = FEATURED_PROJECTS.map((p) => p.id);
+const PAGE_PROJECTS = PROJECT_PAGE_SLUGS.map((id) => PROJECTS.find((p) => p.id === id)).filter(Boolean);
+const SITE_ROOT_PATH = new URL("../", import.meta.url).pathname.replace(/\/$/, "") || "";
 
 function hydrateMonograms() {
   document.querySelectorAll("[data-monogram-slot]").forEach((slot) => {
@@ -50,9 +50,23 @@ function createLightbox({ dialog, getStrings, getLang, uiIcons }) {
     const rawAlt = capEntry.alt?.[lang] || capEntry.alt?.en || "";
     const rawCaption = capEntry.caption?.[lang] || capEntry.caption?.en || rawAlt;
 
-    const safeSrc = escapeHtml(activeSrc);
+    const topAvif = activeItem.avif?.[activeItem.avif.length - 1];
+    const topWebp = activeItem.webp?.[activeItem.webp.length - 1];
+    const avifSrc = topAvif
+      ? mediaUrl(topAvif.src, { prefix: SITE_ROOT_PATH || ".." })
+      : "";
+    const webpSrc = topWebp
+      ? mediaUrl(topWebp.src, { prefix: SITE_ROOT_PATH || ".." })
+      : activeSrc;
+
+    const safeWebpSrc = escapeHtml(webpSrc);
+    const safeRawLink = escapeHtml(activeSrc || webpSrc);
     const safeAlt = escapeHtml(rawAlt);
     const safeCaptionHtml = renderBidiHtml(rawCaption, lang);
+    const isTall = Boolean(activeItem.tall || activeItem.height > activeItem.width);
+    const imgCls = isTall ? "lightbox-image lightbox-image--tall" : "lightbox-image";
+    const imgW = topWebp?.w || activeItem.width;
+    const imgH = topWebp?.h || activeItem.height;
 
     dialog.setAttribute("aria-label", p.lightboxLabel);
     dialog.innerHTML = `
@@ -60,7 +74,7 @@ function createLightbox({ dialog, getStrings, getLang, uiIcons }) {
         <header class="lightbox-header">
           <p class="lightbox-caption" id="lightbox-caption">${safeCaptionHtml}</p>
           <div class="lightbox-header-actions">
-            <a class="text-link small" href="${safeSrc}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.lightboxOpenRaw)}</a>
+            <a class="text-link small" href="${safeRawLink}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.lightboxOpenRaw)}</a>
             <button
               type="button"
               class="dialog-close"
@@ -71,8 +85,12 @@ function createLightbox({ dialog, getStrings, getLang, uiIcons }) {
             </button>
           </div>
         </header>
-        <div class="lightbox-viewport">
-          <img class="lightbox-image" src="${safeSrc}" alt="${safeAlt}" width="${activeItem.width}" height="${activeItem.height}">
+        <div class="lightbox-viewport" tabindex="0">
+          <picture class="lightbox-picture">
+            ${avifSrc ? `<source type="image/avif" srcset="${escapeHtml(avifSrc)}">` : ""}
+            <source type="image/webp" srcset="${safeWebpSrc}">
+            <img class="${imgCls}" src="${safeWebpSrc}" alt="${safeAlt}" width="${imgW}" height="${imgH}" decoding="async">
+          </picture>
         </div>
       </div>
     `;
@@ -142,12 +160,12 @@ function bootProjectPage() {
     ""
   ).toLowerCase();
 
-  const projectIdx = FEATURED_SLUGS.indexOf(slug);
+  const projectIdx = PAGE_PROJECTS.findIndex((p) => p.id === slug);
   const project =
-    (projectIdx !== -1 ? FEATURED_PROJECTS[projectIdx] : PROJECTS.find((p) => p.id === slug)) ||
-    FEATURED_PROJECTS[0];
+    (projectIdx !== -1 ? PAGE_PROJECTS[projectIdx] : PROJECTS.find((p) => p.id === slug)) ||
+    PAGE_PROJECTS[0];
   const nextProject =
-    FEATURED_PROJECTS[(Math.max(0, projectIdx) + 1) % FEATURED_PROJECTS.length];
+    PAGE_PROJECTS[(Math.max(0, projectIdx) + 1) % PAGE_PROJECTS.length];
 
   let currentLang = applyLanguageAttributes(resolveInitialLang(), {
     persist: false,
@@ -176,14 +194,14 @@ function bootProjectPage() {
     return {
       backToWork: pp.backToWork || (isAr ? "كل الأعمال" : "All work"),
       sourceBtn: pp.sourceBtn || pr.repoBtn || (isAr ? "الكود" : "Source"),
-      downloadBtn: pp.downloadBtn || (isAr ? "تنزيل {version}" : "Download {version}"),
+      downloadBtn: pp.downloadBtn || (isAr ? "تحميل {version}" : "Download {version}"),
       copyBtn: pr.copyBtn || (isAr ? "نسخ" : "Copy"),
       copiedBtn: pr.copiedBtn || (isAr ? "تم النسخ" : "Copied"),
-      copyAriaPrefix: pr.copyAriaPrefix || (isAr ? "نسخ أمر التثبيت لمشروع" : "Copy install command for"),
-      screensTitle: pp.screensTitle || (isAr ? "لقطات الواجهة" : "Screens"),
+      copyAriaPrefix: pr.copyAriaPrefix || (isAr ? "نسخ أمر مشروع" : "Copy install command for"),
+      screensTitle: pp.screensTitle || (isAr ? "لقطات من البرنامج" : "Screens"),
       transcriptLabel:
         pp.transcriptLabel ||
-        (isAr ? "نص الطرفية من ملف README" : "Terminal transcript from the README"),
+        (isAr ? "نص من الطرفية من ملف README" : "Terminal transcript from the README"),
       howItWorksTitle: pp.howItWorksTitle || (isAr ? "كيف يعمل" : "How it works"),
       factsTitle: pp.factsTitle || (isAr ? "المواصفات" : "Specs"),
       factVersion: pp.factVersion || (isAr ? "الإصدار" : "Version"),
@@ -191,15 +209,20 @@ function bootProjectPage() {
       factPlatform: pp.factPlatform || (isAr ? "النظام" : "Platform"),
       factInterfaces: pp.factInterfaces || pr.dialogFactInterface || (isAr ? "الواجهات" : "Interfaces"),
       factPackaging: pp.factPackaging || pr.dialogFactDistribution || (isAr ? "التوزيع" : "Packaging"),
-      factChecks: pp.factChecks || pr.dialogFactSafety || (isAr ? "فحوص الأمان" : "Safety checks"),
+      factChecks: pp.factChecks || pr.dialogFactSafety || (isAr ? "فحوصات الأمان" : "Safety checks"),
       factMcp: pp.factMcp || pp.mcpToolsLabel || (isAr ? "أدوات MCP" : "MCP tools"),
       factRun: pp.factRun || pp.runLabel || (isAr ? "التشغيل" : "Run"),
       nextProjectLabel: pp.nextProjectLabel || (isAr ? "التالي" : "Next"),
       mitLicenseNote:
         pp.mitLicenseNote ||
         (isAr
-          ? "مفتوح المصدر برخصة MIT، والكود الكامل والإصدارات على GitHub:"
+          ? "مشروع مفتوح المصدر برخصة MIT. الكود الكامل والإصدارات على GitHub في المستودع:"
           : "Open source under the MIT license. Full source code and releases are on GitHub:"),
+      dualLicenseNote:
+        pp.dualLicenseNote ||
+        (isAr
+          ? "مشروع مفتوح المصدر برخصة MIT أو Apache-2.0. الكود الكامل والإصدارات على GitHub في المستودع:"
+          : "Open source under MIT or Apache-2.0. Full source code and releases are on GitHub:"),
       how: Array.isArray(pp.how?.[project.id]) ? pp.how[project.id].slice(0, 3) : [],
       meta: pp.meta?.[project.id] || null,
     };
@@ -361,6 +384,21 @@ function bootProjectPage() {
       mobileBtn.setAttribute("aria-label", drawerOpen ? t.nav.closeMenu : t.nav.openMenu);
       mobileBtn.innerHTML = drawerOpen ? UI_ICONS.close : UI_ICONS.menu;
     }
+
+    // Sync home, section, and back links so Arabic stays in /ar/ inside root or /preview/
+    const homeBase = lang === "ar" ? `${SITE_ROOT_PATH}/ar/` : `${SITE_ROOT_PATH}/`;
+    const brandLink = document.querySelector(".brand-link");
+    if (brandLink) brandLink.setAttribute("href", homeBase);
+
+    document
+      .querySelectorAll(".site-nav .nav-link, .mobile-drawer-link, .footer-link, .project-back-link")
+      .forEach((link) => {
+        const rawHref = link.getAttribute("href") || "";
+        const hashIdx = rawHref.indexOf("#");
+        if (hashIdx !== -1) {
+          link.setAttribute("href", `${homeBase}${rawHref.slice(hashIdx)}`);
+        }
+      });
 
     themeController.refreshLabels();
     lightbox.refresh();
@@ -575,10 +613,11 @@ function bootProjectPage() {
       const credit = project.caseStudy?.upstreamCredit;
       const safeCreditUrl = credit ? safeHttpUrl(credit.url) : null;
       const safeRepoUrl = safeHttpUrl(project.repoUrl);
+      const licenseNote = /apache/i.test(project.license || "") ? ps.dualLicenseNote : ps.mitLicenseNote;
       if (credit && safeCreditUrl) {
         creditsEl.innerHTML = `<p class="project-credits-copy">${renderBidiHtml(credit[lang], lang)} <a class="text-link" href="${escapeHtml(safeCreditUrl)}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">${escapeHtml(credit.repo)}</bdi></a></p>`;
       } else if (safeRepoUrl) {
-        creditsEl.innerHTML = `<p class="project-credits-copy">${renderBidiHtml(ps.mitLicenseNote, lang)} <a class="text-link" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">${escapeHtml(project.repoSlug)}</bdi></a></p>`;
+        creditsEl.innerHTML = `<p class="project-credits-copy">${renderBidiHtml(licenseNote, lang)} <a class="text-link" href="${escapeHtml(safeRepoUrl)}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">${escapeHtml(project.repoSlug)}</bdi></a></p>`;
       }
     }
   };
@@ -588,6 +627,12 @@ function bootProjectPage() {
     const ps = getPageStrings(lang);
     const kicker = document.querySelector("[data-project-next-kicker]");
     if (kicker) kicker.textContent = ps.nextProjectLabel;
+
+    const nextLink = document.getElementById("project-next-link");
+    if (nextLink && nextProject) {
+      const baseNextHref = `${SITE_ROOT_PATH}/${nextProject.id}/`;
+      nextLink.setAttribute("href", lang === "ar" ? `${baseNextHref}?lang=ar` : baseNextHref);
+    }
 
     const pitch = document.getElementById("project-next-pitch");
     if (pitch && nextProject) {

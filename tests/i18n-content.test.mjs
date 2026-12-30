@@ -90,6 +90,39 @@ export async function runI18nContentTests(repoRoot, distDir) {
       `Expected atomic .bidi-token for Static-CRT, got: ${atomicHtml}`
     );
 
+    // R13-1 compound LTR technical tokens (WCAG AA+/AAA, 64-bit/32-bit, \r, .rnj v2, #![forbid(unsafe_code)], %2e%2e, data\config.json)
+    const r13Html = sanitizeMod.renderBidiHtml(
+      "تباين WCAG AA+/AAA لنظامي 64-bit و 32-bit وتحديثات \\r وسجلات .rnj v2 تحت #![forbid(unsafe_code)] ومسار (%2e%2e) وملف data\\config.json بنسبة 96.7%.",
+      "ar"
+    );
+    assert.ok(
+      r13Html.includes('<bdi dir="ltr">WCAG <span class="bidi-token">AA+/AAA</span></bdi>'),
+      `Expected intact WCAG AA+/AAA token, got: ${r13Html}`
+    );
+    assert.ok(
+      r13Html.includes('<bdi class="bidi-token" dir="ltr">64-bit</bdi>') &&
+        r13Html.includes('<bdi class="bidi-token" dir="ltr">32-bit</bdi>'),
+      `Expected intact 64-bit / 32-bit tokens, got: ${r13Html}`
+    );
+    assert.ok(
+      r13Html.includes('<bdi class="bidi-token" dir="ltr">\\r</bdi>'),
+      `Expected intact \\r token, got: ${r13Html}`
+    );
+    assert.ok(
+      r13Html.includes('<bdi dir="ltr">.rnj</bdi> <bdi class="bidi-token" dir="ltr">v2</bdi>'),
+      `Expected separate .rnj and v2 BiDi tokens, got: ${r13Html}`
+    );
+    assert.ok(
+      r13Html.includes('<bdi class="bidi-token" dir="ltr">#![forbid(unsafe_code)]</bdi>'),
+      `Expected atomic .bidi-token on #![forbid(unsafe_code)], got: ${r13Html}`
+    );
+    assert.ok(
+      r13Html.includes('(<bdi class="bidi-token" dir="ltr">%2e%2e</bdi>)') &&
+        r13Html.includes('<bdi class="bidi-token" dir="ltr">data\\config.json</bdi>') &&
+        r13Html.includes('<bdi class="bidi-token" dir="ltr">96.7%</bdi>.'),
+      `Expected intact %2e%2e, data\\config.json, and 96.7%, got: ${r13Html}`
+    );
+
     // Ensure no Arabic i18n string leaks trailing sentence punctuation inside a <bdi> tag.
     const arFlatCheck = flattenKeys(i18nMod.TRANSLATIONS.ar);
     for (const [key, value] of Object.entries(arFlatCheck)) {

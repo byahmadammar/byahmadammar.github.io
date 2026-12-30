@@ -305,6 +305,10 @@
   max-inline-size: 992px;
 }
 
+.tool-still-figure--full {
+  max-inline-size: none;
+}
+
 /* Secondary Stills Pair (Feature Pairs Stack on Mobile; EN/AR Bilingual Pair Collapses to Active Lang on Mobile) */
 .tool-pair {
   display: grid;
@@ -363,7 +367,7 @@
   }
 }
 
-/* Band 3: BuildReap — Text Cols 1–4 Start + Demo Video Cols 5–12 End; TUI + Dry-Run Pair Below */
+/* Band 3: BuildReap — Text Cols 1–4 Start + Dark Window Cols 5–12 End; EN/AR Pair Below */
 .tool-buildreap-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -385,7 +389,6 @@
   .tool-buildreap-video {
     grid-column: 5 / 13;
     grid-row: 1;
-    max-inline-size: 960px;
   }
 }
 
@@ -399,10 +402,9 @@
   }
 }
 
-/* Band 4: ClipAegis — 06-live-secret-blocked Lead Still (<=1024w); Text & Facts in One Row Beneath */
+/* Band 4: ClipAegis — 07-vault-dark-mode Lead Window (1360w); Text & Facts Row Beneath; EN/AR Vault Pair Below */
 .tool-clipaegis-below {
   margin-block-start: var(--space-24);
-  max-inline-size: 1024px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-16);
@@ -426,6 +428,16 @@
 
   .tool-clipaegis-meta .tool-facts {
     margin-block-start: var(--space-8);
+  }
+}
+
+.tool-clipaegis-pair {
+  margin-block-start: var(--space-24);
+}
+
+@media (min-width: 900px) {
+  .tool-clipaegis-pair {
+    margin-block-start: var(--space-32);
   }
 }
 
@@ -738,8 +750,39 @@ body:has(.error-page) {
   max-inline-size: 1024px;
 }
 
+.project-figure--w1040 {
+  max-inline-size: 1040px;
+}
+
+.project-figure--w1120 {
+  max-inline-size: 1120px;
+}
+
+.project-figure--w1180 {
+  max-inline-size: 1180px;
+}
+
+/* Unclipped portrait CLI terminal output (1180x2129): comfortable terminal measure + keeps top right below Scoop bar under 3D fold */
+.project-figure--cli-portrait {
+  max-inline-size: 680px;
+}
+
+.project-figure--cli-portrait[data-fold] {
+  transform-origin: 50% 58%;
+}
+
 .project-figure--transcript {
   max-inline-size: 56rem;
+}
+
+.project-figure--transcript-below {
+  margin-block-start: var(--space-32);
+}
+
+@media (min-width: 768px) {
+  .project-figure--transcript-below {
+    margin-block-start: var(--space-48);
+  }
 }
 
 .project-video,
